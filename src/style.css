@@ -829,3 +829,7 @@ body *,body *::before,body *::after{box-shadow:none!important}
 #loot .skipLoot .rewardPay,#loot .skipLoot .rewardPay .dollars{color:#081639}
 
 #speciesInfo{position:absolute;inset:auto 3% 4%;padding:3%;border-radius:12px;border:2px solid ivory;background:#071737f7;color:#fff8de;font:850 clamp(11px,1vw,16px)/1.35 system-ui;pointer-events:none;text-transform:uppercase}
+
+#traits .innateTrait{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;background:#071737;border:2px solid #ffdc39;border-radius:10px;padding:3%;text-align:left;text-transform:uppercase;color:white;font-size:clamp(12px,1.25vw,19px);line-height:1.25}
+.innateTrait b{color:#ffdc39;font-size:.8em}
+.innateTrait div{grid-column:1/-1;font-size:.86em}

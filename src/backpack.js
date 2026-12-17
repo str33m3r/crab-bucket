@@ -102,6 +102,10 @@ function renderTraits(k){
   const on=active.has(m.ID)
   return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
  }).join('')||(journey?'Visit Darwin’s Clam or clear a zone for a free mutation.':'Choose a mutation in a normal run to unlock it here.')
+ if(journey?.speciesRun){
+  const i=journey.visual,used=i===9&&journey.revived
+  list.innerHTML='<section class="innateTrait"><strong>'+master.Combat[i].Passive+'</strong><b>INNATE'+(used?' · USED':'')+'</b><div>'+passiveDescription(i)+'</div></section>'+list.innerHTML
+ }
  list.scrollTop=offset
 }
 $('traits').onpointerover=$('traits').onfocusin=e=>describeMutation(e.target.closest('[data-mut]')?.dataset.mut)

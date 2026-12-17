@@ -1,4 +1,4 @@
-# Crab Bucket v0.28.0
+# Crab Bucket v0.28.1
 
 Development preview. Normal runs read Species.xlsx for combat stats and independent player and enemy odds. The rim roll survives refresh and early forfeits. The viewer displays species info without changing the next run. Octopus has eight independently timed grips. Turtle advances base stats across five stages. Test combat with node tests/species.cjs.
 

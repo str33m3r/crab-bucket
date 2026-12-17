@@ -23,7 +23,7 @@
   info.hidden=true
   $('useForm').textContent=card.Passive+'  ·  INFO'
   $('useForm').setAttribute('aria-expanded','false')
-  const description=current===14?'Base stats grow every zone. Adaptive choices are planned.':current===1?'One random claw has 24 ATK and a 4.5s interval. The other has 5 ATK and a 2s interval. Two-handed gear is planned.':current===3?'Each hit adds 1% attack speed until the fight ends.':card['Effect • design target']
+  const description=passiveDescription(current)
   info.textContent=description+' • '+detail['Crit %']+'% CRIT • '+detail['Dodge %']+'% DODGE • '+detail['Interval (s)']+'S BASE INTERVAL'
   panel.querySelector('small').textContent=master.Spawn[current].Rarity+' · '+detail.HP+' HP · '+detail.ATK+' ATK · '+detail.DEF+' DEF · '+master.Spawn[current]['Player %']+'% ROLL'
  }

@@ -178,8 +178,11 @@ function anatomy(index,key,stage,tools){
  const eye=(s,side,hat)=>{
   const reach=(turtle?.65:oct?.91:horseshoe?.61:snow?.88:index===2?1.06:1.02)+shape.eyes[s>0?1:0]
   const X=(turtle||oct?.414:.47)+(h%5)*.014,z=turtle?1.66:horseshoe?.92:.61
-  joint('Eye_'+side,body,[s*X*.77,.22,hat?max(1.19,z):z])
-  const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach-.10),.15],r=(turtle?.242:oct?.42:.397)
+  // Keep stalk roots embedded even during a hit. Only the tips clear the hat.
+  const stalk=!oct&&!turtle,base=stalk?.45:z
+  const depth=stalk&&hat?(hat==='bottle_cap'?1.23:1.34):z+.15
+  joint('Eye_'+side,body,[s*X*.77,stalk?.08:.22,base])
+  const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach+.04),depth-base],r=(turtle?.242:oct?.42:.397)
   if(!oct&&!turtle)tube([0,0,0],p,.105,.089,main)
   sweep(add(p,[0,0,-r*.75]),add(p,[0,0,r*.73]),[[0,r*.48],[.27,r*.96],[.62,r],[1,r*.66]],12,'ffffff')
   sweep(add(p,[0,0,r*.72]),add(p,[0,0,r*.79]),[[0,r*.54],[1,r*.52]],12,'09090d')
@@ -202,4 +205,15 @@ function anatomy(index,key,stage,tools){
   return tip
  }
  return {socket,oval,curl,eye,foot,dot3,tube,chain,oct,turtle,tail,lob,shrimp,mantis,snow,horseshoe,hermit,width,size,major,main,claw:oct?main:claw,leg,tip,bely}
+}
+
+function passiveDescription(index){
+ const overrides={
+  1:'One oversized claw has 24 ATK and attacks every 4.5s. The other has 5 ATK and attacks every 2s.',
+  3:'Each hit adds 1% attack speed until combat ends.',
+  7:'Gain 1 ATK on each claw per full 20 max HP.',
+  9:'Revive once per run at 50% max HP.',
+  14:'Base stats grow at the start of each new zone.'
+ }
+ return overrides[index]||master.Combat[index===13?12:index]['Effect • design target']
 }
