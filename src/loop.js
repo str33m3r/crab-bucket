@@ -1,0 +1,34 @@
+function draw(){
+ g.drawImage(bg,0,0);g.save()
+ g.translate(720,411);g.translate(-720,-411)
+ pair.forEach(fighter);impact();g.restore();hud()
+}
+let pausedFrame=false,last=0
+function frame(ms){
+ requestAnimationFrame(frame)
+ if($('home').open){walkBeach(ms);last=ms;return}
+ if($('plunge').open){last=ms;return}
+ if($('runMenu').open){last=ms;return}
+ $('arenaMenu').hidden=!journey||bagOpen||state==='done'
+ if(bagOpen){previewFrame(ms);last=ms;return}if(ms-last<8)return
+ let dt=min(120,ms-last);last=ms
+ if(state==='paused'){if(!pausedFrame){draw();pausedFrame=true}return}pausedFrame=false
+ if(replay){playReplay(dt);return}
+ clock+=dt/1000
+ let wasDone=state==='done'
+ if(state==='live'){
+ elapsed+=dt*rate
+ while(elapsed>=100&&state==='live'){elapsed-=100;tick();captureFight();fx=fx.filter(f=>t-f.start<12)}
+ }
+ if(!wasDone&&state==='done'){startReplay();if(replay){playReplay(0);return}}
+ if(wasDone){
+ let before=endAge;endAge+=dt/1000
+ if(before<.86&&endAge>=.86&&pair.some(a=>a.h<=0&&!a.floating)){shake=7;chime(152,.21,true)}
+ pair.forEach((a,i)=>{if(a.release&&before<soulTime(i)+.84&&endAge>=soulTime(i)+.84){shake=3;chime(119,.16,true)}if(a.h<=0&&before<soulTime(i)&&endAge>=soulTime(i))chime(554,1.34)})
+ }
+ sim=state==='ready'?0:t-1+(state==='done'?endAge*9:elapsed/100)
+ shake*=Math.exp(-dt/82)
+ draw()
+ if(journey&&state==="done"&&!replay&&endAge>3.75&&!$("loot").open)finishFloor()
+}
+requestAnimationFrame(frame)

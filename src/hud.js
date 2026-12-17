@@ -1,0 +1,66 @@
+const nameTints=['#ffffff','#ffba61','#e4daff','#76c6ff','#ffc689','#bef5ff','#efaafa','#e1bb93','#ff7084','#ebd4ae','#ff9dcf','#86ef97','#ff867f','#88aaff','#c3eb72','#cc9eff']
+function rivalTint(index){return nameTints[index]||cream}
+function panel(a,i){
+ let x=i?972:40
+ box(x,16,428,216,32,navy,cream,4.5)
+ const name=a.look?.index===14?turtleStages[a.look.stage]+' Turtle':bodies[a.look?.index]?.[0]||names[a.k]
+ const title=name.toUpperCase()
+ g.font='1000 43px "Arial Black",Impact,system-ui,sans-serif'
+ const extent=g.measureText(title)
+ const size=min(43,Math.floor(43*376/max(1,extent.width,(extent.actualBoundingBoxLeft||0)+(extent.actualBoundingBoxRight||0))))
+ label(title,x+214,50,size,i?rivalTint(a.model[0].species):a.model[0].species===0?'#ffffff':cream,'#020920',6)
+ function meter(row,key,ratio,text,health=false){
+  const y=97+row*42
+
+  box(x+19,y-16,390,32,15,'#020d21',cream,3.5)
+  const width=384*min(1,max(0,ratio))
+  if(width)box(x+22,y-13,width,26,12,health?grad(g,y-13,26,'#96ff11','#25ef06','#16ba0c'):grad(g,y-13,26,'#ffea33','#ffce00'))
+  const value=key+'  '+text.toUpperCase()
+  g.save()
+  g.font='1000 20px "Arial Black",Impact,system-ui,sans-serif'
+  g.textBaseline='alphabetic';g.textAlign='left';g.lineJoin='round'
+  const m=g.measureText(value),cx=x+214+((m.actualBoundingBoxLeft||0)-(m.actualBoundingBoxRight||m.width))/2
+  const cy=y+((m.actualBoundingBoxAscent||15)-(m.actualBoundingBoxDescent||0))/2
+  g.lineWidth=5;g.strokeStyle='#04101c';g.strokeText(value,cx,cy)
+  g.fillStyle=cream;g.fillText(value,cx,cy);g.restore()
+ }
+ meter(0,'HP',a.h/a.maxHP,max(0,a.h)+'/'+a.maxHP,true)
+ for(let j=0;j<2;j++){
+  const remaining=max(0,a.next[j]-max(0,sim))
+  meter(j+1,j?'R':'L',1-remaining/a.period[j],(Math.ceil(remaining)/10).toFixed(1)+'s')
+ }
+ box(x+19,207,390,7,3,'#374972')
+ if(a.resolve||a.immune)box(x+19,207,390*(a.immune?a.immune/30:a.resolve/40),7,3,a.immune?gold:'#64e4ff')
+ if(state!=='done'){
+ const statuses=statusList(a)
+ const step=(i?-1:1)*Math.min(55,376/Math.max(1,Math.min(8,statuses.length)-1))
+ statuses.forEach(([type,value],j)=>{
+  g.save();g.translate(0,j>=8?69:16)
+  drawStatus(x+(i?400:26)+step*(j%8),type,value);g.restore()
+ })
+ }
+}
+// Effects own their display. Sources (items, gear or passives) never select HUD art.
+function statusList(a){
+ const seconds=n=>Math.ceil(n/10)
+ const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
+ return [['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
+  ['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
+  ['Haste',seconds(a.caffeine)],['Barrier',a.barrier],...Object.entries(a.timed).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
+}
+function hud(){
+ pair.forEach(panel)
+ box(575,53,290,83,19,navy,cream,5)
+ label(journey?'FLOOR '+journey.floor:'CRAB BUCKET',720,96,34,cream,'#00091f',5)
+ if(state==='paused'||state==='done'&&endAge>1.35||screening){
+ let msg=state==='paused'?'PAUSED':state==='live'?'CRAB CAM':pair.every(a=>a.h<=0)?'TWO CRABS, ONE GRAVE':pair[0].h>0?'VICTORY!':'DEFEAT'
+ if(state==='done'&&!screening&&!replay){
+  const u=min(1,(endAge-1.35)*4)
+  g.save();g.translate(720,392);g.scale(1+.23*(1-u),1+.23*(1-u));g.rotate(-.045)
+  punchText(msg,msg.length>14?85:174,pair[0].h>0?'green':'red')
+  g.restore();return
+ }
+ let w=282
+ box(720-w/2,161,w,59,20,navy,cream,3);label(msg,720,193,36,gold)
+ }
+}

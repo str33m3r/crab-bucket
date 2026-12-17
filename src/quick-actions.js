@@ -1,0 +1,74 @@
+// Quick actions use the same swap checks as taps and drag-and-drop.
+let menuIndex=-1
+function hideQuick(){
+ menuIndex=-1
+ $('quick').hidden=true
+}
+function quickMove(index){
+ const b=currentBag(),id=b[index]
+ if(!id)return
+ const dest=movesFor(b,index),to=dest.find(j=>!b[j])??dest[0]
+ choice=-1;hideQuick()
+ if(to===undefined||!swap(b,index,to)){repaint('No compatible slot');return}
+ const location=to<7?slots[to]:to>=19?'Combat slot '+(to-18):'SACK'
+ repaint(catalog[id][0]+' → '+location)
+}
+// Only healing and self-buffs with an explicit pre-fight effect belong here.
+function preBuff(r){giveTimed(pair[0],r);return timedLabel(r)}
+const preFightEffects={
+ Regen:preBuff,Thorns:preBuff,
+ Coffee:r=>'Restored '+drinkCoffee(pair[0],r)+' HP · +25% Attack Speed for '+(pair[0].caffeine/10)+'s',
+ Barrier:r=>{pair[0].barrier+=r.Power;return "Barrier +"+r.Power},
+ Heal:r=>{const amount=healCrab(pair[0],r.Power)
+  return 'Restored '+amount+' HP'
+ }
+}
+function useFromBag(index){
+ const b=currentBag(),id=b[index]
+ if(!supplies.includes(id)||!bagOpen||state!=='ready')return
+ const before=pair[0].barrier
+ const result=preFightEffects[definitions[id].Effect]?.(definitions[id])
+ if(!result)return
+ remember("item",[id])
+ spentBag.push({b,index,id});b[index]=null
+ if(journey&&index>=19)restockSlots(b)
+ 
+ choice=-1;hideQuick();beep(650);ui()
+ const ward=pair[0].barrier-before
+ repaint(result+(ward&&definitions[id].Effect!=='Barrier'?' · +'+ward+' Barrier':''))
+}
+function openQuick(index,x,y){
+ const b=currentBag(),id=b[index]
+ if(!id||!bagOpen||dragging?.ghost)return
+ if(!supplies.includes(id)){quickMove(index);return}
+ choice=-1;repaint()
+ menuIndex=index
+ const menu=$('quick'),full=definitions[id].Effect==='Heal'&&healingAmount(pair[0],definitions[id].Power)===0
+ $('quickName').textContent=catalog[id][0]
+ const allowed=!!preFightEffects[definitions[id].Effect]
+ $('quickDesc').textContent=!allowed?catalog[id][3]+' · Combat only':full?'Full HP · Use consumes this item for 0 HP':definitions[id].Effect==='Heal'?'Restore '+healingAmount(pair[0],definitions[id].Power)+' HP now':catalog[id][3]
+ const item=definitions[id],gain=healingAmount(pair[0],item.Power)
+ if(['Heal','Coffee'].includes(item.Effect)&&gain<item.Power&&pair[0].abilities.some(p=>p.Trigger==='Overheal')){
+  $('quickDesc').textContent='Restore '+gain+' HP · '+(item.Power-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Attack Speed for '+item.Seconds+'s':'')
+ }
+ $('quickUse').disabled=!allowed
+ $('quickEquip').textContent=index>=19?'Store':'Equip'
+ menu.hidden=false
+ menu.style.left=max(6,min(x,window.innerWidth-menu.offsetWidth-8))+'px'
+ menu.style.top=max(6,min(y,window.innerHeight-menu.offsetHeight-8))+'px'
+}
+$('cols').oncontextmenu=e=>{
+ const tile=e.target.closest('[data-idx]')
+ if(!tile)return
+ e.preventDefault()
+ openQuick(Number(tile.dataset.idx),e.clientX,e.clientY)
+}
+$('quickUse').onclick=()=>useFromBag(menuIndex)
+$('quickEquip').onclick=()=>quickMove(menuIndex)
+$('quickClose').onclick=hideQuick
+document.addEventListener('pointerdown',e=>{if(menuIndex>=0&&!e.target.closest('#quick'))hideQuick()})
+window.addEventListener('resize',hideQuick)
+window.addEventListener('scroll',hideQuick)
+
+
+

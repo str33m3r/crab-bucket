@@ -1,0 +1,116 @@
+// Preview swaps on a copy. The same stat calculations drive combat and the backpack.
+const flavor={
+ hat:'The stripes are worth at least two parking tickets.',
+ glove:'One size fits most grudges.',
+ spoon:'A whole chowder pot fears this claw.',
+ fork:'For the crab who likes to get the first bite.',
+ shell:'A second shell for a second opinion.',
+ boot:'Eight feet. One receipt.',
+ pearl:'Lucky for you. Less so for the oyster.',
+ heal:'A balanced diet is a fish in each claw.',
+ ink:'Hot enough to thaw a crab. Strong enough to wake all eight legs.',
+ ice:'Instant winter in a bucket.'
+}
+const rarityColors={Common:'#fff5db',Rare:'#67d7ff',Epic:'#db9aff',Legendary:'#ffbb55',Mythic:'#ff737c'}
+function damageRate(s){
+ return s.atk.reduce((total,atk,i)=>total+atk*10/s.d[i],0)*(1+s.crit)
+}
+function movesFor(b,i){
+ if(!b[i])return []
+ if(i<7||i>=19)return [b.findIndex((v,j)=>!v&&j>=7&&j<19)].filter(j=>j>=0)
+ return catalog[b[i]][1].filter(j=>!b[j]||accepts(b[j],i))
+}
+function compareMove(k,b,i,j){
+ const copy=b.slice()
+ if(!swap(copy,i,j))return null
+ const before=stats(k,b),after=stats(k,copy),rows=[]
+ function addStat(name,a,z,unit='',reverse=false){
+  if(a===z)return
+  rows.push({name,old:a+unit,next:z+unit,better:reverse?+z<+a:+z>+a})
+ }
+ for(let hand=0;hand<2;hand++){
+  addStat((hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
+  addStat((hand?'R':'L')+' Interval',before.d[hand]/10,after.d[hand]/10,'s',true)
+ }
+ addStat('HP',before.maxHP,after.maxHP)
+ addStat('DEF',before.def,after.def)
+ for(let key of ['dodge','crit'])addStat(key,Math.round(before[key]*100),Math.round(after[key]*100),'%')
+ const expected=s=>s.blocks.reduce((n,b)=>n+b.amount*b.chance/100,0).toFixed(2)
+ addStat('Avg. block',expected(before),expected(after))
+ addStat('DPS',damageRate(before).toFixed(2),damageRate(after).toFixed(2))
+ return rows
+}
+function describeItem(index,actions){
+ const b=currentBag(),id=b[index]
+ if(!id)return ''
+ const [name,where,rarity,bonus]=catalog[id]
+ const kind=supplies.includes(id)?'Supply':where[0]===3?'Claw':where[0]===5?'Accessory':slots[where[0]]
+ let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarity+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(definitions[id].Flavor||'')+'</div>'
+ if(!actions)return out
+ out=''
+ const k=$('s0').selectedIndex
+ let dest=movesFor(b,index)
+ out+='<div class="moves">'
+ for(let j of dest){
+  let title=j<7?slots[j]:j>=19?'Slot '+(j-18):'Store'
+  let note=b[j]?'Replace '+catalog[b[j]][0]:j<7?'Equip':j>=19?'Pack':'Back to bag'
+  const changes=compareMove(k,b,index,j)
+  out+='<button type="button" data-move="'+j+'"><strong>'+title+'</strong><small>'+note+'</small>'
+  for(let row of changes)out+='<span class="'+(row.better?'gain':'loss')+'">'+(row.better?'↑ ':'↓ ')+row.name+' '+row.old+' → '+row.next+'</span>'
+  out+='</button>'
+ }
+ return out+'</div>'
+}
+function showComparison(){
+ $('compare').hidden=choice<0
+ $('compare').innerHTML=choice<0?'':'<div class="about">'+describeItem(choice,false)+'</div>'+describeItem(choice,true)+'<button id="dismiss" aria-label="Cancel selection">×</button>'
+ $('tip').hidden=true
+}
+$('compare').onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ if(btn.id==='dismiss'){choice=-1;repaint();return}
+ if(btn.dataset.move!==undefined)pick(Number(btn.dataset.move))
+}
+$('cols').onpointerover=e=>{
+ let tile=e.target.closest('[data-idx]')
+ if(menuIndex>=0||!tile||!bagOpen||choice>=0||dragging||e.pointerType!=='mouse'||window.innerWidth<680)return
+ let info=describeItem(Number(tile.dataset.idx),false)+hoverStats(Number(tile.dataset.idx))
+ if(!info)return
+ let tip=$('tip'),rect=tile.getBoundingClientRect()
+ tip.innerHTML=info;tip.hidden=false
+ tip.style.left=max(6,min(innerWidth-tip.offsetWidth-6,rect.left>tip.offsetWidth+22?rect.left-tip.offsetWidth-12:rect.right+12))+'px'
+ tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,rect.top))+'px'
+}
+$('cols').onpointerout=()=>{$('tip').hidden=true}
+window.addEventListener('scroll',()=>{$('tip').hidden=true})
+
+function itemLines(id){
+ const r=definitions[id]
+ let html=details(id).split(' | ').filter(line=>!r.Set||!line.startsWith(r.Set+' • ')).flatMap(line=>line.split(' · ')).map(line=>'<span class="statLine">'+line+'</span>').join('')
+ if(!r.Set)return html
+ const count=new Set(currentBag().slice(0,7).filter(k=>k&&definitions[k]?.Set===r.Set)).size
+ html+='<span class="setTitle">'+r.Set+' · '+count+' equipped</span>'
+ for(const bonus of book.Sets.filter(s=>s.Set===r.Set)){
+  const active=count>=bonus.Pieces
+  html+='<span class="statLine '+(active?'setOn':'setOff')+'">'+(active?'✓ ':'')+bonus.Pieces+' pcs · '+(bonus.Bonus>0?'+':'')+bonus.Bonus+(['Crit','Speed','Dodge'].includes(bonus.Stat)?'% ':' ')+bonus.Stat+(active?' · Active':'')+'</span>'
+ }
+ return html
+}
+
+
+function hoverStats(index){
+ const b=currentBag(),id=b[index]
+ if(!definitions[id]?.Slot)return ''
+ const groups=index<7?[index]:movesFor(b,index).filter(j=>j<7)
+ return groups.map(j=>{
+  const off=index<7,baseline=b.slice()
+  let changes
+  if(off){
+   baseline[j]=null
+   changes=compareMove($('s0').selectedIndex,[...baseline,id],baseline.length,j)
+  }else changes=compareMove($('s0').selectedIndex,b,index,j)
+  return '<div class="dest">'+slots[j]+' · '+(off?'Equipped bonus':b[j]?'Replace '+catalog[b[j]][0]:'Empty')+'</div>'+
+  (changes?.length?changes.map(r=>'<div class="delta '+(r.better?'gain':'loss')+'"><span>'+(r.better?'↑ ':'↓ ')+r.name+'</span><span>'+r.old+' → '+r.next+'</span></div>').join(''):'No stat change')
+ }).join('')
+}

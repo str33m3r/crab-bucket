@@ -1,0 +1,90 @@
+function ease(x){x=min(1,max(0,x));return x*x*(3-2*x)}
+function swing(a,j){
+ if(state==='ready')return 0
+ let since=sim-a.hit[j],until=a.next[j]-sim
+ if(since>=0&&since<5.6)return 1-ease(since/5.6)
+ if(state==='done')return (a.finish?.[j]||0)*(1-ease(endAge/.32))
+ if(a.cold)return a.held[j]
+ return 1-ease(until/2.8)
+}
+function recoil(age,peak,duration){return ease(age/peak)*(1-ease((age-peak)/(duration-peak)))}
+let actor,sim=0,fall=0,spooky=false
+function deadModel(k,look=null){
+ let m=build(k,[],null,look)
+ for(let n of m.filter(n=>n.name.startsWith('Eye_'))){
+ let faces=n.faces.filter(f=>f[3]==='09090d'),pts=faces.flatMap(f=>f.slice(0,3)),center=mul(pts.reduce(add,[0,0,0]),1/pts.length)
+ n.faces=n.faces.filter(f=>f[3]!=='09090d')
+ for(let s of [-1,1]){let r=rotation([0,0,s*PI/4]);for(let f of faces)n.faces.push([...f.slice(0,3).map(p=>{let [x,y,z]=sub(p,center);return add(center,r([x*.32,y*1.52,z]))}),f[3]])}
+ }return m
+}
+function spirit(k,look=null){let m=build(k,[],null,look);for(let n of m)for(let f of n.faces)if(f[3]!=='09090d'&&f[3]!=='ffffff')f[3]='b6ffff';return m}
+function legKick(time){
+ return recoil(time-1.21,.055,.17)+.72*recoil(time-1.51,.05,.16)
+}
+function pose(name,t,move){
+ if(move===6){
+  const slip=ease((t%4.4-1.8)/.26)*(1-ease((t%4.4-2.5)/1.82))
+  if(name==='Arm_Grip_R')return [[0,0,0],[-.52-.29*sin(t*6)-.23*slip,0,0]]
+  if(name==='Arm_Grip_L')return [[0,0,0],[ .11-.13*slip-.04*sin(t*4.2),0,0]]
+  if(name==='Claw_R')return [[0,0,0],[.54,0,-1.21+.24*sin(t*6)]]
+  if(name==='Claw_L')return [[0,0,0],[.22,0,.72]]
+  return [[0,0,0],[0,0,0]]
+ }
+ if(move===5){
+  const s=name.includes('_L')?1:-1
+  if(name.startsWith('Leg_'))return [[0,0,0],[.07*sin(8*t),0,s*.29*max(0,s*sin(8*t+Number(name.slice(-1))*PI))]]
+  if(name==='Carapace')return [[0,.055*abs(sin(t*8)),0],[0,0,.058*sin(t*8)]]
+  if(name.startsWith('Arm'))return [[0,0,0],[.12*cos(t*4),0,.18*sin(t*8)+s*.16]]
+  if(name.startsWith('Eye'))return [[0,0,0],[0,0,-s*.18+.09*sin(t*7)]]
+  return [[0,0,0],[0,0,0]]
+ }
+ if(move===4){
+ const air=ease((t-.52)/.36)*(1-ease((t-4.31)/.26))
+ const brace=ease((t-4.87)/.36)*(1-ease((t-5.48)/.32))
+ const pull=ease((t-5.39)/.25)*(1-ease((t-5.7)/.39))
+ const side=name.includes('_L')?1:-1
+ if(name.startsWith('Leg'))return [[0,0,0],[0,0,air*side*.58*sin(t*25+Number(name.slice(-1)))]]
+ if(name.startsWith('Arm'))return [[0,.18*brace,0],[.15*air-1.23*brace+.34*pull,.34*side*brace,side*air*(.82+.42*sin(t*18+side))+.055*side*sin(t*4)]]
+ if(name.startsWith('Eye'))return [[0,.08*air,0],[0,0,side*(air*.32*sin(t*15)-.17*(1-air))]]
+ return [[0,0,0],[0,0,0]]
+ }
+ if(move===3)return [[0,0,0],[0,0,0]]
+ let s=name.includes('_L')?1:-1,beat=sin(t*3),strike=move===1?swing(actor,s===1?0:1):0,dance=move===2
+ if(fall&&!spooky){
+ if(names.includes(name)){
+ let angle=PI*ease(fall)*(actor===pair[0]?1:-1),pivot=actor.k===2?1.52:1.29
+ return [[pivot*sin(angle),1.98-pivot*cos(angle),0],[0,0,angle]]
+ }
+ if(actor.floating&&name.startsWith('Leg_')){
+ if(actor.release&&endAge>=soulTime(pair.indexOf(actor)))return [[0,0,0],[0,0,0]]
+ let j=Number(name.slice(-1)),age=endAge-.72-.043*j-(s<0?.16:0)
+ let flick=recoil(age,.065,.24)+.7*recoil(age-.34,.04,.18)+.86*recoil(age-1.17,.055,.23)+.48*recoil(age-1.89,.055,.25)+.65*recoil(age-2.08,.045,.19)
+ return [[0,0,0],[.14*flick,-s*.22*flick,-s*(.46-.055*j)*flick]]
+ }
+ let kick=legKick(endAge)
+ if(name==='Leg_L0')return [[0,0,0],[0,-kick*.28,-kick*.57]]
+ return [[0,0,0],[0,0,0]]
+}
+if(names.includes(name)&&dance)return [[.28*sin(t*3),0,0],[0,0,0]]
+ if(move===1&&!actor.cold&&actor.h>0){
+  const bonk=recoil(sim-actor.flinch,.98,5.4),duck=recoil(sim-actor.evade,1.3,5)
+  const shove=max(swing(actor,0),swing(actor,1))
+  if(name.startsWith('Eye'))return [[0,.19*bonk+.12*duck,0],[.08*beat,0,s*(-.16+.42*bonk+.22*shove)+.18*bonk*sin(sim*3+s)]]
+  if(name.startsWith('Leg'))return [[0,0,0],[0,.1*duck,s*.24*(duck+shove)*sin(12*t+Number(name.slice(-1))*2)]]
+  if(name==='Carapace')return [[0,.032*beat+.095*shove,0],[.14*shove,.08*bonk,.08*(swing(actor,0)-swing(actor,1))]]
+ }
+ if(name==='Carapace')return [[0,dance?.14*abs(sin(t*5)):.032*beat,0],[0,dance?.32*sin(t*5):0,dance?.16*cos(t*5):0]]
+ if(name.startsWith('Tentacle_')){
+  const j=Number(name.slice(-1)),wave=sin(t*(dance?7:3)+j*1.4+s)
+  return [[0,0,0],[.11*wave,0,s*wave*(dance?.36:.11)]]
+ }
+ if(name==='Tail')return [[0,0,0],[.067*beat,0,0]]
+ if(name.startsWith('Antenna'))return [[0,0,0],[0,.12*beat,s*.08*sin(t*4+s)]]
+ if(name.startsWith('Arm_Grip_'))return [[0,0,0],[-.46*strike,-s*.47*strike,s*(.35*strike+.035*beat+(dance?.60+.29*s*sin(t*6):0))]]
+ if(name.startsWith('Arm'))return [[0,0,0],[-strike*.42, -s*strike*(s===1?.26:2.14),s*((actor.k===5?.66:0)*strike+.06*beat+(dance?.55+.48*s*sin(t*6):0))]]
+ if(name.startsWith('Pincer'))return [[0,0,0],[0,0,s*(.055+.115*sin(t*4+s)-.46*strike)]]
+ if(name.startsWith('Eye'))return [[0,0,0],[.05*beat,0,-s*.17+.025*sin(t*3+s)+strike*.17*s]]
+ if(name.startsWith('Leg')&&dance)return [[0,0,0],[0,.1*sin(t*5+Number(name.slice(-1))),s*.13*max(0,s*sin(t*5))]]
+ return [[0,0,0],[0,0,0]]
+}
+

@@ -1,0 +1,255 @@
+const namedMeshes=new Set(["hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+function meshCenter(faces){
+ const pts=faces.flatMap(f=>f.slice(0,3))
+ return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
+}
+function gearShape(id,{box,sweep,rod}){
+ const steel='b5cede',rim='f9ffff',gold='ffbf12',red='ef2935',navy='233952',green='50c532'
+ const can=(y,t,r,c,n=10)=>sweep([0,y,0],[0,t,0],[[0,r],[1,r]],n,c)
+ const gem=(x,y,z,r,h,c)=>sweep([x,y-h,z],[x,y+h,z],[[0,.3*r],[.36,r],[.72,.86*r],[1,.27*r]],7,c)
+ const ring=(x,y,z,w,h,r,c)=>{let pt=i=>[x+w*cos(i*PI/5),y+h*sin(i*PI/5),z];for(let i=0;i<10;i++)rod(pt(i),pt(i+1),r,r,c)}
+ switch(id){
+ case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'pinch_hitter':case 'double_stuffed':{
+  const iris=(x,y,z)=>{
+   box([x,y,z],.147,.167,.102,rim)
+   box([x+.021,y-.02,z+.11],.067,.082,.02,'110e27')
+  }
+  const eyes=(y,z)=>{iris(-.188,y+.034,z);iris(.188,y,z)}
+  const bun='ffad3a',aqua='24d6db',coral='ff463a',berry='b667ef'
+  if(id==='over_shell'){
+   for(let i=0;i<3;i++){
+    const y=i*.36-.68
+    sweep([0,y,0],[0,y+.57,0],[[0,.88],[.17,.95,.78,rim],[.68,.69],[1,.3]],9,[aqua,'3093ea','5255df'][i])
+   }
+   eyes(.13,.81)
+  }else if(id==='steady_shell'){
+   sweep([0,-.97,0],[0,.83,0],[[0,.055],[.36,.78,.29],[.86,.91,.33],[1,.42,.27]],7,gold)
+   sweep([0,-.75,.17],[0,.68,.17],[[0,.04],[.4,.62,.25],[.87,.72,.25],[1,.34]],7,'307ce7')
+   eyes(.18,.44)
+  }else if(id==='big_pincers'){
+   for(const s of [-1,1]){
+    gem(s*.53,-.26,0,.52,.65,coral)
+    for(const k of [-1,1])sweep([s*.53+k*.15,-.03,0],[s*.53+k*.31,.81-.12*k*s,0],[[0,.28],[.58,.21],[1,.026]],7,k===s?'ee1b24':'ff8f26')
+    iris(s*.49,-.21,.47)
+   }
+  }else if(id==='snack_tank'){
+   box([0,0,0],.68,.67,.38,coral);box([0,0,.39],.69,.34,.034,'ffb429')
+   for(const s of [-1,1])box([0,s*.68,0],.78,.093,.4,'ffcb34')
+   for(let i=-1;i<=1;i++)gem(i*.36,.76,0,.26,.32-.11*abs(i),'ffe694')
+   eyes(.05,.51)
+  }else if(id==='sand_skater'){
+   box([-.19,.29,0],.44,.41,.37,'228ae2');box([.04,-.13,0],.73,.29,.39,aqua)
+   box([.04,-.44,0],.84,.08,.46,rim)
+   for(const s of [-1,1])gem(.04+s*.47,-.67,.22,.226,.24,'ff7599')
+   eyes(.16,.39)
+  }else if(id==='shell_cement'){
+   gem(0,-.11,0,.83,.85,'949fc2')
+   can(.18,.29,.99,gold);sweep([0,.29,0],[0,.92,0],[[0,.82],[.53,.69],[1,.37]],9,'ffac09')
+   box([0,.63,.05],.102,.34,.58,'ffdc36');eyes(-.16,.77)
+  }else if(id==='lucky_snap'){
+   gem(0,0,0,.61,.64,gold)
+   for(let i=0;i<5;i++){
+    const t=i*2*PI/5
+    sweep([.3*sin(t),.3*cos(t),0],[sin(t),cos(t),0],[[0,.41],[1,.016]],5,'ffdf16')
+   }
+   eyes(.06,.52)
+  }else if(id==='side_hustle'){
+   gem(.23,-.02,0,.72,.64,berry)
+   for(let i=-1;i<=1;i++)rod([-1+.1*abs(i),i*.24,0],[-.18,i*.24,0],.051,.086,aqua)
+   for(let i=-1;i<=1;i++)can(.53+i*.12,.64+i*.12,.432,gold)
+   eyes(.025,.6)
+  }else if(id==='pinch_hitter'){
+   can(-.93,-.37,.51,'bf2639');can(-.67,-.5,.53,rim)
+   gem(0,.22,0,.74,.78,red);gem(-.58,-.12,.27,.28,.36,'c92419')
+   eyes(.17,.68)
+  }else{
+   can(-.8,-.59,.84,bun)
+   for(let i=0;i<2;i++){
+    const y=-.59+i*.39
+    can(y,y+.23,.86,'812e15');box([0,y+.24,0],.69,.053,.69,gold);can(y+.28,y+.37,.88,green)
+   }
+   sweep([0,.15,0],[0,.75,0],[[0,.88],[.41,.848],[.83,.59],[1,.31]],10,bun)
+   eyes(.22,.879)
+  }
+  break
+ }
+
+
+ case 'heal':case 'old_sardine':{
+  const fresh=id==='heal',skin=fresh?'42a7ed':'93ad4c'
+  sweep([-1,0,0],[.65,0,0],[[0,.08],[.24,.43,.39,rim],[.55,.55,.43,skin],[1,.18,.18,skin]],8,skin)
+  for(let s of [-1,1]){
+   sweep([.47,0,0],[1.06,s*.51,0],[[0,.15],[1,.22,.08]],5,skin)
+   gem(-.58,.115,s*.377,.099,.108,navy)
+  }
+  rod([0,.34,0],[.29,.72,0],.22,.01,skin)
+  rod([-.21,.02,.39],[.3,-.22,.42],.15,.018,fresh?'206ab6':'576936');break
+ }
+ case 'ice':
+  for(let j=-1;j<=1;j++)sweep([0,-.65,0],[j*.92,j?.43:1.18,0],[[0,.29],[.72,.44,.4,j?'48cffa':'92f6ff'],[1,.014,.01,'eaffff']],6,'57dbfc')
+  for(let j=-1;j<=1;j++)gem(j*.54,-.58,.28,.42,.26,'7ee7ff')
+  break
+ case 'ink':
+  can(-.66,.49,.68,'ffe6be');can(.49,.55,.69,rim);can(.55,.56,.59,'713617')
+  ring(.69,-.04,0,.36,.4,.104,'ffefcb')
+  for(let j=-1;j<=1;j++){rod([j*.3,.68,0],[j*.3-.09,.94,0],.055,.071,rim);rod([j*.3-.09,.94,0],[j*.3+.04,1.2,0],.071,.018,rim)}
+  break
+ case 'bubble_wrap':
+  box([0,0,0],.84,.84,.06,'8ed9fa')
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){gem(x*.53,y*.53,.07,.242,.23,'c7f8ff');gem(x*.53-.06,y*.53+.09,.26,.058,.056,rim)}
+  break
+ case 'jawbreaker':
+  sweep([0,-.81,0],[0,.81,0],[[0,.14],[.16,.59,.59,'42c4ff'],[.34,.77,.77,'fff15e'],[.56,.82,.82,'fb4485'],[.77,.68,.68,'9a62ed'],[.93,.42,.42,'53efef'],[1,.15,.15,rim]],12,red);break
+ case 'lobster_roll':
+  for(let j of [-1,1])sweep([-1,0,.32*j],[1,0,.32*j],[[0,.19],[.14,.38],[.86,.38],[1,.17]],8,'f4a941')
+  for(let j=-2;j<=2;j++){gem(j*.35,.31,0,.29,.26,j%2?'ff623e':'f53d27');gem(j*.35,.49,.14,.14,.105,'fff3cc')}
+  break
+ case 'sticky_taffy':
+  gem(0,0,0,.66,.58,'f667ae')
+  for(let s of [-1,1]){rod([.42*s,0,0],[1.07*s,0,0],.11,.55,'bc6ffc');can(-.08,.08,.65,'ffe3fc')}
+  break
+ case 'sour_lemon':
+  sweep([-1,0,0],[1,0,0],[[0,.04],[.16,.46],[.48,.7],[.8,.5],[1,.04]],9,'ffde13')
+  rod([.48,.42,0],[.04,.91,0],.21,.012,green);break
+ case 'sea_urchin':
+  gem(0,0,0,.59,.56,'562a92')
+  for(let j=0;j<28;j++){const t=j*2.4,h=(j-13.5)/14,r=sqrt(1-h*h);rod([0,0,0],[r*cos(t),h,r*sin(t)],.19,.01,j%2?'9227d3':'40226f')}
+  for(let j of [-1,1]){gem(j*.18,.04,.54,.125,.14,rim);gem(j*.18,.04,.65,.062,.07,navy)}
+  break
+ case 'pocket_sand':
+  sweep([0,-.76,0],[0,.93,0],[[0,.59],[.29,.86],[.69,.53],[.78,.31],[1,.59]],9,'c87c33')
+  can(.48,.6,.42,'ffdc72');can(.93,.96,.5,'ffce62')
+  for(let j=-1;j<=1;j++)gem(.36*j,1.1+.12*j,0,.09,.08,gold)
+  break
+ case 'hot_sauce':case 'vinegar':case 'kelp_juice':case 'royal_jelly':{
+  const tone=({hot_sauce:'f52b16',vinegar:'b84829',kelp_juice:'16b168',royal_jelly:'ffae13'})[id],r=id==='hot_sauce'?.45:id==='royal_jelly'?.83:.65
+  sweep([0,-.89,0],[0,.76,0],[[0,r*.8],[.08,r],[.61,r],[.8,.31,.31,'c7f5ff'],[1,.31]],9,tone)
+  can(.77,1.02,.35,id==='hot_sauce'?red:'92532b')
+  if(id==='royal_jelly')for(let i=-1;i<=1;i++)rod([i*.24,.88,0],[i*.4,1.37-.12*abs(i),0],.18,.034,gold)
+  can(-.52,-.02,r+.025,'ffedc6')
+  gem(0,-.26,r+.04,.185,.2,tone)
+  if(id==='kelp_juice')for(let j of [-1,1])rod([0,.5,0],[j*.73,.98,0],.22,.01,green)
+  break
+ }
+ case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');gem(-.24,.29,.56,.18,.18,rim);break
+ case 'shell':for(let j=-3;j<=3;j++)sweep([0,-.65,0],[.32*j,.72-.067*j*j,0],[[0,.12],[.86,.256],[1,.16]],6,j%2?'fba4e3':'d865bd');break
+ case 'glove':can(-1,-.44,.47,red);can(-.85,-.66,.51,rim);gem(0,.2,0,.77,.87,red);gem(-.54,-.06,.31,.33,.4,'cb1d27');break
+ case 'hat':can(-.52,.25,.87,'203efa');gem(0,.24,0,.89,.61,'2439de');box([0,-.21,.69],.69,.34,.22,navy)
+  for(let j of [-1,1]){box([j*.15,.32,.79],.08,.14,.06,rim);box([j*.15,.69,0],.08,.08,.47,rim)}break
+ case 'boot':box([0,-.44,0],.7,.31,.46,'cf742b');box([.22,.16,0],.47,.62,.46,'b55c28');box([0,-.76,0],.75,.11,.49,navy)
+  for(let j=0;j<3;j++)box([-.06,j*.24,.46],.26,.055,.05,gold);break
+ case 'fork':case 'spoon':{
+  const p=(x,y)=>[x+.42*y,y-.42*x,0]
+  rod(p(0,-1),p(0,.48),.099,.095,steel);rod(p(0,-1),p(0,-.35),.155,.156,gold)
+  if(id==='fork'){rod(p(-.32,.36),p(.32,.36),.143,.143,steel);for(let j=-1;j<=1;j++)rod(p(j*.28,.36),p(j*.28,1.01),.09,.068,rim)}
+  else {gem(.32,.77,0,.45,.57,steel);gem(.32,.77,.13,.37,.45,rim)}
+  break
+ }
+
+
+ case 'mapMystery':
+  for(const [x,y,w,h] of [[0,.87,.48,.16],[-.45,.65,.17,.23],[.45,.57,.17,.32],[.23,.29,.29,.16],[0,.03,.17,.25],[0,-.65,.18,.18]])box([x,y,0],w,h,.19,'bd68ff')
+  break
+ case 'mapChest':
+ case 'mapLock':{
+  const wood='964217'
+  box([0,-.16,0],1,.5,.64,wood)
+  sweep([-1,.31,0],[1,.31,0],[[0,.64],[1,.64]],10,wood)
+  for(const x of [-.79,.79]){
+   box([x,-.15,0],.09,.5,.69,steel)
+   sweep([x-.1,.31,0],[x+.1,.31,0],[[0,.7],[1,.7]],10,steel)
+  }
+  box([0,.25,.65],1,.07,.06,steel)
+  if(id==='mapLock'){box([0,-.06,.87],.35,.33,.15,gold);box([0,-.03,1.03],.07,.15,.02,navy)}
+   if(id==='mapLock')ring(0,.36,.76,.18,.26,.064,rim)
+  box([0,.1,.76],.26,.24,.09,rim);box([0,.1,.86],.055,.11,.02,navy)
+  break
+ }
+ case 'mapBlade':
+  sweep([-.55,-.76,0],[.52,.67,0],[[0,.125],[.28,.136,.11,gold],[.34,.266,.132,gold],[1,.254,.13]],4,steel)
+  sweep([.52,.67,0],[.76,.99,0],[[0,.254,.13],[1,.006]],4,rim)
+  rod([-.49,-.67,0],[-.28,-.38,0],.124,.124,gold)
+  rod([-.66,-.16,0],[.09,-.67,0],.126,.126,gold);gem(-.55,-.76,0,.15,.14,gold);break
+ case 'mapHeart':
+  for(let s of [-1,1])sweep([0,-.62,0],[s*.586,.61,0],[[0,.026],[.58,.61,.43],[.79,.57,.41],[.96,.404,.24],[1,.264,.19]],8,'fb1831')
+  break
+ case 'mapClam':
+  sweep([0,-.55,0],[0,-.18,0],[[0,.43],[1,1,.79]],9,'aa47df')
+  for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')
+  gem(0,.06,.17,.4,.4,'fffbe1');break
+ case 'mapBaron':
+  case 'mapSkull':
+   if(id==='mapBaron'){
+    for(let j=-1;j<=1;j++)sweep([j*.46,.86,0],[j*.65,1.61-.23*abs(j),0],[[0,.29],[1,.035]],5,gold)
+    box([0,.92,.03],.84,.15,.54,gold);gem(0,.98,.62,.15,.15,red)
+   }
+  sweep([0,-.35,0],[0,1.08,0],[[0,.74,.65],[.28,1,.75],[.7,.99,.72],[1,.64,.46]],9,'ffdfac')
+  for(let s of [-1,1]){
+   sweep([s*.42,.3,.49],[s*.42,.29,.82],[[0,.34],[1,.284]],6,'3a2117')
+   box([s*.46,-.47,.33],.19,.31,.25,'ffefc3')
+  }
+  box([0,-.47,.37],.16,.28,.27,'fff0c7');gem(0,-.14,.7,.135,.175,'452518');break
+ case 'bottle_cap':
+  can(.03,.33,1.18,red,16);can(.32,.39,1.1,'ff5942',16)
+  for(let j=0;j<20;j++){let x=1.15*cos(j*PI/10),z=1.15*sin(j*PI/10);rod([x*1.06,-.07,z*1.06],[x,.28,z],.12,.082,'cb152a')}
+  can(.39,.44,.8,rim);can(.44,.46,.57,'11a8cb');break
+ case 'tin_can':
+  can(0,1.32,.93,steel);can(.19,1.15,.95,'ff5140');can(.48,.8,.96,'ffefac')
+  for(let y of [.01,.14,1.22,1.34])can(y,y+.07,1,rim)
+  can(1.41,1.42,.83,navy);ring(.3,1.59,0,.29,.25,.08,steel);break
+ case 'sardine_tin':
+  box([0,0,0],.96,.38,.13,steel);box([0,0,.14],.89,.31,.04,'087e99')
+  gem(0,0,.19,.34,.18,gold);box([.19,.06,.48],.045,.045,.032,navy)
+  rod([-.21,0,.25],[-.48,0,.25],.04,.19,gold)
+  sweep([.79,-.35,.22],[.79,.35,.22],[[0,.105],[1,.105]],7,rim);break
+ case 'pot_lid':
+  sweep([0,0,-.1],[0,0,.27],[[0,1.03,.52],[.2,1.07,.56],[.31,1,.51,rim],[1,.48,.22,steel]],12,'708394')
+  box([0,0,.34],.21,.12,.11,navy);break
+ case 'golden_slipper':
+  box([0,.08,.07],.16,.09,.24,'f38902');gem(0,.16,.08,.23,.14,gold)
+  rod([0,.1,.2],[.04,.25,.41],.16,.055,'fff26b');break
+ case 'rubber_bands':
+  for(let j=0;j<3;j++)sweep([-.02*j,.16+j*.085,0],[-.02*j,.23+j*.085,0],[[0,.14],[1,.14]],8,[gold,'ff4184','40ffd0'][j]);break
+ case 'hot_pepper':
+  rod([0,.12,0],[.1,.37,0],.08,.035,green);gem(0,.08,0,.16,.13,green)
+  rod([0,.08,0],[.01,-.24,0],.2,.17,red);rod([.01,-.24,0],[.22,-.51,0],.17,.01,'ff3928');break
+ case 'sea_glass':gem(0,0,0,.27,.34,'23efc7');break
+ case 'cork_float':can(-.26,.26,.21,'bf7735',7);can(-.11,.12,.224,'ffdf85',7);can(.26,.31,.2,'f6c589');break
+ case 'pull_tab':ring(0,0,0,.18,.28,.075,steel);box([0,-.06,0],.18,.05,.055,rim);break
+ case 'lunch_tray':
+  box([.13,.13,.14],.77,.94,.11,steel)
+  for(let [x,y,w,h] of [[.13,-.22,.67,.49],[-.22,.65,.3,.27],[.48,.65,.3,.27]]){
+   box([x,y,.27],w,h,.04,rim);box([x,y,.32],w-.065,h-.06,.025,'718aa1')
+  }
+  gem(.47,.66,.39,.15,.16,'68c834');break
+ default:{
+  const pick=id==='cocktail_pick',rust=id==='rusty_fork'
+  const Q=(x,y,z=0)=>[x-.37*y,y+.37*x,z]
+  rod(Q(0,-1),Q(0,pick?2.05:1.16),pick?.065:.14,pick?.008:.105,pick?'ffcf76':rust?'ae5425':steel)
+  if(pick){gem(-.5,1.37,0,.33,.35,'98bb26');gem(-.5,1.37,.27,.12,.12,red)}
+  else if(rust){
+   rod(Q(-.41,1.16),Q(.41,1.16),.21,.21,'9f4627')
+   for(let x of [-.32,0,.32])rod(Q(x,1.16),Q(x*1.19,x===0?1.81:2.25),.15,.044,'d67834')
+  }else{
+   sweep(Q(0,1.73,-.5),Q(0,1.73,.35),[[0,.18],[.42,.55],[1,.72]],10,steel)
+   sweep(Q(0,1.73,.35),Q(0,1.73,.39),[[0,.69],[1,.6]],10,rim)
+   sweep(Q(0,1.73,.39),Q(0,1.73,.4),[[0,.57],[1,.57]],10,'ed821f')
+  }
+ }
+ }
+}
+
+const propCache=new Map()
+function miniature(id,model){
+ if(!model&&propCache.has(id))return propCache.get(id)
+ const canvas=layer(192,192)
+ if(!canvas.toDataURL)return ''
+ const ctx=canvas.getContext('2d'),img=ctx.createImageData(192,192)
+ render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='mapHeart'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='mapHeart'?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:.94,0,3,model?1.84*model[0].modelScale:1.98)
+ ctx.putImageData(img,0,0)
+ const svg='<svg viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/></svg>'
+ if(!model)propCache.set(id,svg)
+ return svg
+}
+

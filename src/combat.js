@@ -1,0 +1,196 @@
+function hurt(i,value,color){
+ const a=pair[i],shield=Math.min(a.barrier,value)
+ a.barrier-=shield
+ const n=value-shield
+ a.h-=n
+ pop(i,n?'-'+n:'BLOCK',color)
+ return n
+}
+function trigger(i,event,chain=new Set(),hand=-1,excess=0){
+ let a=pair[i]
+ if((a.stun||a.silence)&&event!=="Freeze or stun")return
+ for(let p of a.abilities){
+  if(p.Trigger!==event||p.ready>t||chain.has(p)||chain.size>=32)continue
+  if(hand>=0&&[3,4].includes(p.slot)&&p.slot!==hand+3)continue
+  if(roll()*100>=p.Chance)continue
+  chain.add(p);p.ready=t+Math.round(p.Cooldown*10)
+  if(event==='Overheal'){a.barrier+=Math.floor(excess*p.Power/100);continue}
+  if(event==='Freeze or stun'){a.resolve+=p.Power;continue}
+  applyPower(i,p,chain)
+ }
+}
+// Preserve progress on both timers when caffeine starts or expires.
+const coffeeRate=1.25
+function scaleTimers(a,factor){
+ a.next=a.next.map(x=>t+Math.max(0,x-t)*factor)
+ a.period=a.period.map(x=>x*factor)
+}
+function drinkCoffee(a,r,chain){
+ const gain=healCrab(a,r.Power,chain)
+ a.cold=0
+ if(!a.caffeine)scaleTimers(a,1/coffeeRate)
+ a.caffeine+=r.Seconds*10
+ return gain
+}
+function applyPower(i,p,chain=new Set()){
+ const a=pair[i],b=pair[1-i],q=p.Power,d=p.Seconds*10
+ if(timedTypes.includes(p.Effect))return giveTimed(['Regen','Thorns'].includes(p.Effect)?a:b,p)
+ switch(p.Effect){
+  case 'Coffee':{
+   const frozen=a.cold,gain=drinkCoffee(a,p,chain)
+   pop(i,(frozen?'THAW  ':'')+'+'+gain+' HP','#ffdf65')
+   if(gain)trigger(i,'Heal',chain)
+   break
+  }
+ case 'Heal':{let n=healCrab(a,q,chain);pop(i,'+'+n,'#86ff76');if(n)trigger(i,'Heal',chain);break}
+ case 'Barrier':a.barrier+=q;pop(i,'+'+q,'#8affff');break
+ case 'Damage':if(hurt(1-i,q))trigger(1-i,'Hurt',chain);break
+ case 'Poison':case 'Burn':{
+  const burn=p.Effect==='Burn',queue=burn?b.burn:b.poison
+  if(!burn)b.venom=queue.length?Math.max(b.venom,q):q
+  else b.fire=queue.length?Math.max(b.fire,q):q
+  for(let j=0;j<p.Seconds;j++)queue.push((queue.at(-1)??(t-1))+10)
+  if(!burn)trigger(i,'Poison',chain)
+  break}
+ case 'Stun':case 'Freeze':
+  if(!b.immune){
+   b.held=[0,1].map(j=>b.next[j]-sim<=2.8?swing(b,j):0)
+   // Resolve is gained on contact, before the new stun suppresses passives.
+   trigger(1-i,"Freeze or stun",chain)
+   if(p.Effect==='Stun')b.stun+=d;else b.cold+=d
+  }break
+ case 'Silence':if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
+ case 'Bleed':b.bleed+=q;if(b.bleed>=5){hurt(1-i,Math.ceil(b.maxHP*.15)*Math.floor(b.bleed/5),'#ef1932');b.bleed%=5}break
+ }
+}
+function locked(i){
+ const a=pair[i]
+ a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff');return false})
+ a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933');return false})
+ if(a.quiet)a.quiet--
+ if(a.silence){a.silentTime++;if(!--a.silence){a.quiet=20;a.silentTime=0}}
+ if(a.immune)a.immune--
+ if(a.stun||a.cold){
+  if(a.stun)a.stun--;if(a.cold)a.cold--
+  a.next=a.next.map(x=>x+1)
+  if(++a.resolve>=40){a.cold=a.stun=a.resolve=0;a.immune=30;pop(i,'RESOLVE')}
+  return true
+ }
+ a.resolve=Math.max(0,a.resolve-.5)
+ return false
+}
+function healingAmount(crab,amount){return Math.max(0,Math.min(amount,(crab.maxHP??100)-crab.h))}
+function healCrab(crab,amount,chain=new Set()){
+ const gain=healingAmount(crab,amount)
+ crab.h+=gain
+ if(gain<amount&&crab.abilities){
+  const i=pair.indexOf(crab)
+  if(i>=0)trigger(i,'Overheal',chain,-1,amount-gain)
+ }
+ return gain
+}
+for(let i of [0,1]){$('s'+i).innerHTML=names.map(n=>'<option>'+n+'</option>').join('');$('s'+i).selectedIndex=4+i}
+let clock=0,endAge=0,shake=0,cam=1
+let pair,t,state,rng,rate=1,fx,used,ctx,muted=true,elapsed=0
+function reset(){
+ replay=null;historyFrames.length=0
+ restoreSpent()
+ cam=1;clock=endAge=shake=t=elapsed=0;state='ready';rng=seed;fx=[];used=[]
+ pair=[0,1].map(i=>{let s=$('s'+i);s.disabled=false;let k=s.selectedIndex,b=i?master.Fighters[k].gear.slice():bagFor(k),st=i&&journey?foeStats(k,journey.floor):stats(k,b,!i),d=st.d,look=runLook(journey,!!i);return {k,timed:{},h:st.maxHP,barrier:0,stun:0,silence:0,quiet:0,silentTime:0,resolve:0,immune:0,bleed:0,burn:[],...st,gear:b.slice(0,7),look,model:build(k,b,null,look),corpse:deadModel(k,look),soul:spirit(k,look),flinch:-20,evade:-20,period:d.slice(),next:[0,d[1]/2],hit:[-20,-20],cold:0,caffeine:0,poison:[]}})
+ if(journey){
+  pair[0].h=Math.min(pair[0].maxHP,journey.hp)
+  rng=(journey.seed+journey.floor*31337)>>>0
+ }
+ $('go').textContent='Fight';$('notice').textContent='Ready';ui()
+}
+function roll(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+function beep(f){if(ctx&&!muted){let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.14);o.start();o.stop(ctx.currentTime+.15)}}
+function pop(i,msg,color='#fff4cf'){
+let crit=msg.includes('!'),a=pair[i]
+if(msg==='DODGE')a.evade=t
+else if(msg.startsWith('-')){a.flinch=t;shake=crit?10:1.5}
+fx.push({i,msg,color,start:t,crit,slot:fx.filter(f=>f.i===i&&t-f.start<6).length%3})
+}
+function tick(){
+ if(!t){trigger(0,'Start');trigger(1,'Start')}
+ for(let i of [0,1]){
+ let a=pair[i],b=pair[1-i]
+ if(locked(i))continue
+ a.next.forEach((x,j)=>{
+ if(x>t)return
+ a.hit[j]=t;a.next[j]=t+(a.period[j]=Math.round(a.d[j]/(a.k===3?1+(100-Math.max(0,a.h))/200:1))/(a.caffeine?coffeeRate:1)/speedFactor(a))
+ if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
+ if(roll()<b.dodge){pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ let crit=roll()<a.crit,blocked=0
+ if(!b.stun&&!b.silence)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block')}
+ let damage=Math.round(Math.max(0,a.atk[j]*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
+ let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
+ if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
+ trigger(i,'Hit',new Set(),j);if(crit)trigger(i,'Crit',new Set(),j)
+ if(actual)trigger(1-i,'Hurt')
+ if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,strength(b,'Thorns'),'#db81ff'))trigger(i,'Hurt')
+ beep(crit?65:135+j*50)
+ })
+ }
+ pair.forEach(advanceEffects)
+ let [a,b]=pair
+ if(t>=1800)a.h=b.h=0
+ if(Math.min(a.h,b.h)<=0){sim=t;for(let a of pair)a.finish=[0,1].map(j=>swing(a,j));for(let loser of pair)if(loser.h<=0){let style=Math.floor(Math.random()*3);loser.floating=style!==0;loser.release=style===2}state='done';endAge=0;beep(81);$('notice').textContent=a.h<=0?b.h<=0?'Two crabs, one grave':'Defeat • '+(bodies[b.look?.index]?.[0]||names[b.k])+' wins':'Victory • '+(bodies[a.look?.index]?.[0]||names[a.k])+' wins';$('go').textContent=journey?'':'Rematch'}
+ else $('notice').textContent=(Math.floor(t/10)+' s')+(b.cold?' • Frozen':'')+(b.poison.length?' • Poisoned':'')
+ t++
+ for(const crab of pair)if(crab.caffeine&&!--crab.caffeine)scaleTimers(crab,coffeeRate)
+ ui()
+}
+
+function ui(){
+ $('go').className=state==='live'?'playing':state==='paused'?'hold':''
+ $('openPack').disabled=state==='live'||state==='paused'
+ let b=bagFor(pair[0].k)
+ updateSlots(b)
+ $('seed').disabled=!!journey||!['ready','done'].includes(state)
+ $('reset').disabled=!!journey
+ $('go').hidden=!!journey&&state==='done'
+ $('reset').hidden=!!journey
+ $('go').disabled=!!journey&&state==='done'
+ if(journey){$('s0').disabled=$('s1').disabled=true;if(state==='done')$('openPack').disabled=true}
+}
+$('go').onclick=()=>{
+ if(replay)return finishReplay()
+ if(state==='done')reset()
+ if(state==='ready'){if(journey)savePrep();remember('item',pair[0].gear);for(let i of [0,1])$('s'+i).disabled=true;state='live';elapsed=-180;sim=-2.8}
+ else state=state==='live'?'paused':'live'
+ $('go').textContent=state==='live'?'Pause':'Resume';ui()
+}
+$('reset').onclick=$('s0').onchange=$('s1').onchange=reset
+$('seed').onclick=()=>{seed=seed%999+1;$('seed').textContent='Seed '+seed;reset()}
+Array.from($('rates').children).forEach((b,i)=>b.onclick=()=>{rate=i+1;for(let x of $('rates').children)x.className=x===b?'on':''})
+$('sound').onclick=()=>{if(!window.AudioContext)return;ctx??=new AudioContext();ctx.resume();muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';beep(480)}
+const controls=['heal','ice','ink'],supplyArt=Object.fromEntries(controls.map(id=>[id,$(id).querySelector('svg').outerHTML]))
+
+// Distinguish offensive supplies from the Coffee mug.
+supplyArt.venom='<svg viewBox="0 0 100 76"><g stroke="#0a3515" stroke-width="4" stroke-linejoin="round"><path fill="#89ee36" d="M19 53L78 69M21 69L79 53" stroke-width="9"/><path fill="#93ee28" d="M23 33L23 17 36 5 62 4 77 15 79 33 65 40 63 51 37 51 34 41Z"/></g><path fill="#c6ff67" d="M25 19L37 7 61 6 69 13 43 12Z"/><path fill="#09232b" d="M30 19L46 24 42 34 32 33ZM70 19L54 24 58 34 68 33ZM50 33L45 40H55ZM43 45H47V52H43ZM53 45H57V52H53Z"/></svg>'
+supplyArt.flame='<svg viewBox="0 0 100 76"><path fill="#ed3611" stroke="#691513" stroke-width="3" d="M21 50L30 20 39 33 52 2 70 29 74 21 82 50 69 69 45 74 28 66Z"/><path fill="#ffad0a" d="M32 53L49 22 55 43 67 35 72 52 59 69 43 68Z"/><path fill="#fff577" d="M42 59L53 42 61 61 53 70Z"/></svg>'
+let buttons=[]
+function updateSlots(b){
+ const packed=b.slice(19,22),free=controls.slice()
+ buttons=packed.map(id=>{let n=free.indexOf(id);return n<0?null:free.splice(n,1)[0]})
+ for(let j=0;j<3;j++){
+  let id=packed[j],el=$(buttons[j]??=free.shift())
+  $('blank'+j).disabled=state!=='ready';$('blank'+j).hidden=!!id;el.hidden=!id;el.disabled=!id||state!=='live'||used[j]||!!pair[0].silence
+  el.className=used[j]?'spent':'';el.style.order=j
+  // Never replace the pressed SVG between pointer down and click.
+  const title=id?(catalog[id][0]+' · '+catalog[id][3]).toUpperCase():''
+  if(id&&(el.item!==id+j||el.title!==title)){
+   el.item=id+j;el.title=title
+   el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name
+  }
+  el.onclick=()=>{if(!id||el.disabled||used[j]||state!=='live')return
+   used[j]=true;remember("item",[id]);applyPower(0,definitions[id]);beep(650);ui()}
+ }
+}
+reset()
+
+window.addEventListener('keydown',e=>{if($('runMenu').open)return;if($('home').open||$('loot').open||$('route').open)return;if(bagOpen){if($('workshop').open)return;if(e.key==="Escape"){if(menuIndex>=0){hideQuick();return}if(choice>=0){choice=-1;repaint()}else closePack()}return}if(e.repeat||e.target.tagName==='SELECT')return
+if(e.code==='Space'){e.preventDefault();$('go').click()}
+else if(['1','2','3'].includes(e.key))$(buttons[Number(e.key)-1]).click()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='live')$('go').click()})

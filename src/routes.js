@@ -1,0 +1,135 @@
+// Zone map is reproducible from the run seed, including after a checkpoint reload.
+function floorNodes(floor){
+ const col=(floor-1)%10
+ const lanes=[[.62,1.38],[.43,1.57],[.16,.72,1.28,1.84],[.08,.58,1.42,1.92],[.38,1.62],[.17,.78,1.22,1.83],[.09,.65,1.35,1.91],[.28,.79,1.21,1.72],[.48,1.52],[1]][col]
+ let h=(journey.lootSeed^Math.imul(floor,0x9e3779b1))>>>0
+ h=Math.imul(h^(h>>>16),0x7feb352d)>>>0
+ const offset=(h>>>6)%names.length
+ // Hidden encounters and visible room rolls use different parts of the seed.
+ const roll=(h>>>8)%100,slot=h%lanes.length
+ const room=col===2?'choice':col===5?'clam':roll<14?'clam':roll<26?'find':roll<39?'choice':roll<48?'locked':null
+ return lanes.map((lane,j)=>{
+  const mystery=col===0?j===1:[3,6].includes(col)&&j===(slot+1)%lanes.length
+  const event=(Math.imul(h^0x531eb,0x9e3779b1)>>>0)%7
+  let kind=mystery?['clam','find','choice','locked',null,null,null][event]:col>0&&col<8&&j===slot?room:null
+  if(floor===1&&kind==='locked')kind='choice'
+  if(kind==='clam'&&floor>=journey.floor){
+   const left=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)).length
+   if(left<=master.Zones.length-zoneIndex())kind='choice'
+  }
+  if(floor<journey.floor||journey.routePicked&&floor===journey.floor){
+   const past=journey.path.find(p=>p.floor===floor&&p.lane===lane)
+   if(past)kind=past.room||null
+  }
+  return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15)),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
+ })
+}
+function linked(a,b){
+ if(b.floor!==a.floor+1)return false
+ if(b.floor%10===1||floorNodes(a.floor).length===1||floorNodes(b.floor).length===1)return true
+ if(a.lane===1||b.lane===1)return abs(a.lane-b.lane)<.74
+ const step=a.floor%10,pattern=appearanceMix(journey.lootSeed^Math.floor((a.floor-1)/10)^0x71a13)
+ if(step===6+(pattern&1)){
+  const right=(pattern>>(step+1))&1
+  if((a.lane>1)===!!right&&(b.lane>1)!==!!right&&abs(b.lane-a.lane)<.61)return true
+ }
+ return (a.lane<1)===(b.lane<1)&&Math.abs(b.lane-a.lane)<.49
+}
+function availableNode(n){
+ const last=journey.path.at(-1)
+ return !journey.routePicked&&n.floor===journey.floor&&(!last||linked(last,n))
+}
+function foeStats(k,floor){
+ const base=stats(k,master.Fighters[k].gear.slice(),false)
+ if(!journey.fresh)return base
+ const hp=Math.min(1.35,.39+.024*floor)
+ const attack=Math.min(1.2,.37+.023*floor)
+ base.maxHP=Math.round(base.maxHP*hp)
+ base.atk=base.atk.map(n=>Math.max(1,Math.round(n*attack)))
+ return base
+}
+
+function sandBackdrop(){
+ return '<image width="1120" height="710" preserveAspectRatio="none" href="'+sandURI+'"/>'
+}
+function trailArt(n){
+ return miniature(n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.floor%10===9||n.floor%10===7?'mapSkull':'mapBlade')
+}
+function sandBoard(nodes,start,visited){
+ let lines='',tiles='',rail=''
+ const at=n=>[551+(n.lane-1)*299,584-(n.floor-start)*56]
+ const line=([x,y],[u,v],col)=>'<path d="M'+x+' '+y+'C'+x+' '+(y-30)+' '+u+' '+(v+30)+' '+u+' '+v+'" stroke="'+col+'" fill="none" stroke-width="5.2" stroke-dasharray="6 5"/>'
+ for(const [j,n] of nodes.entries()){
+  const [x,y]=at(n)
+  if(n.floor===start)lines+=line([551,646],[x,y],'#fff9cf')
+  for(const dest of nodes.filter(v=>linked(n,v)))lines+=line([x,y],at(dest),visited(n)&&visited(dest)?'#13525d':'#fffbe4')
+  const st=foeStats(n.k,n.floor),ready=availableNode(n),done=visited(n)
+  if(done)continue
+  const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +25 HP on victory':'')
+  tiles+='<button class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
+ }
+ for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'
+ const pos=journey.path.filter(n=>n.floor>=start).at(-1)
+ const [x,y]=pos?at(pos):[551,646]
+ return '<div class="sandFrame"><div class="sandBoard"><button data-run-menu id="mapMenu">MENU</button><svg viewBox="0 0 1120 710">'+sandBackdrop()+lines+'</svg>'+tiles+'<div class="mapPlayer" style="left:'+x/11.2+'%;top:'+y/7.1+'%">'+miniature(null,build(journey.k,journey.bag,null,runLook(journey)))+'</div><div class="sandTitle">'+currentZone().Name+(start===1?'<span>Sandy Floor</span>':'')+'<small>Floor '+journey.floor+' / '+(master.Zones.length*10)+'</small></div><div class="floorRail">'+rail+'</div></div></div>'
+}
+
+function showRoute(){
+ if(!journey)return
+ beach(zoneIndex());const start=10*zoneIndex()+1,route=$('route'),nodes=Array.from({length:10},(_,i)=>floorNodes(start+i)).flat()
+ const visited=n=>journey.path.some(p=>p.floor===n.floor&&p.lane===n.lane)
+ route.classList.add('sandy')
+ route.innerHTML=sandBoard(nodes,start,visited)+'<div class="sandControls">'+mapStatus()+'<button id="mapBack">SACK</button></div><div id="scout" role="tooltip" hidden></div>'
+ const stat=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>'
+ function inspectNode(n){
+  const scout=$('scout')
+  if(!n){scout.textContent='Choose a gold node to see the encounter.';return}
+  if(n.mystery&&!visited(n)){scout.innerHTML='<div class="roomSummary">Floor '+n.floor+' · Mystery event · Choose this path to reveal it</div>';return}
+  if(n.room){scout.innerHTML='<div class="roomSummary">'+roomInfo(n)+'</div>';return}
+  const s=foeStats(n.k,n.floor)
+  const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+(n.recover?'<span class="healNote">+25 HP after victory</span>':'')
+ }
+ if(!route.open)route.showModal()
+ const popup=$('scout')
+ const hide=()=>{popup.hidden=true}
+ const inspect=e=>{
+  const node=e.target.closest('[data-node]')
+  if(!node)return hide()
+  inspectNode(nodes[+node.dataset.node])
+  popup.hidden=false
+  const box=route.getBoundingClientRect(),r=node.getBoundingClientRect()
+  const w=popup.offsetWidth,h=popup.offsetHeight
+  const center=r.left-box.left+r.width/2
+  const above=r.top-box.top-h-12
+  popup.style.left=Math.max(5,Math.min(box.width-w-12,center-w/2))+'px'
+  popup.style.top=Math.max(5,Math.min(box.height-h-10,above>6?above:r.bottom-box.top+9))+'px'
+ }
+ route.onpointerover=route.onfocusin=inspect
+ route.onpointerleave=route.onfocusout=hide
+ route.onpointerdown=e=>{if(e.pointerType==='touch')inspect(e)}
+ route.onclick=e=>{
+  if(e.target.id==='mapBack'){route.close();return}
+  const node=e.target.closest('[data-node]')
+  if(!node)return
+  inspect(e)
+  const n=nodes[+node.dataset.node]
+  if(!availableNode(n))return
+  journey.path.push(n);journey.rival=n.k;journey.routePicked=true
+  route.close()
+  if(n.room)return enterTreasure(n)
+  const player=pair[0]
+  savePrep();prepareFloor();pair[0]=player;switchTab(false)
+  showRivalSummary()
+ }
+}
+function offerMutation(){
+ const available=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID))
+ const offset=(journey.lootSeed+journey.floor)%Math.max(1,available.length)
+ const pool=available.slice(offset).concat(available.slice(0,offset)).slice(0,3)
+ if(!pool.length){if(journey.clam==='room')return finishTreasure();journey.clam=false;checkpoint();showRoute();return}
+ panelLoot(journey.clam==='room'?'Darwin’s Clam':'Zone Clear · Free Mutation','Choose one permanent mutation. It stays active for this run.',
+ '<div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+m.Rarity+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':''))
+}
+
+
