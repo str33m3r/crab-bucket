@@ -1,0 +1,209 @@
+{
+ "Items": {
+  "Equipment": [
+   [
+    "ID",
+    "Name",
+    "Slot",
+    "Rarity",
+    "Model",
+    "Attack",
+    "Defense",
+    "HP",
+    "Speed",
+    "Dodge",
+    "Crit",
+    "Interval",
+    "Block",
+    "Amount",
+    "Set",
+    "Buy",
+    "Sell",
+    "Grip",
+    "Flavor"
+   ],
+   [],
+   {
+    "C": "Claw,Head,Shell,Legs,Accessory",
+    "D": "Common,Rare,Epic,Legendary,Mythic",
+    "E": "hat,glove,spoon,fork,shell,boot,pearl",
+    "R": "One,Two,Colossal"
+   }
+  ],
+  "Consumables": [
+   [
+    "ID",
+    "Name",
+    "Rarity",
+    "Effect",
+    "Power",
+    "Seconds",
+    "Buy",
+    "Sell",
+    "Flavor"
+   ],
+   [],
+   {
+    "C": "Common,Rare,Epic,Legendary,Mythic",
+    "D": "Heal,Poison,Freeze,Burn,Stun,Silence,Barrier,Coffee,Slow,Weakness,Armor Break,Blind,Regen,Thorns"
+   }
+  ],
+  "Passives": [
+   [
+    "Item",
+    "Name",
+    "Trigger",
+    "Chance",
+    "Effect",
+    "Power",
+    "Seconds",
+    "Cooldown",
+    "Notes"
+   ],
+   [],
+   {
+    "C": "Start,Hit,Crit,Block,Dodge,Hurt,Heal,Poison",
+    "E": "Heal,Poison,Freeze,Barrier,Damage,Burn,Stun,Silence,Bleed,Slow,Weakness,Armor Break,Blind,Regen,Thorns"
+   }
+  ],
+  "Sets": [
+   [
+    "Set",
+    "Pieces",
+    "Stat",
+    "Bonus",
+    "Notes"
+   ],
+   [],
+   {
+    "C": "Attack,Defense,HP,Speed,Dodge,Crit,Block,Amount"
+   }
+  ],
+  "Modifiers": [
+   [
+    "Item",
+    "Stat",
+    "Chance",
+    "Min",
+    "Max",
+    "Notes"
+   ],
+   [],
+   {
+    "B": "Attack,Defense,HP,Speed,Dodge,Crit,Block,Amount"
+   }
+  ]
+ },
+ "Mutations": {
+  "Mutations": [
+   [
+    "ID",
+    "Name",
+    "Rarity",
+    "Source",
+    "Status",
+    "Description",
+    "Notes"
+   ],
+   [],
+   {
+    "C": "Common,Rare,Epic,Legendary,Mythic",
+    "D": "Darwin’s Clam,Molting,Suspicious food,Zone Clear,Other",
+    "E": "Draft,Review,Approved,Retired"
+   }
+  ],
+  "MutationEffects": [
+   [
+    "Mutation ID",
+    "Trigger",
+    "Chance",
+    "Target",
+    "Effect",
+    "Power",
+    "Unit",
+    "Seconds",
+    "Cooldown",
+    "Notes"
+   ],
+   [],
+   {
+    "B": "Always,Overheal,Freeze or stun,Start,Hit,Crit,Block,Dodge,Hurt,Heal,Poison",
+    "D": "Self,Enemy",
+    "E": "Resolve,Attack,Defense,HP,Speed,Crit,Dodge,Block,Heal,Poison,Freeze,Barrier,Damage,Burn,Stun,Silence,Bleed,Slow,Weakness,Armor Break,Blind,Regen,Thorns",
+    "G": "Flat,Points,%,% excess,Stacks,Seconds"
+   }
+  ]
+ },
+ "Enemies": {
+  "Fighters": [
+   [
+    "ID",
+    "Name",
+    "HP",
+    "Defense",
+    "Left",
+    "Right",
+    "Left Sec",
+    "Right Sec",
+    "Crit",
+    "Dodge",
+    "Head",
+    "Shell",
+    "Legs",
+    "L Claw",
+    "R Claw",
+    "Acc 1",
+    "Acc 2"
+   ],
+   [],
+   {}
+  ]
+ },
+ "World": {
+  "Zones": [
+   [
+    "ID",
+    "Name",
+    "Common",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Attack",
+    "HP",
+    "Defense",
+    "Speed",
+    "Dodge",
+    "Crit"
+   ],
+   [],
+   {}
+  ],
+  "Encounters": [
+   [
+    "ID",
+    "Zone",
+    "Fighter",
+    "Type",
+    "Weight",
+    "Notes"
+   ],
+   [],
+   {
+    "D": "Normal,Elite,Boss"
+   }
+  ],
+  "Shops": [
+   [
+    "ID",
+    "Zone",
+    "Item",
+    "Buy",
+    "Sell",
+    "Notes"
+   ],
+   [],
+   {}
+  ]
+ }
+}
