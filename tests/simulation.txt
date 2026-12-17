@@ -1,0 +1,113 @@
+let elements={},stub=()=>{},context=new Proxy({measureText:t=>({width:t.length*50}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:stub})},{get:(o,k)=>o[k]??stub}),canvas={getContext:()=>context},document={getElementById:i=>elements[i]??={style:{},querySelector:()=>({outerHTML:"<svg/>"}),getContext:()=>context,children:[{},{},{}],click(){if(!this.disabled)this.onclick()}},querySelector:()=>canvas,createElement:()=>canvas,addEventListener:stub},window={scrollTo:stub,addEventListener:stub},requestAnimationFrame=stub;
+let handlers={};window.addEventListener=(n,f)=>handlers[n]=f;let cancelAnimationFrame=stub,setTimeout=f=>f(),innerHeight=800
+let cells=Array.from({length:22},(_,idx)=>({dataset:{idx},classList:{add:stub,remove:stub,toggle:stub},closest(){return this},setPointerCapture:stub,getBoundingClientRect:()=>({width:80})}))
+document.body={append:stub};document.elementFromPoint=x=>cells[x/30];document.createElement=()=>({style:{},remove:stub,getContext:()=>context});document.getElementById('cols').querySelectorAll=()=>cells;document.getElementById('peek').getScreenCTM=()=>null;
+
+// GAME CODE
+if(typeof quickMove==='function'){
+ const b=currentBag(),start=b.slice()
+ const right=id=>$('cols').oncontextmenu({target:cells[b.indexOf(id)],clientX:200,clientY:300,preventDefault:stub})
+ right('spoon');if(b[4]!=='spoon')throw Error('empty claw')
+ right('fork');if(b[3]!=='fork'||!b.includes('glove'))throw Error('replace')
+ right('fork');if(b[3])throw Error('store')
+ right('heal');if($('quickUse').disabled)throw Error('full HP')
+ $('quickEquip').click();if(b[19]!=='heal')throw Error('equip')
+ for(let id of ['ice','ink']){
+  if(id==='ink'&&typeof definitions!=='undefined'&&definitions.ink.Effect==='Coffee'){
+   right(id);if($('quickUse').disabled)throw Error('Coffee at full HP')
+   $('quickUse').click();closePack()
+   if(pair[0].h!==100||pair[0].caffeine!==60||pair[0].period[0]!==pair[0].d[0]/1.25)throw Error('pre-fight coffee')
+   reset();openPack();right(id);$('quickEquip').click();continue
+  }
+  right(id);if(!$('quickUse').disabled)throw Error('combat only')
+  useFromBag(b.indexOf(id));if(!b.includes(id))throw Error('debuff consumed')
+  $('quickEquip').click();if(!b.slice(19).includes(id))throw Error('failed equip')
+  $(id).onclick()
+ }
+ if(pair[1].cold||pair[1].poison.length)throw Error('early debuff')
+ for(let hp of [80,90,75,34,99,100]){
+  pair[0].h=hp;right('heal');$('quickUse').click()
+  if(pair[0].h!==Math.min(hp+25,100)||b.includes('heal'))throw Error('healing cap')
+  closePack();openPack();if(pair[0].h!==Math.min(hp+25,100))throw Error('healing lost')
+  reset()
+ }
+ for(let hp of [1,75,80,99,100]){
+  closePack();$('go').click();tick();pair[0].h=hp;ui()
+  if($('heal').disabled)throw Error('heal locked')
+  $('heal').click()
+  if(pair[0].h!==Math.min(100,hp+25)||!used[0])throw Error('combat healing cap')
+  reset();openPack()
+ }
+ for(let cap of [70,100,135])for(let h=1;h<=cap;h++){
+  let c={h,maxHP:cap};healCrab(c,25);if(c.h!==Math.min(cap,h+25))throw Error('max HP')
+ }
+ text('healing checks passed')
+ closePack();$('go').click();tick();$('ice').click()
+ if(typeof definitions!=='undefined'&&definitions.ink.Effect==='Coffee'){
+  let a=pair[0];a.h=90;a.cold=20;a.stun=5;a.silence=3;ui();$('ink').click()
+  if(a.caffeine||used[2])throw Error('silence')
+  a.silence=0;ui();$('ink').click()
+  if(a.h!==100||a.cold||a.stun!==5||a.caffeine!==60||pair[1].poison.length||pair[1].cold!==20)throw Error('coffee in battle')
+  const period=a.period[0];applyPower(0,definitions.ink)
+  if(a.caffeine!==120||a.period[0]!==period)throw Error('duplicate coffee')
+  a.caffeine=1;tick()
+  if(a.caffeine||Math.abs(a.period[0]-period*1.25)>.001)throw Error('coffee expiry')
+ }else{$('ink').click()
+ if(pair[1].cold!==20||pair[1].poison.length!==3)throw Error('in-fight use')}
+ reset();if(b.filter(Boolean).length!==10||new Set(b.filter(Boolean)).size!==10)throw Error('restock')
+ b.splice(0,b.length,...start);reset();openPack();text('quick actions passed')
+}
+{
+ const bag=currentBag(), snapshot=JSON.stringify(bag)
+ let cases=0
+ for(let k=0;k<6;k++){
+ let b=bagFor(k),initial=JSON.stringify(b)
+ for(let i=0;i<22;i++)for(let j of movesFor(b,i)){
+  if(!compareMove(k,b,i,j))throw Error('invalid comparison')
+  cases++
+ }
+ if(JSON.stringify(b)!==initial)throw Error('preview changed gear')
+ }
+ const rows=compareMove(4,bag,bag.indexOf('spoon'),3)
+ if(!rows.some(r=>r.name.endsWith('Interval')&&!r.better)||!rows.some(r=>r.name.endsWith('ATK')&&r.better))throw Error('comparison signs')
+ if(JSON.stringify(bag)!==snapshot)throw Error('preview mutated bag')
+ text(cases+' comparison checks passed')
+}
+
+function carry(i,j,cancel=false){let e={isPrimary:true,pointerId:1,button:0,clientX:i*30,clientY:240,target:cells[i]};handlers.pointerdown(e);e.clientX=j*30;handlers.pointermove(e);handlers[cancel?'pointercancel':'pointerup'](e)}
+let inv0=currentBag();carry(8,4);if(inv0[4]!=='spoon')throw Error('equip');carry(4,8);carry(8,0);carry(8,4,true);if(inv0[8]!=='spoon'||inv0[0]!=='hat'||inv0[4])throw Error('invalid');carry(7,19);carry(19,7);if(inv0[7]!=='heal')throw Error('supply');text('drag checks passed')
+function check(v){if(!v)throw Error('failed')}
+previewFrame(50);check(bagOpen);let pack=currentBag();check(pack.length===22)
+pick(8);pick(4);check(pack[4]==='spoon');pick(0);$('equipNow').click();check(!pack[0]);pick(pack.indexOf('hat'));$('equipNow').click();check(pack[0]==='hat')
+for(let id of ['boot','pearl','shell']){pick(pack.indexOf(id));$('equipNow').click()}
+if(typeof restockSlots==="function")restockSlots(pack);else $("fill").click();check(pack.slice(19).join()==='heal,ice,ink')
+previewFrame(120);closePack();check(pair[0].def===40);text(pair[0].atk)
+state='done';pair[0].h=0;endAge=1.7;draw();text(pair[0].drops.length)
+bags={};reset();for(let l=0;l<6;l++){let inv=bagFor(l);supplies.forEach((id,i)=>swap(inv,inv.indexOf(id),19+i))}
+function assert(ok,m){if(!ok)throw Error(m)}
+let realDraw=draw;draw=()=>{}
+function run(a,b,r){$('s0').selectedIndex=a;$('s1').selectedIndex=b;reset();$('rates').children[r-1].onclick();$('go').click();for(let f=0;f<1500&&state==='live';f++)frame(last+57);assert(state==='done','timeout');return [t,...pair.map(x=>x.h)].join()}
+for(let a=0;a<6;a++)for(let b=0;b<6;b++){let ref=run(a,b,1);for(let speed of [2,3])assert(ref===run(a,b,speed),'mismatch')}
+text('108 runs matched')
+rate=1;reset();$('go').click();frame(last+100);frame(last+100);frame(last+80);$('go').click();let before=t;frame(last+110);assert(t===before&&$('ice').disabled,'pause');$('go').click();$('ice').click();$('ink').click();$('heal').click();assert(pair[0].h===100&&pair[1].cold===20,'items');if(typeof definitions!=='undefined'&&definitions.ink.Effect==='Coffee')applyPower(0,{Effect:'Poison',Power:4,Seconds:3});let badges=[];const saveLabel=label;label=(msg)=>badges.push(msg);panel(pair[1],1);assert(badges.includes("3")&&badges.includes("2"),"timers");label=saveLabel;let hp=pair[1].h;for(let i=0;i<10;i++)tick();assert(pair[1].h===hp-4&&pair[1].cold===10,'poison');assert($('heal').disabled&&$('ice').disabled&&$('ink').disabled,'reuse')
+reset();pair.forEach(a=>a.h=1);$('go').click();frame(last+100);frame(last+100);frame(last+80);for(let i=0;i<8&&state==='live';i++)frame(last+100);assert(state==='done'&&pair.every(a=>a.h<=0),'draw');text('supplies, pause, simultaneous KO passed')
+draw=realDraw;frame(last+60);endAge=.95;frame(last+80);$('go').click();frame(last+60);text(state)
+let values=[];label=(msg,x,y)=>{if(y===269||y===270)values.push([msg,x])}
+state='live';for(let i of [0,1]){pair[i].cold=11;pair[i].poison=[t+29];panel(pair[i],i)}
+text(values);values=[];for(let n=30;n>=0;n--){
+ if(typeof statusList==='undefined')debuff(100,false,n)
+ else for(let [kind,count] of statusList({...pair[0],poison:[t+n-1]}))if(kind==='Poison')drawStatus(100,kind,count)
+}assert(values.map(v=>v[0]).join('')==='333333333322222222221111111111','expiry');text('countdown passed')
+for(let k=0;k<6;k++){
+ $('s0').selectedIndex=k;$('s1').selectedIndex=k===4?5:4;reset();state='done';endAge=1.7;pair.forEach(a=>a.h=0);draw()
+ assert(pair[0].drops.length===[0,0,0,0,2,1][k],'drops');assert(pair[1].drops.length===(k===4?1:2),'other')
+ for(let a of pair)for(let d of a.drops){assert(a.corpse.find(n=>n.name===d.mesh[0].name)?.faces.length===undefined||a.corpse.find(n=>n.name===d.mesh[0].name)?.faces.length===0,'still attached');render(d.mesh,440,440,lp.data,ld,0,.16,1,0,3);assert(lp.data.some(v=>v),'missing')}
+ reset();assert(!pair[0].drops,'reset')
+}text('equipment checks passed')
+draw=()=>{}
+let outcomes=[]
+for(let i=0;i<6;i++)for(let j=0;j<6;j++)outcomes.push(run(i,j,1))
+return outcomes
+
+
+

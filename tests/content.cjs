@@ -1,0 +1,20 @@
+const {compile,readBooks}=require('../tools/content.cjs')
+const assert=require('node:assert/strict')
+const raw=readBooks()
+const master=compile(raw)
+assert.equal(master.Fighters.length,6)
+function rejects(tab,index,field,value,match){
+ const input=JSON.parse(JSON.stringify(raw))
+ input[tab][index].cells[field]=value
+ assert.throws(()=>compile(input),match)
+}
+rejects('Equipment',2,'A',raw.Equipment[1].cells.A,/Duplicate/)
+rejects('Equipment',1,'D','Uncommon',/Rarity/)
+rejects('Fighters',1,'N','hat',/Wrong slot/)
+rejects('Zones',1,'C','101',/Common/)
+rejects('MutationEffects',1,'A','no_such_mutation',/Unknown Mutation ID/)
+rejects('Passives',1,'A','missing',/Unknown equipment ID/)
+rejects('Shops',1,'C','missing',/Unknown Item/)
+rejects('Zones',1,'H','0',/Attack/)
+rejects('Zones',1,'M','2.5',/Crit/)
+console.log('Catalog and nine invalid-input checks passed')
