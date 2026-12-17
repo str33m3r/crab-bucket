@@ -205,5 +205,48 @@
    [],
    {}
   ]
+ },
+ "Species": {
+  "Spawn": [
+   [
+    "Species",
+    "Rarity",
+    "Player %",
+    "Enemy %",
+    "ID"
+   ],
+   0,
+   {}
+  ],
+  "Combat": [
+   [
+    "Species",
+    "HP",
+    "DEF",
+    "ATK",
+    "Interval (s)",
+    "Crit %",
+    "Dodge %",
+    "Passive",
+    "Effect • design target"
+   ],
+   0,
+   {}
+  ],
+  "Turtle": [
+   [
+    "Stage",
+    "Floor",
+    "HP",
+    "DEF",
+    "ATK",
+    "Interval (s)",
+    "Crit %",
+    "Dodge %",
+    "Size %"
+   ],
+   0,
+   {}
+  ]
  }
 }

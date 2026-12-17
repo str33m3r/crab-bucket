@@ -10,7 +10,7 @@ function recordEscape(){
  if(!journey.fresh||inRoom)return
  const id=journey.escapeId||String(journey.lootSeed)
  if(escapees.some(crab=>crab.id===id))return
- escapees.push({id,k:journey.k,gear:journey.bag.slice(0,7),look:runLook(journey)})
+ escapees.push({id,k:journey.k,gear:wornItems(journey.bag),look:runLook(journey)})
  try{localStorage.setItem(escapeKey,JSON.stringify(escapees))}catch{progressSaved=false}
 }
 let gazePoint=null
@@ -48,6 +48,26 @@ function climb(t){
 }
 
 let titleSand
+// The rim ticket belongs to the profile, independent of a particular save or balance revision.
+const ticketKey='crab-bucket-rim-v1'
+let cachedTicket
+function rimTicket(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(ticketKey)||'null')
+  if(Number.isInteger(saved)&&saved>=0&&saved<=4294967295)return cachedTicket=saved
+ }catch{}
+ return cachedTicket??storeTicket()
+}
+function storeTicket(){
+ cachedTicket=Math.floor(Math.random()*4294967296)
+ try{localStorage.setItem(ticketKey,JSON.stringify(cachedTicket))}catch{}
+ return cachedTicket
+}
+function qualifyNextRun(){
+ if(!journey?.speciesRun||journey.rolledNext)return
+ if(rimTicket()===journey.appearanceSeed)storeTicket()
+ journey.rolledNext=true
+}
 function openBeach(){
  if(!titleSand&&bg.toDataURL){
   titleSand=layer(1440,810)
@@ -60,7 +80,7 @@ function openBeach(){
   c.restore()
  }
  $('rosterOpen').textContent='Species'
- rimSeed=Math.floor(Math.random()*4294967296);chosenBody=rollSpecies(rimSeed);climber=null
+ rimSeed=rimTicket();chosenBody=rollSpecies(rimSeed);climber=null
  walkers=[];beachTime=-1
  const label=$('clearedCount')
  label.textContent=escapees.length?escapees.length+(escapees.length===1?' escapee':' escapees'):''

@@ -1,4 +1,9 @@
-# Crab Bucket v0.27.1
+# Crab Bucket v0.28.0
+
+Development preview. Normal runs read Species.xlsx for combat stats and independent player and enemy odds. The rim roll survives refresh and early forfeits. The viewer displays species info without changing the next run. Octopus has eight independently timed grips. Turtle advances base stats across five stages. Test combat with node tests/species.cjs.
+
+Still planned: Turtle-exclusive mutation choices and visual paths, two-handed and Colossal loadouts, Gigantism, achievements, full passive VFX, and tuning. Royal Inheritance currently has one eligible Legendary equipment item. Practice uses the legacy sandbox. Use a new save for this preview.
+
 
 ## Working on another desktop
 
@@ -17,15 +22,15 @@ Use Node.js and PowerShell (pwsh outside Windows). Run **node tools/build.cjs --
 
 ## Playing
 
-Open dist/Crab-Bucket-v0.27.1.html in a desktop browser. Select Species on the title screen to rotate each model, reroll cosmetics, cycle sample gear and preview Turtle stages. Use a model, then Play to start a fresh run. Continue preserves a saved appearance. The gallery changes appearance only. Live fights still use two attack timers.
+Open dist/Crab-Bucket-v0.28.0.html in a desktop browser. Select Species on the title screen to rotate each model, reroll cosmetics, cycle sample gear and preview Turtle stages. Select Play to start with the rim species.
 
 Run node tools/build.cjs --verify and node tests/models.cjs from this folder. The optional tools/roster-preview.cjs uses Playwright, Chrome and sharp.
 
-Open dist/Crab-Bucket-v0.27.1.html in Chrome or Edge. Choose Play, Continue or Crabinet to access Battle Room. Settings controls sound. Friends, Graveyard, Leaderboards and Achievements are placeholders. Use the same file and browser profile for saved progress.
+Open dist/Crab-Bucket-v0.28.0.html in Chrome or Edge. Choose Play, Continue or Crabinet to access Battle Room. Settings controls sound. Friends, Graveyard, Leaderboards and Achievements are placeholders. Use the same file and browser profile for saved progress.
 
 ## Spawn looks
 
-A run’s existing seed chooses each eyestalk height and a subtle width variation. A Fiddler’s oversized claw can appear on either side. This is cosmetic: neither claw’s damage or speed changes, and the seed keeps your crab looking the same through Continue. The Beach records the player’s cosmetic seed with each new escapee.
+A run’s existing seed chooses each eyestalk height and a subtle width variation. A Fiddler’s oversized claw can appear on either side. In species runs the larger claw gets the heavy attack and longer cooldown. The Beach records the player’s cosmetic seed with each new escapee.
 
 ## Playing a run
 

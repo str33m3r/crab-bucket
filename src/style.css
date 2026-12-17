@@ -827,3 +827,5 @@ body *,body *::before,body *::after{box-shadow:none!important}
 #loot .rewardPay .dollars{line-height:inherit;gap:.18em}
 #loot .rewardPay .dollars svg{display:block;position:static;width:1.2em;height:1.2em;transform:none}
 #loot .skipLoot .rewardPay,#loot .skipLoot .rewardPay .dollars{color:#081639}
+
+#speciesInfo{position:absolute;inset:auto 3% 4%;padding:3%;border-radius:12px;border:2px solid ivory;background:#071737f7;color:#fff8de;font:850 clamp(11px,1vw,16px)/1.35 system-ui;pointer-events:none;text-transform:uppercase}

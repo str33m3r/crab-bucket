@@ -44,6 +44,7 @@ function chestOffers(card){
  (keys.includes('gear')?compareReward(journey.offer.gear):'')+'<button class="skipLoot" data-leave-chest>Skip</button></div>'+inspectInventory()+'</div>')
 }
 function finishTreasure(){
+ qualifyNextRun()
  delete journey.chest;delete journey.offer;discardOffer=null
  journey.floor++;journey.routePicked=false;journey.clam=false
  // No fight took place. Keep the prepared player, including temporary supplies.

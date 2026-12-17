@@ -18,7 +18,14 @@
   $('modelStage').textContent='Stage '+(stage+1)+' / 5'
   $('modelKit').textContent=['No gear','Cutlery','Glove + tray','Full kit','Pick + fork'][kit]
   panel.querySelectorAll('[data-form]').forEach((b,j)=>b.setAttribute('aria-pressed',j===current))
-  $('useForm').textContent='Use '+bodies[current][0]+' on next run'
+  const detail=current===14?master.Turtle[stage]:master.Combat[current]
+  const card=master.Combat[current],info=$('speciesInfo')
+  info.hidden=true
+  $('useForm').textContent=card.Passive+'  ·  INFO'
+  $('useForm').setAttribute('aria-expanded','false')
+  const description=current===14?'Base stats grow every zone. Adaptive choices are planned.':current===1?'One random claw has 24 ATK and a 4.5s interval. The other has 5 ATK and a 2s interval. Two-handed gear is planned.':current===3?'Each hit adds 1% attack speed until the fight ends.':card['Effect • design target']
+  info.textContent=description+' • '+detail['Crit %']+'% CRIT • '+detail['Dodge %']+'% DODGE • '+detail['Interval (s)']+'S BASE INTERVAL'
+  panel.querySelector('small').textContent=master.Spawn[current].Rarity+' · '+detail.HP+' HP · '+detail.ATK+' ATK · '+detail.DEF+' DEF · '+master.Spawn[current]['Player %']+'% ROLL'
  }
  function drawModel(t){
   if(!panel.open)return
@@ -30,7 +37,7 @@
  }
  open.onclick=()=>{
   zoom=1;gaze=[0,0];current=chosenBody
-  panel.innerHTML='<div class="rHead"><b>Species</b><button id="closeModels">Back</button></div><div class="rBody"><div class="rGrid">'+bodies.map(([name],i)=>'<button data-form="'+i+'"><canvas width="196" height="132"></canvas>'+name+'</button>').join('')+'</div><div class="rDetail"><div class="rScene"><h2 id="speciesName"></h2><canvas id="rosterCanvas" tabindex="0" aria-label="Drag or use arrow keys to rotate" width="690" height="476"></canvas></div><div class="rTools"><button id="modelKit"></button><button id="modelStage"></button><button id="changeLook">Reroll look</button></div><button id="useForm"></button><small>Cosmetic preview · Standard stats and two active grips</small></div></div>'
+  panel.innerHTML='<div class="rHead"><b>Species</b><button id="closeModels">Back</button></div><div class="rBody"><div class="rGrid">'+bodies.map(([name],i)=>'<button data-form="'+i+'"><canvas width="196" height="132"></canvas>'+name+'</button>').join('')+'</div><div class="rDetail"><div class="rScene"><h2 id="speciesName"></h2><canvas id="rosterCanvas" tabindex="0" aria-label="Drag or use arrow keys to rotate" width="690" height="476"></canvas><div id="speciesInfo" hidden></div></div><div class="rTools"><button id="modelKit"></button><button id="modelStage"></button><button id="changeLook">Reroll look</button></div><button id="useForm"></button><small>Species stats</small></div></div>'
   panel.showModal()
   panel.querySelectorAll('[data-form]').forEach((b,j)=>{
    const c=b.querySelector('canvas'),p=c.getContext('2d'),im=p.createImageData(c.width,c.height)
@@ -70,7 +77,11 @@
   $('modelKit').onclick=()=>{kit=(kit+1)%kits.length;refresh()}
   $('changeLook').onclick=()=>{key=appearanceMix(key+1);refresh()}
   $('modelStage').onclick=()=>{stage=(stage+1)%5;refresh()}
-  $('useForm').onclick=()=>{chosenBody=current;climber=null;beachTime=-1;open.textContent='Species · '+bodies[current][0];panel.close()}
+  $('useForm').onclick=()=>{
+   const info=$('speciesInfo')
+   info.hidden=!info.hidden
+   $('useForm').setAttribute('aria-expanded',String(!info.hidden))
+  }
   $('closeModels').onclick=()=>panel.close()
   refresh();requestAnimationFrame(drawModel)
  }

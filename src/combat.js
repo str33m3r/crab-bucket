@@ -1,8 +1,9 @@
-function hurt(i,value,color){
+function hurt(i,value,color,periodic=false){
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
  const n=value-shield
  a.h-=n
+ if(n&&!periodic&&a.species===10&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
  pop(i,n?'-'+n:'BLOCK',color)
  return n
 }
@@ -11,7 +12,7 @@ function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  if((a.stun||a.silence)&&event!=="Freeze or stun")return
  for(let p of a.abilities){
   if(p.Trigger!==event||p.ready>t||chain.has(p)||chain.size>=32)continue
-  if(hand>=0&&[3,4].includes(p.slot)&&p.slot!==hand+3)continue
+  if(hand>=0&&tentacles.includes(p.slot)&&p.slot!==tentacles[hand])continue
   if(roll()*100>=p.Chance)continue
   chain.add(p);p.ready=t+Math.round(p.Cooldown*10)
   if(event==='Overheal'){a.barrier+=Math.floor(excess*p.Power/100);continue}
@@ -60,13 +61,13 @@ function applyPower(i,p,chain=new Set()){
    if(p.Effect==='Stun')b.stun+=d;else b.cold+=d
   }break
  case 'Silence':if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
- case 'Bleed':b.bleed+=q;if(b.bleed>=5){hurt(1-i,Math.ceil(b.maxHP*.15)*Math.floor(b.bleed/5),'#ef1932');b.bleed%=5}break
+ case 'Bleed':b.bleed+=q;if(b.bleed>=5){hurt(1-i,Math.ceil(b.maxHP*.10)*Math.floor(b.bleed/5),'#ef1932');b.bleed%=5}break
  }
 }
 function locked(i){
  const a=pair[i]
- a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff');return false})
- a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933');return false})
+ a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true);return false})
+ a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true);return false})
  if(a.quiet)a.quiet--
  if(a.silence){a.silentTime++;if(!--a.silence){a.quiet=20;a.silentTime=0}}
  if(a.immune)a.immune--
@@ -79,9 +80,11 @@ function locked(i){
  a.resolve=Math.max(0,a.resolve-.5)
  return false
 }
-function healingAmount(crab,amount){return Math.max(0,Math.min(amount,(crab.maxHP??100)-crab.h))}
+function healingPower(crab,amount){return crab.species===6?Math.floor(amount*1.25):amount}
+function healingAmount(crab,amount){return Math.max(0,Math.min(healingPower(crab,amount),(crab.maxHP??100)-crab.h))}
 function healCrab(crab,amount,chain=new Set()){
  const gain=healingAmount(crab,amount)
+ amount=healingPower(crab,amount)
  crab.h+=gain
  if(gain<amount&&crab.abilities){
   const i=pair.indexOf(crab)
@@ -96,7 +99,7 @@ function reset(){
  replay=null;historyFrames.length=0
  restoreSpent()
  cam=1;clock=endAge=shake=t=elapsed=0;state='ready';rng=seed;fx=[];used=[]
- pair=[0,1].map(i=>{let s=$('s'+i);s.disabled=false;let k=s.selectedIndex,b=i?master.Fighters[k].gear.slice():bagFor(k),st=i&&journey?foeStats(k,journey.floor):stats(k,b,!i),d=st.d,look=runLook(journey,!!i);return {k,timed:{},h:st.maxHP,barrier:0,stun:0,silence:0,quiet:0,silentTime:0,resolve:0,immune:0,bleed:0,burn:[],...st,gear:b.slice(0,7),look,model:build(k,b,null,look),corpse:deadModel(k,look),soul:spirit(k,look),flinch:-20,evade:-20,period:d.slice(),next:[0,d[1]/2],hit:[-20,-20],cold:0,caffeine:0,poison:[]}})
+ pair=[0,1].map(i=>{let s=$('s'+i);s.disabled=false;let k=s.selectedIndex,b=i?enemyBag(k):bagFor(k),st=i&&journey?foeStats(k,journey.floor):stats(k,b,!i),d=st.d,look=runLook(journey,!!i);return {k,timed:{},h:st.maxHP,barrier:0,stun:0,silence:0,quiet:0,silentTime:0,resolve:0,immune:0,bleed:0,burn:[],...st,gear:wornItems(b),look,model:build(k,b,null,look),corpse:deadModel(k,look),soul:spirit(k,look),flinch:-20,evade:-20,period:d.slice(),next:attackStarts(d),hit:d.map(()=>-20),cold:0,caffeine:0,poison:[]}})
  if(journey){
   pair[0].h=Math.min(pair[0].maxHP,journey.hp)
   rng=(journey.seed+journey.floor*31337)>>>0
@@ -111,28 +114,61 @@ if(msg==='DODGE')a.evade=t
 else if(msg.startsWith('-')){a.flinch=t;shake=crit?10:1.5}
 fx.push({i,msg,color,start:t,crit,slot:fx.filter(f=>f.i===i&&t-f.start<6).length%3})
 }
+function changeRamp(a,count){
+ const prior=speedFactor(a)
+ a.ramp=count
+ scaleTimers(a,prior/speedFactor(a))
+}
+function speciesHit(i,crit){
+ const a=pair[i],b=pair[1-i]
+ switch(a.species){
+ case 3:case 10:
+  changeRamp(a,Math.min(i?(a.species===3?50:25):Infinity,(a.ramp||0)+1))
+  break
+ case 5:{
+  const slow=(b.timed.Slow||[]).reduce((sum,d)=>sum+d.power,0)+5
+  const prior=speedFactor(b)
+  delete b.timed.Slow
+  if(slow<25)b.timed.Slow=[{power:slow,ticks:1801}]
+  scaleTimers(b,prior/speedFactor(b))
+  if(slow>=25)applyPower(i,{Effect:'Freeze',Seconds:2})
+  break}
+ case 11:if(crit)applyPower(i,{Effect:'Stun',Seconds:1.5});break
+ case 12:case 13:if(roll()<.30)applyPower(i,{Effect:'Bleed',Power:1});break
+ }
+}
+function livingFossil(a,i){
+ if(a.species!==9||a.h>0||a.revived||(!i&&journey?.revived))return
+ a.revived=true
+ a.h=Math.ceil(a.maxHP/2)
+ if(!i&&journey){journey.revived=true;checkpoint()}
+ pop(i,'REVIVED!','#84ff71')
+}
 function tick(){
  if(!t){trigger(0,'Start');trigger(1,'Start')}
  for(let i of [0,1]){
  let a=pair[i],b=pair[1-i]
  if(locked(i))continue
  a.next.forEach((x,j)=>{
- if(x>t)return
- a.hit[j]=t;a.next[j]=t+(a.period[j]=Math.round(a.d[j]/(a.k===3?1+(100-Math.max(0,a.h))/200:1))/(a.caffeine?coffeeRate:1)/speedFactor(a))
+ if(x>t||a.shields?.[j])return
+ a.hit[j]=t;if(j>=2)a.hit[j%2]=t;a.next[j]=t+(a.period[j]=Math.round(a.d[j]/(a.species==null&&a.k===3?1+(100-Math.max(0,a.h))/200:1))/(a.caffeine?coffeeRate:1)/speedFactor(a))
+ const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(roll()<b.dodge){pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
- let crit=roll()<a.crit,blocked=0
- if(!b.stun&&!b.silence)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block')}
- let damage=Math.round(Math.max(0,a.atk[j]*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
+ if(!b.stun&&roll()<b.dodge){if(b.species===2)b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ let crit=guaranteed||roll()<a.crit,blocked=0
+ if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block')}
+ let damage=Math.round(Math.max(0,a.atk[j]*(a.species===10?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
  trigger(i,'Hit',new Set(),j);if(crit)trigger(i,'Crit',new Set(),j)
+ speciesHit(i,crit)
  if(actual)trigger(1-i,'Hurt')
  if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,strength(b,'Thorns'),'#db81ff'))trigger(i,'Hurt')
  beep(crit?65:135+j*50)
  })
  }
  pair.forEach(advanceEffects)
+ pair.forEach(livingFossil)
  let [a,b]=pair
  if(t>=1800)a.h=b.h=0
  if(Math.min(a.h,b.h)<=0){sim=t;for(let a of pair)a.finish=[0,1].map(j=>swing(a,j));for(let loser of pair)if(loser.h<=0){let style=Math.floor(Math.random()*3);loser.floating=style!==0;loser.release=style===2}state='done';endAge=0;beep(81);$('notice').textContent=a.h<=0?b.h<=0?'Two crabs, one grave':'Defeat • '+(bodies[b.look?.index]?.[0]||names[b.k])+' wins':'Victory • '+(bodies[a.look?.index]?.[0]||names[a.k])+' wins';$('go').textContent=journey?'':'Rematch'}

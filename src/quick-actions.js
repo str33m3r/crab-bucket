@@ -10,7 +10,7 @@ function quickMove(index){
  const dest=movesFor(b,index),to=dest.find(j=>!b[j])??dest[0]
  choice=-1;hideQuick()
  if(to===undefined||!swap(b,index,to)){repaint('No compatible slot');return}
- const location=to<7?slots[to]:to>=19?'Combat slot '+(to-18):'SACK'
+ const location=equipped(to)?slotLabel(to):to>=19?'Combat slot '+(to-18):'SACK'
  repaint(catalog[id][0]+' → '+location)
 }
 // Only healing and self-buffs with an explicit pre-fight effect belong here.
@@ -48,8 +48,8 @@ function openQuick(index,x,y){
  const allowed=!!preFightEffects[definitions[id].Effect]
  $('quickDesc').textContent=!allowed?catalog[id][3]+' · Combat only':full?'Full HP · Use consumes this item for 0 HP':definitions[id].Effect==='Heal'?'Restore '+healingAmount(pair[0],definitions[id].Power)+' HP now':catalog[id][3]
  const item=definitions[id],gain=healingAmount(pair[0],item.Power)
- if(['Heal','Coffee'].includes(item.Effect)&&gain<item.Power&&pair[0].abilities.some(p=>p.Trigger==='Overheal')){
-  $('quickDesc').textContent='Restore '+gain+' HP · '+(item.Power-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Attack Speed for '+item.Seconds+'s':'')
+ if(['Heal','Coffee'].includes(item.Effect)&&gain<healingPower(pair[0],item.Power)&&pair[0].abilities.some(p=>p.Trigger==='Overheal')){
+  $('quickDesc').textContent='Restore '+gain+' HP · '+(healingPower(pair[0],item.Power)-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Attack Speed for '+item.Seconds+'s':'')
  }
  $('quickUse').disabled=!allowed
  $('quickEquip').textContent=index>=19?'Store':'Equip'

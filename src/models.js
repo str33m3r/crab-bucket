@@ -17,7 +17,7 @@ function runLook(run,rival=false){
  const base=run.lootSeed>>>0
  if(!rival){
   const key=appearanceMix((run.appearanceSeed??base)^0x55b2ad31)
-  return bodies[run.visual]&&run.visual?{key,index:run.visual,stage:min(4,Math.floor((run.floor-1)/10))}:key
+  return bodies[run.visual]&&(run.visual||run.speciesRun)?{key,index:run.visual,stage:min(4,Math.floor((run.floor-1)/10))}:key
  }
  const lane=run.path?.at(-1)?.lane??0
  const key=appearanceMix(base^0x19778de1^Math.imul(run.floor,0x85ebca6b)^Math.round(lane*1000))
@@ -146,7 +146,19 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
     const p=q(r,y,-w*s)
     a.dot3(p,.096,'ffdd93');a.dot3(add(p,q(-.026,.014,-.08*s)),.052,'ea4673')
    }
-   joint('Socket_Extra_'+side+j,extra,u)
+   const socket=joint('Socket_Extra_'+side+j,extra,u)
+   const at=22+2*j+(s<0?1:0)
+   if(ids[at]){
+    // Reuse the same local weapon geometry as a front grip, rotated around the mantle.
+    const sample=build(0,[null,null,null,ids[at]])
+    const mesh=sample.find(node=>sample[node.parent]?.name==='Socket_Grip_L')
+    if(mesh){
+     joint(mesh.name,socket,[0,0,0])
+     n.slot=at
+     const orient=rotation([0,theta-PI/2,0])
+     n.faces=mesh.faces.map(([a,b,c,col])=>[a,b,c].map(v=>orient(mul(v,.8))).concat(col))
+    }
+   }
   }
  }
  joint('Forearm',arm,[0,0,0])

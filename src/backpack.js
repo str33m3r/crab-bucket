@@ -8,7 +8,7 @@ function showRivalSummary(){
 function rivalSummary(){
  const node=journey?.path?.at(-1)
  if(!node||!journey.routePicked||node.room)return ''
- const st=foeStats(node.k,node.floor)
+ const st=foeStats(node.k,node.floor,node)
  return 'VS '+encounterName(node)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · '+st.def+' DEF'
 }
 const preview=$('turntable'),pc=preview.getContext('2d'),pb=pc.createImageData(720,340),pd=new Float32Array(720*340)
@@ -28,14 +28,19 @@ function repaint(msg){
  sample={k,model:build(k,b,null,runLook(journey))};saveGear()
  let target=choice<0?null:b[choice]
  function tile(i){
- let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:i<7?slots[i]:i>=19?'Combat '+(i-18):'Empty'
+ let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
  let legal=target&&accepts(target,i)&&(!id||accepts(id,choice))
- let css='cell'+(id?' loaded':'')+(id&&i<7?' worn':'')+(choice===i?' active':legal?' match':'')
+ let css='cell'+(id?' loaded':'')+(id&&equipped(i)?' worn':'')+(choice===i?' active':legal?' match':'')
  let symbol=id
- let btn='<button class="'+css+'" aria-label="'+title+'" data-idx="'+i+'">'+(i>=19?'<i>'+(i-18)+'</i>':'')+(symbol?icon(symbol):'')+'</button>'
- return i<7?'<label>'+slots[i]+btn+'</label>':btn
+ let btn='<button class="'+css+'" aria-label="'+title+'" data-idx="'+i+'">'+(i>=19&&i<22?'<i>'+(i-18)+'</i>':'')+(symbol?icon(symbol):'')+'</button>'
+ return equipped(i)?'<label>'+slotLabel(i)+btn+'</label>':btn
  }
  for(let [id,start,num] of [['armor',0,3],['hands',3,4],['storage',7,12],['supply',19,3]])$(id).innerHTML=Array.from({length:num},(_,j)=>tile(j+start)).join('')
+ if(isOcto()){
+  $('hands').innerHTML=tentacles.slice(0,4).map(tile).join('')
+  $('armor').innerHTML=tentacles.slice(4).map(tile).join('')
+ }
+ $('armor').style.gridTemplateColumns=isOcto()?'repeat(4,1fr)':''
  let action=$('equipNow');action.hidden=!target
  if(target){
  let [name,idx,rarity,info]=catalog[target]
@@ -61,7 +66,8 @@ function pick(i){
 $('cols').onclick=e=>{let el=e.target.closest('[data-idx]');if(el&&(!e.detail||e.pointerType==='touch'))pick(Number(el.dataset.idx))}
 $('equipNow').onclick=()=>{
  let b=currentBag(),id=b[choice];if(!id)return
- let dest=choice<7||choice>=19?Array.from({length:12},(_,j)=>j+7):catalog[id][1]
+ let dest=choice<7||choice>=19?Array.from({length:12},(_,j)=>j+7):equipTargets(id)
+ if(!dest.length)return
  pick(dest.find(j=>!b[j])??dest[0])
 }
 
@@ -128,7 +134,7 @@ for(let j=0;j<3;j++)$('blank'+j).onclick=openPack
 
 function syncPlayer(){
  const a=pair[0],b=currentBag(),st=stats(a.k,b)
- Object.assign(a,st,{gear:b.slice(0,7),model:build(a.k,b,null,a.look),period:st.d.slice(),next:[0,st.d[1]/2]})
+ Object.assign(a,st,{gear:wornItems(b),model:build(a.k,b,null,a.look),period:st.d.slice(),next:attackStarts(st.d)})
  if(a.caffeine)scaleTimers(a,1/coffeeRate)
  ui()
 }

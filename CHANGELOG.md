@@ -1,3 +1,8 @@
+## 0.28.0 — Species Identity preview
+Development preview. Normal runs read Species.xlsx for combat stats and independent player and enemy odds. The rim roll survives refresh and early forfeits. The viewer displays species info without changing the next run. Octopus has eight independently timed grips. Turtle advances base stats across five stages. Test combat with node tests/species.cjs.
+
+Still planned: Turtle-exclusive mutation choices and visual paths, two-handed and Colossal loadouts, Gigantism, achievements, full passive VFX, and tuning. Royal Inheritance currently has one eligible Legendary equipment item. Practice uses the legacy sandbox. Use a new save for this preview.
+
 ## 0.27.1 - Stable checkpoint
 Aligned victory earnings and skip currency, increased skip text contrast. Existing gear placement retained.
 ## 0.27.0

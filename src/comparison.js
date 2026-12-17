@@ -18,7 +18,7 @@ function damageRate(s){
 function movesFor(b,i){
  if(!b[i])return []
  if(i<7||i>=19)return [b.findIndex((v,j)=>!v&&j>=7&&j<19)].filter(j=>j>=0)
- return catalog[b[i]][1].filter(j=>!b[j]||accepts(b[j],i))
+ return equipTargets(b[i]).filter(j=>!b[j]||accepts(b[j],i))
 }
 function compareMove(k,b,i,j){
  const copy=b.slice()
@@ -28,9 +28,9 @@ function compareMove(k,b,i,j){
   if(a===z)return
   rows.push({name,old:a+unit,next:z+unit,better:reverse?+z<+a:+z>+a})
  }
- for(let hand=0;hand<2;hand++){
-  addStat((hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
-  addStat((hand?'R':'L')+' Interval',before.d[hand]/10,after.d[hand]/10,'s',true)
+ for(let hand=0;hand<before.atk.length;hand++){
+  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
+  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' Interval',before.d[hand]/10,after.d[hand]/10,'s',true)
  }
  addStat('HP',before.maxHP,after.maxHP)
  addStat('DEF',before.def,after.def)
@@ -52,8 +52,8 @@ function describeItem(index,actions){
  let dest=movesFor(b,index)
  out+='<div class="moves">'
  for(let j of dest){
-  let title=j<7?slots[j]:j>=19?'Slot '+(j-18):'Store'
-  let note=b[j]?'Replace '+catalog[b[j]][0]:j<7?'Equip':j>=19?'Pack':'Back to bag'
+  let title=equipped(j)?slotLabel(j):j>=19?'Slot '+(j-18):'Store'
+  let note=b[j]?'Replace '+catalog[b[j]][0]:equipped(j)?'Equip':j>=19?'Pack':'Back to bag'
   const changes=compareMove(k,b,index,j)
   out+='<button type="button" data-move="'+j+'"><strong>'+title+'</strong><small>'+note+'</small>'
   for(let row of changes)out+='<span class="'+(row.better?'gain':'loss')+'">'+(row.better?'↑ ':'↓ ')+row.name+' '+row.old+' → '+row.next+'</span>'
@@ -89,7 +89,7 @@ function itemLines(id){
  const r=definitions[id]
  let html=details(id).split(' | ').filter(line=>!r.Set||!line.startsWith(r.Set+' • ')).flatMap(line=>line.split(' · ')).map(line=>'<span class="statLine">'+line+'</span>').join('')
  if(!r.Set)return html
- const count=new Set(currentBag().slice(0,7).filter(k=>k&&definitions[k]?.Set===r.Set)).size
+ const count=new Set(wornItems(currentBag()).filter(k=>k&&definitions[k]?.Set===r.Set)).size
  html+='<span class="setTitle">'+r.Set+' · '+count+' equipped</span>'
  for(const bonus of book.Sets.filter(s=>s.Set===r.Set)){
   const active=count>=bonus.Pieces
@@ -102,15 +102,15 @@ function itemLines(id){
 function hoverStats(index){
  const b=currentBag(),id=b[index]
  if(!definitions[id]?.Slot)return ''
- const groups=index<7?[index]:movesFor(b,index).filter(j=>j<7)
+ const groups=equipped(index)?[index]:movesFor(b,index).filter(equipped)
  return groups.map(j=>{
-  const off=index<7,baseline=b.slice()
+  const off=equipped(index),baseline=b.slice()
   let changes
   if(off){
    baseline[j]=null
    changes=compareMove($('s0').selectedIndex,[...baseline,id],baseline.length,j)
   }else changes=compareMove($('s0').selectedIndex,b,index,j)
-  return '<div class="dest">'+slots[j]+' · '+(off?'Equipped bonus':b[j]?'Replace '+catalog[b[j]][0]:'Empty')+'</div>'+
+  return '<div class="dest">'+slotLabel(j)+' · '+(off?'Equipped bonus':b[j]?'Replace '+catalog[b[j]][0]:'Empty')+'</div>'+
   (changes?.length?changes.map(r=>'<div class="delta '+(r.better?'gain':'loss')+'"><span>'+(r.better?'↑ ':'↓ ')+r.name+'</span><span>'+r.old+' → '+r.next+'</span></div>').join(''):'No stat change')
  }).join('')
 }

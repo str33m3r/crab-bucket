@@ -21,7 +21,7 @@ function floorNodes(floor){
    const past=journey.path.find(p=>p.floor===floor&&p.lane===lane)
    if(past)kind=past.room||null
   }
-  return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15)),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
+  return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15),true),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
  })
 }
 function linked(a,b){
@@ -39,8 +39,9 @@ function availableNode(n){
  const last=journey.path.at(-1)
  return !journey.routePicked&&n.floor===journey.floor&&(!last||linked(last,n))
 }
-function foeStats(k,floor){
- const base=stats(k,master.Fighters[k].gear.slice(),false)
+function foeStats(k,floor,node=journey.path.at(-1)){
+ const look=journey.speciesRun&&node?.floor===floor?runLook({...journey,floor,path:[node]},true):null
+ const base=stats(k,enemyBag(k,node),false,null,look)
  if(!journey.fresh)return base
  const hp=Math.min(1.35,.39+.024*floor)
  const attack=Math.min(1.2,.37+.023*floor)
@@ -63,9 +64,9 @@ function sandBoard(nodes,start,visited){
   const [x,y]=at(n)
   if(n.floor===start)lines+=line([551,646],[x,y],'#fff9cf')
   for(const dest of nodes.filter(v=>linked(n,v)))lines+=line([x,y],at(dest),visited(n)&&visited(dest)?'#13525d':'#fffbe4')
-  const st=foeStats(n.k,n.floor),ready=availableNode(n),done=visited(n)
+  const st=foeStats(n.k,n.floor,n),ready=availableNode(n),done=visited(n)
   if(done)continue
-  const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +25 HP on victory':'')
+  const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +'+(pair[0].species===6?31:25)+' HP on victory':'')
   tiles+='<button class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
  }
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'
@@ -86,9 +87,9 @@ function showRoute(){
   if(!n){scout.textContent='Choose a gold node to see the encounter.';return}
   if(n.mystery&&!visited(n)){scout.innerHTML='<div class="roomSummary">Floor '+n.floor+' · Mystery event · Choose this path to reveal it</div>';return}
   if(n.room){scout.innerHTML='<div class="roomSummary">'+roomInfo(n)+'</div>';return}
-  const s=foeStats(n.k,n.floor)
+  const s=foeStats(n.k,n.floor,n)
   const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
-  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+(n.recover?'<span class="healNote">+25 HP after victory</span>':'')
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()
  const popup=$('scout')

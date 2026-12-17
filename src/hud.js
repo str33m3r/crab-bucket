@@ -25,9 +25,18 @@ function panel(a,i){
   g.fillStyle=cream;g.fillText(value,cx,cy);g.restore()
  }
  meter(0,'HP',a.h/a.maxHP,max(0,a.h)+'/'+a.maxHP,true)
- for(let j=0;j<2;j++){
+ if(a.next.length===8){
+  for(let j=0;j<8;j++){
+   const left=x+19+(j%2)*198,top=117+Math.floor(j/2)*22
+   const remaining=max(0,a.next[j]-max(0,sim))
+   box(left,top,192,19,8,'#020d21',cream,1.8)
+   const w=188*max(0,1-remaining/a.period[j])
+   if(w>1)box(left+2,top+2,w,15,min(7,w/2),'#ffda19')
+   label((j+1)+'   '+(a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'S'),left+96,top+10,15,cream,'#020920',3)
+  }
+ }else for(let j=0;j<2;j++){
   const remaining=max(0,a.next[j]-max(0,sim))
-  meter(j+1,j?'R':'L',1-remaining/a.period[j],(Math.ceil(remaining)/10).toFixed(1)+'s')
+  meter(j+1,j?'R':'L',1-remaining/a.period[j],a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'s')
  }
  box(x+19,207,390,7,3,'#374972')
  if(a.resolve||a.immune)box(x+19,207,390*(a.immune?a.immune/30:a.resolve/40),7,3,a.immune?gold:'#64e4ff')
@@ -46,7 +55,7 @@ function statusList(a){
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
  return [['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
-  ['Haste',seconds(a.caffeine)],['Barrier',a.barrier],...Object.entries(a.timed).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
+  ['Haste',a.ramp||seconds(a.caffeine)],['Barrier',a.barrier],...Object.entries(a.timed).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
 function hud(){
  pair.forEach(panel)

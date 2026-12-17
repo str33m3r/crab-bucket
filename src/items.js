@@ -141,8 +141,20 @@ function rolled(id){
  return r
 }
 const chosenMutations=master.Fighters.map(()=>new Set())
-function stats(k,b,player=true,runBonus=journey?.stats){
- const f=master.Fighters[k]
+// Preserve indices 7–21 for the shared Sack and combat items in every save.
+const tentacles=[3,4,22,23,24,25,26,27]
+const isOcto=(run=journey)=>!!run?.speciesRun&&run.visual===15
+const equipped=i=>i<7||i>=22
+const slotLabel=i=>isOcto()&&tentacles.includes(i)?'Arm '+(tentacles.indexOf(i)+1):slots[i]
+function equipTargets(id,run=journey){
+ const targets=catalog[id][1]
+ if(!isOcto(run)||targets[0]>=19)return targets
+ return targets.includes(3)?tentacles:[]
+}
+function wornItems(b){return b.length===28?[...b.slice(0,7),...Array(15).fill(null),...b.slice(22)]:b.slice(0,7)}
+function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null){
+ const species=look?.index
+ const f=species==null?master.Fighters[k]:speciesBase(look)
  let d=[Math.round(f['Left Sec']*10),Math.round(f['Right Sec']*10)]
  let atk=[f.Left,f.Right],bonus={},counts={},blocks=[],abilities=[]
  const inc=(stat,x)=>bonus[stat]=(bonus[stat]||0)+x
@@ -152,26 +164,33 @@ function stats(k,b,player=true,runBonus=journey?.stats){
   if(p.Trigger==='Always')inc(p.Effect,p.Power)
   else abilities.push({...p,slot:-1,ready:0})
  }
- for(let i=0;i<7;i++){
+ const shields=[]
+ if(species===15)for(let j=2;j<8;j++){atk.push(f.Left);d.push(Math.round(f['Left Sec']*10))}
+ for(const i of species===15?tentacles:[0,1,2,3,4,5,6]){
   if(!b[i])continue
   let r=rolled(b[i])
   if(r.Set)(counts['#'+r.Set]??=new Set()).add(b[i])
-  if(i===3||i===4){
-   atk[i-3]+=r.Attack
-   if(r.Interval)d[i-3]=Math.max(2,Math.round(r.Interval*10))
+  const limb=tentacles.indexOf(i)
+  if(limb>=0){
+   if(species!=null&&b[i]==='lunch_tray')shields[limb]=true
+   atk[limb]+=r.Attack
+   if(r.Interval)d[limb]=Math.max(2,Math.round(r.Interval*10))
   }else inc('Attack',r.Attack)
   for(let key of ['HP','Speed','Defense','Dodge','Crit'])inc(key,r[key])
   if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount})
   for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
  }
+ if(species===4&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
+ if(species===7)inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
  for(let s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces)inc(s.Stat,s.Bonus)
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
  d=d.map(n=>Math.max(2,Math.round(n/Math.max(.1,1+(bonus.Speed||0)/100))))
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
- return {d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(.95,f.Dodge/100+(bonus.Dodge||0)/100)}
+ shields.forEach((v,i)=>{if(v)atk[i]=0})
+ return {species,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
-function accepts(id,i){return i>=7&&i<19||!!id&&catalog[id][1].includes(i)}
+function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){
  if(!b[i]||!accepts(b[i],j)||b[j]&&!accepts(b[j],i))return false
  ;[b[i],b[j]]=[b[j],b[i]];return true

@@ -41,6 +41,32 @@ function compile(input){
   })
   if(file==='Items')master.items[tab]=[cols,master[tab].map(r=>cols.map(k=>r[k])),lists]
  }
+ // Join by stable IDs and names. Sorting the workbook must never change model indices.
+ const idsInOrder='crab fiddler_crab ghost_crab blue_crab hermit_crab snow_crab land_crab coconut_crab king_crab horseshoe_crab shrimp mantis_shrimp lobster blue_lobster turtle octopus'.split(' ')
+ if(master.Spawn.length!==16||master.Combat.length!==16||master.Turtle.length!==5)throw Error('Species.xlsx requires 16 species and five Turtle stages')
+ master.Spawn=idsInOrder.map(id=>{
+  const r=master.Spawn.find(x=>x.ID===id)
+  if(!r||r.Species.toLowerCase().replaceAll(' ','_')!==id)throw Error('Check species ID '+id)
+  return r
+ })
+ for(const k of ['Player %','Enemy %']){
+  let sum=0
+  for(const r of master.Spawn){
+   const tickets=num(r,k,0,100)*2
+   if(!Number.isInteger(tickets))fail(r,k+' needs 0.5% steps')
+   sum+=tickets
+  }
+  if(sum!==200)throw Error(k+' must total 100%')
+ }
+ master.Combat=master.Spawn.map(({Species})=>master.Combat.find(r=>r.Species===Species))
+ master.Turtle=['Baby','Kid','Teen','Adult','Ancient'].map((stage,i)=>master.Turtle.find(r=>r.Stage===stage&&Number(r.Floor)===1+10*i))
+ for(const r of [...master.Combat,...master.Turtle]){
+  if(!r)throw Error('Missing species or Turtle stage')
+  for(const key of ['HP','ATK','DEF','Crit %','Dodge %']){
+   if(!Number.isInteger(num(r,key,key==='HP'?1:0,key.includes('%')?100:10000)))fail(r,key+' must be an integer')
+  }
+  num(r,'Interval (s)',.2,60)
+ }
  const equipment=master.Equipment,all=[...equipment,...master.Consumables]
  const core={hat:'Head',glove:'Claw',fork:'Claw',spoon:'Claw',shell:'Shell',boot:'Legs',pearl:'Accessory',heal:'Heal',ice:'Freeze',ink:'Coffee'}
  for(const [id,type] of Object.entries(core)){

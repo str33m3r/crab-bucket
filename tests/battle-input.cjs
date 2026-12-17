@@ -5,6 +5,8 @@ try{
 const p=await b.newPage({viewport:{width:1440,height:900},hasTouch:true});p.setDefaultTimeout(3500)
 const errors=[];p.on('pageerror',e=>errors.push(e.message))
 await p.goto(pathToFileURL(process.cwd()+'/dist/Crab-Bucket-v'+require('fs').readFileSync('VERSION','utf8').trim()+'.html').href)
+await p.evaluate(()=>{let i=0;while(rollSpecies(i)!==0)i++;localStorage.setItem(ticketKey,String(i))})
+await p.reload()
 await p.click('#newRun');await p.click('#skipDrop');await p.locator('.node.available').first().click()
 await p.evaluate(()=>{journey.bag.splice(19,3,'heal','ice','ink');repaint()})
 await p.click('#enter');await p.click('#go')

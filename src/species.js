@@ -17,14 +17,37 @@ const bodies=[
  ['Turtle','8db52a 99bb32 8fb137 ffd647 efb53c',1],
  ['Octopus','9224be b039cc 8d29ba e58dea ff9dde',1]
 ]
-const turtleStages=['Baby','Kid','Adult','Giant','Ancient']
+const turtleStages=master.Turtle.map(r=>r.Stage)
 const octoColors=['9224be b039cc 8d29ba e58dea ff9dde','ed5019 ff691d c9310f ffc772 ffe4b0','ff456d ff6383 e53766 ffaac8 fff2ce','066489 008d92 066c82 80f6cd b6ffde']
 let chosenBody=0
-function rollSpecies(seed){
- const weights=[100,100,100,100,100,65,100,80,24,10,100,65,90,2,18,50]
- let ticket=appearanceMix(seed^0x971be23)%weights.reduce((a,b)=>a+b)
- return weights.findIndex(w=>(ticket-=w)<0)
+function speciesTicket(ticket,enemy=false){
+ const field=enemy?'Enemy %':'Player %'
+ return master.Spawn.findIndex(row=>(ticket-=row[field]*2)<0)
 }
+function rollSpecies(seed,enemy=false){
+ return speciesTicket(appearanceMix(seed^0x971be23)%200,enemy)
+}
+function speciesBase(look){
+ const index=look.index,r=index===14?master.Turtle[look.stage]:master.Combat[index]
+ const major=index===1?crabAppearance(index,look.key).majorSide:0
+ return {HP:r.HP,Defense:r.DEF,Crit:r['Crit %'],Dodge:r['Dodge %'],
+  Left:major===-1?5:r.ATK,Right:major===1?5:r.ATK,
+  'Left Sec':major===-1?2:r['Interval (s)'],'Right Sec':major===1?2:r['Interval (s)']}
+}
+function royalGear(seed){
+ const bag=Array(7).fill(null)
+ const pool=Object.keys(definitions).filter(id=>definitions[id].Rarity==='Legendary'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
+ if(pool.length){
+  const id=pool[appearanceMix(seed)%pool.length]
+  bag[catalog[id][1].find(j=>j<7)]=id
+ }
+ return bag
+}
+function enemyBag(k,node=journey?.path.at(-1)){
+ if(journey?.speciesRun&&node?.visual===8)return royalGear(journey.lootSeed^node.floor)
+ return master.Fighters[k].gear.slice()
+}
+function attackStarts(d){return d.map((v,j)=>v*j/d.length)}
 function encounterName(node){
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }

@@ -33,8 +33,8 @@ function checkpoint(){
 function resumeJourney(){
  let saved
  try{saved=JSON.parse(parkedRun||localStorage.getItem(runKey)||'null')}catch{return}
- if(!saved||!names[saved.k]||!names[saved.rival]||!Array.isArray(saved.bag)||saved.bag.length!==22||
-  saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
+ if(!saved||!names[saved.k]||!names[saved.rival]||!Array.isArray(saved.bag)||saved.bag.length!==(isOcto(saved)?28:22)||
+  saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j,saved)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
  if(!Array.isArray(saved.mutations)||!Number.isSafeInteger(saved.hp)||saved.hp<1||!Number.isSafeInteger(saved.cash)||!saved.stats||!Number.isInteger(saved.k)||!Number.isInteger(saved.rival))return
  journey=saved
  inRoom=false
@@ -69,7 +69,17 @@ function startJourney(fresh,appearanceSeed){
  const originalPlayer=pair[0].k,k=fresh?0:originalPlayer,rival=$('s1').selectedIndex
  // Begin with a fresh copy, including supplies spent in practice.
  restoreSpent()
- journey={appearanceSeed,visual:fresh?chosenBody:0,escapeId:Date.now()+'-'+Math.random(),k,rival,originalPlayer,fresh,path:[],routePicked:false,originalRival:rival,seed,lootSeed:Math.floor(Math.random()*4294967296),bag:fresh?Array(22).fill(null):bagFor(k).slice(),mutations:fresh?[]:[...chosenMutations[k]],stats:{},floor:1,cash:0,hp:fresh?master.Fighters[0].HP:stats(k,bagFor(k)).maxHP}
+ if(fresh&&appearanceSeed==null&&typeof document.documentElement!=='undefined'){
+  appearanceSeed=rimTicket()
+  chosenBody=rollSpecies(appearanceSeed)
+ }
+ journey={speciesRun:fresh&&Number.isInteger(appearanceSeed),appearanceSeed,visual:fresh?chosenBody:0,escapeId:Date.now()+'-'+Math.random(),k,rival,originalPlayer,fresh,path:[],routePicked:false,originalRival:rival,seed,lootSeed:Math.floor(Math.random()*4294967296),bag:fresh?Array(22).fill(null):bagFor(k).slice(),mutations:fresh?[]:[...chosenMutations[k]],stats:{},floor:1,cash:0,hp:fresh?master.Fighters[0].HP:stats(k,bagFor(k)).maxHP}
+ if(journey.speciesRun){
+  journey.lootSeed=appearanceMix(appearanceSeed^0x5be19021)
+  if(isOcto())journey.bag.push(...Array(6).fill(null))
+  if(chosenBody===8)journey.bag.splice(0,7,...royalGear(appearanceSeed))
+  journey.hp=stats(k,journey.bag).maxHP
+ }
  prepareFloor();checkpoint();switchTab(false);showRoute()
  $('hint').textContent='Run started · HP and supplies carry forward · Win to earn rewards'
 }
@@ -92,14 +102,16 @@ function floorOffer(){
   return before!==after
  })
  const stat=pick(valid.length?valid:['HP'])
- return {gear,supply,stat,gain:zone[stat],pay:base+Math.floor(random()*(2*spread+1))-spread}
+ const extra=journey.speciesRun&&journey.visual===0?pick(valid.length?valid:['HP']):null
+ return {gear,supply,stat,extra,gain:zone[stat],pay:base+Math.floor(random()*(2*spread+1))-spread}
 }
 function rewardValues(key,gain){
  const {k,bag,stats:bonus}=journey
  const next={...bonus,[key]:(bonus[key]||0)+gain}
  return [bonus,next].map(values=>{
   const s=stats(k,bag,true,values)
-  if(key==='Attack')return s.atk.join(' / ')
+  if(key==='Attack')return s.atk.length===8?s.atk.reduce((sum,n)=>sum+n,0):s.atk.join(' / ')
+  if(key==='Speed'&&s.d.length===8)return (s.d.reduce((sum,n)=>sum+n,0)/80).toFixed(2)+'s'
   if(key==='Speed')return s.d.map(n=>(n/10).toFixed(1)+'s').join(' / ')
   if(key==='HP')return s.maxHP
   if(key==='Defense')return s.def
@@ -109,8 +121,9 @@ function rewardValues(key,gain){
 function rewardPreview(o){
  const label={Speed:'Swing time (L / R)',Attack:'Attack (L / R)',HP:'Current / Max HP',Defense:'Defense',Crit:'Crit chance',Dodge:'Dodge chance'}[o.stat]
  let [before,after]=rewardValues(o.stat,o.gain)
+  const title=isOcto()?({Speed:'Avg. swing time',Attack:'Total attack'}[o.stat]||label):label
  if(o.stat==='HP'){before=journey.hp+' / '+before;after=(journey.hp+o.gain)+' / '+after}
- return '<span class="statLabel">'+label+'</span><span class="statPair"><span>Before<b>'+before+'</b></span><span>After<b>'+after+'</b></span></span>'
+ return '<span class="statLabel">'+title+'</span><span class="statPair"><span>Before<b>'+before+'</b></span><span>After<b>'+after+'</b></span></span>'
 }
 function restockSlots(bag){
  for(let slot=19;slot<22;slot++){
@@ -121,12 +134,13 @@ function restockSlots(bag){
  }
 }
 function finishFloor(){
+ qualifyNextRun()
  if(pair[0].h<=0)return summary(false)
  if(!journey.offer){
   for(let j=0;j<3;j++)if(used[j])journey.bag[19+j]=null
   restockSlots(journey.bag)
   spentBag.length=0
-  journey.healed=journey.path.at(-1)?.recover?Math.min(25,pair[0].maxHP-pair[0].h):0
+  journey.healed=journey.path.at(-1)?.recover?Math.min(pair[0].species===6?31:25,pair[0].maxHP-pair[0].h):0
   journey.hp=pair[0].h+journey.healed
   delete journey.preFight
   journey.offer=floorOffer()
@@ -143,16 +157,18 @@ function panelLoot(title,note,body){
 function compareReward(id){
  const b=journey.bag.slice()
  b[7]=id
- return '<div class="vsGear">'+catalog[id][1].map(j=>{
+ const targets=equipTargets(id)
+ if(!targets.length)return '<div class="vsGear">Sack only · Octopus uses weapons and shields</div>'
+ return '<div class="vsGear">'+targets.map(j=>{
   const changes=compareMove(journey.k,b,7,j)
   const current=b[j]?definitions[b[j]].Name:'Empty'
-  return '<div><strong>'+slots[j]+' · '+current+'</strong> '+(changes.map(r=>'<span class="'+(r.better?'up':'down')+'">'+(r.better?'↑ ':'↓ ')+r.name+' '+r.old+' → '+r.next+'</span>').join('')||'No direct stat change')+'</div>'
+  return '<div><strong>'+slotLabel(j)+' · '+current+'</strong> '+(changes.map(r=>'<span class="'+(r.better?'up':'down')+'">'+(r.better?'↑ ':'↓ ')+r.name+' '+r.old+' → '+r.next+'</span>').join('')||'No direct stat change')+'</div>'
  }).join('')+'</div>'
 }
 function inspectInventory(){
- const grid=(a,z)=>(a===0?[3,4,5,6,0,1,2]:journey.bag.slice(a,z).map((_,i)=>i)).map(i=>{
+ const grid=(a,z)=>(a===0?(isOcto()?tentacles:[3,4,5,6,0,1,2]):journey.bag.slice(a,z).map((_,i)=>i)).map(i=>{
   const id=journey.bag[a+i]
-  let place=slots[a+i]||(a===19?'Combat '+(i+1):'Bag '+(i+1))
+  let place=slotLabel(a+i)||(a===19?'Combat '+(i+1):'Bag '+(i+1))
   return '<button data-inspect="'+(a+i)+'" aria-label="'+place+' · '+(id?definitions[id].Name:'Empty')+'">'+(id?icon(id):'·')+'</button>'
  }).join('')
  return '<div class="rewardBag"><h3>Equipped</h3><div>'+grid(0,7)+'</div><h3>SACK · '+journey.bag.slice(7,19).filter(Boolean).length+'/12</h3><div>'+grid(7,19)+'</div><h3>Combat items</h3><div>'+grid(19,22)+'</div><p id="inspectText">Hover or tap a slot to inspect.</p></div>'
@@ -167,7 +183,7 @@ function showOffers(){
  if(journey.chest)return chestOffers(card)
  panelLoot('Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
  '<div class="rewardBody"><div><div class="lootGrid">'+card('gear','Equipment')+card('supply','Consumable')+
- '<button class="lootCard" data-claim="stat"><small>Base Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+rewardPreview(o)+'</button></div>'+
+ '<button class="lootCard" data-claim="stat"><small>Base Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+rewardPreview(o)+(o.extra?'<small>Jack of All Trades · '+statText(o.extra,1)+'</small>':'')+'</button></div>'+
  compareReward(o.gear)+'<button class="skipLoot" data-claim="skip"><span class="rewardPay">Skip · '+currency(2*o.pay)+' TOTAL</span></button></div>'+inspectInventory()+'</div>')
 }
 function chooseDiscard(key){
@@ -176,7 +192,7 @@ function chooseDiscard(key){
  '<div class="discardGrid">'+journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'">'+icon(id)+'<b>'+definitions[id].Name+'</b><span>'+itemLines(id)+'</span></button>').join('')+'</div><button data-back>Back to rewards</button>')
 }
 function pickupSlot(bag,id){
- return catalog[id][1].find(j=>!bag[j])??bag.findIndex((v,j)=>!v&&j>=7&&j<19)
+ return equipTargets(id).find(j=>!bag[j])??bag.findIndex((v,j)=>!v&&j>=7&&j<19)
 }
 function claim(key,position){
  const o=journey?.offer
@@ -198,6 +214,11 @@ function claim(key,position){
   journey.stats[o.stat]=(journey.stats[o.stat]||0)+o.gain
   if(o.stat==='HP')journey.hp+=o.gain
   name=statText(o.stat,o.gain)
+  if(o.extra){
+   journey.stats[o.extra]=(journey.stats[o.extra]||0)+1
+   if(o.extra==='HP')journey.hp++
+   name+=' + '+statText(o.extra,1)
+  }
  }
  if(journey.chest)return finishTreasure()
  const cash=key==='skip'?o.pay*2:o.pay
@@ -206,7 +227,9 @@ function claim(key,position){
   if(!master.Mutations.some(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)))return summary(true)
   journey.clam='final';checkpoint();return offerMutation()
  }
+ const previousHP=stats(journey.k,journey.bag).maxHP
  journey.floor++
+ if(journey.speciesRun&&journey.visual===14)journey.hp+=stats(journey.k,journey.bag).maxHP-previousHP
  journey.routePicked=false
  journey.clam=journey.floor%10===1?'zone':false
  checkpoint();$('loot').close();prepareFloor();openPack();switchTab(false)
@@ -214,6 +237,7 @@ function claim(key,position){
  if(journey.clam)offerMutation();else showRoute()
 }
 function summary(win){
+ qualifyNextRun()
  if(win)recordEscape()
  bankDiscoveries(journey)
  parkedRun=null

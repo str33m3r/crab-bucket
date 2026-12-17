@@ -1,6 +1,6 @@
 # Species Identity • v0.28.0 design
 
-Planning data on develop. The playable v0.27.1 build still uses its original tables. Species.xlsx and Achievements.xlsx are new. Only the two new design tabs in Mutations.xlsx are pending. Existing gameplay tabs stay active. Balance values are initial tuning targets.
+Design targets. See CHANGELOG.md for implemented features in the development preview. The playable v0.27.1 build still uses its original tables. Species.xlsx and Achievements.xlsx are new. Only the two new design tabs in Mutations.xlsx are pending. Existing gameplay tabs stay active. Balance values are initial tuning targets.
 
 ## Spawn and save rules
 
