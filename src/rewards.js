@@ -36,6 +36,7 @@ function resumeJourney(){
  if(!saved||!names[saved.k]||!names[saved.rival]||!Array.isArray(saved.bag)||saved.bag.length!==(isOcto(saved)?28:22)||
   saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j,saved)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
  if(!Array.isArray(saved.mutations)||!Number.isSafeInteger(saved.hp)||saved.hp<1||!Number.isSafeInteger(saved.cash)||!saved.stats||!Number.isInteger(saved.k)||!Number.isInteger(saved.rival))return
+ if(!gripPlan(saved.bag,runLook(saved)))return
  journey=saved
  grantStarter(journey)
  inRoom=false
@@ -92,7 +93,7 @@ function floorOffer(){
  const pick=arr=>arr[Math.floor(random()*arr.length)]
  const zone=currentZone()
  function item(gear){
-  const pool=Object.values(definitions).filter(r=>!!r.Slot===gear&&(!gear||!isOcto()||r.Slot==="Claw"))
+  const pool=Object.values(definitions).filter(r=>!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
   const tiers=rarityOrder.filter(k=>pool.some(r=>r.Rarity===k))
   let roll=random()*tiers.reduce((sum,k)=>sum+zone[k],0)
   const tier=tiers.find(k=>(roll-=zone[k])<0)||tiers[0]
@@ -160,8 +161,8 @@ function panelLoot(title,note,body){
 function compareReward(id){
  const b=journey.bag.slice()
  b[7]=id
- const targets=equipTargets(id)
- if(!targets.length)return '<div class="vsGear">Sack only · Octopus uses weapons and shields</div>'
+ const targets=movesFor(b,7)
+ if(!targets.length)return '<div class="vsGear">Sack only · No free compatible grip</div>'
  return '<div class="vsGear">'+targets.map(j=>{
   const changes=compareMove(journey.k,b,7,j)
   const current=b[j]?definitions[b[j]].Name:'Empty'
@@ -195,7 +196,7 @@ function chooseDiscard(key){
  '<div class="discardGrid">'+journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'">'+icon(id)+'<b>'+definitions[id].Name+'</b><span>'+itemLines(id)+'</span></button>').join('')+'</div><button data-back>Back to rewards</button>')
 }
 function pickupSlot(bag,id){
- return equipTargets(id).find(j=>!bag[j])??bag.findIndex((v,j)=>!v&&j>=7&&j<19)
+ return equipTargets(id).find(j=>!bag[j]&&canPlace(bag,id,j))??bag.findIndex((v,j)=>!v&&j>=7&&j<19)
 }
 function claim(key,position){
  const o=journey?.offer
@@ -205,7 +206,7 @@ function claim(key,position){
  if(key==='gear'||key==='supply'){
   const j=position??pickupSlot(journey.bag,o[key])
   if(j===-1)return chooseDiscard(key)
-  if(!Number.isInteger(j)||!accepts(o[key],j)||(position!==undefined&&(j<7||j>=19)))return
+  if(!Number.isInteger(j)||!canPlace(journey.bag,o[key],j)||(position!==undefined&&(j<7||j>=19)))return
   const oldMax=stats(journey.k,journey.bag).maxHP
   journey.bag[j]=o[key];name=definitions[o[key]].Name
   if(j<7||j>=19){

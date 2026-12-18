@@ -46,7 +46,7 @@ function foeStats(k,floor,node=journey.path.at(-1)){
  const hp=Math.min(1.35,.39+.024*floor)
  const attack=Math.min(1.2,.37+.023*floor)
  base.maxHP=Math.round(base.maxHP*hp)
- base.atk=base.atk.map(n=>Math.max(1,Math.round(n*attack)))
+ base.atk=base.atk.map((n,j)=>base.support[j]||base.shields[j]?0:Math.max(1,Math.round(n*attack)))
  return base
 }
 
@@ -125,9 +125,16 @@ function showRoute(){
  }
 }
 function offerMutation(){
- const available=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID))
+ const remaining=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID))
+ // A seeded 10% offer chance. Never strand the last unclaimed mutation.
+ const giant=remaining.find(m=>m.ID==='gigantism')
+ const available=remaining.filter(m=>m!==giant)
  const offset=(journey.lootSeed+journey.floor)%Math.max(1,available.length)
  const pool=available.slice(offset).concat(available.slice(0,offset)).slice(0,3)
+ if(giant&&(!pool.length||appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x26acb5))%10===0)){
+  if(pool.length===3)pool.pop()
+  pool.push(giant)
+ }
  if(!pool.length){if(journey.clam==='room')return finishTreasure();journey.clam=false;checkpoint();showRoute();return}
  panelLoot(journey.clam==='room'?'Darwin’s Clam':'Zone Clear · Free Mutation','Choose one permanent mutation. It stays active for this run.',
  '<div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+m.Rarity+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':''))

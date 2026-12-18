@@ -1,3 +1,15 @@
+## 0.30.0
+
+Added six equipment effects, shared chain guards and independent item cooldowns. Moved heavy gear into Items.xlsx.
+
+## 0.29.0
+
+Paired grips, Gigantism and Colossal weapons.
+
+## 0.28.3 through 0.28.5
+
+Hotkeys, replay skip, hybrid timing, starting mutations and scrollable mutation details.
+
 ## 0.28.2
 
 Filter Octopus drops, isolate defeat poses, support quick supply actions, smooth stuns and preserve fractional attack timing.

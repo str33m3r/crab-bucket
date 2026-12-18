@@ -17,6 +17,12 @@ function bankDiscoveries(run){
 }
 const canTest=id=>usedInRun.has('item:'+id)
 const knownMutation=id=>usedInRun.has('mutation:'+id)
+// Playtest rows use the existing Equipment schema and allow workbook overrides.
+const heavyGear=[
+ {ID:'dock_mallet',Name:'Dock Mallet',Grip:'Two',Attack:32,Interval:4.5,Rarity:'Rare',Flavor:'Both claws or one oversized claw.'},
+ {ID:'ship_anchor',Name:'Ship Anchor',Grip:'Colossal',Attack:64,Interval:5,Rarity:'Legendary',Flavor:'Requires one colossal claw.'}
+]
+if(!master.Mutations.some(m=>m.ID==='gigantism'))master.Mutations.push({ID:'gigantism',Name:'Gigantism',Rarity:'Legendary',Status:'Approved',Description:'Grow each grip one size. Unlock heavier weapons without changing stats.'})
 const starters=master.items
 const starterRows=()=>({Mutations:master.Mutations.map(m=>({...m})),...Object.fromEntries(Object.entries(starters).map(([tab,[headers,rows]])=>[tab,rows.map((r,i)=>({...Object.fromEntries(headers.map((key,j)=>[key,String(r[j]??'')])),row:i+3}))]))})
 let definitions,book,catalog,supplies
@@ -31,6 +37,10 @@ function displayName(value){
 }
 const coreIds=new Set(['hat','glove','spoon','fork','shell','boot','pearl','heal','ice','ink',...master.Fighters.flatMap(f=>f.gear.filter(Boolean))])
 function importRows(data){
+ for(const weapon of heavyGear)if(!data.Equipment.some(r=>r.ID===weapon.ID)){
+  const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
+  data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
+ }
  data.Mutations??=master.Mutations.map(m=>({...m}))
  const defs=Object.create(null),newCatalog=Object.create(null)
  const gearSlots={Head:[0],Shell:[1],Legs:[2],Claw:[3,4],Accessory:[5,6]}
@@ -83,7 +93,7 @@ function importRows(data){
  }
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
-function statLabel(r){return ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+k).join(' · ')||'No base bonuses'}
+function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+k).join(' · ')||'No base bonuses')}
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
@@ -146,10 +156,38 @@ const tentacles=[3,4,22,23,24,25,26,27]
 const isOcto=(run=journey)=>!!run?.speciesRun&&run.visual===15
 const equipped=i=>i<7||i>=22
 const slotLabel=i=>isOcto()&&tentacles.includes(i)?'Arm '+(tentacles.indexOf(i)+1):slots[i]
+// Pair adjacent arms. The supporting slot stays empty, so there is only one item to save or drop.
+function gripSize(look,j){
+ const major=look?.index===1&&j===(crabAppearance(1,look.key).majorSide===1?0:1)
+ return Number(!!major)+Number(!!look?.giant)
+}
+function gripPlan(b,look){
+ const support=[],shared=[]
+ for(let j=0;j<(look?.index===15?8:2);j++){
+  const grip=definitions[b[tentacles[j]]]?.Grip
+  if(grip==='Colossal'&&gripSize(look,j)<2)return null
+  if(grip==='Two'&&!gripSize(look,j)){
+   if(b[tentacles[j^1]])return null
+   support[j^1]=true;shared[j]=true
+  }
+ }
+ return {support,shared}
+}
+function canPlace(b,id,j,run=journey){
+ if(!accepts(id,j,run))return false
+ if(!tentacles.includes(j))return true
+ const copy=b.slice();copy[j]=id
+ return !!gripPlan(copy,runLook(run))
+}
 function equipTargets(id,run=journey){
  const targets=catalog[id][1]
- if(!isOcto(run)||targets[0]>=19)return targets
- return targets.includes(3)?tentacles:[]
+ if(targets[0]>=19)return targets
+ if(!targets.includes(3))return isOcto(run)?[]:targets
+ const slots=isOcto(run)?tentacles:targets
+ const look=runLook(run),grip=definitions[id].Grip
+ if(grip==='Colossal')return slots.filter(i=>gripSize(look,tentacles.indexOf(i))===2)
+ if(grip==='Two')return slots.slice().sort((a,b)=>gripSize(look,tentacles.indexOf(b))-gripSize(look,tentacles.indexOf(a)))
+ return slots
 }
 function wornItems(b){return b.length===28?[...b.slice(0,7),...Array(15).fill(null),...b.slice(22)]:b.slice(0,7)}
 function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null){
@@ -168,6 +206,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   else abilities.push({...p,slot:-1,ready:0})
  }
  const shields=[]
+ const {support,shared}=gripPlan(b,look??(player&&inRoom?runLook(null):null))||{support:[],shared:[]}
  if(species===15)for(let j=2;j<8;j++){atk.push(f.Left);d.push(Math.round(f['Left Sec']*10))}
  for(const i of species===15?tentacles:[0,1,2,3,4,5,6]){
   if(!b[i])continue
@@ -184,7 +223,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
    }
   }else inc('Attack',r.Attack)
   for(let key of ['HP','Speed','Defense','Dodge','Crit'])inc(key,r[key])
-  if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount})
+  if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount,slot:i})
   for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
  }
  if(starter==='starter_fortified'&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
@@ -195,10 +234,14 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
  shields.forEach((v,i)=>{if(v)atk[i]=0})
- return {species,starter,mutations,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ support.forEach((v,i)=>{if(v)atk[i]=0})
+ return {support,shared,species,starter,mutations,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){
  if(!b[i]||!accepts(b[i],j)||b[j]&&!accepts(b[j],i))return false
+ const next=b.slice()
+ next[i]=b[j];next[j]=b[i]
+ if(!gripPlan(next,runLook(journey)))return false
  ;[b[i],b[j]]=[b[j],b[i]];return true
 }

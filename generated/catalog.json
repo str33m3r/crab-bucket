@@ -463,6 +463,48 @@
           "",
           "",
           "The other seven cost extra."
+        ],
+        [
+          "dock_mallet",
+          "Dock Mallet",
+          "Claw",
+          "Rare",
+          "fork",
+          "32",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "4.5",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Two",
+          "Both claws or one oversized claw."
+        ],
+        [
+          "ship_anchor",
+          "Ship Anchor",
+          "Claw",
+          "Legendary",
+          "fork",
+          "64",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "5",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Colossal",
+          "Requires one colossal claw."
         ]
       ],
       {
@@ -712,6 +754,72 @@
           "0",
           "4",
           ""
+        ],
+        [
+          "sea_glass",
+          "Sea Legs",
+          "Poison",
+          "100",
+          "Heal",
+          "3",
+          "0",
+          "3",
+          "When you apply Poison."
+        ],
+        [
+          "pearl",
+          "Pearl Coat",
+          "Heal",
+          "100",
+          "Barrier",
+          "4",
+          "0",
+          "4",
+          "Requires HP restored in combat."
+        ],
+        [
+          "lunch_tray",
+          "Food Fight",
+          "Block",
+          "25",
+          "Stun",
+          "0",
+          "1",
+          "6",
+          "When this tray blocks."
+        ],
+        [
+          "sardine_tin",
+          "Packed Lunch",
+          "Hurt",
+          "20",
+          "Regen",
+          "2",
+          "3",
+          "6",
+          "Direct HP damage only."
+        ],
+        [
+          "dock_mallet",
+          "Hammer Time",
+          "Hit",
+          "20",
+          "Stun",
+          "0",
+          "1",
+          "5",
+          "Only on this weapon."
+        ],
+        [
+          "ship_anchor",
+          "Drag Down",
+          "Hit",
+          "100",
+          "Slow",
+          "20",
+          "2",
+          "3",
+          "Only on this weapon."
         ]
       ],
       {
@@ -872,6 +980,13 @@
       "Status": "Approved",
       "Description": "+15 HP for this run.",
       "Notes": "Also available at Darwin’s Clam."
+    },
+    {
+      "ID": "gigantism",
+      "Name": "Gigantism",
+      "Rarity": "Legendary",
+      "Status": "Approved",
+      "Description": "Grow each grip one size. Unlock heavier weapons without changing stats."
     }
   ],
   "MutationEffects": [
@@ -1746,5 +1861,5 @@
       "Size %": "146.41"
     }
   ],
-  "revision": "cfd6e84378820457"
+  "revision": "9d5828ab5e24259e"
 }

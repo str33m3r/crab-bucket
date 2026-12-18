@@ -1,5 +1,5 @@
-const namedMeshes=new Set(["hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(['dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -10,6 +10,29 @@ function gearShape(id,{box,sweep,rod}){
  const gem=(x,y,z,r,h,c)=>sweep([x,y-h,z],[x,y+h,z],[[0,.3*r],[.36,r],[.72,.86*r],[1,.27*r]],7,c)
  const ring=(x,y,z,w,h,r,c)=>{let pt=i=>[x+w*cos(i*PI/5),y+h*sin(i*PI/5),z];for(let i=0;i<10;i++)rod(pt(i),pt(i+1),r,r,c)}
  switch(id){
+ case 'dock_mallet':
+  can(-.76,1.51,.134,'844021',8)
+  for(let j=0;j<5;j++)can(-.57+j*.18,-.49+j*.18,.149,'fea928',8)
+  sweep([-.82,1.41,0],[.82,1.41,0],[[0,.39],[.08,.48,.48,'d2edfc'],[.18,.48,.48,'6c4537'],[.82,.48,.48,'bb6838'],[.92,.48,.48,'d2edfc'],[1,.39]],8,steel)
+  box([0,1.41,.46],.2,.2,.055,gold)
+  break
+ case 'ship_anchor':
+  can(-.85,1.76,.19,navy,8)
+  ring(0,-1.12,0,.32,.32,.105,gold)
+  box([0,-.51,0],.75,.092,.11,gold)
+  for(const side of [-1,1]){
+   const p=[side*.85,1.52,0],q=[side*1.13,1.02,0]
+   rod([0,1.68,0],p,.24,.22,navy);rod(p,q,.22,.135,steel)
+   sweep(q,[side*1.25,.52,0],[[0,.34],[1,.012]],4,gold)
+  }
+  gem(0,1.65,.17,.22,.24,gold)
+  break
+ case 'gigantism':
+  gem(-.09,-.12,0,.8,.71,red)
+  for(const side of [-1,1])sweep([side*.39,.11,0],[side*.32,1.06,0],[[0,.4],[.5,.31],[1,.025]],7,'ff6826')
+  rod([.94,-.7,0],[.94,.55,0],.1,.1,gold)
+  rod([.94,.55,0],[.61,.16,0],.1,.1,gold);rod([.94,.55,0],[1.27,.16,0],.1,.1,gold)
+  break
  case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'pinch_hitter':case 'double_stuffed':{
   const iris=(x,y,z)=>{
    box([x,y,z],.147,.167,.102,rim)

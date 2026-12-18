@@ -1,6 +1,7 @@
 function ease(x){x=min(1,max(0,x));return x*x*(3-2*x)}
 function swing(a,j){
  if(state==='ready')return 0
+ if(a.support?.[j])j^=1
  let since=sim-a.hit[j],until=a.next[j]-sim
  if(a.stun&&(state==='live'||state==='paused')){
   const age=Math.max(0,sim-(a.stunStart??sim))
@@ -92,6 +93,7 @@ if(names.includes(name)&&dance)return [[.28*sin(t*3),0,0],[0,0,0]]
  }
  if(name==='Tail')return [[0,0,0],[.067*beat,0,0]]
  if(name.startsWith('Antenna'))return [[0,0,0],[0,.12*beat,s*.08*sin(t*4+s)]]
+ if(name.startsWith('Arm_Grip_')&&move===1&&(actor.shared?.[0]||actor.shared?.[1]))return [[0,.11*strike,.44*strike],[0,0,0]]
  if(name.startsWith('Arm_Grip_'))return [[0,0,0],[-.46*strike,-s*.47*strike,s*(.35*strike+.035*beat+(dance?.60+.29*s*sin(t*6):0))]]
  if(name.startsWith('Arm'))return [[0,0,0],[-strike*.42, -s*strike*(s===1?.26:2.14),s*((actor.k===5?.66:0)*strike+.06*beat+(dance?.55+.48*s*sin(t*6):0))]]
  if(name.startsWith('Pincer'))return [[0,0,0],[0,0,s*(.055+.115*sin(t*4+s)-.46*strike)]]

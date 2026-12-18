@@ -8,7 +8,13 @@
   const view=$('rosterCanvas')
   ctx=view.getContext('2d')
   img=ctx.createImageData(view.width,view.height);z=new Float32Array(view.width*view.height)
-  model=build(0,kits[kit],null,{index:current,key:current===15&&key===82?7:key,stage})
+  if(kit===7&&current!==1)kit=6
+  const look={index:current,key:current===15&&key===82?7:key,stage,giant:kit>=6}
+  const loadout=kits[kit]?.slice()||Array(7).fill(null)
+  const heavy=gripSize(look,1)>gripSize(look,0)?4:3
+  if(kit===5)loadout[heavy]='dock_mallet'
+  if(kit===7)loadout[heavy]='ship_anchor'
+  model=build(0,loadout,null,look)
   eyes=[]
   for(const node of model)if(node.name.startsWith('Eye_')){
    for(const p of new Set(node.faces.filter(f=>f[3]==='09090d').flatMap(f=>f.slice(0,3))))eyes.push([p,...p])
@@ -16,7 +22,7 @@
   $('speciesName').textContent=current===14?turtleStages[stage]+' Turtle':bodies[current][0]
   $('modelStage').hidden=current!==14
   $('modelStage').textContent='Stage '+(stage+1)+' / 5'
-  $('modelKit').textContent=['No gear','Cutlery','Glove + tray','Full kit','Pick + fork'][kit]
+  $('modelKit').textContent=['No gear','Cutlery','Glove + tray','Full kit','Pick + fork','Dock Mallet','Gigantism','Ship Anchor'][kit]
   panel.querySelectorAll('[data-form]').forEach((b,j)=>b.setAttribute('aria-pressed',j===current))
   const detail=current===14?master.Turtle[stage]:master.Combat[current]
   const card=master.Combat[current],info=$('speciesInfo')
@@ -74,7 +80,7 @@
     e.preventDefault();yaw+=(e.key==='ArrowRight'?1:-1)*PI/12
    }
   }
-  $('modelKit').onclick=()=>{kit=(kit+1)%kits.length;refresh()}
+  $('modelKit').onclick=()=>{kit=(kit+1)%(current===1?8:7);refresh()}
   $('changeLook').onclick=()=>{key=appearanceMix(key+1);refresh()}
   $('modelStage').onclick=()=>{stage=(stage+1)%5;refresh()}
   $('useForm').onclick=()=>{

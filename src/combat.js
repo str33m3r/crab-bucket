@@ -9,12 +9,19 @@ function hurt(i,value,color,periodic=false){
 }
 function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  let a=pair[i]
- if((a.stun||a.silence)&&event!=="Freeze or stun")return
+ // Keep the same chain for both fighters. Each physical copy rolls once.
+ // Silence locks combat items. Stun suppresses reactions except initial Resolve.
+ if(a.h<=0||a.stun)return
  for(let p of a.abilities){
   if(p.Trigger!==event||p.ready>t||chain.has(p)||chain.size>=32)continue
-  if(hand>=0&&tentacles.includes(p.slot)&&p.slot!==tentacles[hand])continue
+  if(a.stun||a.h<=0)break
+  if(tentacles.includes(p.slot)){
+   if(event==='Block'&&p.slot!==hand)continue
+   if((event==='Hit'||event==='Crit')&&p.slot!==tentacles[hand])continue
+  }
+  chain.add(p)
   if(roll()*100>=p.Chance)continue
-  chain.add(p);p.ready=t+Math.round(p.Cooldown*10)
+  p.ready=t+Math.ceil(p.Cooldown*10)
   if(event==='Overheal'){a.barrier+=Math.floor(excess*p.Power/100);continue}
   if(event==='Freeze or stun'){a.resolve+=p.Power;continue}
   applyPower(i,p,chain)
@@ -65,7 +72,7 @@ function applyPower(i,p,chain=new Set()){
    if(p.Effect==='Stun')b.stun+=d;else b.cold+=d
   }break
  case 'Silence':if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
- case 'Bleed':b.bleed+=q;if(b.bleed>=5){hurt(1-i,Math.ceil(b.maxHP*.10)*Math.floor(b.bleed/5),'#ef1932');b.bleed%=5}break
+ case 'Bleed':b.bleed+=q;if(b.bleed>=5){const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932'))trigger(1-i,'Hurt',chain)}break
  }
 }
 function locked(i){
@@ -103,7 +110,7 @@ function reset(){
  replay=null;historyFrames.length=0
  restoreSpent()
  cam=1;clock=endAge=shake=t=elapsed=0;state='ready';rng=seed;fx=[];used=[]
- pair=[0,1].map(i=>{let s=$('s'+i);s.disabled=false;let k=s.selectedIndex,b=i?enemyBag(k):bagFor(k),st=i&&journey?foeStats(k,journey.floor):stats(k,b,!i),d=st.d,look=runLook(journey,!!i);return {k,timed:{},h:st.maxHP,barrier:0,stun:0,silence:0,quiet:0,silentTime:0,resolve:0,immune:0,bleed:0,burn:[],...st,gear:wornItems(b),look,model:build(k,b,null,look),corpse:deadModel(k,look),soul:spirit(k,look),flinch:-20,evade:-20,period:d.slice(),next:attackStarts(d),hit:d.map(()=>-20),cold:0,caffeine:0,poison:[]}})
+ pair=[0,1].map(i=>{let s=$('s'+i);s.disabled=false;let k=s.selectedIndex,b=i?enemyBag(k):bagFor(k),st=i&&journey?foeStats(k,journey.floor):stats(k,b,!i),d=st.d,look=runLook(journey,!!i);return {k,timed:{},h:st.maxHP,barrier:0,stun:0,silence:0,quiet:0,silentTime:0,resolve:0,immune:0,bleed:0,burn:[],...st,gear:wornItems(b),look,model:build(k,b,null,look),corpse:deadModel(k,look),soul:spirit(k,look),flinch:-20,evade:-20,period:d.slice(),next:attackStarts(d,st.shared),hit:d.map(()=>-20),cold:0,caffeine:0,poison:[]}})
  if(journey){
   pair[0].h=Math.min(pair[0].maxHP,journey.hp)
   rng=(journey.seed+journey.floor*31337)>>>0
@@ -123,7 +130,7 @@ function changeRamp(a,count){
  a.ramp=count
  scaleTimers(a,prior/speedFactor(a))
 }
-function speciesHit(i,crit){
+function speciesHit(i,crit,chain=new Set()){
  const a=pair[i],b=pair[1-i]
  switch(a.starter){
  case 'starter_frenzy':case 'starter_undercurrent':
@@ -135,10 +142,10 @@ function speciesHit(i,crit){
   delete b.timed.Slow
   if(slow<25)b.timed.Slow=[{power:slow,ticks:1801}]
   scaleTimers(b,prior/speedFactor(b))
-  if(slow>=25)applyPower(i,{Effect:'Freeze',Seconds:2})
+  if(slow>=25)applyPower(i,{Effect:'Freeze',Seconds:2},chain)
   break}
- case 'starter_knockout':if(crit)applyPower(i,{Effect:'Stun',Seconds:1.5});break
- case 'starter_lacerate':if(roll()<.30)applyPower(i,{Effect:'Bleed',Power:1});break
+ case 'starter_knockout':if(crit)applyPower(i,{Effect:'Stun',Seconds:1.5},chain);break
+ case 'starter_lacerate':if(roll()<.30)applyPower(i,{Effect:'Bleed',Power:1},chain);break
  }
 }
 function livingFossil(a,i){
@@ -154,7 +161,7 @@ function tick(){
  let a=pair[i],b=pair[1-i]
  if(locked(i))continue
  a.next.forEach((x,j)=>{
- if(x>t+1e-8||a.shields?.[j])return
+ if(a.stun||a.cold||x>t+1e-8||a.support?.[j]||a.shields?.[j])return
  a.hit[j]=t
  if(j>=2)a.hit[j%2]=t
  // Only the legacy practice fighter has a discrete missing-health bonus.
@@ -162,18 +169,19 @@ function tick(){
  a.period[j]=base/speedFactor(a)
  // Carry sub-tick progress across attacks so small bonuses accumulate.
  a.next[j]=Math.max(t-1,x)+a.period[j]
+ const chain=new Set()
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(b.starter==='starter_boo')b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(b.starter==='starter_boo')b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
- if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block')}
+ if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  let damage=Math.round(Math.max(0,a.atk[j]*(a.starter==='starter_undercurrent'?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
- trigger(i,'Hit',new Set(),j);if(crit)trigger(i,'Crit',new Set(),j)
- speciesHit(i,crit)
- if(actual)trigger(1-i,'Hurt')
- if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,strength(b,'Thorns'),'#db81ff'))trigger(i,'Hurt')
+ trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)
+ if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
+ if(actual)trigger(1-i,'Hurt',chain)
+ if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,strength(b,'Thorns'),'#db81ff'))trigger(i,'Hurt',chain)
  beep(crit?65:135+j*50)
  })
  }
@@ -233,7 +241,7 @@ function updateSlots(b){
    el.item=id+j;el.title=title
    el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name
   }
-  el.onclick=()=>{if(!id||el.disabled||used[j]||state!=='live')return
+  el.onclick=()=>{if(!id||el.disabled||used[j]||pair[0].silence||state!=='live')return
    used[j]=true;remember("item",[id]);applyPower(0,definitions[id]);beep(650);ui()}
  }
 }

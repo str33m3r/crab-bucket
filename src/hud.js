@@ -28,15 +28,18 @@ function panel(a,i){
  if(a.next.length===8){
   for(let j=0;j<8;j++){
    const left=x+19+(j%2)*198,top=117+Math.floor(j/2)*22
+   if(a.support?.[j])continue
    const remaining=max(0,a.next[j]-max(0,sim))
-   box(left,top,192,19,8,'#020d21',cream,1.8)
-   const w=188*max(0,1-remaining/a.period[j])
-   if(w>1)box(left+2,top+2,w,15,min(7,w/2),'#ffda19')
-   label((j+1)+'   '+(a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'S'),left+96,top+10,15,cream,'#020920',3)
+   const barLeft=a.shared?.[j]?x+19:left,barWidth=a.shared?.[j]?390:192
+   box(barLeft,top,barWidth,19,8,'#020d21',cream,1.8)
+   const w=(barWidth-4)*max(0,1-remaining/a.period[j])
+   if(w>1)box(barLeft+2,top+2,w,15,min(7,w/2),'#ffda19')
+   label((a.shared?.[j]?(j-j%2+1)+'+'+(j-j%2+2):j+1)+'   '+(a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'S'),barLeft+barWidth/2,top+10,15,cream,'#020920',3)
   }
  }else for(let j=0;j<2;j++){
+  if(a.support?.[j])continue
   const remaining=max(0,a.next[j]-max(0,sim))
-  meter(j+1,j?'R':'L',1-remaining/a.period[j],a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'s')
+  meter(a.shared?.[j]?1.5:j+1,a.shared?.[j]?'2H':j?'R':'L',1-remaining/a.period[j],a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'s')
  }
  box(x+19,207,390,7,3,'#374972')
  if(a.resolve||a.immune)box(x+19,207,390*(a.immune?a.immune/30:a.resolve/40),7,3,a.immune?gold:'#64e4ff')

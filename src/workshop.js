@@ -64,7 +64,10 @@ async function readBook(file){
 function details(id){
  let r=definitions[id],lines=[r.Slot?statLabel(rolled(id)):effectLabel(r)]
  if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(s=>s.Pieces+' pcs '+s.Stat+' '+s.Bonus).join(', '))
- for(let p of book.Passives)if(p.Item===id)lines.push(p.Name+' • '+p.Trigger+' '+p.Chance+'% '+effectLabel(p)+(p.Cooldown?' / '+p.Cooldown+'s CD':''))
+ for(const p of book.Passives)if(p.Item===id){
+  const when={Start:'Battle start',Poison:'Apply poison',Hurt:'Lose HP to direct damage',Heal:'Restore HP',Block:definitions[id].Block&&definitions[id].Slot==='Claw'?'Block with this shield':'Block'}[p.Trigger]||p.Trigger
+  lines.push(p.Name+' • '+when+' → '+(p.Chance<100?p.Chance+'% ':'')+effectLabel(p)+(p.Cooldown?' · '+p.Cooldown+'s cooldown':''))
+ }
  return lines.filter(Boolean).join(' | ')
 }
 function listItems(msg=''){

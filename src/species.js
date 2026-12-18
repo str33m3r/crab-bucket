@@ -44,7 +44,7 @@ function speciesBase(look){
 }
 function royalGear(seed){
  const bag=Array(7).fill(null)
- const pool=Object.keys(definitions).filter(id=>definitions[id].Rarity==='Legendary'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
+ const pool=Object.keys(definitions).filter(id=>definitions[id].Rarity==='Legendary'&&definitions[id].Grip!=='Colossal'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
  if(pool.length){
   const id=pool[appearanceMix(seed)%pool.length]
   bag[catalog[id][1].find(j=>j<7)]=id
@@ -55,7 +55,7 @@ function enemyBag(k,node=journey?.path.at(-1)){
  if(journey?.speciesRun&&node?.visual===8)return royalGear(journey.lootSeed^node.floor)
  return master.Fighters[k].gear.slice()
 }
-function attackStarts(d){return d.map((v,j)=>v*j/d.length)}
+function attackStarts(d,shared){return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }
@@ -217,7 +217,7 @@ function anatomy(index,key,stage,tools){
 
 function passiveDescription(index){
  const overrides={
-  1:'One oversized claw has 24 ATK and attacks every 4.5s. The other has 5 ATK and attacks every 2s.',
+  1:'Your XL claw swings two-handed weapons alone. Gigantism grows it to XXL for Colossal weapons.',
   3:'Each hit adds +1% attack speed to your other speed bonuses until combat ends.',
   10:'Each hit adds +2% attack speed and +2% damage. Direct HP damage removes half your stacks, rounded down.',
   7:'Gain 1 ATK on each claw per full 20 max HP.',

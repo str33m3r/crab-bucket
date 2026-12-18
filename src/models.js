@@ -13,11 +13,12 @@ function crabAppearance(k,key){
  return {eyes:[heights[h&3],heights[(h>>>2)&3]],width:[.94,.98,1.02,1.06][(h>>>5)&3],majorSide:k===1&&(h&16)?-1:1}
 }
 function runLook(run,rival=false){
+ if(!run&&!rival&&inRoom&&chosenMutations[$('s0').selectedIndex]?.has('gigantism'))return {index:0,giant:true,stage:0,key:917}
  if(!run||!Number.isInteger(run.lootSeed))return null
  const base=run.lootSeed>>>0
  if(!rival){
   const key=appearanceMix((run.appearanceSeed??base)^0x55b2ad31)
-  return bodies[run.visual]&&(run.visual||run.speciesRun)?{key,index:run.visual,stage:min(4,Math.floor((run.floor-1)/10))}:key
+  return bodies[run.visual]&&(run.visual||run.speciesRun)?{key,index:run.visual,giant:run.mutations?.includes('gigantism')||false,stage:min(4,Math.floor((run.floor-1)/10))}:key
  }
  const lane=run.path?.at(-1)?.lane??0
  const key=appearanceMix(base^0x19778de1^Math.imul(run.floor,0x85ebca6b)^Math.round(lane*1000))
@@ -62,6 +63,8 @@ function build(k,gear=k===4?["hat",null,null,"glove"]:k===5?[null,null,null,"spo
   n.p=[0,1.98,0]
   return nodes
  }
+ const plan=gripPlan(ids,look)
+ const paired=plan?.shared[0]||plan?.shared[1]
  const Y=bodyHeight(index,key)
  const root=joint(names[k],-1,[0,0,0]),body=joint('Carapace',root,[0,Y,0])
  const a=anatomy(index,key,stage,{gold:k===5&&look?.index==null,joint,body,rod,sweep})
@@ -130,17 +133,25 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  }
  }
  const big=s===a.major
- const size=index===1?(big?1.59:.65):index===7||a.lob?(big?1.24:.93):(a.shrimp||a.mantis)?.69:a.snow?.84:index===2?.82:1
+ const natural=index===1?(big?1.59:.65):index===7||a.lob?(big?1.24:.93):(a.shrimp||a.mantis)?.69:a.snow?.84:index===2?.82:1
+ const size=look?.giant?(index===1&&big?2.25:Math.max(1.36,natural*1.42)):natural
  const slot=s===1?3:4,item=gear[slot],gloved=item==='glove'
  const arm=joint('Arm_Grip_'+side,body,a.turtle?a.socket(s,true):a.oct?[s*W*.54,-.24,.28]:[s*W*.73,-.05,.27])
  const hand=ids[slot]==="lunch_tray"?[s*.39,a.oct?-.30:-.21,1.19]:a.oct&&gloved?[s*.38,-.42,1.48]:a.oct?[s*.21,(item||specialGear.has(ids[slot]))?-.20:-.74,1.23]:[s*((index===1&&big?1.21:a.lob?1.17:a.turtle?1.11:.97)-W*.73),a.turtle?(item||specialGear.has(ids[slot])?-.32:-.99):-.24,a.lob?1.21:a.turtle?1.19:.96]
+ if(paired){
+  hand[0]=s*.54-nodes[arm].p[0]
+  hand[1]=-.12-nodes[arm].p[1]
+  hand[2]=1.62-nodes[arm].p[2]
+ }else if(look?.giant)hand[0]+=s*.32
  const elbow=[s*.46,-.17,.37]
  if(a.oct){
   for(let j=0;j<3;j++){
    const theta=s*(3+j*2)*PI/8,dx=sin(theta),dz=cos(theta)
    const extra=joint('Tentacle_'+side+j,body,[dx*.58,-.63,dz*.58])
    const q=(r,y,w=0)=>[dx*r+dz*w,y,dz*r-dx*w]
-   const rise=[.23,0,.13][j],u=q(.89,.09+rise,.17*s)
+   const linked=plan?.shared[2+j*2]||plan?.shared[3+j*2]
+   const rise=linked ? .16 :[.23,0,.13][j]
+   const u=linked?sub([s*.46,-.38,-.66-j*.46],nodes[extra].p):q(.89,.09+rise,.17*s)
    a.curl([[0,0,0],q(.33,-.38),q(.76,-.51),q(1.16,-.47),q(1.39,-.18),q(1.3,.11+rise),q(1.05,.22+rise,.09*s),u],[.413,.282,.19,.168,.143,.118,.088,.046],a.claw)
    for(const [r,y,w] of [[.72,-.43,.18],[.95,-.41,.17],[1.16,-.35,.14],[1.25,-.19,.09],[1.23,.025+rise,.08]]){
     const p=q(r,y,-w*s)
@@ -150,12 +161,13 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    const at=22+2*j+(s<0?1:0)
    if(ids[at]){
     // Reuse the same local weapon geometry as a front grip, rotated around the mantle.
-    const sample=build(0,[null,null,null,ids[at]])
+    const sample=build(0,[null,null,null,ids[at]],null,look?.giant?{index:0,giant:true,key:917}:null)
     const mesh=sample.find(node=>sample[node.parent]?.name==='Socket_Grip_L')
     if(mesh){
      joint(mesh.name,socket,[0,0,0])
      n.slot=at
-     const orient=rotation([0,theta-PI/2,0])
+     const linked=plan?.shared[at-20]
+     const orient=rotation([0,linked?(s===1?0:PI):theta-PI/2,0])
      n.faces=mesh.faces.map(([a,b,c,col])=>[a,b,c].map(v=>orient(mul(v,.8))).concat(col))
     }
    }
@@ -196,7 +208,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   a.tube(elbow,hand,.156,.14,a.claw)
  }
  const claw=joint('Claw_'+side,arm,hand)
- const held=!!item||specialGear.has(ids[slot])
+ const held=paired||!!item||specialGear.has(ids[slot])
  const tray=ids[slot]==='lunch_tray'
  const grip=gloved?[0,0,0]:tray?[0,0,.23]:a.oct?[s*.13,.06,0]:a.turtle?[0,.12,.04]:[0,0,.062*size]
  if(a.oct){
@@ -245,8 +257,12 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    n.faces=n.faces.map(([a,b,c,t])=>[basis(a),basis(b),basis(c),t])
   }
  if(ids[slot]!=='lunch_tray'){
-  const outward=rotation([0,0,-s*1.04])
-  n.faces=n.faces.map(([a,b,c,col])=>[a,b,c].map(p=>mul(outward(p),.74)).concat(col))
+  const outward=rotation([0,0,-s*(paired?PI/2:.88)])
+  if(paired&&ids[slot]==='dock_mallet'){
+   // Extend the shaft through the second palm before rotating it horizontally.
+   sweep([0,-1.75,0],[0,-.71,0],[[0,.15],[1,.15]],8,'844021')
+  }
+  n.faces=n.faces.map(([a,b,c,col])=>[a,b,c].map(p=>mul(outward(p),paired||ids[slot]==="ship_anchor"?1:.74)).concat(col))
  }
  continue
 }

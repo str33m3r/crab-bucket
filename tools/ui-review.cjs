@@ -47,7 +47,7 @@ await p.locator('#loot').screenshot({path:'reward-check.png'})
 await esc();await click('forfeit');await click('forfeit')
 assert(await p.evaluate(()=>!journey&&!parkedRun&&$('home').open&&!localStorage.getItem(runKey)))
 assert.equal(await ticket(),earned);assert.deepEqual(errors,[])
-await sharp({create:{width:1480,height:Math.ceil(pics.length/4)*498,channels:3,background:'#061735'}}).composite(pics).png().toFile('Crab-Bucket-UI-v0.28.5.png')
+await sharp({create:{width:1480,height:Math.ceil(pics.length/4)*498,channels:3,background:'#061735'}}).composite(pics).png().toFile('Crab-Bucket-UI-v0.30.0.png')
 console.log('ok')
 }finally{await b.close()}
 })()

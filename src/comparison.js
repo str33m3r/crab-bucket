@@ -18,7 +18,7 @@ function damageRate(s){
 function movesFor(b,i){
  if(!b[i])return []
  if(i<7||i>=19)return [b.findIndex((v,j)=>!v&&j>=7&&j<19)].filter(j=>j>=0)
- return equipTargets(b[i]).filter(j=>!b[j]||accepts(b[j],i))
+ return equipTargets(b[i]).filter(j=>swap(b.slice(),i,j))
 }
 function compareMove(k,b,i,j){
  const copy=b.slice()

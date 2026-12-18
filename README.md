@@ -1,8 +1,8 @@
-# Crab Bucket v0.28.2
+# Crab Bucket v0.30.0
 
 Development preview. Normal runs read Species.xlsx for combat stats and independent player and enemy odds. The rim roll survives refresh and early forfeits. The viewer displays species info without changing the next run. Octopus has eight independently timed grips. Turtle advances base stats across five stages. Test combat with node tests/species.cjs.
 
-Still planned: Turtle-exclusive mutation choices and visual paths, two-handed and Colossal loadouts, Gigantism, achievements, full passive VFX, and tuning. Royal Inheritance currently has one eligible Legendary equipment item. Practice uses the legacy sandbox. Use a new save for this preview.
+Still planned: Turtle-exclusive mutation choices and visual paths, achievements, full passive VFX, and tuning. Royal Inheritance currently has one eligible Legendary equipment item. Practice uses the legacy sandbox. Use a new save for this preview.
 
 
 ## Working on another desktop
@@ -93,3 +93,5 @@ Player loadouts are editable. Rivals have preset equipment. The Catalog previews
 
 
 
+
+Equipment effects live in data/Items.xlsx on Passives. Each copy rolls once per chain, with at most 32 eligible rolls per chain. Test with node tests/chains.cjs and node tests/grips.cjs.
