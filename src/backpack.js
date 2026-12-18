@@ -106,14 +106,14 @@ function describeMutation(id){
 function renderTraits(k){
  const active=journey?new Set(journey.mutations):chosenMutations[k],list=$('traits'),offset=list.scrollTop
  $('mutCount').textContent=active.size+' active · No slot limit'
- $('mutHelp').textContent=journey?'All acquired mutations are active.':inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
+ $('mutHelp').textContent=journey?'Your starting mutation and all earned mutations are active.':inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
  list.innerHTML=master.Mutations.filter(m=>m.Status==='Approved'&&(!journey||active.has(m.ID))&&(!inRoom||knownMutation(m.ID))).map(m=>{
   const on=active.has(m.ID)
   return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
- }).join('')||(journey?'Visit Darwin’s Clam or clear a zone for a free mutation.':'Choose a mutation in a normal run to unlock it here.')
+ }).join('')||(journey?'Visit Darwin’s Clam or clear a zone for another mutation.':'Choose a mutation in a normal run to unlock it here.')
  if(journey?.speciesRun){
   const i=journey.visual,used=i===9&&journey.revived
-  list.innerHTML='<section class="innateTrait"><strong>'+master.Combat[i].Passive+'</strong><b>INNATE'+(used?' · USED':'')+'</b><div>'+passiveDescription(i)+'</div></section>'+list.innerHTML
+  list.innerHTML='<section class="innateTrait"><strong>'+master.Combat[i].Passive+'</strong><b>STARTING'+(used?' · USED':'')+'</b><div>'+passiveDescription(i)+'</div></section>'+list.innerHTML
  }
  list.scrollTop=offset
 }
@@ -148,7 +148,7 @@ for(let j=0;j<3;j++)$('blank'+j).onclick=openPack
 function syncPlayer(){
  const a=pair[0],b=currentBag(),st=stats(a.k,b)
  Object.assign(a,st,{gear:wornItems(b),model:build(a.k,b,null,a.look),period:st.d.slice(),next:attackStarts(st.d)})
- if(a.caffeine)scaleTimers(a,1/coffeeRate)
+ if(a.caffeine)scaleTimers(a,1/speedFactor(a))
  ui()
 }
 

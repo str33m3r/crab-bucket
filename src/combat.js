@@ -3,7 +3,7 @@ function hurt(i,value,color,periodic=false){
  a.barrier-=shield
  const n=value-shield
  a.h-=n
- if(n&&!periodic&&a.species===10&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
+ if(n&&!periodic&&a.starter==='starter_undercurrent'&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
  pop(i,n?'-'+n:'BLOCK',color)
  return n
 }
@@ -21,7 +21,6 @@ function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  }
 }
 // Preserve progress on both timers when caffeine starts or expires.
-const coffeeRate=1.25
 function scaleTimers(a,factor){
  a.next=a.next.map(x=>t+Math.max(0,x-t)*factor)
  a.period=a.period.map(x=>x*factor)
@@ -29,8 +28,9 @@ function scaleTimers(a,factor){
 function drinkCoffee(a,r,chain){
  const gain=healCrab(a,r.Power,chain)
  a.cold=0
- if(!a.caffeine)scaleTimers(a,1/coffeeRate)
+ const prior=speedFactor(a)
  a.caffeine+=r.Seconds*10
+ scaleTimers(a,prior/speedFactor(a))
  return gain
 }
 function applyPower(i,p,chain=new Set()){
@@ -84,7 +84,7 @@ function locked(i){
  a.resolve=Math.max(0,a.resolve-.5)
  return false
 }
-function healingPower(crab,amount){return crab.species===6?Math.floor(amount*1.25):amount}
+function healingPower(crab,amount){return crab.starter==='starter_resilience'?Math.floor(amount*1.25):amount}
 function healingAmount(crab,amount){return Math.max(0,Math.min(healingPower(crab,amount),(crab.maxHP??100)-crab.h))}
 function healCrab(crab,amount,chain=new Set()){
  const gain=healingAmount(crab,amount)
@@ -125,11 +125,11 @@ function changeRamp(a,count){
 }
 function speciesHit(i,crit){
  const a=pair[i],b=pair[1-i]
- switch(a.species){
- case 3:case 10:
-  changeRamp(a,Math.min(i?(a.species===3?50:25):Infinity,(a.ramp||0)+1))
+ switch(a.starter){
+ case 'starter_frenzy':case 'starter_undercurrent':
+  changeRamp(a,Math.min(i?(a.starter==='starter_frenzy'?50:25):Infinity,(a.ramp||0)+1))
   break
- case 5:{
+ case 'starter_chill':{
   const slow=(b.timed.Slow||[]).reduce((sum,d)=>sum+d.power,0)+5
   const prior=speedFactor(b)
   delete b.timed.Slow
@@ -137,12 +137,12 @@ function speciesHit(i,crit){
   scaleTimers(b,prior/speedFactor(b))
   if(slow>=25)applyPower(i,{Effect:'Freeze',Seconds:2})
   break}
- case 11:if(crit)applyPower(i,{Effect:'Stun',Seconds:1.5});break
- case 12:case 13:if(roll()<.30)applyPower(i,{Effect:'Bleed',Power:1});break
+ case 'starter_knockout':if(crit)applyPower(i,{Effect:'Stun',Seconds:1.5});break
+ case 'starter_lacerate':if(roll()<.30)applyPower(i,{Effect:'Bleed',Power:1});break
  }
 }
 function livingFossil(a,i){
- if(a.species!==9||a.h>0||a.revived||(!i&&journey?.revived))return
+ if(a.starter!=='starter_living_fossil'||a.h>0||a.revived||(!i&&journey?.revived))return
  a.revived=true
  a.h=Math.ceil(a.maxHP/2)
  if(!i&&journey){journey.revived=true;checkpoint()}
@@ -159,15 +159,15 @@ function tick(){
  if(j>=2)a.hit[j%2]=t
  // Only the legacy practice fighter has a discrete missing-health bonus.
  const base=a.species==null&&a.k===3?Math.round(a.d[j]/(1+(100-Math.max(0,a.h))/200)):a.d[j]
- a.period[j]=base/(a.caffeine?coffeeRate:1)/speedFactor(a)
+ a.period[j]=base/speedFactor(a)
  // Carry sub-tick progress across attacks so small bonuses accumulate.
  a.next[j]=Math.max(t-1,x)+a.period[j]
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(b.species===2)b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(b.starter==='starter_boo')b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block')}
- let damage=Math.round(Math.max(0,a.atk[j]*(a.species===10?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
+ let damage=Math.round(Math.max(0,a.atk[j]*(a.starter==='starter_undercurrent'?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
  trigger(i,'Hit',new Set(),j);if(crit)trigger(i,'Crit',new Set(),j)
@@ -184,7 +184,10 @@ function tick(){
  if(Math.min(a.h,b.h)<=0){sim=t;for(let a of pair)a.finish=[0,1].map(j=>swing(a,j));for(let loser of pair)if(loser.h<=0){let style=Math.floor(Math.random()*3);loser.floating=style!==0;loser.release=style===2}state='done';endAge=0;beep(81);$('notice').textContent=a.h<=0?b.h<=0?'Two crabs, one grave':'Defeat • '+(bodies[b.look?.index]?.[0]||names[b.k])+' wins':'Victory • '+(bodies[a.look?.index]?.[0]||names[a.k])+' wins';$('go').textContent=journey?'':'Rematch'}
  else $('notice').textContent=(Math.floor(t/10)+' s')+(b.cold?' • Frozen':'')+(b.poison.length?' • Poisoned':'')
  t++
- for(const crab of pair)if(crab.caffeine&&!--crab.caffeine)scaleTimers(crab,coffeeRate)
+ for(const crab of pair)if(crab.caffeine){
+  const prior=speedFactor(crab)
+  if(!--crab.caffeine)scaleTimers(crab,prior/speedFactor(crab))
+ }
  ui()
 }
 

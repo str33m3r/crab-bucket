@@ -37,6 +37,7 @@ function resumeJourney(){
   saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j,saved)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
  if(!Array.isArray(saved.mutations)||!Number.isSafeInteger(saved.hp)||saved.hp<1||!Number.isSafeInteger(saved.cash)||!saved.stats||!Number.isInteger(saved.k)||!Number.isInteger(saved.rival))return
  journey=saved
+ grantStarter(journey)
  inRoom=false
  if(journey.offer&&!journey.chest)journey.offer=floorOffer()
  if(journey.chest&&journey.offer&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
@@ -76,9 +77,10 @@ function startJourney(fresh,appearanceSeed){
  }
  journey={speciesRun:fresh&&Number.isInteger(appearanceSeed),appearanceSeed,visual:fresh?chosenBody:0,escapeId:Date.now()+'-'+Math.random(),k,rival,originalPlayer,fresh,path:[],routePicked:false,originalRival:rival,seed,lootSeed:Math.floor(Math.random()*4294967296),bag:fresh?Array(22).fill(null):bagFor(k).slice(),mutations:fresh?[]:[...chosenMutations[k]],stats:{},floor:1,cash:0,hp:fresh?master.Fighters[0].HP:stats(k,bagFor(k)).maxHP}
  if(journey.speciesRun){
+  grantStarter(journey)
   journey.lootSeed=appearanceMix(appearanceSeed^0x5be19021)
   if(isOcto())journey.bag.push(...Array(6).fill(null))
-  if(chosenBody===8)journey.bag.splice(0,7,...royalGear(appearanceSeed))
+  if(journey.mutations.includes('starter_royal_inheritance'))journey.bag.splice(0,7,...royalGear(appearanceSeed))
   journey.hp=stats(k,journey.bag).maxHP
  }
  prepareFloor();checkpoint();switchTab(false);showRoute()
@@ -103,7 +105,7 @@ function floorOffer(){
   return before!==after
  })
  const stat=pick(valid.length?valid:['HP'])
- const extra=journey.speciesRun&&journey.visual===0?pick(valid.length?valid:['HP']):null
+ const extra=journey.mutations.includes('starter_jack_of_all_trades')?pick(valid.length?valid:['HP']):null
  return {gear,supply,stat,extra,gain:zone[stat],pay:base+Math.floor(random()*(2*spread+1))-spread}
 }
 function rewardValues(key,gain){
@@ -141,7 +143,7 @@ function finishFloor(){
   for(let j=0;j<3;j++)if(used[j])journey.bag[19+j]=null
   restockSlots(journey.bag)
   spentBag.length=0
-  journey.healed=journey.path.at(-1)?.recover?Math.min(pair[0].species===6?31:25,pair[0].maxHP-pair[0].h):0
+  journey.healed=journey.path.at(-1)?.recover?Math.min(healingPower(pair[0],25),pair[0].maxHP-pair[0].h):0
   journey.hp=pair[0].h+journey.healed
   delete journey.preFight
   journey.offer=floorOffer()
@@ -230,7 +232,7 @@ function claim(key,position){
  }
  const previousHP=stats(journey.k,journey.bag).maxHP
  journey.floor++
- if(journey.speciesRun&&journey.visual===14)journey.hp+=stats(journey.k,journey.bag).maxHP-previousHP
+ if(journey.mutations.includes('starter_adaptive_evolution'))journey.hp+=stats(journey.k,journey.bag).maxHP-previousHP
  journey.routePicked=false
  journey.clam=journey.floor%10===1?'zone':false
  checkpoint();$('loot').close();prepareFloor();openPack();switchTab(false)

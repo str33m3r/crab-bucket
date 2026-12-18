@@ -1,7 +1,13 @@
 // One countdown per effect. Each dose retains its own power and queues behind prior doses.
 const timedTypes=['Slow','Weakness','Armor Break','Blind','Regen','Thorns']
 function strength(a,key){return a.timed[key]?.[0].power||0}
-function speedFactor(a){return (1+(a.ramp||0)*(a.species===10?.02:.01))*Math.max(.01,1-strength(a,'Slow')/100)}
+// d already includes permanent speed. Apply only the change in total rate.
+function speedFactor(a){
+ const permanent=100+(a.speedBonus||0)
+ const perHit=a.starter==='starter_undercurrent'?2:a.starter==='starter_frenzy'?1:0
+ const extra=(a.ramp||0)*perHit+(a.caffeine?25:0)
+ return Math.max(10,permanent+extra)/Math.max(10,permanent)*Math.max(.01,1-strength(a,'Slow')/100)
+}
 function giveTimed(a,r){
  const key=r.Effect,prior=speedFactor(a)
  const queue=a.timed[key]??=[]

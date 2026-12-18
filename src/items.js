@@ -83,7 +83,7 @@ function importRows(data){
  }
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
-function statLabel(r){return ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+k).join(' · ')||'No base bonuses'}
+function statLabel(r){return ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+k).join(' · ')||'No base bonuses'}
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
@@ -154,6 +154,9 @@ function equipTargets(id,run=journey){
 function wornItems(b){return b.length===28?[...b.slice(0,7),...Array(15).fill(null),...b.slice(22)]:b.slice(0,7)}
 function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null){
  const species=look?.index
+ const mutations=player&&journey?.speciesRun&&species===journey.visual
+  ?journey.mutations.slice():species==null?[]:[starterId(species)]
+ const starter=mutations.find(id=>id.startsWith('starter_'))
  const f=species==null?master.Fighters[k]:speciesBase(look)
  let d=[Math.round(f['Left Sec']*10),Math.round(f['Right Sec']*10)]
  let atk=[f.Left,f.Right],bonus={},counts={},blocks=[],abilities=[]
@@ -174,21 +177,25 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   if(limb>=0){
    if(species!=null&&b[i]==='lunch_tray')shields[limb]=true
    atk[limb]+=r.Attack
-   if(r.Interval)d[limb]=Math.max(2,Math.round(r.Interval*10))
+   if(r.Interval){
+    // Each limb inherits its species cadence relative to an unarmed Crab.
+    const relative=species==null?1:d[limb]/(master.Combat[0]['Interval (s)']*10)
+    d[limb]=r.Interval*10*relative
+   }
   }else inc('Attack',r.Attack)
   for(let key of ['HP','Speed','Defense','Dodge','Crit'])inc(key,r[key])
   if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount})
   for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
  }
- if(species===4&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
- if(species===7)inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
+ if(starter==='starter_fortified'&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
+ if(starter==='starter_bruiser')inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
  for(let s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces)inc(s.Stat,s.Bonus)
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
  d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
  shields.forEach((v,i)=>{if(v)atk[i]=0})
- return {species,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ return {species,starter,mutations,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){

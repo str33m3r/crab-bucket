@@ -27,6 +27,14 @@ function speciesTicket(ticket,enemy=false){
 function rollSpecies(seed,enemy=false){
  return speciesTicket(appearanceMix(seed^0x971be23)%200,enemy)
 }
+// IDs stay stable across display-name changes. Both lobsters share Lacerate.
+const startingIds=['jack_of_all_trades','heavy_handed','boo','frenzy','fortified','chill','resilience','bruiser','royal_inheritance','living_fossil','undercurrent','knockout','lacerate','lacerate','adaptive_evolution','eight_armed']
+const starterId=index=>startingIds[index]&&'starter_'+startingIds[index]
+function grantStarter(run){
+ if(!run.speciesRun)return
+ const id=starterId(run.visual)
+ run.mutations=[id,...run.mutations.filter(m=>!m.startsWith('starter_'))]
+}
 function speciesBase(look){
  const index=look.index,r=index===14?master.Turtle[look.stage]:master.Combat[index]
  const major=index===1?crabAppearance(index,look.key).majorSide:0
@@ -210,7 +218,8 @@ function anatomy(index,key,stage,tools){
 function passiveDescription(index){
  const overrides={
   1:'One oversized claw has 24 ATK and attacks every 4.5s. The other has 5 ATK and attacks every 2s.',
-  3:'Each hit adds 1% attack speed until combat ends.',
+  3:'Each hit adds +1% attack speed to your other speed bonuses until combat ends.',
+  10:'Each hit adds +2% attack speed and +2% damage. Direct HP damage removes half your stacks, rounded down.',
   7:'Gain 1 ATK on each claw per full 20 max HP.',
   9:'Revive once per run at 50% max HP.',
   14:'Base stats grow at the start of each new zone.'

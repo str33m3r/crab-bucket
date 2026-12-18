@@ -21,7 +21,7 @@
   const detail=current===14?master.Turtle[stage]:master.Combat[current]
   const card=master.Combat[current],info=$('speciesInfo')
   info.hidden=true
-  $('useForm').textContent=card.Passive+'  ·  INFO'
+  $('useForm').textContent=card.Passive+'  ·  MUTATION'
   $('useForm').setAttribute('aria-expanded','false')
   const description=passiveDescription(current)
   info.textContent=description+' • '+detail['Crit %']+'% CRIT • '+detail['Dodge %']+'% DODGE • '+detail['Interval (s)']+'S BASE INTERVAL'
