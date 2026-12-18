@@ -1,3 +1,7 @@
+## 0.28.2
+
+Filter Octopus drops, isolate defeat poses, support quick supply actions, smooth stuns and preserve fractional attack timing.
+
 ## 0.28.1
 
 Show innate passives separately in Mutations and anchor eyestalks beneath hats.

@@ -43,6 +43,23 @@ function sprite(a,i,x,move,ghost=false){
  g.scale(1+.105*whack-.05*hop,1-.14*whack+.065*hop)
  if(a.cold)g.filter='brightness(1.38) grayscale(1) sepia(1) saturate(4) hue-rotate(155deg)'}
  g.drawImage(surface,-415,-302);g.restore()
+ if(move===1&&!ghost&&a.stun&&!a.cold&&a.h>0&&(state==='live'||state==='paused')){
+  const age=max(0,sim-(a.stunStart??sim))
+  g.save()
+  g.globalAlpha=ease(age/1.5)*ease(a.stun/3)
+  for(let j=0;j<3;j++){
+   const angle=age*.33+j*2*PI/3
+   const y=max(303,398-86*(a.model[0].modelScale||1))
+   g.save();g.translate(x+77*cos(angle),y+13*sin(angle));g.rotate(angle*.6)
+   g.beginPath()
+   for(let k=0;k<10;k++){
+    const r=(k%2?6:14)*(1+.13*sin(angle))
+    g.lineTo(r*cos(k*PI/5),r*sin(k*PI/5))
+   }
+   g.closePath();g.lineJoin='round';g.lineWidth=4;g.strokeStyle=navy;g.stroke();g.fillStyle=gold;g.fill();g.restore()
+  }
+  g.restore()
+ }
 }
 const lootCanvas=layer(440,440),lc=lootCanvas.getContext('2d'),lp=lc.createImageData(440,440),ld=new Float32Array(440*440)
 function scatter(a,i,x){

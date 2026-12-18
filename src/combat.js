@@ -55,6 +55,10 @@ function applyPower(i,p,chain=new Set()){
   break}
  case 'Stun':case 'Freeze':
   if(!b.immune){
+   if(p.Effect==='Stun'&&!b.stun){
+    b.stunStart=t
+    b.stunPose=[0,1].map(j=>swing(b,j))
+   }
    b.held=[0,1].map(j=>b.next[j]-sim<=2.8?swing(b,j):0)
    // Resolve is gained on contact, before the new stun suppresses passives.
    trigger(1-i,"Freeze or stun",chain)
@@ -150,8 +154,14 @@ function tick(){
  let a=pair[i],b=pair[1-i]
  if(locked(i))continue
  a.next.forEach((x,j)=>{
- if(x>t||a.shields?.[j])return
- a.hit[j]=t;if(j>=2)a.hit[j%2]=t;a.next[j]=t+(a.period[j]=Math.round(a.d[j]/(a.species==null&&a.k===3?1+(100-Math.max(0,a.h))/200:1))/(a.caffeine?coffeeRate:1)/speedFactor(a))
+ if(x>t+1e-8||a.shields?.[j])return
+ a.hit[j]=t
+ if(j>=2)a.hit[j%2]=t
+ // Only the legacy practice fighter has a discrete missing-health bonus.
+ const base=a.species==null&&a.k===3?Math.round(a.d[j]/(1+(100-Math.max(0,a.h))/200)):a.d[j]
+ a.period[j]=base/(a.caffeine?coffeeRate:1)/speedFactor(a)
+ // Carry sub-tick progress across attacks so small bonuses accumulate.
+ a.next[j]=Math.max(t-1,x)+a.period[j]
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
  if(!b.stun&&roll()<b.dodge){if(b.species===2)b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge');if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}

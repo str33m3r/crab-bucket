@@ -2,6 +2,10 @@ function ease(x){x=min(1,max(0,x));return x*x*(3-2*x)}
 function swing(a,j){
  if(state==='ready')return 0
  let since=sim-a.hit[j],until=a.next[j]-sim
+ if(a.stun&&(state==='live'||state==='paused')){
+  const age=Math.max(0,sim-(a.stunStart??sim))
+  return (a.stunPose?.[j]||0)*(1-ease(age/2.4))
+ }
  if(since>=0&&since<5.6)return 1-ease(since/5.6)
  if(state==='done')return (a.finish?.[j]||0)*(1-ease(endAge/.32))
  if(a.cold)return a.held[j]
@@ -50,7 +54,7 @@ function pose(name,t,move){
  }
  if(move===3)return [[0,0,0],[0,0,0]]
  let s=name.includes('_L')?1:-1,beat=sin(t*3),strike=move===1?swing(actor,s===1?0:1):0,dance=move===2
- if(fall&&!spooky){
+ if(move===1&&fall&&!spooky){
  if(names.includes(name)){
  let angle=PI*ease(fall)*(actor===pair[0]?1:-1),pivot=actor.k===2?1.52:1.29
  return [[pivot*sin(angle),1.98-pivot*cos(angle),0],[0,0,angle]]
@@ -66,6 +70,14 @@ function pose(name,t,move){
  return [[0,0,0],[0,0,0]]
 }
 if(names.includes(name)&&dance)return [[.28*sin(t*3),0,0],[0,0,0]]
+ if(move===1&&actor.stun&&!actor.cold&&actor.h>0&&(state==='live'||state==='paused')){
+  const age=max(0,sim-(actor.stunStart??sim)),weight=ease(age/2)*ease(actor.stun/3)
+  const sway=weight*sin(age*.55)
+  if(name==='Carapace')return [[0,-.05*weight,0],[.045*weight,0,.095*sway]]
+  if(name.startsWith('Eye'))return [[0,0,0],[0,0,-.16*s-.14*sway]]
+  if(name.startsWith('Arm_Grip'))return [[0,0,0],[0,0,s*(.35*strike-.21*weight)]]
+  if(name.startsWith('Leg'))return [[0,0,0],[0,0,0]]
+ }
  if(move===1&&!actor.cold&&actor.h>0){
   const bonk=recoil(sim-actor.flinch,.98,5.4),duck=recoil(sim-actor.evade,1.3,5)
   const shove=max(swing(actor,0),swing(actor,1))

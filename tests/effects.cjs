@@ -6,7 +6,7 @@ const selected=chosenMutations[4]
 selected.add('over_shell');selected.add('steady_shell');selected.add('big_pincers')
 reset()
 let a=pair[0],b=pair[1]
-check.deepEqual(a.atk,[16,12]);check.deepEqual(a.d,[32,32])
+check.deepEqual(a.atk,[16,12]);check.deepEqual(a.d,[30/.95,30/.95])
 check.deepEqual(stats(4,a.gear,false).atk,[14,10])
 a.h=80;healCrab(a,25);check.equal(a.h,100);check.equal(a.barrier,5)
 applyPower(1,definitions.ice);check.equal(a.resolve,5)

@@ -185,7 +185,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  for(let s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces)inc(s.Stat,s.Bonus)
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
- d=d.map(n=>Math.max(2,Math.round(n/Math.max(.1,1+(bonus.Speed||0)/100))))
+ d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  return {species,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}

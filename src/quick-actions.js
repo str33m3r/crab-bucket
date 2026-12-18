@@ -30,9 +30,11 @@ function useFromBag(index){
  const result=preFightEffects[definitions[id].Effect]?.(definitions[id])
  if(!result)return
  remember("item",[id])
- spentBag.push({b,index,id});b[index]=null
+ if(!journey)spentBag.push({b,index,id})
+ b[index]=null
  if(journey&&index>=19)restockSlots(b)
  
+ if(journey)savePrep()
  choice=-1;hideQuick();beep(650);ui()
  const ward=pair[0].barrier-before
  repaint(result+(ward&&definitions[id].Effect!=='Barrier'?' · +'+ward+' Barrier':''))
@@ -41,7 +43,7 @@ function openQuick(index,x,y){
  const b=currentBag(),id=b[index]
  if(!id||!bagOpen||dragging?.ghost)return
  if(!supplies.includes(id)){quickMove(index);return}
- choice=-1;repaint()
+ choice=-1;$('tip').hidden=true;repaint()
  menuIndex=index
  const menu=$('quick'),full=definitions[id].Effect==='Heal'&&healingAmount(pair[0],definitions[id].Power)===0
  $('quickName').textContent=catalog[id][0]
@@ -57,6 +59,19 @@ function openQuick(index,x,y){
  menu.style.left=max(6,min(x,window.innerWidth-menu.offsetWidth-8))+'px'
  menu.style.top=max(6,min(y,window.innerHeight-menu.offsetHeight-8))+'px'
 }
+// Some hosts intercept the native menu before the contextmenu event.
+let secondaryAt=-Infinity
+$('cols').onpointerdown=e=>{
+ if(e.button!==2||!bagOpen)return
+ const tile=e.target.closest('[data-idx]')
+ if(!tile)return
+ e.preventDefault()
+ secondaryAt=e.timeStamp
+ openQuick(Number(tile.dataset.idx),e.clientX,e.clientY)
+}
+document.addEventListener('contextmenu',e=>{
+ if(bagOpen&&e.timeStamp-secondaryAt<900){e.preventDefault();e.stopPropagation()}
+},true)
 $('cols').oncontextmenu=e=>{
  const tile=e.target.closest('[data-idx]')
  if(!tile)return
@@ -66,7 +81,7 @@ $('cols').oncontextmenu=e=>{
 $('quickUse').onclick=()=>useFromBag(menuIndex)
 $('quickEquip').onclick=()=>quickMove(menuIndex)
 $('quickClose').onclick=hideQuick
-document.addEventListener('pointerdown',e=>{if(menuIndex>=0&&!e.target.closest('#quick'))hideQuick()})
+document.addEventListener('pointerdown',e=>{if(e.timeStamp!==secondaryAt&&menuIndex>=0&&!e.target.closest('#quick'))hideQuick()})
 window.addEventListener('resize',hideQuick)
 window.addEventListener('scroll',hideQuick)
 

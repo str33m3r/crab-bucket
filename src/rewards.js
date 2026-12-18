@@ -39,6 +39,7 @@ function resumeJourney(){
  journey=saved
  inRoom=false
  if(journey.offer&&!journey.chest)journey.offer=floorOffer()
+ if(journey.chest&&journey.offer&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
 
  seed=saved.seed;$('seed').textContent='Seed '+seed
  prepareFloor()
@@ -89,7 +90,7 @@ function floorOffer(){
  const pick=arr=>arr[Math.floor(random()*arr.length)]
  const zone=currentZone()
  function item(gear){
-  const pool=Object.values(definitions).filter(r=>!!r.Slot===gear)
+  const pool=Object.values(definitions).filter(r=>!!r.Slot===gear&&(!gear||!isOcto()||r.Slot==="Claw"))
   const tiers=rarityOrder.filter(k=>pool.some(r=>r.Rarity===k))
   let roll=random()*tiers.reduce((sum,k)=>sum+zone[k],0)
   const tier=tiers.find(k=>(roll-=zone[k])<0)||tiers[0]

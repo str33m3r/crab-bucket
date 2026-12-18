@@ -30,7 +30,7 @@ function compareMove(k,b,i,j){
  }
  for(let hand=0;hand<before.atk.length;hand++){
   addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
-  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' Interval',before.d[hand]/10,after.d[hand]/10,'s',true)
+  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' Interval',Number((before.d[hand]/10).toFixed(2)),Number((after.d[hand]/10).toFixed(2)),'s',true)
  }
  addStat('HP',before.maxHP,after.maxHP)
  addStat('DEF',before.def,after.def)
