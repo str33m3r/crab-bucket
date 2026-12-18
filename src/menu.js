@@ -64,7 +64,7 @@ let confirmingExit=false
 function runMenuView(confirming){
  confirmingExit=confirming
  $('runHeading').textContent=confirming?'FORFEIT RUN?':'RUN PAUSED'
- $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN BATTLE ROOM.':''
+ $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN BATTLE ROOM.':'F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
  $('runResume').textContent=confirming?'KEEP PLAYING':'RESUME'
  $('runSave').hidden=confirming||['live','paused'].includes(state)
  $('forfeit').textContent=confirming?'YES, FORFEIT':'FORFEIT RUN'

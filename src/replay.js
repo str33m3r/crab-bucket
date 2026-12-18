@@ -18,7 +18,7 @@ function startReplay(){
  const frames=historyFrames.slice(),duration=(frames.length-1)*.1
  replay={frames,duration,age:0,dir:pair[0].h<=0?-1:1,notice:$('notice').textContent}
  $('notice').textContent='CRAB CAM · SLOW MOTION'
- $('go').hidden=false;$('go').className='';$('go').textContent='Skip'
+ $('go').hidden=false;$('go').disabled=false;$('go').className='';$('go').textContent='Skip'
  $('openPack').disabled=true
 }
 function finishReplay(){

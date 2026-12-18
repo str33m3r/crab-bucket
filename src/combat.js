@@ -236,7 +236,43 @@ function updateSlots(b){
 }
 reset()
 
-window.addEventListener('keydown',e=>{if($('runMenu').open)return;if($('home').open||$('loot').open||$('route').open)return;if(bagOpen){if($('workshop').open)return;if(e.key==="Escape"){if(menuIndex>=0){hideQuick();return}if(choice>=0){choice=-1;repaint()}else closePack()}return}if(e.repeat||e.target.tagName==='SELECT')return
-if(e.code==='Space'){e.preventDefault();$('go').click()}
-else if(['1','2','3'].includes(e.key))$(buttons[Number(e.key)-1]).click()})
+window.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+ if(e.target?.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return
+ if(['runMenu','home','loot','workshop','plunge','roster','titlePanel'].some(id=>$(id)?.open))return
+ const key=(e.key||'').toLowerCase()
+ if($('route').open){
+  if(key==='s'){e.preventDefault();$('mapBack').click()}
+  return
+ }
+ if(bagOpen&&key==='escape'){
+  if(menuIndex>=0)hideQuick()
+  else if(choice>=0){choice=-1;repaint()}
+  else closePack()
+  return
+ }
+ if(bagOpen&&(menuIndex>=0||dragging))return
+ if(state==='ready'){
+  if(key==='s'&&!bagOpen){e.preventDefault();openPack();return}
+  if(key==='m'&&journey){
+   e.preventDefault()
+   if(!bagOpen)openPack()
+   $('tip').hidden=true
+   showRoute()
+   return
+  }
+  if(key==='f'&&(!journey||journey.routePicked)){
+   e.preventDefault()
+   if(bagOpen)closePack()
+   $('go').click()
+   return
+  }
+ }
+ if(bagOpen)return
+ if(e.code==='Space'){e.preventDefault();$('go').click()}
+ else if(state==='live'&&['1','2','3'].includes(key)){
+  e.preventDefault()
+  $(buttons[Number(key)-1]).click()
+ }
+})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='live')$('go').click()})
