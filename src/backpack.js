@@ -92,28 +92,45 @@ function switchTab(mutations){
 }
 $('gearTab').onclick=()=>switchTab(false)
 $('mutTab').onclick=()=>switchTab(true)
-function describeMutation(id){
- const m=master.Mutations.find(m=>m.ID===id)
- if(!m)return
- const amounts=master.MutationEffects.filter(p=>p['Mutation ID']===id).map(p=>{
+function mutationDetails(m){
+ const amounts=master.MutationEffects.filter(p=>p['Mutation ID']===m.ID).map(p=>{
   if(p.Trigger==='Overheal')return p.Power+'% of excess healing'
   if(p.Effect==='Resolve')return '+'+p.Power+' Resolve per application'
-  if(p.Trigger==='Always')return (p.Power>0?'+':'')+p.Power+(['Speed','Dodge','Crit'].includes(p.Effect)?'% ':' ')+p.Effect
+  if(p.Trigger==='Always')return ''
   return p.Chance+'% on '+p.Trigger+' · '+effectLabel(p)
- })
- $('mutHelp').textContent=displayName(m.Name)+' · '+m.Description+'\n'+amounts.join(' · ')
+ }).filter(Boolean)
+ return [m.Description,...amounts].join(' ')
+}
+function describeMutation(id){
+ if(journey)return
+ const m=master.Mutations.find(m=>m.ID===id)
+ if(m)$('mutHelp').textContent=displayName(m.Name)+' · '+mutationDetails(m)
+}
+let starterPortrait
+function startingPortrait(){
+ const look=runLook(journey),key=[look.index,look.key,look.stage].join('/')
+ if(starterPortrait?.key!==key)starterPortrait={key,svg:miniature(null,build(0,[],null,look))}
+ return starterPortrait.svg
 }
 function renderTraits(k){
- const active=journey?new Set(journey.mutations):chosenMutations[k],list=$('traits'),offset=list.scrollTop
- $('mutCount').textContent=active.size+' active · No slot limit'
- $('mutHelp').textContent=journey?'Your starting mutation and all earned mutations are active.':inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
- list.innerHTML=master.Mutations.filter(m=>m.Status==='Approved'&&(!journey||active.has(m.ID))&&(!inRoom||knownMutation(m.ID))).map(m=>{
-  const on=active.has(m.ID)
-  return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
- }).join('')||(journey?'Visit Darwin’s Clam or clear a zone for another mutation.':'Choose a mutation in a normal run to unlock it here.')
- if(journey?.speciesRun){
-  const i=journey.visual,used=i===9&&journey.revived
-  list.innerHTML='<section class="innateTrait"><strong>'+master.Combat[i].Passive+'</strong><b>STARTING'+(used?' · USED':'')+'</b><div>'+passiveDescription(i)+'</div></section>'+list.innerHTML
+ const list=$('traits'),offset=list.scrollTop,help=$('mutHelp')
+ help.hidden=!!journey
+ if(journey){
+  const row=(icon,name,info)=>'<section class="mutationRow">'+icon+'<div><strong>'+name+'</strong><div>'+info+'</div></div></section>'
+  list.innerHTML=[...new Set(journey.mutations)].map(id=>{
+   if(journey.speciesRun&&id===starterId(journey.visual)){
+    const i=journey.visual,used=i===9&&journey.revived
+    return row(startingPortrait(),master.Combat[i].Passive+(used?' · USED':''),passiveDescription(i))
+   }
+   const m=master.Mutations.find(m=>m.ID===id)
+   return m?row(mutationLogo(id),displayName(m.Name),mutationDetails(m)):''
+  }).join('')
+ }else{
+  help.textContent=inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
+  list.innerHTML=master.Mutations.filter(m=>m.Status==='Approved'&&(!inRoom||knownMutation(m.ID))).map(m=>{
+   const on=chosenMutations[k].has(m.ID)
+   return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
+  }).join('')||'Choose a mutation in a normal run to unlock it here.'
  }
  list.scrollTop=offset
 }

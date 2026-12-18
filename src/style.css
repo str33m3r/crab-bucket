@@ -264,9 +264,9 @@ body:has(#pack:not([hidden])){display:block}
 .packTabs{display:flex;gap:.55cqw;margin-bottom:.6cqw}
 .packTabs button{flex:1;font-size:1.52cqw;border-radius:3cqw;padding:.48cqw;border:.15cqw solid #709bc8}
 .packTabs button[aria-pressed=true],#runButton,.skipLoot{background:#ffdc10;color:#081639;border-color:#ffdf33}
-#runInfo,#mutCount,#mutHelp{margin-top:1cqw;background:#123359;border:1px solid #24648c;border-radius:1cqw;padding:1cqw;white-space:pre-line;text-transform:none;color:#a7fff1;font-size:1.15cqw}
+#runInfo,#mutHelp{margin-top:1cqw;background:#123359;border:1px solid #24648c;border-radius:1cqw;padding:1cqw;white-space:pre-line;text-transform:none;color:#a7fff1;font-size:1.15cqw}
 #runInfo{min-height:5cqw;display:grid;place-items:center}
-#mutCount{color:#ffdc10}
+
 #mutHelp{font-size:1.24cqw;min-height:6cqw}
 #traits{display:block;overflow:auto;height:26cqw;overscroll-behavior:contain;padding:.3cqw;scrollbar-color:#16c5ad #092040}
 #traits .traitToggle{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;margin:.55cqw 0;padding:.75cqw 1cqw;text-align:left;font-size:1.48cqw}
@@ -290,7 +290,7 @@ body:has(#pack:not([hidden])){display:block}
 .discardGrid svg{width:64px;height:48px}
 @media(max-width:680px) and (orientation:portrait){
 .packTabs button{font-size:3.5cqw;padding:1.6cqw}
-#runInfo,#mutHelp,#mutCount{font-size:3.2cqw;padding:2cqw}
+#runInfo,#mutHelp{font-size:3.2cqw;padding:2cqw}
 #traits{height:55cqw}
 #traits .traitToggle{font-size:3.8cqw;padding:2cqw}
 .lootGrid{grid-template-columns:1fr}
@@ -357,7 +357,7 @@ body:has(#pack:not([hidden])){display:block}
 
 /* The equipment layout reserves the same footprint for both tabs. */
 #gearPane[hidden]{visibility:hidden;pointer-events:none}
-#mutPane:not([hidden]){grid-area:2/1;contain:size;display:grid;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+#mutPane:not([hidden]){grid-area:2/1;contain:size;display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto}
 #mutPane #traits{height:auto;min-height:0;overflow-y:auto}
 #loot .statLabel{color:#ccebf9}
 #loot .statPair{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;text-align:center}
@@ -830,6 +830,8 @@ body *,body *::before,body *::after{box-shadow:none!important}
 
 #speciesInfo{position:absolute;inset:auto 3% 4%;padding:3%;border-radius:12px;border:2px solid ivory;background:#071737f7;color:#fff8de;font:850 clamp(11px,1vw,16px)/1.35 system-ui;pointer-events:none;text-transform:uppercase}
 
-#traits .innateTrait{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;background:#071737;border:2px solid #ffdc39;border-radius:10px;padding:3%;text-align:left;text-transform:uppercase;color:white;font-size:clamp(12px,1.25vw,19px);line-height:1.25}
-.innateTrait b{color:#ffdc39;font-size:.8em}
-.innateTrait div{grid-column:1/-1;font-size:.86em}
+#mutPane #traits{margin:0;touch-action:pan-y;overflow-x:hidden}
+#traits .mutationRow{display:grid;grid-template-columns:21% minmax(0,1fr);align-items:center;gap:3%;margin:0 0 2%;border:2px solid #fff8de;border-radius:10px;background:#071737;padding:3%;color:#fff8de;text-align:left;font:750 clamp(11px,1.14cqw,17px)/1.3 system-ui;text-transform:uppercase}
+.mutationRow svg{width:100%;height:auto}
+.mutationRow strong{display:block;font-weight:950;font-size:1.18em;color:#ffdf18;margin-bottom:.22em}
+#traits:focus-visible{outline:2px solid #ffdf18;outline-offset:-2px}

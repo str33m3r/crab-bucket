@@ -19,7 +19,11 @@ for(let i=0;i<16;i++){
  check.deepEqual(journey.mutations,[starterId(i)])
  check.equal(a.starter,starterId(i));check.equal(pair[1].starter,a.starter)
  renderTraits(journey.k)
- check.match($('mutCount').textContent,/^1 active/)
+ check.ok($('traits').innerHTML.includes(master.Combat[i].Passive))
+ check.equal($('mutHelp').hidden,true)
+ journey.mutations.push(...master.Mutations.filter(m=>m.Status==='Approved').map(m=>m.ID))
+ renderTraits(journey.k)
+ check.equal($('traits').innerHTML.split('class="mutationRow"').length-1,journey.mutations.length)
  journey.mutations=['big_pincers'];grantStarter(journey);grantStarter(journey)
  check.deepEqual(journey.mutations,[starterId(i),'big_pincers'])
 }
