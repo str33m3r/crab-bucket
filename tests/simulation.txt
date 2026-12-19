@@ -69,7 +69,7 @@ if(typeof quickMove==='function'){
  if(JSON.stringify(b)!==initial)throw Error('preview changed gear')
  }
  const rows=compareMove(4,bag,bag.indexOf('spoon'),3)
- if(!rows.some(r=>r.name.endsWith('Interval')&&!r.better)||!rows.some(r=>r.name.endsWith('ATK')&&r.better))throw Error('comparison signs')
+ if(!rows.some(r=>r.name.endsWith(typeof rateLabel==='function'?'ATK SPEED':'Interval')&&!r.better)||!rows.some(r=>r.name.endsWith('ATK')&&r.better))throw Error('comparison signs')
  if(JSON.stringify(bag)!==snapshot)throw Error('preview mutated bag')
  text(cases+' comparison checks passed')
 }

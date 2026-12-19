@@ -12,6 +12,8 @@ function floorNodes(floor){
   const mystery=col===0?j===1:[3,6].includes(col)&&j===(slot+1)%lanes.length
   const event=(Math.imul(h^0x531eb,0x9e3779b1)>>>0)%7
   let kind=mystery?['clam','find','choice','locked',null,null,null][event]:col>0&&col<8&&j===slot?room:null
+  // One shop per zone, on an optional branch before the miniboss.
+  if(col===5&&j===(slot+2)%lanes.length)kind='shop'
   if(floor===1&&kind==='locked')kind='choice'
   if(kind==='clam'&&floor>=journey.floor){
    const left=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)).length
@@ -54,6 +56,7 @@ function sandBackdrop(){
  return '<image width="1120" height="710" preserveAspectRatio="none" href="'+sandURI+'"/>'
 }
 function trailArt(n){
+ if(n.room==='shop')return $('coin').querySelector?.('svg')?.outerHTML||''
  return miniature(n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.floor%10===9||n.floor%10===7?'mapSkull':'mapBlade')
 }
 function sandBoard(nodes,start,visited){

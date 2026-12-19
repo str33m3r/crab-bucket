@@ -28,3 +28,4 @@ beach.js
 menu.js
 input.js
 roster.js
+clamazon.js

@@ -94,7 +94,11 @@ function importRows(data){
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
 function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat)}
-function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+(k==='Amount'?'damage per block':k)).join(' · ')||'No base bonuses')}
+function rateLabel(ratio){
+ const n=Math.round((ratio-1)*1000)/10
+ return (n>0?'+':'')+n+'%'
+}
+function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?rateLabel(master.Combat[0]['Interval (s)']/r[k])+' attack speed':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+(k==='Amount'?'damage per block':k)).join(' · ')||'No base bonuses')}
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
@@ -191,7 +195,7 @@ function equipTargets(id,run=journey){
  return slots
 }
 function wornItems(b){return b.length===28?[...b.slice(0,7),...Array(15).fill(null),...b.slice(22)]:b.slice(0,7)}
-function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null){
+function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null,cash=journey?.cash){
  const species=look?.index
  const mutations=player&&journey?.speciesRun&&species===journey.visual
   ?journey.mutations.slice():species==null?[]:[starterId(species)]
@@ -203,7 +207,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  if(player&&journey?.k===k)Object.assign(bonus,runBonus)
  if(player)for(const p of master.MutationEffects){
   if(!(journey?.k===k?journey.mutations.includes(p['Mutation ID']):chosenMutations[k].has(p['Mutation ID'])))continue
-  if(p.Effect==='Buying Power')inc('Attack',Math.floor((journey?.cash||0)/p.Power))
+  if(p.Effect==='Buying Power')inc('Attack',Math.floor((cash||0)/p.Power))
   else if(p.Trigger==='Always')inc(p.Effect,p.Power)
   else abilities.push({...p,slot:-1,ready:0})
  }

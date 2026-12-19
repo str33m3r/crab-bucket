@@ -46,6 +46,7 @@ function resumeJourney(){
  seed=saved.seed;$('seed').textContent='Seed '+seed
  prepareFloor()
  if(journey.preFight){const {caffeine,barrier,timed}=journey.preFight;Object.assign(pair[0],{caffeine,barrier,timed})}
+ if(journey.shop)return showShop()
  if(journey.chest&&!journey.offer)lockedRoom();else if(journey.offer)showOffers();else if(journey.clam)offerMutation();else if(!journey.routePicked)showRoute()
 }
 function prepareFloor(){
@@ -158,15 +159,36 @@ function panelLoot(title,note,body){
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
-function compareReward(id){
- const b=journey.bag.slice()
- b[7]=id
- const targets=movesFor(b,7)
- if(!targets.length)return '<div class="vsGear">Sack only · No free compatible grip</div>'
- return '<div class="vsGear">'+targets.map(j=>{
-  const changes=compareMove(journey.k,b,7,j)
-  const current=b[j]?definitions[b[j]].Name:'Empty'
-  return '<div><strong>'+slotLabel(j)+' · '+current+'</strong> '+(changes.map(r=>'<span class="'+(r.better?'up':'down')+'">'+(r.better?'↑ ':'↓ ')+r.name+' '+r.old+' → '+r.next+'</span>').join('')||'No direct stat change')+'</div>'
+// Virtual fitting ignores storage capacity. Only the proposed pair is cleared.
+function previewFits(id,cash=journey.cash){
+ const {bag,k}=journey,before=stats(k,bag),look=runLook(journey),seen=new Set(),fits=[]
+ for(const j of equipTargets(id)){
+  const copy=bag.slice(),hand=tentacles.indexOf(j),slots=[j]
+  if(hand>=0){
+   const other=tentacles[hand^1]
+   if(before.support[hand]||definitions[id].Grip==='Two'&&!gripSize(look,hand)){
+    slots.push(other);copy[other]=null
+   }
+  }
+  copy[j]=id
+  if(!gripPlan(copy,look))continue
+  const after=stats(k,copy,true,journey.stats,journey.speciesRun?look:null,cash)
+  const key=slots.slice().sort().join(',')+':'+damageRate(after).toFixed(3)
+  if(seen.has(key))continue
+  seen.add(key)
+  fits.push({slots,after,changes:compareStats(before,after)})
+ }
+ return fits
+}
+function compareReward(id,cash=journey.cash){
+ const fits=previewFits(id,cash)
+ if(!fits.length)return '<div class="vsGear">Needs a compatible grip</div>'
+ return '<div class="vsGear">'+fits.map(({slots,changes,after})=>{
+  const old=slots.map(j=>definitions[journey.bag[j]]?.Name||'Empty').join(' + ')
+  const rows=changes.map(r=>'<span class="'+(r.better?'up':'down')+'">'+r.name+' '+(r.old?r.old+' → ':'')+r.next+'</span>').join('')
+  const shared=after.shared[tentacles.indexOf(slots[0])]
+  const title=shared?slots.map(j=>slotLabel(j)).join(' + ')+' · ONE TIMER':slotLabel(slots[0])
+  return '<div><strong>'+title+' · '+old+'</strong> '+(rows||'No direct stat change')+'</div>'
  }).join('')+'</div>'
 }
 function inspectInventory(){

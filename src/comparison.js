@@ -23,14 +23,20 @@ function movesFor(b,i){
 function compareMove(k,b,i,j){
  const copy=b.slice()
  if(!swap(copy,i,j))return null
- const before=stats(k,b),after=stats(k,copy),rows=[]
+ return compareStats(stats(k,b),stats(k,copy))
+}
+function compareStats(before,after){
+ const rows=[]
  function addStat(name,a,z,unit='',reverse=false){
   if(a===z)return
   rows.push({name,old:a+unit,next:z+unit,better:reverse?+z<+a:+z>+a})
  }
  for(let hand=0;hand<before.atk.length;hand++){
   addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
-  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' Interval',Number((before.d[hand]/10).toFixed(2)),Number((after.d[hand]/10).toFixed(2)),'s',true)
+  const label=(before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK SPEED'
+  const off=s=>s.support[hand]||s.shields[hand]
+  if(!!off(before)!==!!off(after))rows.push({name:label,old:off(before)?'OFF':'ON',next:off(after)?'OFF':'ON',better:!off(after)})
+  else if(!off(after)&&before.d[hand]!==after.d[hand])rows.push({name:label,old:'',next:rateLabel(before.d[hand]/after.d[hand]),better:after.d[hand]<before.d[hand]})
  }
  addStat('HP',before.maxHP,after.maxHP)
  addStat('DEF',before.def,after.def)
@@ -102,6 +108,7 @@ function itemLines(id){
 function hoverStats(index){
  const b=currentBag(),id=b[index]
  if(!definitions[id]?.Slot)return ''
+ if(journey&&!equipped(index)&&definitions[id].Slot==='Claw')return compareReward(id)
  const groups=equipped(index)?[index]:movesFor(b,index).filter(equipped)
  return groups.map(j=>{
   const off=equipped(index),baseline=b.slice()
@@ -111,6 +118,6 @@ function hoverStats(index){
    changes=compareMove($('s0').selectedIndex,[...baseline,id],baseline.length,j)
   }else changes=compareMove($('s0').selectedIndex,b,index,j)
   return '<div class="dest">'+slotLabel(j)+' · '+(off?'Equipped bonus':b[j]?'Replace '+catalog[b[j]][0]:'Empty')+'</div>'+
-  (changes?.length?changes.map(r=>'<div class="delta '+(r.better?'gain':'loss')+'"><span>'+(r.better?'↑ ':'↓ ')+r.name+'</span><span>'+r.old+' → '+r.next+'</span></div>').join(''):'No stat change')
+  (changes?.length?changes.map(r=>'<div class="delta '+(r.better?'gain':'loss')+'"><span>'+(r.better?'↑ ':'↓ ')+r.name+'</span><span>'+(r.old?r.old+' → ':'')+r.next+'</span></div>').join(''):'No stat change')
  }).join('')
 }

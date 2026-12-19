@@ -845,3 +845,93 @@ body *,body *::before,body *::after{box-shadow:none!important}
 #cols #gearPane label .cell:hover{transform:none}
 
 #cols #gearPane .slotName:has(small){font-size:.72em;line-height:1.875}
+
+/* Clamazon shares the run dialog with treasure rooms. */
+#loot:has(.clamazon){width:min(100vw,166svh,1320px);max-width:100vw;max-height:100svh;padding:0;border:0;background:#f4c172;overflow:hidden;container-type:inline-size}
+.clamazon{position:relative;isolation:isolate;width:100%;aspect-ratio:5/3;background-size:cover;overflow:hidden;color:#fff8dd;text-transform:uppercase;font-weight:1000}
+.shopWorld{position:absolute;inset:0;width:100%;height:100%}
+#loot .clamazon button,.shelves,#shopDetail,.shopWallet{background:#081637;color:#fff7dc;border:.23cqw solid #fffae7;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;gap:.55cqw;box-shadow:none;padding:0;font-weight:1000;line-height:1.1;min-height:0}
+#loot .clamazon button:hover,#loot .clamazon button:focus-visible,#loot .clamazon .selectedStock{border-color:#ffdf08;background:#17355c;transform:none}
+#loot .clamazon [data-run-menu]{position:absolute;top:3%;left:3%;font-size:1.35cqw;padding:.65cqw 1.5cqw}
+#loot .clamazon h2{position:absolute;top:2.8%;width:100%;font-size:5.3cqw;line-height:1.15;letter-spacing:-.16cqw;color:#fff5ca;text-shadow:0 .46cqw #0b213b;pointer-events:none;margin:0;-webkit-text-stroke:.1cqw #13243c}
+.clamazon .dollars{display:inline-flex;align-items:center;gap:.35em;color:#fff6d9;font-size:inherit;white-space:nowrap}
+.clamazon .dollars svg{width:1.08em;height:1.08em;flex:none}
+.shopWallet{position:absolute;right:6%;top:5.1%;border:.32cqw solid #ffdf08;height:4cqw;font-size:2.2cqw;padding:0 .9cqw;border-radius:1.5cqw}
+.shelves{position:absolute;right:6%;top:16%;width:48%;height:64%;border-radius:2cqw;padding:.5cqw 1.25cqw;flex-direction:column;gap:0;justify-content:flex-start}
+.stockRow{width:100%;height:25%;display:grid;grid-template-columns:1.68fr repeat(3,1fr);align-items:center;gap:.7cqw}
+.stockRow+.stockRow{border-top:.14cqw solid #dddeda}
+.stockRow b,.shelves h3{background:#ffdf08;color:#081637;border-radius:.9cqw;font-size:1.56cqw;line-height:2;margin:0;letter-spacing:-.06cqw}
+#loot .shelves button{flex-direction:column;gap:0;height:88%;width:100%;min-width:0;font-size:1.52cqw;border-width:.16cqw;background:#101f40;padding:.25cqw}
+.shelves button>svg{height:73%;width:100%;min-height:0;flex:1}
+.shopEmpty,.costly .dollars{color:#fd9684;font-size:1.42cqw}
+.sellGrid{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:8cqw;width:100%;gap:.4cqw;overflow:auto}
+.shelves h3{width:62%;margin:.75cqw 0}
+.shopActions{position:absolute;bottom:5.9%;left:15%;width:70%;height:9.8%;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:1.2cqw}
+#loot .shopActions button{font-size:2.65cqw}
+#loot .clamazon :is(#reroll,#trade){color:#081637;background:#ffdf08}
+.clamazon :is(#reroll,#trade) .dollars{color:#081637}
+#loot .clamazon button:disabled{opacity:.65;cursor:default}
+#shopDetail{position:absolute;left:5%;width:39.5%;top:17%;max-height:63%;padding:1.4cqw;display:block;overflow:auto;font-size:1.35cqw;line-height:1.36;scrollbar-width:thin}
+#shopDetail[hidden]{display:none}
+#shopDetail b{display:block;font-size:2.05cqw}
+#shopDetail small,#shopDetail .statLine,#shopDetail .setTitle{display:block;font-size:1.28cqw}
+#shopDetail .vsGear{padding:.75cqw;font-size:1.16cqw;margin:.8cqw 0}
+#loot #closeTrade{position:absolute;right:.7cqw;top:.7cqw;width:2.6cqw;height:2.6cqw;font-size:1.75cqw}
+#loot #trade{width:75%;margin:.7cqw auto 0;font-size:1.85cqw;padding:.67cqw}
+#wingClam,#delivery{position:absolute;width:13%;left:16%;top:19%;pointer-events:none}
+#wingClam{animation:clamBob 2s ease-in-out infinite}
+#delivery{left:33.5%;top:52%;width:10%;animation:clamBob 1.7s ease-in-out infinite}
+#delivery svg{width:100%;height:auto}
+#clamLid{transform-origin:464px 505px}
+.shipping #wingClam{animation:clamFly 1.6s both}
+.shipping #clamLid{animation:clamOpen 1.1s both}
+.shipping #delivery{animation:clamReveal 1.35s both}
+@keyframes clamBob{50%{transform:translateY(-.9cqw)}}
+@keyframes clamFly{42%,56%{transform:translate(16cqw,5cqw) rotate(12deg)}}
+@keyframes clamOpen{0%,60%{transform:scaleY(.09)}}
+@keyframes clamReveal{0%,63%{transform:translateY(6cqw) scale(0)}85%{transform:translateY(-1cqw) scale(1.07)}}
+#tip .vsGear{font-size:inherit;padding:.45em}
+#tip .vsGear span{display:block}
+#tip .vsGear .up{color:#79fda8}#tip .vsGear .down{color:#ff8b91}
+
+#loot .clamazon .dollars{display:inline-flex;align-items:center;justify-content:center;gap:.34em;font:inherit;color:inherit;background:none;border:none;margin:0;padding:0}
+#loot .clamazon .dollars svg{width:1.05em;height:1.05em;display:block;margin:0;flex:none}
+#loot .clamazon .costly .dollars{color:#ff9487}
+#loot .clamazon .shelves button>svg{height:70%;flex:1}
+#loot .clamazon .shopWallet{font-size:2.2cqw}
+#loot .clamazon h2{font-weight:1000;letter-spacing:-.13cqw;text-shadow:0 .14cqw #172238,0 .32cqw #172238,0 .49cqw #172238}
+#loot .clamazon .vsGear strong{display:block;font-size:1.17cqw}
+#loot .clamazon .vsGear span{margin:.18cqw .48cqw .18cqw 0}
+#loot .shelves .sellGrid button{height:100%}
+#loot .clamazon #shopDetail .statLine{display:block}
+#loot .clamazon #shopDetail .setTitle{margin-top:.5em}
+#loot .clamazon .shopActions button:disabled{opacity:1;background:#283956;color:#bdc9df}
+#loot .clamazon .shopActions button:disabled .dollars{color:inherit}
+#loot .clamazon #trade:disabled{color:#081637}
+@media(max-aspect-ratio: 1/1){
+ #loot:has(.clamazon){width:99vw;max-height:98svh;overflow:auto}
+ .clamazon{aspect-ratio:5/7}
+ .shopWorld{height:auto;top:-1%}
+ .shelves{width:94%;right:3%;height:51%;top:38%}
+ .stockRow{gap:1cqw;grid-template-columns:1.45fr repeat(3,1fr)}
+ .stockRow b,.shelves h3{font-size:3cqw}
+ #loot .shelves button{font-size:3cqw}
+ .sellGrid{grid-auto-rows:16cqw}
+ .shopActions{left:3%;width:94%;bottom:2%;height:7.6%}
+ #loot .shopActions button{font-size:4cqw}
+ #loot .clamazon .shopWallet{font-size:3.7cqw;right:3%;height:6cqw;top:2%}
+ #loot .clamazon [data-run-menu]{font-size:3cqw;top:2%}
+ #loot .clamazon h2{font-size:6.8cqw;top:1%}
+ #wingClam{top:8%}
+ #delivery{top:22%}
+ #shopDetail{width:94%;left:3%;top:1%;height:36%;max-height:36%;font-size:3cqw;padding:2cqw}
+ #shopDetail b{font-size:4cqw}
+ #shopDetail .vsGear,#shopDetail small,#loot .clamazon .vsGear strong,#shopDetail .statLine{font-size:2.85cqw}
+ #loot #closeTrade{width:7cqw;height:7cqw;font-size:4cqw}
+ #loot #trade{font-size:3.6cqw;position:sticky;bottom:0;padding:1.3cqw}
+}
+
+#loot .clamazon .shopWallet .dollars svg{width:2.3cqw;height:2.3cqw}
+#loot .clamazon .shelves button:focus-visible{outline:2px solid gold}
+#loot .clamazon .shopWallet{right:6%}
+@media(max-aspect-ratio:1/1){#loot .clamazon .shopWallet{right:3%}#loot .clamazon .shopWallet .dollars svg{width:4cqw;height:4cqw}}

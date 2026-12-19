@@ -1,4 +1,4 @@
-const roomNames={clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
+const roomNames={shop:'Clamazon',clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
 function currency(amount){
  const token=$('coin').querySelector?.('svg')?.outerHTML||''
  return '<span class="dollars" aria-label="'+amount+' sand dollars">'+token+amount+'</span>'
@@ -8,10 +8,11 @@ function mapStatus(){
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
 function roomInfo(n){
- const desc={clam:'Choose a free mutation',find:'One random item',choice:'Choose gear or a supply',locked:'Pay '+n.price+' sand dollars to choose an item'}
+ const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose gear or a supply',locked:'Pay '+n.price+' sand dollars to choose an item'}
  return 'Floor '+n.floor+' · '+roomNames[n.room]+' · '+desc[n.room]+' · No battle'
 }
 function enterTreasure(n){
+ if(n.room==='shop'){journey.shop={roll:0,sold:[]};savePrep();return showShop()}
  if(n.clam)journey.clam='room'
  else journey.chest={kind:n.room,price:n.price}
  savePrep()

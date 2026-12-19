@@ -1,3 +1,7 @@
+## 0.32.0
+
+Clamazon, paired grip comparisons and signed attack rate labels.
+
 ## 0.31.8
 
 Aligned Sack equipment, clarified block amount and added Bell Ringer to Boxing Glove.
