@@ -47,6 +47,105 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   }
  }
  switch(id){
+ case 'starter_jack_of_all_trades':
+  for(let s of [-1,1]){
+   panel([s*.44,.44,0],.38,.38,.13,s<0?'ff6352':'2da2ff')
+   panel([s*.44,-.44,0],.38,.38,.13,s<0?'23d999':gold)
+  }
+  panel([0,0,.18],.12,.55,.08,rim);panel([0,0,.18],.55,.12,.08,rim);break
+ case 'starter_heavy_handed':
+  pincer(1,false,{claw:'ff8020',tip:'ffcb46'},(d,e,z)=>[2.25*(.96*e+.398*z),2.25*(1.3632*z-.28*e),-2.25*d]);break
+ case 'starter_boo':
+  gem(0,.3,0,.75,.7,'ffffff');can(-.51,.32,.75,'ffffff',16)
+  for(let j=-1;j<=1;j++)gem(j*.49,-.49,0,.26,.3,'ffffff')
+  for(let s of [-1,1])gem(.26*s,.21,.7,.105,.22,navy)
+  break
+ case 'starter_frenzy':{
+  // Single extruded profile with a sharp outer point and inset notch.
+  const outline=[[-.34,.63],[.02,.63],[.44,0],[.02,-.63],[-.34,-.63],[.08,0]]
+  for(let j=-1;j<=1;j++){
+   const pt=(i,z)=>[outline[i][0]+j*.66,outline[i][1],z]
+   const col=j===1?'ff562b':j===0?'ff9610':gold
+   for(const [a,b,c] of [[0,5,1],[1,5,2],[2,5,3],[3,5,4]]){
+    tri(pt(a,.12),pt(b,.12),pt(c,.12),col)
+    tri(pt(a,-.12),pt(c,-.12),pt(b,-.12),col)
+   }
+   for(let i=0;i<6;i++){
+    const k=(i+1)%6
+    tri(pt(i,-.12),pt(i,.12),pt(k,.12),'b7460c')
+    tri(pt(i,-.12),pt(k,.12),pt(k,-.12),'b7460c')
+   }
+  }
+  break}
+ case 'starter_fortified':
+  panel([0,-.18,0],.8,.6,.37,'91a8ca')
+  for(let j=-1;j<=1;j++)panel([j*.61,.56,0],.21,.27,.37,steel)
+  panel([0,-.51,.39],.26,.32,.06,navy);gem(0,-.23,.39,.26,.24,navy)
+  panel([0,-.8,0],.92,.1,.45,'67779c');break
+ case 'starter_chill':
+  for(let j=0;j<6;j++){
+   const p=(r,t=0)=>[r*sin(j*PI/3)+t*cos(j*PI/3),r*cos(j*PI/3)-t*sin(j*PI/3),0]
+   rod(p(0),p(1),.12,.105,'7feaff')
+   for(let s of [-1,1])rod(p(.52),p(.77,s*.23),.08,.08,rim)
+  }
+  gem(0,0,.04,.24,.24,'299aff');break
+ case 'starter_resilience':
+  gearShape('mapHeart',{box,sweep,rod,pincer,tri})
+  panel([0,.08,.64],.117,.37,.066,healing);panel([0,.08,.64],.37,.117,.066,healing);break
+ case 'starter_bruiser':
+  sweep([-1,0,0],[1,0,0],[[0,.105],[1,.105]],12,'cddde8')
+  for(const s of [-1,1])for(const [x,r,w,c] of [[.57,.65,.16,'242935'],[.84,.47,.108,'414b59'],[1,.16,.08,steel]]){
+   sweep([s*(x-w),0,0],[s*(x+w),0,0],[[0,r*.86],[.18,r],[.8,r],[1,r*.86]],20,c)
+  }break
+ case 'starter_royal_inheritance':
+  can(-.52,-.22,.88,gold)
+  for(let i=0;i<7;i++){
+   const a=2*PI*i/7
+   sweep([.53*sin(a),-.22,.53*cos(a)],[.92*sin(a),.51+.25*cos(a),.92*cos(a)],[[0,.42],[1,.035]],6,gold)
+  }
+  gem(0,-.31,.9,.17,.2,red);break
+ case 'starter_living_fossil':{
+  // Segmented ammonite with a flared aperture.
+  const point=(i,j)=>{
+   const t=.22*i-2.23,r=.095*Math.exp(i*.043),w=.53*r,a=j*PI/6
+   return [(r+w*cos(a))*cos(t),(r+w*cos(a))*sin(t),w*sin(a)]
+  }
+  for(let i=0;i<55;i++)for(let j=0;j<12;j++){
+   const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1)
+   const col=i%9===0?'77818e':'c1c9d0'
+   tri(a,b,c,col);tri(a,c,d,col);tri(a,c,b,col);tri(a,d,c,col)
+  }
+  for(let j=0;j<12;j++)rod(point(55,j),point(55,j+1),.065,.065,'929fad')
+  gem(0,0,0,.125,.125,'9baaba')
+  break}
+ case 'starter_undercurrent':
+  for(let j=-1;j<=1;j++)for(let i=0;i<12;i++){
+   const p=k=>[(k-6)/6,.5*j+.17*sin(k*.54),0]
+   rod(p(i),p(i+1),.15,.15,['215dfa','23b7ff','69ffe9'][j+1])
+  }break
+ case 'starter_knockout':{
+  const star=(i,z)=>{const t=i*PI/5,r=i%2?.49:1;return [sin(t)*r,cos(t)*r,z]}
+  for(let i=0;i<10;i++){
+   const a=star(i,.08),b=star(i+1,.08),c=star(i,-.16),d=star(i+1,-.16)
+   tri(a,[0,0,.46],b,i%2?'ffaf05':'fff060');tri(a,b,c,'ea620c');tri(b,d,c,'ea620c')
+  }
+  break}
+ case 'starter_lacerate':
+  for(let i=-1;i<=1;i++)sweep([i*.53-.34,-.83,0],[i*.53+.34,.83,0],[[0,.01],[.25,.115],[.84,.15],[1,.02]],6,i?'ef203d':'ff6248')
+  break
+ case 'starter_adaptive_evolution':
+  for(let j=0;j<14;j++){
+   const p=(s,i)=>[s*.56*cos(i*.34),i*.145-1,s*.32*sin(i*.34)]
+   for(let s of [-1,1])rod(p(s,j),p(s,j+1),.128,.128,s<0?'35eca1':'178cd9')
+   if(j%3===0)rod(p(-1,j),p(1,j),.065,.065,rim)
+  }break
+ case 'starter_eight_armed':
+  for(let j=0;j<8;j++){
+   const p=(r,t)=>[r*sin(t+j*PI/4),r*cos(t+j*PI/4),0]
+   rod(p(.2,0),p(.72,.3),.21,.15,'b456ff')
+   rod(p(.72,.3),p(.94,.66),.15,.06,'ff86ed')
+  }
+  gem(0,0,.05,.34,.34,'8436c9');break
  case 'statAttack':
   gearShape('mapBlade',{box,sweep,rod,pincer,tri});break
  case 'statDefense':
@@ -95,12 +194,12 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   box([0,1.41,.46],.2,.2,.055,gold)
   break
  case 'ship_anchor':
-  can(-.85,1.76,.19,navy,8)
+  can(-.85,1.76,.19,'567795',8)
   ring(0,-1.12,0,.32,.32,.105,gold)
   box([0,-.51,0],.75,.092,.11,gold)
   for(const side of [-1,1]){
    const p=[side*.85,1.52,0],q=[side*1.13,1.02,0]
-   rod([0,1.68,0],p,.24,.22,navy);rod(p,q,.22,.135,steel)
+   rod([0,1.68,0],p,.24,.22,'567795');rod(p,q,.22,.135,steel)
    sweep(q,[side*1.25,.52,0],[[0,.34],[1,.012]],4,gold)
   }
   gem(0,1.65,.17,.22,.24,gold)
@@ -294,14 +393,37 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
  }
  case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');break
  case 'shell':for(let j=-3;j<=3;j++)sweep([0,-.65,0],[.32*j,.72-.067*j*j,0],[[0,.12],[.86,.256],[1,.16]],6,j%2?'fba4e3':'d865bd');break
- case 'hat':can(-.52,.25,.87,'203efa');gem(0,.24,0,.89,.61,'2439de');panel([0,-.21,.69],.69,.34,.22,navy)
-  for(const side of [-1,1]){
-   const stripe=(i,w)=>{const t=PI*i/24;return [side*.155+w,.24+.617*sin(t),.891*cos(t)]}
-   for(let i=0;i<24;i++){
-    const a=stripe(i,-.065),b=stripe(i,.065),c=stripe(i+1,.065),d=stripe(i+1,-.065)
-    tri(a,b,c,rim);tri(a,c,d,rim)
-   }
-  }break
+ case 'hat':{
+let cobalt='1e40fb',white='ffffff'
+// Recessed black lining, with the face open between the cheek guards.
+for(let i=0;i<20;i++){
+ const p=(j,h)=>{const t=(-.30+j*1.60/20)*PI;return [1.2*cos(t),h,-.91*sin(t)]}
+ const a=p(i,.28),b=p(i+1,.28),c=p(i+1,1.51),d=p(i,1.51)
+ tri(a,b,c,cobalt);tri(a,c,d,cobalt)
+ tri(a,c,b,'080d18');tri(a,d,c,'080d18')
+}
+box([0,.92,.51],.95,.605,.062,'080b14')
+box([0,1.445,.79],.94,.056,.28,'070b15')
+
+for(let s of [-1,1]){
+ box([s*1,.86,.65],.14,.59,.34,cobalt)
+ sweep([s*1.09,.72,.51],[s*1.33,.72,.51],[[0,.23],[.8,.23],[1,.18]],10,'d6d5e1')
+}
+let bands=[[-1.32,.1],[-1.15,.56],[-.82,.86],[-.48,.967],[-.29,.99],[-.11,1],[.11,1],[.29,.99],[.48,.967],[.82,.86],[1.15,.56],[1.32,.1]]
+for(let j=1;j<bands.length;j++){
+ let [x,r]=bands[j-1],[u,v]=bands[j]
+ let arc=(X,R,i)=>[X,1.49+R*.89*sin(i*PI/6),.02+1.14*R*cos(i*PI/6)]
+ for(let i=0;i<6;i++){
+ let a=arc(x,r,i),b=arc(u,v,i),c=arc(u,v,i+1),d=arc(x,r,i+1),color=[5,7].includes(j)?white:cobalt
+ tri(a,b,c,color);tri(a,c,d,color)
+ 
+ if(j===1)tri([x,1.49,.02],a,d,cobalt)
+ if(j===bands.length-1)tri([u,1.49,.02],c,b,cobalt)
+ }
+ tri(arc(x,r,0),arc(x,r,6),arc(u,v,6),cobalt);tri(arc(x,r,0),arc(u,v,6),arc(u,v,0),cobalt)
+}
+box([0,1.55,.94],.93,.094,.23,cobalt)
+ break}
  case 'boot':panel([0,-.44,0],.7,.31,.46,'cf742b');panel([.22,.16,0],.47,.62,.46,'b55c28');panel([0,-.76,0],.75,.11,.49,navy)
   for(let j=0;j<3;j++)panel([-.06,j*.24,.46],.26,.055,.05,gold);break
  case 'fork':case 'spoon':{
@@ -356,7 +478,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
  case 'mapClam':
   sweep([0,-.55,0],[0,-.18,0],[[0,.43],[1,1,.79]],9,'aa47df')
   for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')
-  gem(0,.06,.17,.4,.4,'fffbe1');break
+  sweep([0,-.34,.25],[0,.46,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.4*max(.005,sin(j*PI/12))]),16,'fffbe1');break
  case 'mapBaron':
   case 'mapSkull':
    if(id==='mapBaron'){
@@ -432,11 +554,27 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
 const propCache=new Map()
 function miniature(id,model){
  if(!model&&propCache.has(id))return propCache.get(id)
- const canvas=layer(192,192)
+ const canvas=layer(192,192) // transparent render target
  if(!canvas.toDataURL)return ''
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(192,192)
- render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='mapHeart'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:id==='mapHeart'?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:.94,0,3,model?1.84*model[0].modelScale:1.98)
+ render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='starter_bruiser'?-.55:id==='starter_resilience'?0:id==='mapHeart'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:(id==='mapHeart'||id==='starter_resilience')?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:namedMeshes.has(id)||id.startsWith('starter_')?.73:.94,0,3,model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)
+ // Fit the projected silhouette rather than the unrotated mesh. Give long,
+ // thin weapons extra reach and dense items such as ice a little breathing room.
+ if(!model&&(namedMeshes.has(id)||id.startsWith('starter_'))){
+  let left=192,right=-1,top=192,bottom=-1,pixels=0
+  for(let i=0;i<192*192;i++)if(img.data[4*i+3]){
+   const x=i%192,y=Math.floor(i/192)
+   left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y);pixels++
+  }
+  if(pixels){
+   const w=right-left+1,h=bottom-top+1
+   const size=max(w,h),factor=min(167,max(134,118*size/sqrt(pixels)))/size
+   const src=layer(192,192);src.getContext('2d').putImageData(img,0,0)
+   ctx.clearRect(0,0,192,192)
+   ctx.drawImage(src,left,top,w,h,96-w*factor/2,96-h*factor/2,w*factor,h*factor)
+  }
+ }
  const svg='<svg viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/></svg>'
  if(!model)propCache.set(id,svg)
  return svg

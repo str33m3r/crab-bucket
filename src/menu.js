@@ -4,7 +4,7 @@ function showHome(){
  if(!$('home').showModal)return
  $('menuAudio').textContent=$('sound').textContent;hideQuick();$('tip').hidden=true
  $('continueRun').disabled=!parkedRun
- $('collectionInfo').textContent=Object.keys(catalog).filter(canTest).length+' items · '+master.Mutations.filter(m=>knownMutation(m.ID)).length+' mutations unlocked'+(parkedRun?' · New discoveries unlock when the run ends':'')+(progressSaved?'':' · Session only')
+ $('collectionInfo').textContent=Object.keys(catalog).filter(canTest).length+' items · '+allMutations().filter(m=>knownMutation(m.ID)).length+' mutations unlocked'+(parkedRun?' · New discoveries unlock when the run ends':'')+(progressSaved?'':' · Session only')
  $('home').showModal();openBeach()
 }
 $('home').oncancel=e=>e.preventDefault()

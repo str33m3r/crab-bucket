@@ -16,7 +16,7 @@ function floorNodes(floor){
   if(col===5&&j===(slot+2)%lanes.length)kind='shop'
   if(floor===1&&kind==='locked')kind='choice'
   if(kind==='clam'&&floor>=journey.floor){
-   const left=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)).length
+   const left=rewardMutations().length
    if(left<=master.Zones.length-zoneIndex())kind='choice'
   }
   if(floor<journey.floor||journey.routePicked&&floor===journey.floor){
@@ -45,8 +45,10 @@ function foeStats(k,floor,node=journey.path.at(-1)){
  const look=journey.speciesRun&&node?.floor===floor?runLook({...journey,floor,path:[node]},true):null
  const base=stats(k,enemyBag(k,node),false,null,look)
  if(!journey.fresh)return base
- const hp=Math.min(1.35,.39+.024*floor)
- const attack=Math.min(1.2,.37+.023*floor)
+ // Preserve the opening ten floors. Let later zones outgrow early gear.
+ const late=Math.max(0,floor-10)
+ const hp=.39+.024*floor+.013*late+.00044*late*late
+ const attack=.37+.023*floor+.009*late+.00018*late*late
  base.maxHP=Math.round(base.maxHP*hp)
  base.atk=base.atk.map((n,j)=>base.support[j]||base.shields[j]?0:Math.max(1,Math.round(n*attack)))
  return base
@@ -127,22 +129,22 @@ function showRoute(){
   showRivalSummary()
  }
 }
+// Roll the tier first, then choose uniformly within it. No origin bonuses.
+const mutationWeights={Common:54,Rare:32,Epic:11,Legendary:2.5,Mythic:.5}
+function mutationDraw(remaining,seed){
+ const tiers=Object.entries(mutationWeights).map(([name,w])=>({w,rows:remaining.filter(m=>m.Rarity===name)})).filter(t=>t.rows.length)
+ const pool=[]
+ function random(){seed=appearanceMix(seed+0x9e3779b9);return (seed>>>0)/4294967296}
+ while(tiers.length&&pool.length<3){
+  let ticket=random()*tiers.reduce((sum,t)=>sum+t.w,0)
+  const tier=tiers.find(t=>(ticket-=t.w)<0)||tiers.at(-1)
+  pool.push(...tier.rows.splice(Math.floor(random()*tier.rows.length),1))
+  if(!tier.rows.length)tiers.splice(tiers.indexOf(tier),1)
+ }
+ return pool
+}
 function offerMutation(){
- const remaining=master.Mutations.filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID))
- // A seeded 10% offer chance. Never strand the last unclaimed mutation.
- const giant=remaining.find(m=>m.ID==='gigantism')
- const available=remaining.filter(m=>m!==giant)
- let seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x726bd1))
- for(let i=available.length-1;i>0;i--){
-  seed=appearanceMix(seed+i)
-  const j=(seed>>>0)%(i+1)
-  ;[available[i],available[j]]=[available[j],available[i]]
- }
- const pool=available.slice(0,3)
- if(giant&&(!pool.length||appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x26acb5))%10===0)){
-  if(pool.length===3)pool.pop()
-  pool.push(giant)
- }
+ const pool=mutationDraw(rewardMutations(),journey.lootSeed^Math.imul(journey.floor,0x726bd1))
  if(!pool.length){if(journey.clam==='room')return finishTreasure();journey.clam=false;checkpoint();showRoute();return}
  panelLoot(journey.clam==='room'?'Darwin’s Clam':'Zone Clear · Free Mutation','Choose one permanent mutation. It stays active for this run.',
  '<div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+m.Rarity+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':''))

@@ -3,7 +3,7 @@ function hurt(i,value,color,periodic=false){
  a.barrier-=shield
  const n=value-shield
  a.h-=n
- if(n&&!periodic&&a.starter==='starter_undercurrent'&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
+ if(n&&!periodic&&hasTrait(a,'starter_undercurrent')&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
  pop(i,n?'-'+n:'BLOCK',color)
  return n
 }
@@ -92,7 +92,7 @@ function locked(i){
  a.resolve=Math.max(0,a.resolve-.5)
  return false
 }
-function healingPower(crab,amount){return crab.starter==='starter_resilience'?Math.floor(amount*1.25):amount}
+function healingPower(crab,amount){return hasTrait(crab,'starter_resilience')?Math.floor(amount*1.25):amount}
 function healingAmount(crab,amount){return Math.max(0,Math.min(healingPower(crab,amount),(crab.maxHP??100)-crab.h))}
 function healCrab(crab,amount,chain=new Set()){
  const gain=healingAmount(crab,amount)
@@ -133,9 +133,16 @@ function changeRamp(a,count){
 }
 function speciesHit(i,crit,chain=new Set()){
  const a=pair[i],b=pair[1-i]
- switch(a.starter){
+ // Resolve both speed mutations independently so only Undercurrent loses stacks.
+ if(hasTrait(a,'starter_frenzy')&&hasTrait(a,'starter_undercurrent')){
+  const prior=speedFactor(a)
+  a.frenzyCount=(a.frenzyCount||0)+1
+  scaleTimers(a,prior/speedFactor(a))
+ }
+ for(const id of new Set([a.starter,...(a.mutations||[])]))switch(id){
  case 'starter_frenzy':case 'starter_undercurrent':
-  changeRamp(a,Math.min(i?(a.starter==='starter_frenzy'?50:25):Infinity,(a.ramp||0)+1))
+  if(id==='starter_frenzy'&&hasTrait(a,'starter_undercurrent'))break
+  changeRamp(a,Math.min(i?(hasTrait(a,'starter_frenzy')?50:25):Infinity,(a.ramp||0)+1))
   break
  case 'starter_chill':{
   const slow=(b.chill||0)+5
@@ -149,7 +156,7 @@ function speciesHit(i,crit,chain=new Set()){
  }
 }
 function livingFossil(a,i){
- if(a.starter!=='starter_living_fossil'||a.h>0||a.revived||(!i&&journey?.revived))return
+ if(!hasTrait(a,'starter_living_fossil')||a.h>0||a.revived||(!i&&journey?.revived))return
  a.revived=true
  a.h=Math.ceil(a.maxHP/2)
  if(!i&&journey){journey.revived=true;checkpoint()}
@@ -172,10 +179,10 @@ function tick(){
  const chain=new Set()
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(b.starter==='starter_boo')b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
- let damage=Math.round(Math.max(0,a.atk[j]*(a.starter==='starter_undercurrent'?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
+ let damage=Math.round(Math.max(0,a.atk[j]*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
  trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)

@@ -33,8 +33,21 @@ const starterId=index=>startingIds[index]&&'starter_'+startingIds[index]
 function grantStarter(run){
  if(!run.speciesRun)return
  const id=starterId(run.visual)
- run.mutations=[id,...run.mutations.filter(m=>!m.startsWith('starter_'))]
+ run.mutations=[id,...new Set(run.mutations.filter(m=>m!==id&&(!m.startsWith('starter_')||transferable().some(x=>x.ID===m))))]
 }
+// Body, anatomy and initial equipment stay species-specific.
+function transferable(){
+ return [0,2,3,4,5,6,7,9,10,11,12].map(i=>({
+  ID:starterId(i),Name:master.Combat[i].Passive,Status:'Approved',
+  Rarity:i===9?'Legendary':[3,5,10,11].includes(i)?'Epic':'Rare',
+  Description:passiveDescription(i)
+ }))
+}
+function allMutations(){return master.Mutations.concat(transferable())}
+function rewardMutations(){
+ return allMutations().filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)&&!(isOcto()&&m.ID==='starter_fortified'))
+}
+function hasTrait(a,id){return a.starter===id||a.mutations?.includes(id)}
 function speciesBase(look){
  const index=look.index,r=index===14?master.Turtle[look.stage]:master.Combat[index]
  const major=index===1?crabAppearance(index,look.key).majorSide:0
@@ -215,6 +228,7 @@ function anatomy(index,key,stage,tools){
 function passiveDescription(index){
  const overrides={
   1:'Your XL claw swings two-handed weapons alone. Gigantism grows it to XXL for Colossal weapons.',
+  4:'Gain half your equipped shell defense as bonus defense, rounded down.',
   5:'Each landed hit adds 5% slow. At 25%, clear Chill and freeze for 2 seconds.',
   3:'Each hit adds +1% attack speed to your other speed bonuses until combat ends.',
   10:'Each hit adds +2% attack speed and +2% damage. Direct HP damage removes half your stacks, rounded down.',

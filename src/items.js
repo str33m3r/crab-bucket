@@ -199,6 +199,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  const species=look?.index
  const mutations=player&&journey?.speciesRun&&species===journey.visual
   ?journey.mutations.slice():species==null?[]:[starterId(species)]
+ if(player)for(const id of (journey?.k===k?journey.mutations:chosenMutations[k]))if(id.startsWith('starter_')&&!mutations.includes(id))mutations.push(id)
  const starter=mutations.find(id=>id.startsWith('starter_'))
  const f=species==null?master.Fighters[k]:speciesBase(look)
  let d=[Math.round(f['Left Sec']*10),Math.round(f['Right Sec']*10)]
@@ -232,8 +233,8 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount,slot:i})
   for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
  }
- if(starter==='starter_fortified'&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
- if(starter==='starter_bruiser')inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
+ if(mutations.includes('starter_fortified')&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
+ if(mutations.includes('starter_bruiser'))inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
  for(let s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces)inc(s.Stat,s.Bonus)
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0

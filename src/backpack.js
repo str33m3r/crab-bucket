@@ -107,14 +107,8 @@ function mutationDetails(m){
 }
 function describeMutation(id){
  if(journey)return
- const m=master.Mutations.find(m=>m.ID===id)
+ const m=allMutations().find(m=>m.ID===id)
  if(m)$('mutHelp').textContent=displayName(m.Name)+' · '+mutationDetails(m)
-}
-let starterPortrait
-function startingPortrait(){
- const look=runLook(journey),key=[look.index,look.key,look.stage].join('/')
- if(starterPortrait?.key!==key)starterPortrait={key,svg:miniature(null,build(0,[],null,look))}
- return starterPortrait.svg
 }
 function renderTraits(k){
  const list=$('traits'),offset=list.scrollTop,help=$('mutHelp')
@@ -122,16 +116,16 @@ function renderTraits(k){
  if(journey){
   const row=(icon,name,info)=>'<section class="mutationRow">'+icon+'<div><strong>'+name+'</strong><div>'+info+'</div></div></section>'
   list.innerHTML=[...new Set(journey.mutations)].map(id=>{
-   if(journey.speciesRun&&id===starterId(journey.visual)){
-    const i=journey.visual,used=i===9&&journey.revived
-    return row(startingPortrait(),master.Combat[i].Passive+(used?' · USED':''),passiveDescription(i))
+   if(id.startsWith('starter_')&&startingIds.includes(id.slice(8))){
+    const i=startingIds.indexOf(id.slice(8)),used=i===9&&journey.revived
+    return row(mutationLogo(id),master.Combat[i].Passive+(used?' · USED':''),passiveDescription(i))
    }
-   const m=master.Mutations.find(m=>m.ID===id)
+   const m=allMutations().find(m=>m.ID===id)
    return m?row(mutationLogo(id),displayName(m.Name),mutationDetails(m)):''
   }).join('')
  }else{
   help.textContent=inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
-  list.innerHTML=master.Mutations.filter(m=>m.Status==='Approved'&&(!inRoom||knownMutation(m.ID))).map(m=>{
+  list.innerHTML=allMutations().filter(m=>m.Status==='Approved'&&(!inRoom||knownMutation(m.ID))).map(m=>{
    const on=chosenMutations[k].has(m.ID)
    return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
   }).join('')||'Choose a mutation in a normal run to unlock it here.'

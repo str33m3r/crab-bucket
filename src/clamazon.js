@@ -71,18 +71,19 @@ function scallop(open,parcel=false){
   const count=parcel?28:60
   for(let i=0;i<=count;i++){
    const t=PI*(i/count-.5),ridge=sin(i*PI/4)**2
-   const span=parcel?.86+.14*ridge:.953+.047*ridge
+   const span=parcel?.91+.09*ridge:.965+.035*ridge
    const edgeX=span*sin(t)*(parcel?1.55:4.05)
    const edgeZ=span*cos(t)*(parcel?1.98:3.57)
    const point=(r,height)=>{
     const z=r*edgeZ,y=(top?1:-1)*height
     return [r*edgeX,y*cos(angle)+z*sin(angle)+(parcel?-.43:-.79),z*cos(angle)-y*sin(angle)-(parcel?.85:1.41)]
    }
-   const height=parcel?.85:1.1
+   // Both valves meet along the full rear diameter, even when hinged open.
+   const height=(parcel?.85:1.1)*Math.min(1,3*cos(t)**2)
    const row=[[0,0],[.32,.32],[.67,.36],[.87,.17],[.938,.062],[.976,.012],[1,.04],[.976,.19],[.88,.38],[.62,.63],[.28,.46],[0,0]]
     .map(([r,h])=>point(r,height*(h+ridge*r*(1-r)*(parcel?.94:.35))))
    const colors=parcel?['21b8ab','2bceb7','63e5cc','80f3d8','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']:['22b8aa','37cabb','56dacc','7ceacf','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']
-   if(prev)for(let j=1;j<row.length;j++)strip(prev[j-1],prev[j],row[j],row[j-1],colors[j-1])
+   if(prev)for(let j=1;j<row.length;j++)strip(prev[j-1],prev[j],row[j],row[j-1],j>=8&&Math.abs(t)>1.03?colors[2]:colors[j-1])
    prev=row
   }
  }
@@ -94,9 +95,9 @@ function shopKeeper(canvas){
  const {node,face,strip,box}=shopMesh()
  node.parent=crab.findIndex(n=>n.name==='Carapace')
  // Shirt collar and navy tie.
- for(const s of [-1,1])face([0,.10,.83],[s*.42,.17,.72],[s*.21,-.14,.86],'fff7e8')
- strip([-.11,.1,.86],[.11,.1,.86],[.069,-.05,.9],[-.069,-.05,.9],'234570')
- strip([0,.01,.9],[.123,-.24,.96],[0,-.35,.99],[-.123,-.24,.96],'13294c')
+ for(const s of [-1,1])face([0,.08,.97],[s*.38,.08,.97],[s*.18,-.12,.97],'fff7e8')
+ strip([-.11,.1,1],[.11,.1,1],[.069,-.05,1],[-.069,-.05,1],'234570')
+ strip([0,.01,1.01],[.123,-.24,1.01],[0,-.35,1.01],[-.123,-.24,1.01],'13294c')
  box(0,-.93,1.52,1.69,.48,.36,'994923')
  for(let i=-3;i<=3;i++)box(i*.47,-.93,1.91,.227,.43,.039,i%2?'ba6a38':'ac5b2b')
  box(0,-.45,1.56,1.84,.09,.57,'f7ac53')
@@ -142,7 +143,7 @@ let shopBackdrop
 function setupMarket(scene,delivery){
  const shell=scene.querySelector('.bigShell')
  if(!shopBackdrop){
-  shopCanvas(shell)(scallop(1),1,0,.30,.71)
+  shopCanvas(shell)(scallop(1),.875,0,.30,.71)
   shopBackdrop=document.createElement('canvas');shopBackdrop.width=shell.width;shopBackdrop.height=shell.height;shopBackdrop.getContext('2d').drawImage(shell,0,0)
  }else shell.getContext('2d').drawImage(shopBackdrop,0,0)
  const watch=shopKeeper($('merchant'))

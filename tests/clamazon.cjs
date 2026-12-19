@@ -29,6 +29,12 @@ for(const [width,height] of [[1098,1386],[1280,720],[844,390],[390,844],[720,720
  const r=el.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
  }))
  assert.ok(fits,width+'x'+height)
+ const aligned=await p.evaluate(()=>{
+  const rect=s=>document.querySelector('.clamazon '+s).getBoundingClientRect()
+  const m=rect('[data-run-menu]'),w=rect('.shopWallet'),s=rect('.shelves')
+  return Math.abs(w.right-s.right)<1&&Math.abs(w.top+w.height/2-m.top-m.height/2)<1
+ })
+ assert.ok(aligned,width+'x'+height+' shop header')
 }
 const pupils=async()=>{await p.waitForTimeout(100);return p.locator('#merchant').evaluate(c=>c.toDataURL())}
 await p.mouse.move(30,100)

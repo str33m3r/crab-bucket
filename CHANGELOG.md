@@ -1,3 +1,15 @@
+# 0.32.5
+
+Adjusted Clamazon shell, wallet and delivery spacing. Updated Boo, Frenzy, Living Fossil, Bruiser and Knockout art.
+
+# 0.32.4
+
+Unified rarity draws, sealed shop shells, white and red Silence, new mutation symbols, shared helmet mesh and inverted anchor.
+
+# 0.32.3
+
+Species symbols and shared mutation rolls, post-zone-one enemy curve, fitted inventory art, open helmet, round clam pearl and smaller Clamazon shell.
+
 # 0.32.2
 
 Clamazon side layout and quick buy, new node and parcel, whole upgrade stats, visible Chill buildup, pre-fight supplies, fitted gear and combat effects.

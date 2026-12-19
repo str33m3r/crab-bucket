@@ -853,7 +853,7 @@ body *,body *::before,body *::after{box-shadow:none!important}
 .bigShell{width:100%;height:100%;display:block}
 #merchant{position:absolute;width:38%;height:auto;left:3%;top:26%;filter:drop-shadow(0 .9cqw .4cqw #50241035)}
 .clamazon{background-position:center}
-#wingClam{position:absolute;width:20%;left:28%;top:45%;filter:drop-shadow(0 .7cqw .25cqw #61221344)}
+#wingClam{position:absolute;width:20%;left:25%;top:45%;filter:drop-shadow(0 .7cqw .25cqw #61221344)}
 #wingClam canvas{width:100%;display:block}
 #delivery{position:absolute;left:23%;width:54%;top:-3%;animation:clamReveal 1.28s both}
 #delivery svg{width:100%;height:auto;animation:clamBob 1.7s 1.28s ease-in-out infinite}
@@ -862,11 +862,11 @@ body *,body *::before,body *::after{box-shadow:none!important}
 
 #loot .clamazon button,.shelves,#shopDetail,.shopWallet{background:#081637;color:#fff7dc;border:.23cqw solid #fffae7;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;gap:.55cqw;box-shadow:none;padding:0;font-weight:1000;line-height:1.1;min-height:0}
 #loot .clamazon button:hover,#loot .clamazon button:focus-visible,#loot .clamazon .selectedStock{border-color:#ffdf08;background:#17355c;transform:none}
-#loot .clamazon [data-run-menu]{position:absolute;top:3%;left:3%;font-size:1.35cqw;padding:.65cqw 1.5cqw}
+#loot .clamazon [data-run-menu]{position:absolute;top:3%;left:3%;height:4cqw;font-size:1.35cqw;padding:.65cqw 1.5cqw}
 #loot .clamazon h2{position:absolute;top:2.8%;width:100%;font-size:5.3cqw;line-height:1.15;letter-spacing:-.16cqw;color:#fff5ca;text-shadow:0 .46cqw #0b213b;pointer-events:none;margin:0;-webkit-text-stroke:.1cqw #13243c}
 .clamazon .dollars{display:inline-flex;align-items:center;gap:.35em;color:#fff6d9;font-size:inherit;white-space:nowrap}
 .clamazon .dollars svg{width:1.08em;height:1.08em;flex:none}
-.shopWallet{position:absolute;right:6%;top:5.1%;border:.32cqw solid #ffdf08;height:4cqw;font-size:2.2cqw;padding:0 .9cqw;border-radius:1.5cqw}
+.shopWallet{position:absolute;right:6%;top:3%;border:.32cqw solid #ffdf08;height:4cqw;font-size:2.2cqw;padding:0 .9cqw;border-radius:1.5cqw}
 .shelves{position:absolute;right:6%;top:16%;width:48%;height:64%;border-radius:2cqw;padding:.5cqw 1.25cqw;flex-direction:column;gap:0;justify-content:flex-start}
 .stockRow{width:100%;height:25%;display:grid;grid-template-columns:1.68fr repeat(3,1fr);align-items:center;gap:.7cqw}
 .stockRow+.stockRow{border-top:.14cqw solid #dddeda}
@@ -941,15 +941,15 @@ body *,body *::before,body *::after{box-shadow:none!important}
 @media(max-aspect-ratio:1/1){
  #loot:has(.clamazon){width:min(96vw,89svh,1100px)}
  .clamazon{aspect-ratio:1/1.035}
- .marketStage{top:11%;width:135%;left:-17.5%}
- #merchant{left:12%;top:22%;width:34%}
- #wingClam{width:18%;left:29%;top:48%}
+ .marketStage{top:11%;width:112%;left:-6%}
+ #merchant{left:2.6%;top:25%;width:39%}
+ #wingClam{width:20%;left:23%;top:49%}
  .shelves{width:52%;right:2%;height:72%;top:13%;padding:.7cqw 1.2cqw}
  .stockRow{grid-template-columns:repeat(3,1fr);grid-template-rows:22% 74%;gap:2% 1cqw;padding:.6cqw 0}
  .stockRow b,.shelves h3{grid-column:1/-1;justify-self:center;padding:0 2cqw;line-height:1.4;font-size:2.3cqw}
  #loot .shelves button{height:100%;font-size:2.45cqw}
  #loot .clamazon .shopWallet{right:2%;font-size:3cqw;top:3%;height:6cqw}
- #loot .clamazon [data-run-menu]{font-size:2.6cqw;top:3%}
+ #loot .clamazon [data-run-menu]{font-size:2.6cqw;top:3%;height:6cqw}
  #loot .clamazon h2{top:2%;font-size:6.1cqw}
  .shopActions{bottom:3%;height:10%}
  #loot .shopActions button{font-size:3.5cqw}
@@ -971,3 +971,20 @@ body *,body *::before,body *::after{box-shadow:none!important}
 .marketStage canvas{clip-path:none;margin:0}
 
 #loot .clamazon #shopDetail .vsGear span{font-size:inherit;line-height:1.3;display:block}
+
+#cols .cell svg{inset:0;margin:auto;width:96%;height:96%}
+
+/* Three independently phased, spinning stars circle the glove. */
+.koStar{transform-origin:0 0;animation:koOrbit 1.8s linear infinite}
+@keyframes koOrbit{
+ 0%{transform:translate(96px,22px) rotate(0deg) scale(.76)}
+ 12.5%{transform:translate(145px,28px) rotate(45deg) scale(.82)}
+ 25%{transform:translate(165px,42px) rotate(90deg) scale(.91)}
+ 37.5%{transform:translate(145px,56px) rotate(135deg) scale(.98)}
+ 50%{transform:translate(96px,62px) rotate(180deg) scale(1)}
+ 62.5%{transform:translate(47px,56px) rotate(225deg) scale(.98)}
+ 75%{transform:translate(27px,42px) rotate(270deg) scale(.91)}
+ 87.5%{transform:translate(47px,28px) rotate(315deg) scale(.82)}
+ 100%{transform:translate(96px,22px) rotate(360deg) scale(.76)}
+}
+@media(prefers-reduced-motion:reduce){.koStar{animation-play-state:paused}}

@@ -15,6 +15,12 @@ function crabArt(k){
  '<path fill="none" d="M43 53Q50 61 57 52"/>'+(k===4?pathArt('#3272ff','M25 20Q31 -6 62 6L75 18Z'):k===1?pathArt('#ff8620','M72 42L62 15 80 22 91 5 98 37 86 50Z'):'')+'</g>'
 }
 function mutationLogo(id){
- return master.Mutations.some(m=>m.ID===id)?miniature(id):badge(artPath('#ffdb37','M50 3L90 44 50 86 10 44Z'))
+ if(id==='starter_knockout'){
+  const art=key=>miniature(key).split('href="')[1]?.split('"')[0]||''
+  const star=art(id)
+  return '<svg viewBox="0 0 192 192" aria-hidden="true"><image x="12" y="30" width="168" height="168" href="'+art('glove')+'"/>'+
+   [0,1,2].map(i=>'<image class="koStar" style="animation-delay:-'+(i*.6)+'s" x="-25" y="-25" width="50" height="50" href="'+star+'"/>').join('')+'</svg>'
+ }
+ return id.startsWith('starter_')||master.Mutations.some(m=>m.ID===id)?miniature(id):badge(artPath('#ffdb37','M50 3L90 44 50 86 10 44Z'))
 }
 function statIcon(key){return miniature(key==='HP'?'mapHeart':'stat'+key)}

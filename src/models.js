@@ -70,6 +70,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     p[0]=.96*x+.28*z;p[1]=.96*z-.28*x;p[2]=-y
    }
   }else gearShape(id,{box,sweep,rod,pincer,tri})
+  if(id==='ship_anchor')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=-1;p[1]*=-1}
   if(flip)mirror(n)
  }
  const index=look?.index??(k===5?0:k%4),key=look?.key??look,stage=look?.stage??0
@@ -93,7 +94,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  function mirror(node){node.faces=node.faces.map(([a,b,c,k])=>[a,c,b].map(([x,y,z])=>[-x,y,z]).concat(k))}
  if(isolated){
   prop(isolated,0,-1,[0,0,0])
-  if(isolated==='mapHeart')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))p[1]*=.905
+  if(isolated==='mapHeart'||isolated==='starter_resilience')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))p[1]*=.905
   const center=meshCenter(n.faces)
   const points=n.faces.flatMap(f=>f.slice(0,3))
   const scale=3.75/max(...points.map(p=>max(...sub(p,center).map(abs)))) 
@@ -128,29 +129,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  joint('Socket_Hat',body,hatBase);joint('Socket_Back',body,[0,.22,-.74])
 if(gear[0]==='hat'){
 joint('Racing helmet',body,a.turtle?[0,.30,1.24]:[0,a.horseshoe?-.16:0,a.tail?-.14:-.23])
-let cobalt='1e40fb'
-sweep([0,.26,0],[0,1.51,0],[[0,1.16,.81],[.55,1.32,.94],[1,1.18,.86]],12,cobalt)
-box([0,.97,.94],.92,.54,.115,'111e39')
-box([0,1.405,1.065],.88,.036,.015,'5186ae')
-box([0,.45,1.048],.91,.053,.022,'101324')
-for(let s of [-1,1]){
- box([s*1,.86,.65],.14,.59,.34,cobalt)
- sweep([s*1.09,.72,.51],[s*1.33,.72,.51],[[0,.23],[.8,.23],[1,.18]],10,'d6d5e1')
-}
-let bands=[[-1.32,.1],[-1.15,.56],[-.82,.86],[-.48,.967],[-.29,.99],[-.11,1],[.11,1],[.29,.99],[.48,.967],[.82,.86],[1.15,.56],[1.32,.1]]
-for(let j=1;j<bands.length;j++){
- let [x,r]=bands[j-1],[u,v]=bands[j]
- let arc=(X,R,i)=>[X,1.49+R*.89*sin(i*PI/6),.02+1.14*R*cos(i*PI/6)]
- for(let i=0;i<6;i++){
- let a=arc(x,r,i),b=arc(u,v,i),c=arc(u,v,i+1),d=arc(x,r,i+1),color=[5,7].includes(j)?white:cobalt
- tri(a,b,c,color);tri(a,c,d,color)
- 
- if(j===1)tri([x,1.49,.02],a,d,cobalt)
- if(j===bands.length-1)tri([u,1.49,.02],c,b,cobalt)
- }
- tri(arc(x,r,0),arc(x,r,6),arc(u,v,6),cobalt);tri(arc(x,r,0),arc(u,v,6),arc(u,v,0),cobalt)
-}
-box([0,1.55,.94],.93,.094,.23,cobalt)
+gearShape('hat',{box,sweep,rod,pincer,tri})
 }
  for(let s of [-1,1]){
  const side=s<0?'R':'L'
@@ -294,7 +273,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    n.faces=n.faces.map(([a,b,c,t])=>[basis(a),basis(b),basis(c),t])
   }
  if(ids[slot]!=='lunch_tray'){
-  const outward=rotation([0,0,-s*(paired?PI/2:.88)])
+  const outward=rotation([0,0,-s*(paired?PI/2:ids[slot]==='ship_anchor'?-.5:.88)])
   if(paired&&ids[slot]==='dock_mallet'){
    // Extend the shaft through the second palm before rotating it horizontally.
    sweep([0,-1.75,0],[0,-.71,0],[[0,.15],[1,.15]],8,'844021')

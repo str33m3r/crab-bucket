@@ -249,7 +249,7 @@ function claim(key,position){
  const cash=key==='skip'?o.pay*2:o.pay
  journey.cash+=cash;delete journey.offer;discardOffer=null
  if(journey.floor>=10*master.Zones.length){
-  if(!master.Mutations.some(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)))return summary(true)
+  if(!rewardMutations().length)return summary(true)
   journey.clam='final';checkpoint();return offerMutation()
  }
  const previousHP=stats(journey.k,journey.bag).maxHP
@@ -289,7 +289,7 @@ $('loot').onclick=e=>{
  if('passClam' in data&&journey.clam==='room')return finishTreasure()
  if(data.evolve&&journey.clam){
   const final=journey.clam==='final',room=journey.clam==='room'
-  if(!master.Mutations.some(m=>m.ID===data.evolve&&m.Status==='Approved')||journey.mutations.includes(data.evolve))return
+  if(!rewardMutations().some(m=>m.ID===data.evolve)||journey.mutations.includes(data.evolve))return
   journey.mutations.push(data.evolve);remember("mutation",[data.evolve]);journey.clam=false
   if(final)return summary(true)
   const was=pair[0].maxHP
