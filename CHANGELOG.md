@@ -1,3 +1,7 @@
+## 0.31.7
+
+Shared combat healing colors with healing symbols, selected both A designs and refined Dodge and Royal Jelly.
+
 ## 0.31.6
 
 Reuse the map heart for HP, revise Dodge, three mutations and three items.

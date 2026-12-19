@@ -111,6 +111,7 @@ function cutLettering(str,size){
 }
 
 const outcomeTiles=new Map()
+function healingPalette(){return ['#fffdda','#baff54','#55ed6b','#12c294','#065558']}
 function punchText(text,size,tone){
  if(size!==174&&size!==85)return paintLettering(g,text,size,tone)
  const key=text+'-'+tone
@@ -121,7 +122,7 @@ function punchText(text,size,tone){
  g.drawImage(outcomeTiles.get(key),-700,-160)
 }
 function paintLettering(g,text,size,tone){
- const palette={white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:['#fffdda','#baff54','#55ed6b','#12c294','#065558']}[tone]
+ const palette={white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
  g.save()
  g.transform(1.12,0,-.13,1,0,0)
  g.font='1000 '+size+'px Impact, "Arial Black", system-ui'

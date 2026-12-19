@@ -5,6 +5,7 @@ function meshCenter(faces){
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
 }
 function gearShape(id,{box,sweep,rod,pincer,tri}){
+ const healing=healingPalette()[2].slice(1)
  const steel='b5cede',rim='f9ffff',gold='ffbf12',red='ef2935',navy='233952',green='50c532'
  const round=!id.startsWith('map')&&!['ice','sea_glass'].includes(id)
  // Rounded rectangle, with a small bevel along the front and back edges.
@@ -56,7 +57,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   let prev
   for(let i=0;i<=16;i++){
    const t=i/16,x=-.76+.98*t*t,y=-.79+1.15*(2*t-t*t)
-   const angle=Math.atan2(2.3*(1-t),1.96*t),r=.018+.157*t
+   const angle=Math.atan2(2.3*(1-t),1.96*t),r=.09+.164*t
    const row=Array.from({length:10},(_,j)=>{
     const a=j*PI/5
     return [x-r*sin(angle)*cos(a),y+r*cos(angle)*cos(a),r*sin(a)]
@@ -67,8 +68,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
    }
    prev=row
   }
-  sweep([.17,.36,0],[.98,.36,0],[[0,.36,.59],[1,.012,.012]],4,'39ffcb')
-  for(const y of [-.26,-.51])rod([-.29,y,0],[.48+y*.38,y,0],.065,.018,'1db0f2')
+  sweep([.15,.36,0],[1.07,.36,0],[[0,.47,.75],[1,.012,.012]],4,'39ffcb')
   break
  }
  case 'statSpeed':{
@@ -136,13 +136,15 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
    for(const [y,r,c] of [[-.73,.97,'197edb'],[-.61,.78,'31ecd9']])
     hoop(0,y,0,r,.043,.086,c)
    sweep([0,-.44,0],[0,1.03,0],[[0,.08],[.065,.32],[.18,.464],[.33,.49],[.47,.432],[.74,.203],[1,.009]],18,'29c8ff')
-   box([0,.032,.493],.074,.255,.032,rim);box([0,.032,.494],.248,.074,.033,rim)
+   box([0,.032,.493],.074,.255,.032,healing);box([0,.032,.494],.248,.074,.033,healing)
   }else if(id==='spiteful_shell'){
-  for(let j=-3;j<=3;j++){
-   const t=j*.39,x=sin(t),y=cos(t)
-   sweep([j*.072,-.69,0],[x,y-.27,0],[[0,.095],[.79,.24,.178],[1,.098]],8,j%2?'e44440':'ff864d')
-   sweep([x*.8,y*.8-.28,0],[x*1.31,y*1.31-.23,0],[[0,.143],[1,.005]],7,'fff4db')
-  }
+   for(let j=-2;j<=2;j++){
+    const x=j*.39,y=.97-.155*abs(j)
+    sweep([x*.68,.04,0],[x*1.21,y,0],[[0,.217],[1,.012]],8,'fff4d7')
+   }
+   sweep([0,-.64,0],[0,.48,0],[[0,.83],[.12,.97],[.39,.92],[.72,.716],[.94,.43],[1,.194]],12,'b0437b')
+   can(-.7,-.536,1,'ff7544',16)
+   for(const j of [-1,0,1])sweep([j*.52,-.24,.84-.174*abs(j)],[j*.746,.09,1.22-.24*abs(j)],[[0,.18],[1,.01]],8,rim)
   }else if(id==='buying_power'){
    sweep([0,.17,.41],[0,.17,.68],[[0,.63],[1,.63]],32,gold)
    ring(0,.17,.69,.53,.53,.045,'ffe480')
@@ -161,7 +163,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
     sweep([.06*j,-.71,0],[1.08*sin(t),1.45*cos(t)-.54,0],[[0,.09],[.5,.21,.19],[.85,.236,.16],[.95,.17,.11],[1,.07,.04]],9,j%2?'dd76ce':'ffa6e7')
    }
    panel([0,-.72,.04],.46,.126,.12,'e37ad5')
-   box([0,-.02,.24],.135,.46,.065,rim);box([0,-.02,.24],.46,.135,.066,rim)
+   box([0,-.02,.24],.135,.46,.065,healing);box([0,-.02,.24],.46,.135,.066,healing)
   }else if(id==='steady_shell'){
    const outline=[[0,1],[-.84,.7],[-.79,-.1],[-.59,-.53],[0,-1],[.59,-.53],[.79,-.1],[.84,.7]]
    let last
@@ -183,7 +185,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
    panel([0,-.15,0],.92,.59,.36,'ec3b36')
    panel([0,.27,0],.944,.18,.38,'ff8525')
    for(const x of [-.65,.65])panel([x,.12,.42],.09,.18,.055,gold)
-   box([0,-.19,.39],.096,.33,.05,rim);box([0,-.19,.39],.33,.096,.052,rim)
+   box([0,-.19,.39],.096,.33,.05,healing);box([0,-.19,.39],.33,.096,.052,healing)
   }else if(id==='sand_skater'){
    panel([-.32,.32,0],.39,.49,.29,'1755cd')
    panel([-.32,.74,0],.45,.105,.32,aqua)
@@ -283,7 +285,6 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   const tone=({hot_sauce:'f52b16',vinegar:'b84829',kelp_juice:'16b168',royal_jelly:'ffae13'})[id],r=id==='hot_sauce'?.45:id==='royal_jelly'?.83:.65
   sweep([0,-.89,0],[0,.76,0],[[0,r*.8],[.08,r],[.57,r],[.65,r*.94],[.8,.31,.31,'c7f5ff'],[1,.31]],20,tone)
   can(.77,1.02,.35,id==='hot_sauce'?red:'92532b')
-  if(id==='royal_jelly')for(let i=-1;i<=1;i++)rod([i*.24,.88,0],[i*.4,1.37-.12*abs(i),0],.18,.034,gold)
   can(-.52,-.02,r+.025,'ffedc6')
   if(id==='royal_jelly'){
    panel([0,-.393,r+.06],.247,.046,.031,'cf7500')
