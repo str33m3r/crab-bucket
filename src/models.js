@@ -28,10 +28,29 @@ function runLook(run,rival=false){
 function build(k,gear=k===4?["hat",null,null,"glove"]:k===5?[null,null,null,"spoon"]:[],isolated=null,look=null){
  const ids=gear
  gear=gear.map((id,i)=>specialGear.has(id)?null:skin(id))
+ function pincer(s,held,a,point){
+  // Each half of the palm tapers continuously into a curved finger.
+  for(const sign of [-1,1]){
+   const opening=held?.018:.117
+   let prev
+   for(const [z,e,r,d] of [[-.38,.025,.03,.05],[-.31,.07,.16,.22],[-.2,.124,.24,.33],[-.07,.166,.27,.362],[.04,.204,.248,.33],[.13,.263,.203,.287],[.215,.295,.174,.23],[.29,.292,.15,.19],[.358,.26,.135,.148],[.405,.199,.104,.11],[.438,opening+.052,.066,.073],[.45,opening,.012,.018]]){
+    const ring=Array.from({length:12},(_,i)=>point(d*cos(i*PI/6),sign*e+r*sin(i*PI/6),z))
+    const color=z>.35?a.tip:a.claw
+    for(let i=0;i<12;i++){
+     const j=(i+1)%12
+     const face=(x,y,v)=>s>0?tri(x,v,y,color):tri(x,y,v,color)
+     if(prev){face(prev[i],prev[j],ring[i]);face(ring[i],prev[j],ring[j])}
+     else face(point(0,e*sign,z),ring[j],ring[i])
+     if(z===.45)face(point(0,e*sign,z),ring[i],ring[j])
+    }
+    prev=ring
+   }
+  }
+ }
  function prop(id,slot,parent,origin,flip=false){
   joint(['Racing helmet','Scallop','Boot L0','Dinner fork','Giant spoon','Pearl','Pearl'][slot],parent,origin)
   n.slot=slot;n.prop=id
-  gearShape(id,{box,sweep,rod})
+  gearShape(id,{box,sweep,rod,pincer})
   if(flip)mirror(n)
  }
  const index=look?.index??(k===5?0:k%4),key=look?.key??look,stage=look?.stage??0
@@ -218,23 +237,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  }else if(!gloved){
   // Opposing tips curl across the handle, leaving visible shaft above and below.
   const point=(d,e,z)=>[s*(.78*d+.626*e)*size,(.626*d-.78*e)*size,z*size*1.42]
-  // Each half of the palm tapers continuously into a curved finger.
-  for(const sign of [-1,1]){
-   const opening=held?.018:.117
-   let prev
-   for(const [z,e,r,d] of [[-.38,.025,.03,.05],[-.31,.07,.16,.22],[-.2,.124,.24,.33],[-.07,.166,.27,.362],[.04,.204,.248,.33],[.13,.263,.203,.287],[.215,.295,.174,.23],[.29,.292,.15,.19],[.358,.26,.135,.148],[.405,.199,.104,.11],[.438,opening+.052,.066,.073],[.45,opening,.012,.018]]){
-    const ring=Array.from({length:12},(_,i)=>point(d*cos(i*PI/6),sign*e+r*sin(i*PI/6),z))
-    const color=z>.35?a.tip:a.claw
-    for(let i=0;i<12;i++){
-     const j=(i+1)%12
-     const face=(x,y,v)=>s>0?tri(x,v,y,color):tri(x,y,v,color)
-     if(prev){face(prev[i],prev[j],ring[i]);face(ring[i],prev[j],ring[j])}
-     else face(point(0,e*sign,z),ring[j],ring[i])
-     if(z===.45)face(point(0,e*sign,z),ring[i],ring[j])
-    }
-    prev=ring
-   }
-  }
+  pincer(s,held,a,point)
  }
  const mount=a.oct?[s*.3,-.31,.49]:a.turtle?mul(hand,.43):add(mul(elbow,.84),mul(hand,.16))
  const gearParent=joint('Socket_Grip_'+side,tray?arm:claw,tray?mount:grip)

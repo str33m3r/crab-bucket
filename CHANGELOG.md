@@ -1,3 +1,7 @@
+## 0.31.2
+
+Rounded mutation symbols and shared the crab claw mesh with Big Pincers.
+
 ## 0.31.1
 
 Reworked the mutation icons as low-poly symbols without cartoon faces.
