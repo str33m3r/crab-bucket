@@ -17,4 +17,4 @@ function crabArt(k){
 function mutationLogo(id){
  return master.Mutations.some(m=>m.ID===id)?miniature(id):badge(artPath('#ffdb37','M50 3L90 44 50 86 10 44Z'))
 }
-function statIcon(key){return miniature('stat'+key)}
+function statIcon(key){return miniature(key==='HP'?'mapHeart':'stat'+key)}

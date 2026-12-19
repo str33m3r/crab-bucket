@@ -46,20 +46,31 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   }
  }
  switch(id){
- case 'statHP':
-  gearShape('mapHeart',{box,sweep,rod,pincer,tri})
-  box([0,.14,.59],.103,.36,.044,rim);box([0,.14,.59],.36,.103,.045,rim);break
  case 'statAttack':
   gearShape('mapBlade',{box,sweep,rod,pincer,tri});break
  case 'statDefense':
   gearShape('steady_shell',{box,sweep,rod,pincer,tri});break
- case 'statDodge':
-  for(let j=0;j<3;j++){
-   const y=.43-j*.4
-   sweep([-1+j*.21,y+.39,0],[.46-j*.04,y-.11,0],[[0,.01],[.28,.147],[.78,.204],[1,.124]],10,['c6fff6','44ebcd','11afab'][j])
+ case 'statDodge':{
+  // A sidestep arrow with a tapered tail.
+  const mint='21e9be'
+  let prev
+  for(let i=0;i<=16;i++){
+   const t=i/16,x=-.76+.98*t*t,y=-.79+1.15*(2*t-t*t)
+   const angle=Math.atan2(2.3*(1-t),1.96*t),r=.018+.157*t
+   const row=Array.from({length:10},(_,j)=>{
+    const a=j*PI/5
+    return [x-r*sin(angle)*cos(a),y+r*cos(angle)*cos(a),r*sin(a)]
+   })
+   if(prev)for(let j=0;j<10;j++){
+    const k=(j+1)%10
+    tri(prev[j],prev[k],row[j],mint);tri(row[j],prev[k],row[k],mint)
+   }
+   prev=row
   }
-  sweep([.26,-.59,0],[.78,.34,0],[[0,.105],[.46,.271],[1,.092]],12,'258dda')
+  sweep([.17,.36,0],[.98,.36,0],[[0,.36,.59],[1,.012,.012]],4,'39ffcb')
+  for(const y of [-.26,-.51])rod([-.29,y,0],[.48+y*.38,y,0],.065,.018,'1db0f2')
   break
+ }
  case 'statSpeed':{
   const shape=[[.01,.99],[.69,.99],[.13,.21],[.58,.21],[-.61,-1],[-.18,-.17],[-.62,-.17]]
   const pt=(i,z)=>[...shape[i],z]
@@ -121,10 +132,17 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
    ring(0,0,.73,.59,.59,.074,red)
    sweep([0,0,.71],[0,0,.8],[[0,.2],[1,.2]],24,red)
    for(const x of [-1,1]){box([x*.66,0,.83],.24,.05,.06,red);box([0,x*.66,.83],.05,.24,.06,red)}
-  }else if(id==='tide_pool'||id==='spiteful_shell'){
-   can(-.56,-.07,.92,id==='tide_pool'?aqua:navy)
-   if(id==='tide_pool'){box([0,.4,0],.15,.47,.12,green);box([0,.4,0],.47,.15,.12,green)}
-   else for(const x of [-1,0,1])rod([x*.49,-.1,0],[x*.81,.83,0],.29,.01,coral)
+  }else if(id==='tide_pool'){
+   for(const [y,r,c] of [[-.73,.97,'197edb'],[-.61,.78,'31ecd9']])
+    hoop(0,y,0,r,.043,.086,c)
+   sweep([0,-.44,0],[0,1.03,0],[[0,.08],[.065,.32],[.18,.464],[.33,.49],[.47,.432],[.74,.203],[1,.009]],18,'29c8ff')
+   box([0,.032,.493],.074,.255,.032,rim);box([0,.032,.494],.248,.074,.033,rim)
+  }else if(id==='spiteful_shell'){
+  for(let j=-3;j<=3;j++){
+   const t=j*.39,x=sin(t),y=cos(t)
+   sweep([j*.072,-.69,0],[x,y-.27,0],[[0,.095],[.79,.24,.178],[1,.098]],8,j%2?'e44440':'ff864d')
+   sweep([x*.8,y*.8-.28,0],[x*1.31,y*1.31-.23,0],[[0,.143],[1,.005]],7,'fff4db')
+  }
   }else if(id==='buying_power'){
    sweep([0,.17,.41],[0,.17,.68],[[0,.63],[1,.63]],32,gold)
    ring(0,.17,.69,.53,.53,.045,'ffe480')
@@ -191,11 +209,11 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
    sweep([0,.43,0],[0,1,0],[[0,.785],[.55,.685],[.91,.44],[1,.23]],18,'ffa50c')
    panel([0,.734,.51],.096,.29,.157,'ffdc36')
   }else if(id==='lucky_snap'){
-   panel([0,0,0],.69,.69,.67,'21bd65')
+   panel([0,0,0],.69,.69,.67,'fffaf0')
    for(const [x,y] of [[0,0],[-.38,-.38],[.38,.38],[.38,-.38],[-.38,.38]])
-    sweep([x,y,.667],[x,y,.69],[[0,.119],[1,.119]],16,rim)
-   sweep([0,.685,0],[0,.708,0],[[0,.12],[1,.12]],16,rim)
-   for(const y of [-.32,0,.32])sweep([.685,y,y],[.711,y,y],[[0,.116],[1,.116]],16,rim)
+    sweep([x,y,.667],[x,y,.69],[[0,.119],[1,.119]],16,'12192c')
+   sweep([0,.685,0],[0,.708,0],[[0,.12],[1,.12]],16,'12192c')
+   for(const y of [-.32,0,.32])sweep([.685,y,y],[.711,y,y],[[0,.116],[1,.116]],16,'12192c')
   }else if(id==='side_hustle'){
    for(let j=0;j<2;j++){
     const x=j*.77-.64,c=j?'ba74ff':'743de6'
@@ -267,8 +285,10 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   can(.77,1.02,.35,id==='hot_sauce'?red:'92532b')
   if(id==='royal_jelly')for(let i=-1;i<=1;i++)rod([i*.24,.88,0],[i*.4,1.37-.12*abs(i),0],.18,.034,gold)
   can(-.52,-.02,r+.025,'ffedc6')
-  gem(0,-.26,r+.04,.185,.2,tone)
-  if(id==='kelp_juice')for(let j of [-1,1])rod([0,.5,0],[j*.73,.98,0],.22,.01,green)
+  if(id==='royal_jelly'){
+   panel([0,-.393,r+.06],.247,.046,.031,'cf7500')
+   for(const j of [-1,0,1])sweep([j*.159,-.36,r+.06],[j*.306,j?-.135:-.059,r+.06],[[0,.13,.036],[1,.016,.018]],8,'e98700')
+  }else gem(0,-.26,r+.04,.185,.2,tone)
   break
  }
  case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');break
@@ -351,11 +371,14 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   sweep([0,0,-.1],[0,0,.27],[[0,1.03,.52],[.2,1.07,.56],[.31,1,.51,rim],[1,.48,.22,steel]],24,'708394')
   panel([0,0,.34],.21,.12,.11,navy);break
  case 'golden_slipper':
-  sweep([0,.01,.05],[0,.095,.05],[[0,.127,.303],[.4,.155,.335],[1,.155,.335]],24,'e58b0a')
-  sweep([0,.09,.05],[0,.11,.05],[[0,.15,.33],[1,.15,.33]],24,'ffda44')
-  sweep([0,.115,.208],[0,.266,.208],[[0,.166,.186],[.6,.146,.142],[1,.08,.078]],18,gold)
-  hoop(0,.142,-.079,.132,.046,.029,gold)
-  gem(0,.258,.18,.056,.062,'23d8ff');break
+  sweep([0,.014,.048],[0,.099,.048],[[0,.141,.322],[.35,.168,.354],[.86,.17,.35],[1,.158,.336]],24,'e6930c')
+  sweep([0,.093,.048],[0,.114,.048],[[0,.158,.338],[1,.145,.331]],24,'fff0bc')
+  sweep([0,.103,.193],[0,.295,.193],[[0,.168,.202],[.36,.178,.198],[.71,.144,.158],[.94,.082,.086],[1,.026,.033]],20,gold)
+  for(let j=-4;j<=4;j++){
+   const t=j*PI/8
+   gem(.146*sin(t),.134+.134*cos(t),.06,.05,.052,'fff1c3')
+  }
+  gem(0,.307,.225,.072,.07,'fff6dc');break
  case 'rubber_bands':
   for(let j=0;j<3;j++)hoop(-.02*j,.195+j*.085,0,.14,.032,.024,[gold,'ff4184','40ffd0'][j]);break
  case 'hot_pepper':

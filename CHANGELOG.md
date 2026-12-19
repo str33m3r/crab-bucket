@@ -1,3 +1,7 @@
+## 0.31.6
+
+Reuse the map heart for HP, revise Dodge, three mutations and three items.
+
 ## 0.31.5
 
 Added 3D stat rewards, revised items and three mutation icons. Ice Cube retains its ice ID.
