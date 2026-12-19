@@ -1007,3 +1007,20 @@ body *,body *::before,body *::after{box-shadow:none!important}
  #runMenu button{min-height:30px;padding:5px;margin-top:4px;font-size:14px}
  #titlePanel{padding:12px}
 }
+
+#loot .clamazon #shopSack{position:absolute;z-index:8;top:3%;left:14%;height:4cqw;font-size:1.35cqw;padding:.65cqw 1.5cqw}
+#loot .clamazon .rewardBag{position:absolute;z-index:7;top:12%;bottom:3%;left:2%;width:42%;padding:1cqw;overflow:auto;border:2px solid ivory;background:#091634}
+#loot .clamazon .rewardBag h3,#loot .clamazon #inspectText{margin:.45cqw 0;font-size:1.32cqw;line-height:1.15}
+#loot .clamazon .rewardBag>div{grid-template-columns:repeat(7,1fr);gap:.3cqw;margin:0}
+#loot .clamazon .rewardBag button{height:4.7cqw;max-width:none;min-height:0}
+#loot .clamazon .rewardBag svg{height:100%;max-height:4.4cqw}
+@media(max-aspect-ratio:1/1){
+ #loot .clamazon #shopSack{left:19%;height:6cqw;font-size:2.6cqw}
+ #loot .clamazon .rewardBag{top:10%;width:96%;bottom:auto;padding:2cqw}
+ #loot .clamazon .rewardBag h3,#loot .clamazon #inspectText{font-size:3cqw}
+ #loot .clamazon .rewardBag button{height:11cqw}
+ #loot .clamazon .rewardBag svg{max-height:10cqw}
+}
+
+#loot .clamazon #shopDetail:not([hidden])~.rewardBag{visibility:hidden}
+@media(min-aspect-ratio:1/1){#loot .clamazon .rewardBag{bottom:19%}}

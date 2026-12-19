@@ -1,3 +1,7 @@
+# 0.33.1
+
+Clamazon inventory viewer, overall block chance, dark Hermit shell opening and sand settling for dropped gear.
+
 # 0.33.0
 
 Run names, Graveyard friend files, Shore Thing biome, combat cues, projected equipment drops, refreshed map markers, keyboard skips and landscape guidance.

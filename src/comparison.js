@@ -12,6 +12,10 @@ const flavor={
  ice:'Instant winter in a bucket.'
 }
 const rarityColors={Common:'#fff5db',Rare:'#67d7ff',Epic:'#db9aff',Legendary:'#ffbb55',Mythic:'#ff737c'}
+// Each shield rolls independently on an eligible incoming strike.
+function blockPercent(st){
+ return Math.round(100*(1-st.blocks.reduce((miss,b)=>miss*(1-Math.min(100,Math.max(0,b.chance))/100),1)))
+}
 function damageRate(s){
  return s.atk.reduce((total,atk,i)=>total+atk*10/s.d[i],0)*(1+s.crit)
 }
@@ -41,6 +45,7 @@ function compareStats(before,after){
  addStat('HP',before.maxHP,after.maxHP)
  addStat('DEF',before.def,after.def)
  for(let key of ['dodge','crit'])addStat(key,Math.round(before[key]*100),Math.round(after[key]*100),'%')
+ addStat('Block chance',blockPercent(before),blockPercent(after),'%')
  const expected=s=>s.blocks.reduce((n,b)=>n+b.amount*b.chance/100,0).toFixed(0)
  addStat('Avg. block',expected(before),expected(after))
  addStat('DPS',damageRate(before).toFixed(0),damageRate(after).toFixed(0))

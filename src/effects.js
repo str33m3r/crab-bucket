@@ -106,13 +106,13 @@ function scatter(a,i,x){
   const dim=d.dim
   if(!d.landed){
    const tilt=rotation([.16,0,0]),spin=rotation([0,yaw,0])
-   let floor=-Infinity,lo=Infinity,hi=-Infinity
+   let ceiling=Infinity,floor=-Infinity,lo=Infinity,hi=-Infinity
    for(const v of d.v){
     const [vx,vy]=tilt(spin(v))
     const xx=gearScale*(vx*cos(angle)+vy*sin(angle)),yy=gearScale*(vx*sin(angle)-vy*cos(angle))
-    floor=max(floor,yy);lo=min(lo,xx);hi=max(hi,xx)
+    ceiling=min(ceiling,yy);floor=max(floor,yy);lo=min(lo,xx);hi=max(hi,xx)
    }
-   d.bottom=floor;d.width=hi-lo
+   d.burial=min(32,(floor-ceiling)*.24);d.bottom=floor;d.width=hi-lo
    render(d.mesh,dim,dim,d.img.data,d.depth,yaw,.16,gearScale*8.65/dim,clock,3)
    d.pen.putImageData(d.img,0,0)
    if(u===1){
@@ -123,7 +123,12 @@ function scatter(a,i,x){
   const px=d.from[0]+(d.to-d.from[0])*drift
   const py=d.from[1]*(1-u)+(d.ground-d.bottom)*u-4*[85,119,112][j]*u*(1-u)-hop
   ellipse(g,px,d.ground,max(9,d.width*.44)*(.65+.35*u),7,'#60370f75')
-  g.save();g.translate(px,py);g.rotate(angle);g.drawImage(d.landed||d.canvas,-dim/2,-dim*.51);g.restore()
+  // Sink only once the last bounce finishes. Clip in world space.
+  const buried=d.burial*(1-(1-min(1,max(0,(b-.38)/.24)))**2)
+  g.save()
+  if(buried>0){g.beginPath();g.rect(px-dim,0,dim*2,d.ground);g.clip()}
+  g.translate(px,py+buried);g.rotate(angle);g.drawImage(d.landed||d.canvas,-dim/2,-dim*.51);g.restore()
+  if(buried>0)for(let k=-2;k<=2;k++)ellipse(g,px+k*d.width*.12,d.ground,5+d.width*.04,2+buried*.074,k%2?'#fbbb54':'#ffdc87')
   if(b>0&&b<.33)for(let v=-2;v<=2;v++)ellipse(g,px+v*(19+55*b),d.ground-25*sin(b*PI/.33)*(1-abs(v)*.21),14*(1-b/.33),9*(1-b/.33),'#fff0c6c0')
  }
 }

@@ -52,9 +52,9 @@ function repaint(msg){
  action.textContent=choice<7||choice>=19?'Store':supplies.includes(target)?'Pack':'Equip'
  }else $('hint').textContent=msg||rivalSummary()||'Right-click for quick actions · Hover for stats · Drag to equip'
  if(journey&&!msg&&choice<0&&journey.routePicked&&rivalSummary()&&document.createTextNode)showRivalSummary()
- const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.support[0]?'2H':st.atk[0]+' / '+Number((st.d[0]/10).toFixed(2))+'s'],['R · Atk / Time',st.support[1]?'2H':st.atk[1]+' / '+Number((st.d[1]/10).toFixed(2))+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',st.blocks.map(v=>v.chance+'% × '+v.amount).join(' + ')||'—']]
+ const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.support[0]?'2H':st.atk[0]+' / '+Number((st.d[0]/10).toFixed(2))+'s'],['R · Atk / Time',st.support[1]?'2H':st.atk[1]+' / '+Number((st.d[1]/10).toFixed(2))+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
  $('numbers').innerHTML=rows.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')
- $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block shows chance × damage prevented.'.toUpperCase()
+ $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block is the chance at least one block activates when hit while you are not stunned.'.toUpperCase()
  showComparison()
 
 }

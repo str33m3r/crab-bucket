@@ -181,7 +181,7 @@ function showShop(selling=false,delivery=''){
  const shelf=selling?'<h3>Sell gear &amp; supplies</h3><div class="sellGrid">'+bag.map((id,i)=>id?tile(id,i):'').join('')+'</div>':
  rows.map((row,i)=>'<div class="stockRow"><b>'+labels[i]+'</b>'+row.map(id=>tile(id,offset++)).join('')+'</div>').join('')
  modal.innerHTML='<section class="clamazon" style="background-image:url('+sandURI+')">'+jeffScene(delivery)+
- '<button data-run-menu>Menu</button><h2 id="lootTitle">Clamazon</h2><div class="shopWallet">'+currency(cash)+'</div>'+
+ '<button data-run-menu>Menu</button><button id="shopSack" aria-expanded="false">Sack</button><h2 id="lootTitle">Clamazon</h2><div class="shopWallet">'+currency(cash)+'</div>'+
  '<div class="shelves">'+shelf+'</div><aside id="shopDetail" hidden></aside><div class="shopActions"><button id="selling">'+(selling?'Shop':'Sell')+'</button><button id="reroll" '+(cash<reroll?'disabled':'')+'>Reroll '+currency(reroll)+'</button><button id="exitShop">Leave</button></div></section>'
  if(!modal.open)modal.showModal()
  const scene=modal.querySelector('.clamazon'),info=$('shopDetail')
@@ -219,6 +219,22 @@ function showShop(selling=false,delivery=''){
   btn.onclick=()=>{preview(btn,true);$('trade').focus({preventScroll:true})}
  }
  scene.onpointerover=e=>{if(!locked&&!e.target.closest('.shelves,#shopDetail'))clear()}
+ const sack=$('shopSack')
+ function toggleSack(){
+  const panel=scene.querySelector('.rewardBag')
+  clear()
+  if(panel)panel.remove()
+  else scene.insertAdjacentHTML('beforeend',inspectInventory())
+  sack.textContent=panel?'Sack':'Close'
+  sack.setAttribute('aria-expanded',String(!panel))
+ }
+ sack.onclick=toggleSack
+ scene.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.key.toLowerCase()==='s'||(e.key==='Escape'&&scene.querySelector('.rewardBag'))){
+   e.preventDefault();e.stopImmediatePropagation();toggleSack()
+  }
+ },true)
  scene.onkeydown=e=>{if(e.key==='Escape'&&!info.hidden){e.preventDefault();e.stopPropagation();clear()}}
  $('selling').onclick=()=>showShop(!selling)
  $('reroll').onclick=()=>{
