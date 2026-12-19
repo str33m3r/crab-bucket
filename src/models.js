@@ -1,3 +1,10 @@
+function ovalMesh(sweep){
+ const oval=([x,y,z],rx,ry,rz,c)=>sweep([x,y-ry,z],[x,y+ry,z],Array.from({length:9},(_,i)=>{
+  const angle=PI*i/8,r=max(.025,sin(angle))
+  return [(1-cos(angle))/2,r*rx,r*rz]
+ }),14,c)
+ return oval
+}
 const {sin,cos,PI,sqrt,max,min,abs}=Math,add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],unit=a=>mul(a,1/(Math.hypot(...a)||1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const names=master.Fighters.map(f=>f.Name)
 // Isolated appearance hash: never reads or advances the combat or loot RNG.
@@ -47,10 +54,22 @@ function build(k,gear=k===4?["hat",null,null,"glove"]:k===5?[null,null,null,"spo
    }
   }
  }
+ function boxingGlove(s){
+ const oval=ovalMesh(sweep)
+sweep([0,0,-.22],[0,0,.27],[[0,.28,.28,'480e16'],[.025,.392],[.23,.41],[.49,.42,.42,white],[1,.46]],18,'da221b')
+oval([0,.045,.61],.61,.6,.635,'f12721')
+oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
+ }
  function prop(id,slot,parent,origin,flip=false){
   joint(['Racing helmet','Scallop','Boot L0','Dinner fork','Giant spoon','Pearl','Pearl'][slot],parent,origin)
   n.slot=slot;n.prop=id
-  gearShape(id,{box,sweep,rod,pincer})
+  if(id==='glove'||id==='pinch_hitter'){
+   boxingGlove(1)
+   for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+    const [x,y,z]=p
+    p[0]=.96*x+.28*z;p[1]=.96*z-.28*x;p[2]=-y
+   }
+  }else gearShape(id,{box,sweep,rod,pincer,tri})
   if(flip)mirror(n)
  }
  const index=look?.index??(k===5?0:k%4),key=look?.key??look,stage=look?.stage??0
@@ -274,9 +293,7 @@ joint('Boxing glove',gearParent,[0,0,0])
 // Orient the cuff bore on the terminal forearm axis.
 const axis=unit(a.oct?[0,0,1]:a.turtle?hand:sub(hand,elbow))
 const lateral=unit(cross([0,1,0],axis)),up=cross(axis,lateral)
-sweep([0,0,-.22],[0,0,.27],[[0,.28,.28,'480e16'],[.025,.392],[.23,.41],[.49,.42,.42,white],[1,.46]],12,'da221b')
-a.oval([0,.045,.61],.61,.6,.635,'f12721')
-a.oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
+boxingGlove(s)
 for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
  const [x,y,z]=p
  for(let i=0;i<3;i++)p[i]=x*lateral[i]+y*up[i]+z*axis[i]

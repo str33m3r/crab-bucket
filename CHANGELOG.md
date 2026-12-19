@@ -1,3 +1,7 @@
+## 0.31.3
+
+Shared glove and giant claw geometry, revised Feeding Frenzy and rounded item silhouettes.
+
 ## 0.31.2
 
 Rounded mutation symbols and shared the crab claw mesh with Big Pincers.

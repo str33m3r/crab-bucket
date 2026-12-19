@@ -75,10 +75,7 @@ function anatomy(index,key,stage,tools){
  const size=turtle?1.08*1.1**stage:scale
  const major=shape.majorSide===-1||([7,12,13].includes(index)&&(h&16))?-1:1
  const dot3=(p,r,c,d=r,b=r)=>sweep(add(p,[0,-b,0]),add(p,[0,b,0]),[[0,r*.36,d*.36],[.22,r*.84,d*.84],[.54,r,d],[.84,r*.77,d*.77],[1,r*.29,d*.29]],9,c)
- const oval=([x,y,z],rx,ry,rz,c)=>sweep([x,y-ry,z],[x,y+ry,z],Array.from({length:9},(_,i)=>{
-  const angle=PI*i/8,r=max(.025,sin(angle))
-  return [(1-cos(angle))/2,r*rx,r*rz]
- }),14,c)
+ const oval=ovalMesh(sweep)
  const tube=(a,b,r,v,c)=>sweep(a,b,[[0,r],[1,v]],6,c)
  const chain=(pts,r,c)=>{for(let i=1;i<pts.length;i++)tube(pts[i-1],pts[i],r[i-1],r[i],c)}
  function curl(path,r,c){
