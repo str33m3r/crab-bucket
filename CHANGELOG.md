@@ -1,3 +1,7 @@
+## 0.32.1
+
+Responsive shop with 3D Jeff, shell and purchase-only delivery.
+
 ## 0.32.0
 
 Clamazon, paired grip comparisons and signed attack rate labels.

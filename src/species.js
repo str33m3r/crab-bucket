@@ -67,7 +67,7 @@ function anatomy(index,key,stage,tools){
  const oct=index===15,turtle=index===14,shrimp=index===10,mantis=index===11,lob=index===12||index===13
  const tail=lob||shrimp||mantis,snow=index===5,horseshoe=index===9,hermit=index===4
  const [,palette,scale]=bodies[index]
- const [shell,claw,leg,bely,tip]=(tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[pick]:palette).split(' ')
+ const [shell,claw,leg,bely,tip]=(tools.merchant?'fbb964 ffd28c b76534 ffe4a3 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[pick]:palette).split(' ')
  const tint=(col,v)=>col.match(/../g).map(a=>max(0,min(255,parseInt(a,16)+v)).toString(16).padStart(2,'0')).join('')
  const main=tint(tools.gold?"ffc401":shell,key==null?0:(h%19)-9)
  const shape=crabAppearance(index,key)
@@ -188,7 +188,7 @@ function anatomy(index,key,stage,tools){
   const depth=stalk&&hat?(hat==='bottle_cap'?1.23:1.34):z+.15
   joint('Eye_'+side,body,[s*X*.77,stalk?.08:.22,base])
   const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach+.04),depth-base],r=(turtle?.242:oct?.42:.397)
-  if(!oct&&!turtle)tube([0,0,0],p,.105,.089,main)
+  if(!oct&&!turtle)tube([0,0,0],p,.105,.089,tools.merchant?'db5529':main)
   sweep(add(p,[0,0,-r*.75]),add(p,[0,0,r*.73]),[[0,r*.48],[.27,r*.96],[.62,r],[1,r*.66]],12,'ffffff')
   sweep(add(p,[0,0,r*.72]),add(p,[0,0,r*.79]),[[0,r*.54],[1,r*.52]],12,'09090d')
  }

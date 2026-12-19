@@ -1,4 +1,4 @@
-# Crab Bucket v0.32.0
+# Crab Bucket v0.32.1
 
 Clamazon appears on one path on floor 6 of each zone. Hover to compare, select to pin, then confirm. Selling removes the selected item immediately upon confirmation. The first refresh costs 5 and each additional refresh costs 2 more that visit. Weapon rate labels compare against a bare claw. Comparison rows measure the change against the equipped build.
 
@@ -99,3 +99,6 @@ Player loadouts are editable. Rivals have preset equipment. The Catalog previews
 
 
 Equipment effects live in data/Items.xlsx on Passives. Each copy rolls once per chain, with at most 32 eligible rolls per chain. Test with node tests/chains.cjs and node tests/grips.cjs.
+
+## Every release
+Run node tools/package.cjs with jszip available after verifying the build. Always provide both the standalone HTML and the shareable Playtest ZIP containing Crab Bucket.html and How to Play.txt.

@@ -105,7 +105,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  const paired=plan?.shared[0]||plan?.shared[1]
  const Y=bodyHeight(index,key)
  const root=joint(names[k],-1,[0,0,0]),body=joint('Carapace',root,[0,Y,0])
- const a=anatomy(index,key,stage,{gold:k===5&&look?.index==null,joint,body,rod,sweep})
+ const a=anatomy(index,key,stage,{merchant:look?.merchant,gold:k===5&&look?.index==null,joint,body,rod,sweep})
  const W=a.width,main=a.main
  const charm=j=>{
   const side=j===5?-1:1
