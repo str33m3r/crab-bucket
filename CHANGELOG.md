@@ -1,3 +1,7 @@
+## 0.31.1
+
+Reworked the mutation icons as low-poly symbols without cartoon faces.
+
 ## 0.31.0
 
 Nine new mutations cover poison, bleed, crits, healing, blocking, cash and attack speed. Offers shuffle by seed and floor. Test with node tests/mutations.cjs.

@@ -15,21 +15,7 @@ function crabArt(k){
  '<path fill="none" d="M43 53Q50 61 57 52"/>'+(k===4?pathArt('#3272ff','M25 20Q31 -6 62 6L75 18Z'):k===1?pathArt('#ff8620','M72 42L62 15 80 22 91 5 98 37 86 50Z'):'')+'</g>'
 }
 function mutationLogo(id){
- if(master.Mutations.some(m=>m.ID===id))return miniature(id)
- const p=pathArt
- const mascots={
-  snack_tank:p('#ffbc42','M21 17H75L83 77H14Z')+p('#fc5441','M19 38H79L81 65H16Z')+'<path d="M18 12H78M17 78H82" stroke-width="8"/>',
-  sand_skater:p('#59d5ff','M28 14L59 11 67 45 92 56 85 70 19 68Z')+'<path d="M11 55H2M18 37H6M22 73H87"/><circle fill="#ff9053" cx="32" cy="79" r="8"/><circle fill="#ff9053" cx="74" cy="79" r="8"/>',
-  shell_cement:p('#a2a7bd','M12 66L20 26 46 10 76 18 92 68Z')+p('#ffd531','M7 32L19 12 51 4 79 14 95 32Z'),
-  lucky_snap:p('#ffdf29','M50 4L64 27 97 34 74 53 78 84 50 70 20 84 26 53 4 31 36 27Z'),
-  side_hustle:p('#cb83ff','M19 37L36 16 74 18 94 36 77 71 36 65Z')+'<path d="M18 27H7M14 43H1M22 56H9" stroke="#fff"/>',
-  pinch_hitter:p('#ff5239','M21 70L9 30 30 8 50 30 69 9 89 35 76 77Z')+p('#fff5d8','M20 63H79L75 82H28Z'),
-  double_stuffed:p('#ffad44','M11 33L22 13 55 7 79 15 90 33V76H11Z')+p('#793418','M7 34H93V48H7ZM7 57H93V69H7Z')+p('#89e749','M5 48H95L76 61 36 56 7 60Z')
- }
- if(mascots[id])return badge(mascots[id]+cartoonEyes(51,41,-6)+'<path d="M44 56Q50 66 59 56" fill="none"/>')
- if(id==='over_shell')return badge(p('#49d6fa','M50 4L88 17 81 60 50 87 18 64 10 16Z')+p('#316fd3','M50 9L82 21 77 56 50 81Z','none')+p('#ff515e','M49 64L23 39Q17 15 49 27Q80 13 77 40Z')+cartoonEyes(48,34,-7)+'<path fill="white" stroke="none" d="M74 5h8v9h9v8h-9v9h-8v-9h-9v-8h9Z"/>')
- if(id==='steady_shell')return badge(p('#82e569','M8 55L18 26 47 14 76 25 93 58 81 71 17 72Z')+p('#2d9954','M6 59L93 54 96 66 81 76 19 78 4 69Z')+p('#ffce1e','M15 26L44 5 70 12 87 32 59 23 28 36Z')+cartoonEyes(49,43,6)+'<path d="M39 61H61M10 23L3 8M87 16L94 8" stroke="#fff5cf"/>')
- return badge(crabArt(0)+p('#fa362a','M47 57L48 27 67 6 71 28 94 15 96 47 83 64 61 70Z')+p('#ff9160','M51 48L53 28 64 15 62 38Z','none')+p('#fff1cf','M47 59L64 68 58 79 39 68Z'))
+ return master.Mutations.some(m=>m.ID===id)?miniature(id):badge(artPath('#ffdb37','M50 3L90 44 50 86 10 44Z'))
 }
 function statIcon(key){
  const p=pathArt

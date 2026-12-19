@@ -35,83 +35,83 @@ function gearShape(id,{box,sweep,rod}){
   break
  case 'toxic_touch':case 'venom_gland':case 'paper_cut':case 'razor_tips':case 'deadeye':case 'tide_pool':case 'spiteful_shell':case 'buying_power':case 'feeding_frenzy':
  case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'pinch_hitter':case 'double_stuffed':{
-  const iris=(x,y,z)=>{
-   box([x,y,z],.147,.167,.102,rim)
-   box([x+.021,y-.02,z+.11],.067,.082,.02,'110e27')
-  }
-  const eyes=(y,z)=>{iris(-.188,y+.034,z);iris(.188,y,z)}
   const bun='ffad3a',aqua='24d6db',coral='ff463a',berry='b667ef'
   if(id==='toxic_touch'||id==='venom_gland'){
    gem(0,-.14,0,.83,.74,id==='toxic_touch'?green:'ad51ec')
    if(id==='toxic_touch')for(const x of [-1,1])rod([x*.23,.15,0],[x*.55,.94,0],.3,.02,green)
-   else {can(.34,.69,.26,green);can(.66,.82,.36,rim)}
-   eyes(-.06,.75)
+   else {
+    can(.34,.69,.26,green);can(.66,.82,.36,rim)
+    for(const x of [-1,1])rod([x*.26,-.33,.8],[-x*.26,.07,.8],.072,.072,rim)
+   }
   }else if(id==='paper_cut'||id==='razor_tips'){
    if(id==='paper_cut')box([0,0,0],.7,.8,.09,rim)
    else for(const x of [-1,0,1])rod([x*.48,-.6,0],[x*.66,1,0],.34,.02,steel)
-   gem(0,-.23,.28,.53,.66,red);eyes(-.28,.76)
+   gem(0,-.23,.28,.53,.66,red)
   }else if(id==='deadeye'){
    gem(0,0,0,.8,.78,rim);ring(0,0,.76,.6,.6,.08,red)
-   box([0,0,.79],.19,.19,.06,navy)
+   gem(0,0,.79,.22,.22,red)
    for(const x of [-1,1]){box([x*.66,0,.83],.24,.05,.06,red);box([0,x*.66,.83],.05,.24,.06,red)}
   }else if(id==='tide_pool'||id==='spiteful_shell'){
    can(-.56,-.07,.92,id==='tide_pool'?aqua:navy)
    if(id==='tide_pool'){box([0,.4,0],.15,.47,.12,green);box([0,.4,0],.47,.15,.12,green)}
    else for(const x of [-1,0,1])rod([x*.49,-.1,0],[x*.81,.83,0],.29,.01,coral)
-   eyes(-.27,.9)
   }else if(id==='buying_power'){
-   for(let j=0;j<5;j++)can(j*.28-.7,j*.28-.44,.78,j%2?gold:'ffdc42')
-   eyes(.06,.78)
+   for(let j=0;j<4;j++)can(j*.25-.74,j*.25-.51,.77,j%2?gold:'ffdc42')
+   sweep([0,.28,.41],[0,.28,.68],[[0,.63],[1,.63]],12,gold)
+   ring(0,.28,.69,.53,.53,.045,'ffe480')
+   for(let j=0;j<5;j++){
+    const t=j*2*PI/5
+    rod([.09*sin(t),.28+.09*cos(t),.7],[.39*sin(t),.28+.39*cos(t),.7],.082,.022,'a05417')
+   }
   }else if(id==='feeding_frenzy'){
-   gem(0,0,0,.84,.62,coral);eyes(.1,.73)
+   gem(0,0,0,.84,.62,coral)
    for(const x of [-1,1])rod([-.58,0,0],[-1.15,x*.52,0],.12,.32,gold)
+   for(const y of [-1,1])rod([-.55,y*.66,0],[.28,y*.66,0],.025,.085,gold)
    for(let j=-1;j<=1;j++)rod([j*.25,-.16,.76],[j*.25,-.48,.71],.13,.01,rim)
   }else if(id==='over_shell'){
    for(let i=0;i<3;i++){
     const y=i*.36-.68
     sweep([0,y,0],[0,y+.57,0],[[0,.88],[.17,.95,.78,rim],[.68,.69],[1,.3]],9,[aqua,'3093ea','5255df'][i])
    }
-   eyes(.13,.81)
+
+     box([0,0,.94],.1,.34,.065,rim);box([0,0,.94],.32,.1,.065,rim)
   }else if(id==='steady_shell'){
    sweep([0,-.97,0],[0,.83,0],[[0,.055],[.36,.78,.29],[.86,.91,.33],[1,.42,.27]],7,gold)
    sweep([0,-.75,.17],[0,.68,.17],[[0,.04],[.4,.62,.25],[.87,.72,.25],[1,.34]],7,'307ce7')
-   eyes(.18,.44)
+
+     for(const x of [-1,1])rod([0,-.22,.46],[x*.35,.28,.46],.093,.093,rim)
   }else if(id==='big_pincers'){
    for(const s of [-1,1]){
     gem(s*.53,-.26,0,.52,.65,coral)
     for(const k of [-1,1])sweep([s*.53+k*.15,-.03,0],[s*.53+k*.31,.81-.12*k*s,0],[[0,.28],[.58,.21],[1,.026]],7,k===s?'ee1b24':'ff8f26')
-    iris(s*.49,-.21,.47)
    }
   }else if(id==='snack_tank'){
    box([0,0,0],.68,.67,.38,coral);box([0,0,.39],.69,.34,.034,'ffb429')
    for(const s of [-1,1])box([0,s*.68,0],.78,.093,.4,'ffcb34')
    for(let i=-1;i<=1;i++)gem(i*.36,.76,0,.26,.32-.11*abs(i),'ffe694')
-   eyes(.05,.51)
+
+     box([0,0,.46],.07,.24,.045,rim);box([0,0,.46],.24,.07,.045,rim)
   }else if(id==='sand_skater'){
    box([-.19,.29,0],.44,.41,.37,'228ae2');box([.04,-.13,0],.73,.29,.39,aqua)
    box([.04,-.44,0],.84,.08,.46,rim)
    for(const s of [-1,1])gem(.04+s*.47,-.67,.22,.226,.24,'ff7599')
-   eyes(.16,.39)
   }else if(id==='shell_cement'){
    gem(0,-.11,0,.83,.85,'949fc2')
    can(.18,.29,.99,gold);sweep([0,.29,0],[0,.92,0],[[0,.82],[.53,.69],[1,.37]],9,'ffac09')
-   box([0,.63,.05],.102,.34,.58,'ffdc36');eyes(-.16,.77)
+   box([0,.63,.05],.102,.34,.58,'ffdc36')
   }else if(id==='lucky_snap'){
    gem(0,0,0,.61,.64,gold)
    for(let i=0;i<5;i++){
     const t=i*2*PI/5
     sweep([.3*sin(t),.3*cos(t),0],[sin(t),cos(t),0],[[0,.41],[1,.016]],5,'ffdf16')
    }
-   eyes(.06,.52)
   }else if(id==='side_hustle'){
    gem(.23,-.02,0,.72,.64,berry)
    for(let i=-1;i<=1;i++)rod([-1+.1*abs(i),i*.24,0],[-.18,i*.24,0],.051,.086,aqua)
    for(let i=-1;i<=1;i++)can(.53+i*.12,.64+i*.12,.432,gold)
-   eyes(.025,.6)
   }else if(id==='pinch_hitter'){
    can(-.93,-.37,.51,'bf2639');can(-.67,-.5,.53,rim)
    gem(0,.22,0,.74,.78,red);gem(-.58,-.12,.27,.28,.36,'c92419')
-   eyes(.17,.68)
   }else{
    can(-.8,-.59,.84,bun)
    for(let i=0;i<2;i++){
@@ -119,7 +119,6 @@ function gearShape(id,{box,sweep,rod}){
     can(y,y+.23,.86,'812e15');box([0,y+.24,0],.69,.053,.69,gold);can(y+.28,y+.37,.88,green)
    }
    sweep([0,.15,0],[0,.75,0],[[0,.88],[.41,.848],[.83,.59],[1,.31]],10,bun)
-   eyes(.22,.879)
   }
   break
  }
