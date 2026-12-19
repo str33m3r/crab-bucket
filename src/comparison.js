@@ -93,7 +93,7 @@ function itemLines(id){
  html+='<span class="setTitle">'+r.Set+' · '+count+' equipped</span>'
  for(const bonus of book.Sets.filter(s=>s.Set===r.Set)){
   const active=count>=bonus.Pieces
-  html+='<span class="statLine '+(active?'setOn':'setOff')+'">'+(active?'✓ ':'')+bonus.Pieces+' pcs · '+(bonus.Bonus>0?'+':'')+bonus.Bonus+(['Crit','Speed','Dodge'].includes(bonus.Stat)?'% ':' ')+bonus.Stat+(active?' · Active':'')+'</span>'
+  html+='<span class="statLine '+(active?'setOn':'setOff')+'">'+(active?'✓ ':'')+setBonusText(bonus)+(active?' · Active':'')+'</span>'
  }
  return html
 }

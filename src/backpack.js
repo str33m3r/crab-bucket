@@ -37,7 +37,7 @@ function repaint(msg){
  let symbol=id
  let btn='<button class="'+css+'" aria-label="'+title+'" data-idx="'+i+'">'+(i>=19&&i<22?'<i>'+(i-18)+'</i>':'')+(busy?'<strong>2H</strong>':symbol?icon(symbol):'')+'</button>'
  const size=limb<0?0:gripSize(runLook(journey),limb)
- return equipped(i)?'<label>'+slotLabel(i)+(size===2?' XXL':size?' XL':'')+btn+'</label>':btn
+ return equipped(i)?'<label><span class="slotName">'+slotLabel(i)+(size?'<small>'+(size===2?'XXL':'XL')+'</small>':'')+'</span>'+btn+'</label>':btn
  }
  for(let [id,start,num] of [['armor',0,3],['hands',3,4],['storage',7,12],['supply',19,3]])$(id).innerHTML=Array.from({length:num},(_,j)=>tile(j+start)).join('')
  if(isOcto()){

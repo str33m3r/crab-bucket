@@ -178,8 +178,8 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  const hand=ids[slot]==="lunch_tray"?[s*.39,a.oct?-.30:-.21,1.19]:a.oct&&gloved?[s*.38,-.42,1.48]:a.oct?[s*.21,(item||specialGear.has(ids[slot]))?-.20:-.74,1.23]:[s*((index===1&&big?1.21:a.lob?1.17:a.turtle?1.11:.97)-W*.73),a.turtle?(item||specialGear.has(ids[slot])?-.32:-.99):-.24,a.lob?1.21:a.turtle?1.19:.96]
  if(paired){
   hand[0]=s*.54-nodes[arm].p[0]
-  hand[1]=-.12-nodes[arm].p[1]
-  hand[2]=1.62-nodes[arm].p[2]
+  hand[1]=(a.turtle?-.43:-.12)-nodes[arm].p[1]
+  hand[2]=(a.turtle?2.23:1.62)-nodes[arm].p[2]
  }else if(look?.giant)hand[0]+=s*.32
  const elbow=[s*.46,-.17,.37]
  if(a.oct){
@@ -221,7 +221,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    a.dot3(p,.096,'ffdd93');a.dot3(add(p,[0,.014,.08]),.052,'ea4673')
   }
  }else if(a.turtle){
-  if((item||specialGear.has(ids[slot]))&&!gloved&&ids[slot]!=='lunch_tray'){
+  if((paired||item||specialGear.has(ids[slot]))&&!gloved&&ids[slot]!=='lunch_tray'){
    // A single tapered ribbon wraps the handle and folds back under the blade.
    const path=[[0,0,0,.186,.128],[hand[0]*.59,hand[1]*.57,hand[2]*.46,.31,.152]]
    for(let j=0;j<=9;j++){
@@ -250,7 +250,8 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  const tray=ids[slot]==='lunch_tray'
  const grip=gloved?[0,0,0]:tray?[0,0,.23]:a.oct?[s*.13,.06,0]:a.turtle?[0,.12,.04]:[0,0,.062*size]
  if(a.oct){
-  if(!gloved)a.curl([[0,0,0],[s*.14,.16,.065],[s*.31,.13,.07],[s*.37,.02,.04]],[.119,.104,.084,.052],a.claw)
+  if(paired)a.curl([[0,0,0],[s*.15,-.17,.12],[s*.15,-.19,-.02],[0,.025,-.15],[-s*.07,.16,.04]],[.13,.108,.09,.075,.046],a.claw)
+  else if(!gloved)a.curl([[0,0,0],[s*.14,.16,.065],[s*.31,.13,.07],[s*.37,.02,.04]],[.119,.104,.084,.052],a.claw)
  }else if(a.turtle){
   // Grip is part of the flipper mesh.
  }else if(!gloved){

@@ -820,6 +820,17 @@
           "2",
           "3",
           "Only on this weapon."
+        ],
+        [
+          "glove",
+          "Bell Ringer",
+          "Hit",
+          "15",
+          "Stun",
+          "0",
+          "1",
+          "5",
+          "Only on this glove."
         ]
       ],
       {
@@ -2090,5 +2101,5 @@
       "Size %": "146.41"
     }
   ],
-  "revision": "ac54806324e05d9d"
+  "revision": "f8d82897a2ec7bf2"
 }

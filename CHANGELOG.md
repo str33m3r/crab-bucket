@@ -1,3 +1,7 @@
+## 0.31.8
+
+Aligned Sack equipment, clarified block amount and added Bell Ringer to Boxing Glove.
+
 ## 0.31.7
 
 Shared combat healing colors with healing symbols, selected both A designs and refined Dodge and Royal Jelly.

@@ -835,3 +835,13 @@ body *,body *::before,body *::after{box-shadow:none!important}
 .mutationRow svg{width:100%;height:auto}
 .mutationRow strong{display:block;font-weight:950;font-size:1.18em;color:#ffdf18;margin-bottom:.22em}
 #traits:focus-visible{outline:2px solid #ffdf18;outline-offset:-2px}
+
+/* Keep a shared baseline even with an enlarged claw or two-handed support. */
+#cols #gearPane :is(#hands,#armor){align-items:stretch}
+#cols #gearPane :is(#hands,#armor) label{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+#cols #gearPane .slotName{display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.35;gap:.24em}
+#cols #gearPane .slotName small{font-size:.68em;color:#ffda27}
+#cols #gearPane label .cell{width:100%;flex:none}
+#cols #gearPane label .cell:hover{transform:none}
+
+#cols #gearPane .slotName:has(small){font-size:.72em;line-height:1.875}

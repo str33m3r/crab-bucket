@@ -18,6 +18,16 @@ function setup(...gear){
  prepareFloor();state='live';roll=()=>0
  return pair[0]
 }
+for(const hand of [0,1]){
+ const actor=setup(...(hand?['fork','glove']:['glove','fork']))
+ const proc=actor.abilities.find(p=>p.Item==='glove')
+ check.equal(proc.Chance,15)
+ trigger(0,'Hit',new Set(),1-hand);check.equal(pair[1].stun,0)
+ roll=()=>.15;trigger(0,'Hit',new Set(),hand);check.equal(pair[1].stun,0)
+ roll=()=>.149;trigger(0,'Hit',new Set(),hand);check.equal(pair[1].stun,10)
+ check.equal(proc.ready,t+50)
+ trigger(0,'Hit',new Set(),hand);check.equal(pair[1].stun,10)
+}
 let a=setup('rusty_fork',null,'sea_glass','pearl')
 a.h=90
 trigger(0,'Hit',new Set(),1)

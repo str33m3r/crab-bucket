@@ -93,7 +93,8 @@ function importRows(data){
  }
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
-function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+k).join(' · ')||'No base bonuses')}
+function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat)}
+function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?r[k]+'s base interval':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+(k==='Amount'?'damage per block':k)).join(' · ')||'No base bonuses')}
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
