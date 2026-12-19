@@ -202,7 +202,8 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  if(player&&journey?.k===k)Object.assign(bonus,runBonus)
  if(player)for(const p of master.MutationEffects){
   if(!(journey?.k===k?journey.mutations.includes(p['Mutation ID']):chosenMutations[k].has(p['Mutation ID'])))continue
-  if(p.Trigger==='Always')inc(p.Effect,p.Power)
+  if(p.Effect==='Buying Power')inc('Attack',Math.floor((journey?.cash||0)/p.Power))
+  else if(p.Trigger==='Always')inc(p.Effect,p.Power)
   else abilities.push({...p,slot:-1,ready:0})
  }
  const shields=[]
@@ -235,7 +236,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  support.forEach((v,i)=>{if(v)atk[i]=0})
- return {support,shared,species,starter,mutations,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ return {support,shared,species,starter,mutations,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){

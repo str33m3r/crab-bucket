@@ -33,6 +33,7 @@ function gearShape(id,{box,sweep,rod}){
   rod([.94,-.7,0],[.94,.55,0],.1,.1,gold)
   rod([.94,.55,0],[.61,.16,0],.1,.1,gold);rod([.94,.55,0],[1.27,.16,0],.1,.1,gold)
   break
+ case 'toxic_touch':case 'venom_gland':case 'paper_cut':case 'razor_tips':case 'deadeye':case 'tide_pool':case 'spiteful_shell':case 'buying_power':case 'feeding_frenzy':
  case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'pinch_hitter':case 'double_stuffed':{
   const iris=(x,y,z)=>{
    box([x,y,z],.147,.167,.102,rim)
@@ -40,7 +41,32 @@ function gearShape(id,{box,sweep,rod}){
   }
   const eyes=(y,z)=>{iris(-.188,y+.034,z);iris(.188,y,z)}
   const bun='ffad3a',aqua='24d6db',coral='ff463a',berry='b667ef'
-  if(id==='over_shell'){
+  if(id==='toxic_touch'||id==='venom_gland'){
+   gem(0,-.14,0,.83,.74,id==='toxic_touch'?green:'ad51ec')
+   if(id==='toxic_touch')for(const x of [-1,1])rod([x*.23,.15,0],[x*.55,.94,0],.3,.02,green)
+   else {can(.34,.69,.26,green);can(.66,.82,.36,rim)}
+   eyes(-.06,.75)
+  }else if(id==='paper_cut'||id==='razor_tips'){
+   if(id==='paper_cut')box([0,0,0],.7,.8,.09,rim)
+   else for(const x of [-1,0,1])rod([x*.48,-.6,0],[x*.66,1,0],.34,.02,steel)
+   gem(0,-.23,.28,.53,.66,red);eyes(-.28,.76)
+  }else if(id==='deadeye'){
+   gem(0,0,0,.8,.78,rim);ring(0,0,.76,.6,.6,.08,red)
+   box([0,0,.79],.19,.19,.06,navy)
+   for(const x of [-1,1]){box([x*.66,0,.83],.24,.05,.06,red);box([0,x*.66,.83],.05,.24,.06,red)}
+  }else if(id==='tide_pool'||id==='spiteful_shell'){
+   can(-.56,-.07,.92,id==='tide_pool'?aqua:navy)
+   if(id==='tide_pool'){box([0,.4,0],.15,.47,.12,green);box([0,.4,0],.47,.15,.12,green)}
+   else for(const x of [-1,0,1])rod([x*.49,-.1,0],[x*.81,.83,0],.29,.01,coral)
+   eyes(-.27,.9)
+  }else if(id==='buying_power'){
+   for(let j=0;j<5;j++)can(j*.28-.7,j*.28-.44,.78,j%2?gold:'ffdc42')
+   eyes(.06,.78)
+  }else if(id==='feeding_frenzy'){
+   gem(0,0,0,.84,.62,coral);eyes(.1,.73)
+   for(const x of [-1,1])rod([-.58,0,0],[-1.15,x*.52,0],.12,.32,gold)
+   for(let j=-1;j<=1;j++)rod([j*.25,-.16,.76],[j*.25,-.48,.71],.13,.01,rim)
+  }else if(id==='over_shell'){
    for(let i=0;i<3;i++){
     const y=i*.36-.68
     sweep([0,y,0],[0,y+.57,0],[[0,.88],[.17,.95,.78,rim],[.68,.69],[1,.3]],9,[aqua,'3093ea','5255df'][i])

@@ -982,11 +982,114 @@
       "Notes": "Also available at Darwin’s Clam."
     },
     {
+      "row": 13,
+      "tab": "Mutations.xlsx / Mutations",
       "ID": "gigantism",
       "Name": "Gigantism",
       "Rarity": "Legendary",
+      "Source": "Darwin’s Clam",
       "Status": "Approved",
-      "Description": "Grow each grip one size. Unlock heavier weapons without changing stats."
+      "Description": "Grow each grip one size to wield heavier weapons.",
+      "Notes": ""
+    },
+    {
+      "row": 14,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "toxic_touch",
+      "Name": "Toxic Touch",
+      "Rarity": "Rare",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Coat your claws in poison.",
+      "Notes": ""
+    },
+    {
+      "row": 15,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "venom_gland",
+      "Name": "Venom Gland",
+      "Rarity": "Epic",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "All your poison deals +2 damage per tick.",
+      "Notes": ""
+    },
+    {
+      "row": 16,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "paper_cut",
+      "Name": "Paper Cut",
+      "Rarity": "Rare",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Critical strikes open wounds.",
+      "Notes": ""
+    },
+    {
+      "row": 17,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "razor_tips",
+      "Name": "Razor Tips",
+      "Rarity": "Common",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Hits can draw blood.",
+      "Notes": ""
+    },
+    {
+      "row": 18,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "deadeye",
+      "Name": "Deadeye",
+      "Rarity": "Rare",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "+3% critical chance.",
+      "Notes": ""
+    },
+    {
+      "row": 19,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "tide_pool",
+      "Name": "Tide Pool",
+      "Rarity": "Common",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Regenerate at the start of each fight.",
+      "Notes": ""
+    },
+    {
+      "row": 20,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "spiteful_shell",
+      "Name": "Spiteful Shell",
+      "Rarity": "Epic",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Strike back on block.",
+      "Notes": ""
+    },
+    {
+      "row": 21,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "buying_power",
+      "Name": "Buying Power",
+      "Rarity": "Epic",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "+1 ATK for every 20 sand dollars held.",
+      "Notes": ""
+    },
+    {
+      "row": 22,
+      "tab": "Mutations.xlsx / Mutations",
+      "ID": "feeding_frenzy",
+      "Name": "Feeding Frenzy",
+      "Rarity": "Epic",
+      "Source": "Darwin’s Clam",
+      "Status": "Approved",
+      "Description": "Combat items boost attack speed. Repeat uses extend duration.",
+      "Notes": ""
     }
   ],
   "MutationEffects": [
@@ -1143,6 +1246,132 @@
       "Seconds": 0,
       "Cooldown": 0,
       "Notes": "Permanent during the run."
+    },
+    {
+      "row": 14,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "toxic_touch",
+      "Trigger": "Hit",
+      "Chance": 20,
+      "Target": "Enemy",
+      "Effect": "Poison",
+      "Power": 2,
+      "Unit": "Flat",
+      "Seconds": 3,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 15,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "venom_gland",
+      "Trigger": "Always",
+      "Chance": 100,
+      "Target": "Self",
+      "Effect": "Venom",
+      "Power": 2,
+      "Unit": "Flat",
+      "Seconds": 0,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 16,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "paper_cut",
+      "Trigger": "Crit",
+      "Chance": 100,
+      "Target": "Enemy",
+      "Effect": "Bleed",
+      "Power": 2,
+      "Unit": "Stacks",
+      "Seconds": 0,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 17,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "razor_tips",
+      "Trigger": "Hit",
+      "Chance": 20,
+      "Target": "Enemy",
+      "Effect": "Bleed",
+      "Power": 1,
+      "Unit": "Stacks",
+      "Seconds": 0,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 18,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "deadeye",
+      "Trigger": "Always",
+      "Chance": 100,
+      "Target": "Self",
+      "Effect": "Crit",
+      "Power": 3,
+      "Unit": "%",
+      "Seconds": 0,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 19,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "tide_pool",
+      "Trigger": "Start",
+      "Chance": 100,
+      "Target": "Self",
+      "Effect": "Regen",
+      "Power": 2,
+      "Unit": "Flat",
+      "Seconds": 6,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 20,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "spiteful_shell",
+      "Trigger": "Block",
+      "Chance": 100,
+      "Target": "Enemy",
+      "Effect": "Damage",
+      "Power": 4,
+      "Unit": "Flat",
+      "Seconds": 0,
+      "Cooldown": 1,
+      "Notes": ""
+    },
+    {
+      "row": 21,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "buying_power",
+      "Trigger": "Always",
+      "Chance": 100,
+      "Target": "Self",
+      "Effect": "Buying Power",
+      "Power": 20,
+      "Unit": "Flat",
+      "Seconds": 0,
+      "Cooldown": 0,
+      "Notes": ""
+    },
+    {
+      "row": 22,
+      "tab": "Mutations.xlsx / MutationEffects",
+      "Mutation ID": "feeding_frenzy",
+      "Trigger": "Item",
+      "Chance": 100,
+      "Target": "Self",
+      "Effect": "Haste",
+      "Power": 25,
+      "Unit": "%",
+      "Seconds": 5,
+      "Cooldown": 0,
+      "Notes": ""
     }
   ],
   "Fighters": [
@@ -1861,5 +2090,5 @@
       "Size %": "146.41"
     }
   ],
-  "revision": "9d5828ab5e24259e"
+  "revision": "927710798c84b042"
 }

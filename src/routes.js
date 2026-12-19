@@ -129,8 +129,13 @@ function offerMutation(){
  // A seeded 10% offer chance. Never strand the last unclaimed mutation.
  const giant=remaining.find(m=>m.ID==='gigantism')
  const available=remaining.filter(m=>m!==giant)
- const offset=(journey.lootSeed+journey.floor)%Math.max(1,available.length)
- const pool=available.slice(offset).concat(available.slice(0,offset)).slice(0,3)
+ let seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x726bd1))
+ for(let i=available.length-1;i>0;i--){
+  seed=appearanceMix(seed+i)
+  const j=(seed>>>0)%(i+1)
+  ;[available[i],available[j]]=[available[j],available[i]]
+ }
+ const pool=available.slice(0,3)
  if(giant&&(!pool.length||appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x26acb5))%10===0)){
   if(pool.length===3)pool.pop()
   pool.push(giant)

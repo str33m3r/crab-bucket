@@ -127,9 +127,9 @@
    ],
    [],
    {
-    "B": "Always,Overheal,Freeze or stun,Start,Hit,Crit,Block,Dodge,Hurt,Heal,Poison",
+    "B": "Always,Overheal,Freeze or stun,Start,Hit,Crit,Block,Dodge,Hurt,Heal,Poison,Item",
     "D": "Self,Enemy",
-    "E": "Resolve,Attack,Defense,HP,Speed,Crit,Dodge,Block,Heal,Poison,Freeze,Barrier,Damage,Burn,Stun,Silence,Bleed,Slow,Weakness,Armor Break,Blind,Regen,Thorns",
+    "E": "Resolve,Attack,Defense,HP,Speed,Crit,Dodge,Block,Heal,Poison,Freeze,Barrier,Damage,Burn,Stun,Silence,Bleed,Slow,Weakness,Armor Break,Blind,Regen,Thorns,Venom,Buying Power,Haste",
     "G": "Flat,Points,%,% excess,Stacks,Seconds"
    }
   ]

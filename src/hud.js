@@ -58,7 +58,7 @@ function statusList(a){
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
  return [['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
-  ['Haste',a.ramp||seconds(a.caffeine)],['Barrier',a.barrier],...Object.entries(a.timed).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
+  ['Haste',seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))||a.ramp],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste').map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
 function hud(){
  pair.forEach(panel)

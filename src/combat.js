@@ -41,7 +41,8 @@ function drinkCoffee(a,r,chain){
  return gain
 }
 function applyPower(i,p,chain=new Set()){
- const a=pair[i],b=pair[1-i],q=p.Power,d=p.Seconds*10
+ const a=pair[i],b=pair[1-i],q=p.Power+(p.Effect==='Poison'?(a.venomBonus||0):0),d=p.Seconds*10
+ if(p.Effect==='Haste')return giveTimed(a,p)
  if(timedTypes.includes(p.Effect))return giveTimed(['Regen','Thorns'].includes(p.Effect)?a:b,p)
  switch(p.Effect){
   case 'Coffee':{
@@ -242,7 +243,7 @@ function updateSlots(b){
    el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name
   }
   el.onclick=()=>{if(!id||el.disabled||used[j]||pair[0].silence||state!=='live')return
-   used[j]=true;remember("item",[id]);applyPower(0,definitions[id]);beep(650);ui()}
+   used[j]=true;remember("item",[id]);const chain=new Set();applyPower(0,definitions[id],chain);trigger(0,'Item',chain);beep(650);ui()}
  }
 }
 reset()

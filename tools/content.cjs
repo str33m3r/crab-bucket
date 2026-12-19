@@ -77,10 +77,13 @@ function compile(input){
  for(const r of master.MutationEffects){
   link(r,'Mutation ID',master.Mutations)
   num(r,'Chance',0,100);num(r,'Power',-10000);num(r,'Seconds');num(r,'Cooldown')
-  const positive=['Barrier','Heal','Regen','Thorns','Resolve','Attack','Defense','HP','Speed','Crit','Dodge']
+  const positive=['Venom','Buying Power','Haste','Barrier','Heal','Regen','Thorns','Resolve','Attack','Defense','HP','Speed','Crit','Dodge']
   if(r.Target!==(positive.includes(r.Effect)?'Self':'Enemy'))fail(r,'Wrong target for '+r.Effect)
   if(r.Trigger==='Always'){
-   if(!['Attack','Defense','HP','Speed','Crit','Dodge'].includes(r.Effect)||r.Chance!==100||r.Seconds||r.Cooldown)fail(r,'Always requires a permanent stat at 100% chance')
+   if(['Venom','Buying Power'].includes(r.Effect)&&r.Power<=0)fail(r,'Positive power required')
+   if(!['Attack','Defense','HP','Speed','Crit','Dodge','Venom','Buying Power'].includes(r.Effect)||r.Chance!==100||r.Seconds||r.Cooldown)fail(r,'Always requires a permanent stat at 100% chance')
+  }else if(r.Trigger==='Item'){
+   if(r.Effect!=='Haste'||r.Power<=0||!Number.isInteger(r.Seconds)||r.Seconds<=0)fail(r,'Item needs Haste and whole seconds')
   }else if(r.Trigger==='Overheal'){
    if(r.Effect!=='Barrier'||r.Unit!=='% excess'||r.Power<0)fail(r,'Overheal requires Barrier in % excess')
   }else if(r.Trigger==='Freeze or stun'){

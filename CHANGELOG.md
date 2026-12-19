@@ -1,3 +1,7 @@
+## 0.31.0
+
+Nine new mutations cover poison, bleed, crits, healing, blocking, cash and attack speed. Offers shuffle by seed and floor. Test with node tests/mutations.cjs.
+
 ## 0.30.0
 
 Added six equipment effects, shared chain guards and independent item cooldowns. Moved heavy gear into Items.xlsx.
