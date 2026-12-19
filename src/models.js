@@ -311,7 +311,7 @@ if(item==='fork'){
  continue}
 let ring=(r,z)=>Array.from({length:12},(_,i)=>Q(.56*r*cos(i*PI/6),2.04+.85*r*sin(i*PI/6),z))
 let prev=ring(.001,-.18)
-for(let [r,z,col] of [[.54,-.12,'bebccc'],[.89,.09,silver],[1,.16,'ffffff'],[1,.05,silver],[.63,-.22,'a6a6b4'],[.001,-.30,silver]]){
+for(let [r,z,col] of [[.54,-.12,'bebccc'],[.89,.09,silver],[1,.16,silver],[1,.05,silver],[.63,-.22,'a6a6b4'],[.001,-.30,silver]]){
 let next=ring(r,z)
 for(let i=0;i<12;i++){let j=(i+1)%12;tri(prev[i],next[i],next[j],col);tri(prev[i],next[j],prev[j],col)}
 prev=next}

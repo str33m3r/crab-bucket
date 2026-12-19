@@ -17,15 +17,4 @@ function crabArt(k){
 function mutationLogo(id){
  return master.Mutations.some(m=>m.ID===id)?miniature(id):badge(artPath('#ffdb37','M50 3L90 44 50 86 10 44Z'))
 }
-function statIcon(key){
- const p=pathArt
- const shapes={
- Attack:p('#ff503d','M14 65L18 35 50 6 48 32 85 11 89 41 70 64 43 65 34 83 12 78Z')+p('#ffad68','M21 54L23 36 43 16 37 41Z','none')+p('#ab1931','M37 59L83 32 70 54Z','none'),
- HP:p('#ff395c','M50 82L9 43 8 24 23 10 40 12 50 23 62 10 81 12 93 26 89 46Z')+p('#ff9cab','M15 30L25 17 37 18 26 29 22 42Z','none')+p('#fff9db','M44 31H56V43H68V55H56V67H44V55H32V43H44Z','none'),
- Defense:p('#49c8ff','M50 4L87 17 82 54 69 71 50 86 28 72 17 51 13 17Z')+p('#1e67c6','M50 12L80 22 75 51 50 77Z','none')+p('#c7ffff','M21 23L46 14 45 23 28 31 26 47Z','none'),
- Speed:p('#ffdf1c','M44 5H84L57 36 82 35 23 86 38 51 14 52Z')+p('#fff9ba','M48 10H70L26 46Z','none'),
- Dodge:p('#67edc2','M13 31L46 9 41 31 68 27 88 44 85 72 67 79 68 51 54 46 37 49 42 68Z')+'<path stroke="#a1ffe5" d="M11 57H23M17 67H28M24 77H39"/>',
- Crit:p('#ff7231','M48 3L59 26 88 10 75 38 97 48 70 57 83 81 53 67 35 86 30 63 4 70 21 46 5 27 35 31Z')+p('#ffe74a','M49 20L55 39 75 44 55 51 46 66 43 50 25 44 42 40Z','none')}
- return badge(shapes[key])
-}
-
+function statIcon(key){return miniature('stat'+key)}

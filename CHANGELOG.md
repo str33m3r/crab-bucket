@@ -1,3 +1,7 @@
+## 0.31.5
+
+Added 3D stat rewards, revised items and three mutation icons. Ice Cube retains its ice ID.
+
 ## 0.31.4
 
 Revised seven mutation symbols. No changes to combat or species.
