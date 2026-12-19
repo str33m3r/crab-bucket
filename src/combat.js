@@ -138,10 +138,9 @@ function speciesHit(i,crit,chain=new Set()){
   changeRamp(a,Math.min(i?(a.starter==='starter_frenzy'?50:25):Infinity,(a.ramp||0)+1))
   break
  case 'starter_chill':{
-  const slow=(b.timed.Slow||[]).reduce((sum,d)=>sum+d.power,0)+5
+  const slow=(b.chill||0)+5
   const prior=speedFactor(b)
-  delete b.timed.Slow
-  if(slow<25)b.timed.Slow=[{power:slow,ticks:1801}]
+  b.chill=slow>=25?0:slow
   scaleTimers(b,prior/speedFactor(b))
   if(slow>=25)applyPower(i,{Effect:'Freeze',Seconds:2},chain)
   break}
@@ -234,7 +233,7 @@ function updateSlots(b){
  buttons=packed.map(id=>{let n=free.indexOf(id);return n<0?null:free.splice(n,1)[0]})
  for(let j=0;j<3;j++){
   let id=packed[j],el=$(buttons[j]??=free.shift())
-  $('blank'+j).disabled=state!=='ready';$('blank'+j).hidden=!!id;el.hidden=!id;el.disabled=!id||state!=='live'||used[j]||!!pair[0].silence
+  $('blank'+j).disabled=state!=='ready';$('blank'+j).hidden=!!id;el.hidden=!id;el.disabled=!id||used[j]||!!pair[0].silence||(state==='ready'?!preFightEffects[definitions[id].Effect]:state!=='live')
   el.className=used[j]?'spent':'';el.style.order=j
   // Never replace the pressed SVG between pointer down and click.
   const title=id?(catalog[id][0]+' · '+catalog[id][3]).toUpperCase():''
@@ -242,7 +241,8 @@ function updateSlots(b){
    el.item=id+j;el.title=title
    el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name
   }
-  el.onclick=()=>{if(!id||el.disabled||used[j]||pair[0].silence||state!=='live')return
+  el.onclick=()=>{if(state==='ready'&&!el.disabled)return useFromBag(19+j,true)
+   if(!id||el.disabled||used[j]||pair[0].silence||state!=='live')return
    used[j]=true;remember("item",[id]);const chain=new Set();applyPower(0,definitions[id],chain);trigger(0,'Item',chain);beep(650);ui()}
  }
 }
@@ -265,6 +265,11 @@ window.addEventListener('keydown',e=>{
  }
  if(bagOpen&&(menuIndex>=0||dragging))return
  if(state==='ready'){
+  if(['1','2','3'].includes(key)){
+   e.preventDefault()
+   useFromBag(18+Number(key),true)
+   return
+  }
   if(key==='s'&&!bagOpen){e.preventDefault();openPack();return}
   if(key==='m'&&journey){
    e.preventDefault()

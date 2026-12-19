@@ -41,9 +41,9 @@ function compareStats(before,after){
  addStat('HP',before.maxHP,after.maxHP)
  addStat('DEF',before.def,after.def)
  for(let key of ['dodge','crit'])addStat(key,Math.round(before[key]*100),Math.round(after[key]*100),'%')
- const expected=s=>s.blocks.reduce((n,b)=>n+b.amount*b.chance/100,0).toFixed(2)
+ const expected=s=>s.blocks.reduce((n,b)=>n+b.amount*b.chance/100,0).toFixed(0)
  addStat('Avg. block',expected(before),expected(after))
- addStat('DPS',damageRate(before).toFixed(2),damageRate(after).toFixed(2))
+ addStat('DPS',damageRate(before).toFixed(0),damageRate(after).toFixed(0))
  return rows
 }
 function describeItem(index,actions){

@@ -8,7 +8,7 @@ function statusArt(type){
  g.beginPath();g.moveTo(0,0);g.lineTo(0,-18);g.moveTo(-6,-14);g.lineTo(0,-9);g.lineTo(6,-14);g.stroke();g.rotate(PI/3)}
  }
  }else if(type==='Poison'){
- const dark='#041624',lime='#8efb1e'
+ const dark='#041624',lime='#b760ff'
  g.translate(-2,-3);g.lineCap='round';g.lineJoin='round'
  for(let [width,col] of [[8,dark],[3.8,lime]]){
  g.strokeStyle=col;g.lineWidth=width
@@ -17,7 +17,7 @@ function statusArt(type){
  for(let x of [-1,1])for(let y of [-1,1])ellipse(g,x*13,15-s*x*5+y*1.6,width*.56,width*.56,col)
  }}
  g.beginPath();g.moveTo(-8,5);g.lineTo(-8,1);g.bezierCurveTo(-22,-3,-19,-22,0,-22);g.bezierCurveTo(19,-22,22,-3,8,1);g.lineTo(8,6);g.lineTo(-8,6);g.closePath()
- g.fillStyle=grad(g,-22,28,'#deff64','#80fc07','#30bc07');g.fill();g.strokeStyle=dark;g.lineWidth=3;g.stroke()
+ g.fillStyle=grad(g,-22,28,'#edc1ff','#b760ff','#812ed5');g.fill();g.strokeStyle=dark;g.lineWidth=3;g.stroke()
  for(let s of [-1,1]){ellipse(g,7*s,-8,4.5,5,dark);g.fillStyle=dark;g.fillRect(3*s-1,2,2,5)}
  poly(g,dark,[0,-6],[-2.5,-1],[2.5,-1])
  }else{
@@ -25,10 +25,9 @@ function statusArt(type){
  g.lineJoin='round';g.lineWidth=4;g.strokeStyle=dark
  function shape(color,...points){poly(g,color,...points);g.stroke()}
  if(type==='Haste'){
-  shape('#ffd61d',[-20,5],[-11,-15],[-4,-11],[1,-14],[7,-3],[20,4],[21,12],[12,16],[-21,12])
-  poly(g,'#fffbd9',[-19,6],[10,10],[19,7],[19,11],[11,14],[-19,10])
-  poly(g,'#ff8a12',[-16,2],[-11,-9],[-6,-4],[-8,3])
-  for(let y of [-6,0])poly(g,dark,[y+6,y-3],[y+9,y],[y+2,y+3],[y,y])
+  shape('#ffcf13',[0,-21],[15,-21],[3,-5],[13,-5],[-14,22],[-4,4],[-14,4])
+  poly(g,'#fff495',[0,-19],[11,-19],[-3,-4],[-10,2])
+  poly(g,'#ff9700',[-9,15],[2,-3],[9,-3])
  }else if(type==='Barrier'){
   shape('#30caff',[0,-21],[18,-14],[15,5],[10,13],[0,21],[-10,13],[-15,5],[-18,-14])
   poly(g,'#217ae0',[0,-17],[14,-12],[11,5],[0,16])
@@ -94,8 +93,8 @@ function statusArt(type){
  g.restore()
 }
 function drawStatus(x,type,value){
- g.save();g.translate(x,252);statusArt(type);g.restore()
- label((type==='Bleed'?'×':'')+value,x+13,270,value>=100?16:21,cream,'#030a19',5)
+ g.save();g.translate(x,252);statusArt(type==='Chill'?'Slow':type);g.restore()
+ label((type==='Bleed'?'×':'')+value+(type==='Chill'?'%':''),x+13,270,value>=100?16:21,cream,'#030a19',5)
 }
 
 

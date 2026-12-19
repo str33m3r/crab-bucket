@@ -339,6 +339,20 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
  case 'mapHeart':
   for(let s of [-1,1])sweep([0,-.62,0],[s*.586,.61,0],[[0,.026],[.58,.61,.43],[.79,.57,.41],[.96,.404,.24],[1,.264,.19]],8,'fb1831')
   break
+ case 'mapShop':{
+  // A teal and coral storefront clam with a five-petal sand dollar.
+  sweep([0,-.70,0],[0,-.29,0],[[0,.55,.40],[.63,1,.67],[1,1.07,.72]],10,'fa536a')
+  for(let j=-3;j<=3;j++){
+   const end=[.30*j,.96-.064*j*j,-.52]
+   rod([0,-.4,-.26],end,.13,.23,'ff8396')
+   rod([0,-.4,-.14],add(end,[0,-.08,.11]),.12,.195,j%2?'17aaae':'38e4ce')
+  }
+  sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)
+  for(let i=0;i<5;i++){
+   const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
+   sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
+  }
+  break}
  case 'mapClam':
   sweep([0,-.55,0],[0,-.18,0],[[0,.43],[1,1,.79]],9,'aa47df')
   for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')

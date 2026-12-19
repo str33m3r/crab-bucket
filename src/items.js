@@ -95,7 +95,7 @@ function importRows(data){
 }
 function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat)}
 function rateLabel(ratio){
- const n=Math.round((ratio-1)*1000)/10
+ const n=Math.round((ratio-1)*100)
  return (n>0?'+':'')+n+'%'
 }
 function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?rateLabel(master.Combat[0]['Interval (s)']/r[k])+' attack speed':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+(k==='Amount'?'damage per block':k)).join(' · ')||'No base bonuses')}

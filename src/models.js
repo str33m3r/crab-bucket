@@ -127,10 +127,12 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  }
  joint('Socket_Hat',body,hatBase);joint('Socket_Back',body,[0,.22,-.74])
 if(gear[0]==='hat'){
-joint('Racing helmet',body,a.turtle?[0,.31,1.24]:[0,0,-.32])
+joint('Racing helmet',body,a.turtle?[0,.30,1.24]:[0,a.horseshoe?-.16:0,a.tail?-.14:-.23])
 let cobalt='1e40fb'
 sweep([0,.26,0],[0,1.51,0],[[0,1.16,.81],[.55,1.32,.94],[1,1.18,.86]],12,cobalt)
-box([0,.98,.805],.91,.60,.106,'090a12')
+box([0,.97,.94],.92,.54,.115,'111e39')
+box([0,1.405,1.065],.88,.036,.015,'5186ae')
+box([0,.45,1.048],.91,.053,.022,'101324')
 for(let s of [-1,1]){
  box([s*1,.86,.65],.14,.59,.34,cobalt)
  sweep([s*1.09,.72,.51],[s*1.33,.72,.51],[[0,.23],[.8,.23],[1,.18]],10,'d6d5e1')
@@ -159,6 +161,18 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  const tip=a.foot(s,i,p)
  if(specialGear.has(ids[2])){
   prop(ids[2],2,leg,tip,s<0);n.piece=ids[2]
+  if(ids[2]==='rubber_bands'){
+   // Center three cuffs around the actual lower leg or flipper axis.
+   const ankle=a.turtle?mul(tip,.68):[tip[0],-p[1]*.57,tip[2]]
+   const axis=unit(sub(ankle,tip)),u=unit(cross(axis,[0,0,1])),v=cross(u,axis)
+   n.p=add(tip,mul(sub(ankle,tip),a.turtle?.38:.58))
+   const width=a.turtle?1.95:a.tail?.65:index===6||index===7?1.26:.86
+   for(const q of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+    const [x,y,z]=q
+    const at=add(mul(axis,(y-.28)*.84),add(mul(u,(x+.02*(y-.195)/.085)*width),mul(v,z*(a.turtle?1.16:width))))
+    q.splice(0,3,...at)
+   }
+  }
   if(s<0||i!==0)n.name='Footwear'
   joint('Toe',leg,[0,0,0])
  }
@@ -319,6 +333,16 @@ prev=next}
 if(s<0)mirror(n)
 continue}
  }
+ if(a.tail&&gear[0]==='hat'){
+ for(const part of nodes)if(part.name.startsWith('Antenna_')){
+  part.p[2]=1.02
+  for(const q of new Set(part.faces.flatMap(f=>f.slice(0,3)))){
+   q[1]*=.53;q[2]*=.12
+  }
+ }
+ const helmet=nodes.find(part=>part.name==='Racing helmet')
+ for(const pt of new Set(helmet.faces.flatMap(f=>f.slice(0,3)))){pt[0]*=.86;pt[1]*=.93}
+}
  if(a.turtle)for(const part of nodes){
   if(part.name!=='Racing helmet')continue
   const factor=part.prop==='tin_can' ? .61 : part.prop ? .59 : .55

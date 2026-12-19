@@ -116,17 +116,16 @@ function rewardValues(key,gain){
  return [bonus,next].map(values=>{
   const s=stats(k,bag,true,values)
   if(key==='Attack')return s.atk.length===8?s.atk.reduce((sum,n)=>sum+n,0):s.atk.join(' / ')
-  if(key==='Speed'&&s.d.length===8)return (s.d.reduce((sum,n)=>sum+n,0)/80).toFixed(2)+'s'
-  if(key==='Speed')return s.d.map(n=>(n/10).toFixed(1)+'s').join(' / ')
+  if(key==='Speed')return Math.round(s.speedBonus)+'%'
   if(key==='HP')return s.maxHP
   if(key==='Defense')return s.def
   return Math.round(s[key.toLowerCase()]*100)+'%'
  })
 }
 function rewardPreview(o){
- const label={Speed:'Swing time (L / R)',Attack:'Attack (L / R)',HP:'Current / Max HP',Defense:'Defense',Crit:'Crit chance',Dodge:'Dodge chance'}[o.stat]
+ const label={Speed:'Attack speed bonus',Attack:'Attack (L / R)',HP:'Current / Max HP',Defense:'Defense',Crit:'Crit chance',Dodge:'Dodge chance'}[o.stat]
  let [before,after]=rewardValues(o.stat,o.gain)
-  const title=isOcto()?({Speed:'Avg. swing time',Attack:'Total attack'}[o.stat]||label):label
+  const title=isOcto()?({Speed:'Attack speed bonus',Attack:'Total attack'}[o.stat]||label):label
  if(o.stat==='HP'){before=journey.hp+' / '+before;after=(journey.hp+o.gain)+' / '+after}
  return '<span class="statLabel">'+title+'</span><span class="statPair"><span>Before<b>'+before+'</b></span><span>After<b>'+after+'</b></span></span>'
 }

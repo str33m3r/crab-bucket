@@ -1,3 +1,7 @@
+# 0.32.2
+
+Clamazon side layout and quick buy, new node and parcel, whole upgrade stats, visible Chill buildup, pre-fight supplies, fitted gear and combat effects.
+
 ## 0.32.1
 
 Responsive shop with 3D Jeff, shell and purchase-only delivery.

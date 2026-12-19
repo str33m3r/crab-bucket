@@ -932,3 +932,42 @@ body *,body *::before,body *::after{box-shadow:none!important}
 #loot .clamazon .shelves button:focus-visible{outline:2px solid gold}
 #loot .clamazon .shopWallet{right:6%}
 @media(max-aspect-ratio:1/1){#loot .clamazon .shopWallet{right:3%}#loot .clamazon .shopWallet .dollars svg{width:4cqw;height:4cqw}}
+/* Keep merchandise on the right, including tablet and phone screens. */
+#shopDetail{width:32%;left:12%;top:auto;bottom:17%;height:auto;max-height:65%;padding:1cqw;font-size:1.3cqw}
+#shopDetail b{font-size:1.68cqw;padding:0 2.2cqw}
+#shopDetail .vsGear span{display:block}
+#shopDetail .vsGear{text-align:left}
+#loot .clamazon #trade{position:sticky;bottom:0}
+@media(max-aspect-ratio:1/1){
+ #loot:has(.clamazon){width:min(96vw,89svh,1100px)}
+ .clamazon{aspect-ratio:1/1.035}
+ .marketStage{top:11%;width:135%;left:-17.5%}
+ #merchant{left:12%;top:22%;width:34%}
+ #wingClam{width:18%;left:29%;top:48%}
+ .shelves{width:52%;right:2%;height:72%;top:13%;padding:.7cqw 1.2cqw}
+ .stockRow{grid-template-columns:repeat(3,1fr);grid-template-rows:22% 74%;gap:2% 1cqw;padding:.6cqw 0}
+ .stockRow b,.shelves h3{grid-column:1/-1;justify-self:center;padding:0 2cqw;line-height:1.4;font-size:2.3cqw}
+ #loot .shelves button{height:100%;font-size:2.45cqw}
+ #loot .clamazon .shopWallet{right:2%;font-size:3cqw;top:3%;height:6cqw}
+ #loot .clamazon [data-run-menu]{font-size:2.6cqw;top:3%}
+ #loot .clamazon h2{top:2%;font-size:6.1cqw}
+ .shopActions{bottom:3%;height:10%}
+ #loot .shopActions button{font-size:3.5cqw}
+ .sellGrid{grid-template-columns:repeat(3,1fr);grid-auto-rows:14cqw}
+ #shopDetail{width:43%;left:1.5%;bottom:15%;max-height:71%;font-size:2.4cqw;padding:1.2cqw}
+ #shopDetail b{font-size:2.9cqw;padding:0 4cqw}
+ #shopDetail .vsGear,#shopDetail small,#loot .clamazon .vsGear strong,#shopDetail .statLine{font-size:2.22cqw}
+ #loot #closeTrade{width:4.8cqw;height:4.8cqw;font-size:3cqw}
+ #loot #trade{font-size:3cqw}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .clamazon{aspect-ratio:1/1.34}
+ #loot:has(.clamazon){width:min(96vw,69svh)}
+ .marketStage{top:20%}
+ .stockRow b{font-size:2.8cqw}
+ #loot .shelves button{font-size:2.9cqw}
+ #shopDetail .vsGear,#shopDetail small,#loot .clamazon .vsGear strong,#shopDetail .statLine{font-size:2.8cqw}
+}
+.marketStage canvas{clip-path:none;margin:0}
+
+#loot .clamazon #shopDetail .vsGear span{font-size:inherit;line-height:1.3;display:block}

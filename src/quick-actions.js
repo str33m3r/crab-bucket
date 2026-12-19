@@ -23,9 +23,9 @@ const preFightEffects={
   return 'Restored '+amount+' HP'
  }
 }
-function useFromBag(index){
+function useFromBag(index,shortcut=false){
  const b=currentBag(),id=b[index]
- if(!supplies.includes(id)||!bagOpen||state!=='ready')return
+ if(!supplies.includes(id)||(!bagOpen&&!shortcut)||state!=='ready'||pair[0].silence)return
  const before=pair[0].barrier
  const result=preFightEffects[definitions[id].Effect]?.(definitions[id])
  if(!result)return
@@ -36,6 +36,7 @@ function useFromBag(index){
  
  if(journey)savePrep()
  choice=-1;hideQuick();beep(650);ui()
+ if(!bagOpen)return
  const ward=pair[0].barrier-before
  repaint(result+(ward&&definitions[id].Effect!=='Barrier'?' · +'+ward+' Barrier':''))
 }

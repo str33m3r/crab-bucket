@@ -215,6 +215,7 @@ function anatomy(index,key,stage,tools){
 function passiveDescription(index){
  const overrides={
   1:'Your XL claw swings two-handed weapons alone. Gigantism grows it to XXL for Colossal weapons.',
+  5:'Each landed hit adds 5% slow. At 25%, clear Chill and freeze for 2 seconds.',
   3:'Each hit adds +1% attack speed to your other speed bonuses until combat ends.',
   10:'Each hit adds +2% attack speed and +2% damage. Direct HP damage removes half your stacks, rounded down.',
   7:'Gain 1 ATK on each claw per full 20 max HP.',

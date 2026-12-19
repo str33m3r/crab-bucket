@@ -56,7 +56,7 @@ function sandBackdrop(){
  return '<image width="1120" height="710" preserveAspectRatio="none" href="'+sandURI+'"/>'
 }
 function trailArt(n){
- if(n.room==='shop')return $('coin').querySelector?.('svg')?.outerHTML||''
+ if(n.room==='shop')return miniature('mapShop')
  return miniature(n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.floor%10===9||n.floor%10===7?'mapSkull':'mapBlade')
 }
 function sandBoard(nodes,start,visited){

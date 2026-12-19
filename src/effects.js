@@ -51,12 +51,25 @@ function sprite(a,i,x,move,ghost=false){
    const angle=age*.33+j*2*PI/3
    const y=max(303,398-86*(a.model[0].modelScale||1))
    g.save();g.translate(x+77*cos(angle),y+13*sin(angle));g.rotate(angle*.6)
-   g.beginPath()
-   for(let k=0;k<10;k++){
-    const r=(k%2?6:14)*(1+.13*sin(angle))
-    g.lineTo(r*cos(k*PI/5),r*sin(k*PI/5))
+   const turn=rotation([.42,.45*sin(angle),0])
+   const project=(k,z)=>{
+    const r=(k%2?8:17)*(1+.13*sin(angle))
+    return turn([r*cos(k*PI/5),r*sin(k*PI/5),z]).slice(0,2)
    }
-   g.closePath();g.lineJoin='round';g.lineWidth=4;g.strokeStyle=navy;g.stroke();g.fillStyle=gold;g.fill();g.restore()
+   const front=Array.from({length:10},(_,k)=>project(k,3))
+   const back=Array.from({length:10},(_,k)=>project(k,-4))
+   const peak=turn([0,0,8]).slice(0,2)
+   g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#100e1d'
+   for(const ring of [back,front]){
+    g.beginPath();for(const [u,v] of ring)g.lineTo(u,v)
+    g.closePath();g.stroke();g.fillStyle='#bd550b';g.fill()
+   }
+   for(let k=0;k<10;k++){
+    const l=(k+1)%10
+    poly(g,k%2?'#ce690d':'#994614',front[k],back[k],back[l],front[l])
+   }
+   for(let k=0;k<10;k++)poly(g,['#ffe23a','#ffb009','#fff58a','#ffce09'][k%4],peak,front[k],front[(k+1)%10])
+   g.restore()
   }
   g.restore()
  }
@@ -141,7 +154,7 @@ function fighter(a,i){
  if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
  if(dead&&fall>0){if(!a.floating)sand(x);else if(a.release)sand(x,soulTime(i)+.84,true);scatter(a,i,x)}
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
- if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#9fff25bc')
+ if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#b760ffbc')
 }
 function impact(){
  for(let f of fx){

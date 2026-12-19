@@ -2,6 +2,17 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const game=fs.readFileSync('dist/Crab-Bucket-v'+fs.readFileSync('VERSION','utf8').trim()+'.html','utf8').split('<script>')[1].split('</script>')[0]
 const mocks=fs.readFileSync('tests/simulation.txt','utf8').split('// GAME CODE')[0]
 new Function('check',mocks+game+`
+pair[0].starter='starter_chill'
+for(let hit=1;hit<=4;hit++){
+ speciesHit(0,false)
+ check.deepEqual(statusList(pair[1]),[['Chill',hit*5]])
+}
+giveTimed(pair[1],{Effect:'Slow',Seconds:5,Power:10})
+speciesHit(0,false)
+check.equal(pair[1].cold,20)
+check.equal(pair[1].chill,0)
+check.equal(strength(pair[1],'Slow'),10)
+reset()
 const selected=chosenMutations[4]
 selected.add('over_shell');selected.add('steady_shell');selected.add('big_pincers')
 reset()

@@ -68,20 +68,20 @@ function scallop(open,parcel=false){
  for(const top of [false,true]){
   const angle=top?open*1.72:0
   let prev
-  const count=parcel?36:60
+  const count=parcel?28:60
   for(let i=0;i<=count;i++){
    const t=PI*(i/count-.5),ridge=sin(i*PI/4)**2
-   const span=.953+.047*ridge
+   const span=parcel?.86+.14*ridge:.953+.047*ridge
    const edgeX=span*sin(t)*(parcel?1.55:4.05)
    const edgeZ=span*cos(t)*(parcel?1.98:3.57)
    const point=(r,height)=>{
     const z=r*edgeZ,y=(top?1:-1)*height
     return [r*edgeX,y*cos(angle)+z*sin(angle)+(parcel?-.43:-.79),z*cos(angle)-y*sin(angle)-(parcel?.85:1.41)]
    }
-   const height=parcel?.45:1.1
+   const height=parcel?.85:1.1
    const row=[[0,0],[.32,.32],[.67,.36],[.87,.17],[.938,.062],[.976,.012],[1,.04],[.976,.19],[.88,.38],[.62,.63],[.28,.46],[0,0]]
-    .map(([r,h])=>point(r,height*(h+ridge*r*(1-r)*.35)))
-   const colors=['22b8aa','37cabb','56dacc','7ceacf','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']
+    .map(([r,h])=>point(r,height*(h+ridge*r*(1-r)*(parcel?.94:.35))))
+   const colors=parcel?['21b8ab','2bceb7','63e5cc','80f3d8','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']:['22b8aa','37cabb','56dacc','7ceacf','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']
    if(prev)for(let j=1;j<row.length;j++)strip(prev[j-1],prev[j],row[j],row[j-1],colors[j-1])
    prev=row
   }
@@ -206,6 +206,15 @@ function showShop(selling=false,delivery=''){
  for(const btn of scene.querySelectorAll('[data-stock]')){
   btn.onpointerenter=e=>{if(e.pointerType!=='touch')preview(btn,false)}
   btn.onfocus=()=>preview(btn,false)
+  btn.onpointerdown=e=>{
+   if(e.button===2&&!selling)btn.oncontextmenu(e)
+  }
+  btn.oncontextmenu=e=>{
+   e.preventDefault()
+   if(selling||!scene.isConnected)return
+   preview(btn,true)
+   if(!$('trade').disabled)$('trade').click()
+  }
   btn.onclick=()=>{preview(btn,true);$('trade').focus({preventScroll:true})}
  }
  scene.onpointerover=e=>{if(!locked&&!e.target.closest('.shelves,#shopDetail'))clear()}
