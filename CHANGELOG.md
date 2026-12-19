@@ -1,3 +1,7 @@
+## 0.31.4
+
+Revised seven mutation symbols. No changes to combat or species.
+
 ## 0.31.3
 
 Shared glove and giant claw geometry, revised Feeding Frenzy and rounded item silhouettes.

@@ -1,4 +1,4 @@
-# Crab Bucket v0.31.3
+# Crab Bucket v0.31.4
 
 Nine new mutations cover poison, bleed, crits, healing, blocking, cash and attack speed. Offers shuffle by seed and floor. Test with node tests/mutations.cjs.
 
