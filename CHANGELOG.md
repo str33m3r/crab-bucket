@@ -1,3 +1,7 @@
+# 0.33.0
+
+Run names, Graveyard friend files, Shore Thing biome, combat cues, projected equipment drops, refreshed map markers, keyboard skips and landscape guidance.
+
 # 0.32.5
 
 Adjusted Clamazon shell, wallet and delivery spacing. Updated Boo, Frenzy, Living Fossil, Bruiser and Knockout art.

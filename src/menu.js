@@ -58,11 +58,29 @@ $('home').onclick=e=>{
  'Settings':'Game audio',
  'Crabinet':'Try your discoveries in the Battle Room.'
  })[name]||'Coming soon'
+ if(name==='The Graveyard')showGraves()
  $('titlePanel').showModal()
+}
+function editName(){
+ if(!journey||confirmingExit)return
+ $('nameForm').hidden=false;$('renameCrab').hidden=true
+ $('crabName').value=journey.crabName;$('crabName').select()
+}
+$('renameCrab').onclick=editName
+$('cancelName').onclick=()=>runMenuView(false)
+$('nameForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=cleanName($('crabName').value)
+ if(!journey||!name)return
+ journey.crabName=name;checkpoint()
+ if($('route').open)$('mapName').textContent=name+' ✎'
+ pausedFrame=false;runMenuView(false);$('runMenu').close()
 }
 let confirmingExit=false
 function runMenuView(confirming){
  confirmingExit=confirming
+ $('renameArea').hidden=confirming||!journey?.speciesRun;$('nameForm').hidden=true;$('renameCrab').hidden=false
+ $('renameCrab').textContent='RENAME · '+(journey?.crabName||'CRAB')
  $('runHeading').textContent=confirming?'FORFEIT RUN?':'RUN PAUSED'
  $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN BATTLE ROOM.':'F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
  $('runResume').textContent=confirming?'KEEP PLAYING':'RESUME'
@@ -77,6 +95,7 @@ window.addEventListener('click',e=>{if(e.target.closest('[data-run-menu]'))openR
 window.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||!journey||$('home').open||$('plunge').open||$('workshop').open)return
  e.stopImmediatePropagation();e.preventDefault()
+ if($('runMenu').open&&!$('nameForm').hidden){runMenuView(false);return}
  if(!e.repeat)$('runMenu').open?$('runMenu').close():openRunMenu()
 },true)
 $('runResume').onclick=()=>$('runMenu').close()

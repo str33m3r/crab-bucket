@@ -1,4 +1,4 @@
-# Crab Bucket v0.32.5
+# Crab Bucket v0.33.0
 
 Clamazon appears on one path on floor 6 of each zone. Hover to compare, select to pin, then confirm. Selling removes the selected item immediately upon confirmation. The first refresh costs 5 and each additional refresh costs 2 more that visit. Weapon rate labels compare against a bare claw. Comparison rows measure the change against the equipped build.
 

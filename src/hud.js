@@ -4,7 +4,8 @@ function panel(a,i){
  let x=i?972:40
  box(x,16,428,216,32,navy,cream,4.5)
  const name=a.look?.index===14?turtleStages[a.look.stage]+' Turtle':bodies[a.look?.index]?.[0]||names[a.k]
- const title=name.toUpperCase()
+ const rival=journey?.path?.at(-1)
+ const title=(!i&&journey?.crabName?journey.crabName:i&&rival?.playerCrab?encounterName(rival):name).toUpperCase()
  g.font='1000 43px "Arial Black",Impact,system-ui,sans-serif'
  const extent=g.measureText(title)
  const size=min(43,Math.floor(43*376/max(1,extent.width,(extent.actualBoundingBoxLeft||0)+(extent.actualBoundingBoxRight||0))))

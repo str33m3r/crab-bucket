@@ -988,3 +988,22 @@ body *,body *::before,body *::after{box-shadow:none!important}
  100%{transform:translate(96px,22px) rotate(360deg) scale(.76)}
 }
 @media(prefers-reduced-motion:reduce){.koStar{animation-play-state:paused}}
+
+#route #mapName{position:absolute;z-index:5;left:11%;top:2%;height:3.8cqw;padding:0 1cqw;background:#081637;color:#fff9de;border:.21cqw solid ivory;border-radius:1cqw;font-size:1.42cqw;max-width:45%;white-space:nowrap}
+#runMenu #renameCrab{background:#132b50;color:#fff3c5;font-size:15px;overflow-wrap:anywhere}
+#nameForm input{width:100%;min-width:0;background:#fff8da;border:2px solid gold;border-radius:8px;text-align:center;padding:8px;font-weight:900;font-size:16px;color:#061638}
+#nameForm button{width:48%;font-size:14px}
+#panelContent #graves{display:grid;gap:5px;overflow:auto;max-height:31svh}
+#panelContent button{font-size:14px;background:#ffdc10;color:#061635;border:2px solid ivory;border-radius:10px;padding:8px}
+#panelContent #guestNote button{display:block;margin:6px auto}
+#titlePanel,#runMenu{max-height:94svh;overflow:auto}
+@media (pointer:coarse) and (orientation:portrait){
+ #home::after,#route::after,#pack::after,main::after{content:'↻  ROTATE FOR LANDSCAPE';position:fixed;bottom:max(5px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:5px 12px;background:#081637;color:#ffdf08;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:999;font:900 12px system-ui}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #runMenu{padding:10px 18px}
+ #runMenu h2{font-size:21px}
+ #runMenu p{font-size:11px;margin:4px}
+ #runMenu button{min-height:30px;padding:5px;margin-top:4px;font-size:14px}
+ #titlePanel{padding:12px}
+}

@@ -10,7 +10,7 @@ function recordEscape(){
  if(!journey.fresh||inRoom)return
  const id=journey.escapeId||String(journey.lootSeed)
  if(escapees.some(crab=>crab.id===id))return
- escapees.push({id,k:journey.k,gear:wornItems(journey.bag),look:runLook(journey)})
+ escapees.push({id,crabName:journey.crabName,k:journey.k,gear:wornItems(journey.bag),look:runLook(journey)})
  try{localStorage.setItem(escapeKey,JSON.stringify(escapees))}catch{progressSaved=false}
 }
 let gazePoint=null

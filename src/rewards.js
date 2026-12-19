@@ -1,4 +1,70 @@
 // Standard PvE floors use a copy of the sandbox loadout.
+// Persistent, independently seeded run identity. Combat and loot RNG stay untouched.
+const bucketBiomes=[{id:'shore',name:'Shore Thing',sand:1}]
+function bucketBiome(){return bucketBiomes.find(b=>b.id===journey?.biome)||bucketBiomes[0]}
+const punNames=['Clawdia','Sir Pinch-a-Lot','Clawrence','Shellvis','Clawdius','Sandy Claws','Crabigail','Shellby','Crabraham','Snip Diesel','Crabriella','Pinch Charming','Shellton','Clawford','Shelldon','Crabatha','Clawdia Jean','Shellma','Pinchard','Snapoleon','Clawbert','Crabriel','Clawrence Jr','Shellvester','Clawdelia','Pinch Perkins','Clawdia Mae','Snap Jack','Crabulous Maximus','Shellshock Holmes','Clawdette','Clawson']
+function cleanName(s){
+ return Array.from(String(s||'').normalize('NFC').replace(/[<>&"\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/\s+/g,' ')).slice(0,22).join('')
+}
+function identifyRun(run){
+ const seed=run.lootSeed>>>0
+ run.crabName=cleanName(run.crabName)||punNames[(appearanceMix(seed^0xc1a0)>>>0)%punNames.length]
+ run.biome??=bucketBiomes[(appearanceMix(seed^0x53ea)>>>0)%bucketBiomes.length].id
+}
+const graveKey='crab-bucket-fallen-1',guestKey='crab-bucket-rival-1'
+function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function fallenRecord(run){
+ return {format:'Crab Bucket 1',name:cleanName(run.crabName),visual:run.visual,floor:run.floor,key:runLook(run).key,giant:run.mutations.includes('gigantism'),gear:wornItems(run.bag)}
+}
+function validateGuest(r){
+ if(r?.format!=='Crab Bucket 1'||!Number.isInteger(r.visual)||!bodies[r.visual]||!Number.isInteger(r.key)||!Number.isInteger(r.floor)||r.floor<1||r.floor>50||typeof r.name!=='string'||!cleanName(r.name))return null
+ const oct=r.visual===15
+ if(!Array.isArray(r.gear)||r.gear.length!==(oct?28:7))return null
+ const gear=r.gear.slice()
+ for(let j=0;j<gear.length;j++){
+  const id=gear[j]
+  if(id===null)continue
+  if(typeof id!=='string'||!Object.hasOwn(definitions,id)||!definitions[id].Slot||!(oct?tentacles.includes(j)&&definitions[id].Slot==='Claw':catalog[id][1].includes(j)))return null
+ }
+ const look={index:r.visual,key:r.key>>>0,giant:r.giant===true}
+ if(!gripPlan(gear,look))return null
+ return {format:r.format,name:cleanName(r.name),visual:r.visual,floor:r.floor,key:look.key,giant:look.giant,gear}
+}
+function saveFallen(){
+ if(!journey?.speciesRun)return
+ try{localStorage.setItem(graveKey,JSON.stringify([fallenRecord(journey),...readLocal(graveKey,[])].slice(0,30)))}catch{progressSaved=false}
+}
+function showGraves(){
+ const panel=$('panelContent'),guest=validateGuest(readLocal(guestKey,null))
+ panel.innerHTML='<p>IMPORT A FRIEND’S FALLEN CRAB TO MEET THEM ON AN OPTIONAL PATH IN YOUR NEXT RUN.</p><button id="loadGhost">IMPORT CRAB</button><input hidden id="ghostFile" type="file" accept=".json"><p id="guestNote"></p><div id="graves"></div>'
+ if(guest){
+  $('guestNote').textContent=guest.name+' · FLOOR '+(Math.floor((guest.floor-1)/10)*10+9)
+  const clear=document.createElement('button');clear.textContent='REMOVE RIVAL'
+  clear.onclick=()=>{localStorage.removeItem(guestKey);showGraves()};$('guestNote').append(clear)
+ }
+ $('loadGhost').onclick=()=>$('ghostFile').click()
+ $('ghostFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  try{
+   if(file.size>8192)throw Error()
+   const guest=validateGuest(JSON.parse(await file.text()))
+   if(!guest)throw Error()
+   localStorage.setItem(guestKey,JSON.stringify(guest));showGraves()
+  }catch{$('guestNote').textContent='UNABLE TO LOAD THIS CRAB FILE'}
+ }
+ for(const row of readLocal(graveKey,[])){
+  const r=validateGuest(row);if(!r)continue
+  const btn=document.createElement('button')
+  btn.textContent=r.name+' · F'+r.floor+' · EXPORT'
+  btn.onclick=()=>{
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:'application/json'}))
+   link.download='Fallen-Crab-F'+r.floor+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+  }
+  $('graves').append(btn)
+ }
+}
+
 const runKey='crab-bucket-path-'+(document.documentElement?.hasAttribute?.('data-fresh')?'fresh-':'')+master.revision
 const runStats={Attack:'Attack',Defense:'Defense',HP:'HP',Speed:'Attack Speed',Dodge:'Dodge',Crit:'Critical Chance'}
 const rarityOrder=['Common','Rare','Epic','Legendary','Mythic']
@@ -17,7 +83,7 @@ function displayRun(){
  $('runButton').textContent=journey?'End Run':'Start Run'
  $('openCatalog').hidden=!!journey
  $('enter').textContent=journey?(journey.routePicked?'Fight':'Choose route →'):inRoom?'Fight':'Arena →'
- $('runInfo').textContent=journey?currentZone().Name+' · Floor '+journey.floor+(journey.routePicked?' · vs '+encounterName(journey.path.at(-1)):' · Pick a path')+' • '+pair[0].h+'/'+pair[0].maxHP+' HP'+
+ $('runInfo').textContent=journey?bucketBiome().name+' · Floor '+journey.floor+(journey.routePicked?' · vs '+encounterName(journey.path.at(-1)):' · Pick a path')+' • '+pair[0].h+'/'+pair[0].maxHP+' HP'+
   (runSaved?'':' · Session only')+'\n'+Object.entries(journey.stats).map(([k,n])=>statText(k,n)).join(' · '):
   inRoom?'Battle Room · '+Object.keys(catalog).filter(canTest).length+' items unlocked · '+master.Mutations.filter(m=>knownMutation(m.ID)).length+' mutations':
   'Fresh Run starts empty · Start Run copies this gear'
@@ -37,7 +103,7 @@ function resumeJourney(){
   saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j,saved)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
  if(!Array.isArray(saved.mutations)||!Number.isSafeInteger(saved.hp)||saved.hp<1||!Number.isSafeInteger(saved.cash)||!saved.stats||!Number.isInteger(saved.k)||!Number.isInteger(saved.rival))return
  if(!gripPlan(saved.bag,runLook(saved)))return
- journey=saved
+ journey=saved;identifyRun(journey);journey.guest=validateGuest(journey.guest)
  grantStarter(journey)
  inRoom=false
  if(journey.offer&&!journey.chest)journey.offer=floorOffer()
@@ -50,7 +116,7 @@ function resumeJourney(){
  if(journey.chest&&!journey.offer)lockedRoom();else if(journey.offer)showOffers();else if(journey.clam)offerMutation();else if(!journey.routePicked)showRoute()
 }
 function prepareFloor(){
- beach(zoneIndex())
+ beach(0,bucketBiome().sand)
  spentBag.length=0
  $('s0').selectedIndex=journey.k;$('s1').selectedIndex=journey.rival
  reset()
@@ -85,6 +151,8 @@ function startJourney(fresh,appearanceSeed){
   if(journey.mutations.includes('starter_royal_inheritance'))journey.bag.splice(0,7,...royalGear(appearanceSeed))
   journey.hp=stats(k,journey.bag).maxHP
  }
+ identifyRun(journey)
+ if(journey.speciesRun)journey.guest=validateGuest(readLocal(guestKey,null))
  prepareFloor();checkpoint();switchTab(false);showRoute()
  $('hint').textContent='Run started · HP and supplies carry forward · Win to earn rewards'
 }
@@ -154,7 +222,7 @@ function finishFloor(){
 }
 function panelLoot(title,note,body){
  const modal=$('loot')
- modal.innerHTML=(journey.offer||journey.clam?'<button data-run-menu style="float:right">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?'Zone '+zoneIndex()+' cleared':currentZone().Name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body
+ modal.innerHTML=(journey.offer||journey.clam?'<button data-run-menu style="float:right">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?bucketBiome().name+' · Floor '+(journey.floor-1)+' cleared':bucketBiome().name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
@@ -263,7 +331,7 @@ function claim(key,position){
 }
 function summary(win){
  qualifyNextRun()
- if(win)recordEscape()
+ if(win)recordEscape();else saveFallen()
  bankDiscoveries(journey)
  parkedRun=null
  try{localStorage.removeItem(runKey)}catch{}

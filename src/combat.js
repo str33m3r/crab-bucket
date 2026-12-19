@@ -3,6 +3,7 @@ function hurt(i,value,color,periodic=false){
  a.barrier-=shield
  const n=value-shield
  a.h-=n
+ if(!periodic)cue(n?color==='#ffcf32'?'Crit':'Hit':'Block')
  if(n&&!periodic&&hasTrait(a,'starter_undercurrent')&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
  pop(i,n?'-'+n:'BLOCK',color)
  return n
@@ -43,6 +44,7 @@ function drinkCoffee(a,r,chain){
 function applyPower(i,p,chain=new Set()){
  const a=pair[i],b=pair[1-i],q=p.Power+(p.Effect==='Poison'?(a.venomBonus||0):0),d=p.Seconds*10
  if(p.Effect==='Haste')return giveTimed(a,p)
+ if(timedTypes.includes(p.Effect))cue(p.Effect)
  if(timedTypes.includes(p.Effect))return giveTimed(['Regen','Thorns'].includes(p.Effect)?a:b,p)
  switch(p.Effect){
   case 'Coffee':{
@@ -55,6 +57,7 @@ function applyPower(i,p,chain=new Set()){
  case 'Barrier':a.barrier+=q;pop(i,'+'+q,'#8affff');break
  case 'Damage':if(hurt(1-i,q))trigger(1-i,'Hurt',chain);break
  case 'Poison':case 'Burn':{
+  cue(p.Effect)
   const burn=p.Effect==='Burn',queue=burn?b.burn:b.poison
   if(!burn)b.venom=queue.length?Math.max(b.venom,q):q
   else b.fire=queue.length?Math.max(b.fire,q):q
@@ -63,6 +66,7 @@ function applyPower(i,p,chain=new Set()){
   break}
  case 'Stun':case 'Freeze':
   if(!b.immune){
+   cue(p.Effect)
    if(p.Effect==='Stun'&&!b.stun){
     b.stunStart=t
     b.stunPose=[0,1].map(j=>swing(b,j))
@@ -72,8 +76,8 @@ function applyPower(i,p,chain=new Set()){
    trigger(1-i,"Freeze or stun",chain)
    if(p.Effect==='Stun')b.stun+=d;else b.cold+=d
   }break
- case 'Silence':if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
- case 'Bleed':b.bleed+=q;if(b.bleed>=5){const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932'))trigger(1-i,'Hurt',chain)}break
+ case 'Silence':if(!b.quiet)cue('Silence');if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
+ case 'Bleed':cue('Bleed');b.bleed+=q;if(b.bleed>=5){const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932'))trigger(1-i,'Hurt',chain)}break
  }
 }
 function locked(i){
@@ -119,9 +123,43 @@ function reset(){
  $('go').textContent='Fight';$('notice').textContent='Ready';ui()
 }
 function roll(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+// Short, pitch-shaped cues. Limit repeats per sound for multi-hit builds.
+const cueTimes=new Map()
+const cues={
+ Hit:[[0,158,47,.085,'triangle',.22],[0,680,130,.028,'square',.028]],
+ Crit:[[0,260,53,.15,'sawtooth',.09],[.025,785,1050,.13],[.09,1390,1220,.19]],
+ Stun:[[0,960,530,.16],[.09,1310,760,.18],[.2,840,450,.19]],
+ Poison:[[0,215,470,.085],[.09,176,380,.1],[.19,129,293,.125]],
+ Freeze:[[0,1770,1560,.19],[.038,2240,2050,.24],[.082,2660,2300,.18]],
+ Burn:[[0,340,61,.24,'sawtooth',.038],[.06,462,90,.09,'triangle']],
+ Bleed:[[0,107,57,.11,'square',.04],[.1,83,46,.12,'triangle',.18]],
+ Silence:[[0,580,550,.09,'square',.035],[.09,367,176,.14,'square',.035]],
+ Dodge:[[0,460,1120,.12,'sine',.052]],
+ Block:[[0,340,312,.11],[0,910,864,.14]],
+ Slow:[[0,480,115,.33,'triangle']],
+ Blind:[[0,1160,300,.18],[.07,850,220,.15]],
+ Weakness:[[0,315,197,.15],[.12,213,110,.2]],
+ 'Armor Break':[[0,1030,95,.12,'sawtooth',.04],[.055,720,160,.14]],
+ Revive:[[0,392,440,.22],[.09,523,590,.24],[.18,784,880,.38]]
+}
+function cue(key){
+ if(!ctx||muted||state!=='live'||!cues[key])return
+ const now=ctx.currentTime
+ if(now-(cueTimes.get(key)??-1)<(key==='Hit'?.06:.145))return
+ cueTimes.set(key,now)
+ for(const [wait,from,to,duration,type='sine',level=.09] of cues[key]){
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+wait
+  osc.type=type;osc.frequency.setValueAtTime(from,at)
+  osc.frequency.exponentialRampToValueAtTime(to,at+duration)
+  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(level,at+.005)
+  gain.gain.exponentialRampToValueAtTime(.0001,at+duration)
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+duration+.01)
+ }
+}
+
 function beep(f){if(ctx&&!muted){let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.14);o.start();o.stop(ctx.currentTime+.15)}}
 function pop(i,msg,color='#fff4cf'){
-let crit=msg.includes('!'),a=pair[i]
+let crit=/^-\d+!$/.test(msg),a=pair[i]
 if(msg==='DODGE')a.evade=t
 else if(msg.startsWith('-')){a.flinch=t;shake=crit?10:1.5}
 fx.push({i,msg,color,start:t,crit,slot:fx.filter(f=>f.i===i&&t-f.start<6).length%3})
@@ -156,8 +194,8 @@ function speciesHit(i,crit,chain=new Set()){
  }
 }
 function livingFossil(a,i){
- if(!hasTrait(a,'starter_living_fossil')||a.h>0||a.revived||(!i&&journey?.revived))return
- a.revived=true
+ if((a.species!==9&&a.look?.index!==9&&!hasTrait(a,'starter_living_fossil'))||a.h>0||a.revived||(!i&&journey?.revived))return
+ a.revived=true;a.reviveAt=t;cue('Revive')
  a.h=Math.ceil(a.maxHP/2)
  if(!i&&journey){journey.revived=true;checkpoint()}
  pop(i,'REVIVED!','#84ff71')
@@ -179,7 +217,7 @@ function tick(){
  const chain=new Set()
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  let damage=Math.round(Math.max(0,a.atk[j]*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
@@ -189,7 +227,7 @@ function tick(){
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
  if(actual)trigger(1-i,'Hurt',chain)
  if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,strength(b,'Thorns'),'#db81ff'))trigger(i,'Hurt',chain)
- beep(crit?65:135+j*50)
+ 
  })
  }
  pair.forEach(advanceEffects)
@@ -258,6 +296,14 @@ reset()
 window.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
  if(e.target?.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return
+ if((e.code==='Space'||e.key===' ')&&!$('runMenu').open){
+  if($('plunge').open){e.preventDefault();$('skipDrop').click();return}
+  if($('loot').open){
+   const skip=$('loot').querySelector('[data-pass-clam],[data-leave-chest],[data-claim="skip"]')
+   if(skip&&!skip.disabled&&skip.getClientRects().length){e.preventDefault();skip.click()}
+   return
+  }
+ }
  if(['runMenu','home','loot','workshop','plunge','roster','titlePanel'].some(id=>$(id)?.open))return
  const key=(e.key||'').toLowerCase()
  if($('route').open){

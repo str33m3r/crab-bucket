@@ -65,11 +65,13 @@ function royalGear(seed){
  return bag
 }
 function enemyBag(k,node=journey?.path.at(-1)){
+ if(node?.playerCrab&&node.guest)return node.guest.gear.slice()
  if(journey?.speciesRun&&node?.visual===8)return royalGear(journey.lootSeed^node.floor)
  return master.Fighters[k].gear.slice()
 }
 function attackStarts(d,shared){return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
+ if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }
 function bodyHeight(index,key){return index===5?2.05+(appearanceMix(key??917)%13)/60:index===9?.91:index===15?1.25:index===14?1.14:index===11?1.72:1.28}

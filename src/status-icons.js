@@ -1,28 +1,29 @@
 function statusArt(type){
  g.save()
+ const outline=4
  if(type==='Freeze'){
  g.lineCap='round'
- for(let width of [9,4]){
- g.lineWidth=width;g.strokeStyle=width===9?'#03122c':'#9ff5ff'
+ for(let width of [4+outline*2,4]){
+ g.lineWidth=width;g.strokeStyle=width>4?'#06152c':'#9ff5ff'
  for(let j=0;j<6;j++){
  g.beginPath();g.moveTo(0,0);g.lineTo(0,-18);g.moveTo(-6,-14);g.lineTo(0,-9);g.lineTo(6,-14);g.stroke();g.rotate(PI/3)}
  }
  }else if(type==='Poison'){
- const dark='#041624',lime='#b760ff'
+ const dark='#06152c',lime='#b760ff'
  g.translate(-2,-3);g.lineCap='round';g.lineJoin='round'
- for(let [width,col] of [[8,dark],[3.8,lime]]){
+ for(let [width,col] of [[3.8+2*outline,dark],[3.8,lime]]){
  g.strokeStyle=col;g.lineWidth=width
  for(let s of [-1,1]){
  g.beginPath();g.moveTo(-13,15+s*5);g.lineTo(13,15-s*5);g.stroke()
  for(let x of [-1,1])for(let y of [-1,1])ellipse(g,x*13,15-s*x*5+y*1.6,width*.56,width*.56,col)
  }}
  g.beginPath();g.moveTo(-8,5);g.lineTo(-8,1);g.bezierCurveTo(-22,-3,-19,-22,0,-22);g.bezierCurveTo(19,-22,22,-3,8,1);g.lineTo(8,6);g.lineTo(-8,6);g.closePath()
- g.fillStyle=grad(g,-22,28,'#edc1ff','#b760ff','#812ed5');g.fill();g.strokeStyle=dark;g.lineWidth=3;g.stroke()
+ g.fillStyle=grad(g,-22,28,'#edc1ff','#b760ff','#812ed5');g.fill();g.strokeStyle=dark;g.lineWidth=outline;g.stroke()
  for(let s of [-1,1]){ellipse(g,7*s,-8,4.5,5,dark);g.fillStyle=dark;g.fillRect(3*s-1,2,2,5)}
  poly(g,dark,[0,-6],[-2.5,-1],[2.5,-1])
  }else{
  const dark='#06152c'
- g.lineJoin='round';g.lineWidth=4;g.strokeStyle=dark
+ g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=dark
  function shape(color,...points){poly(g,color,...points);g.stroke()}
  if(type==='Haste'){
   shape('#ffcf13',[0,-21],[15,-21],[3,-5],[13,-5],[-14,22],[-4,4],[-14,4])
@@ -40,16 +41,16 @@ function statusArt(type){
   ellipse(g,-7,5,3,5,'#ffc6c8')
  }else if(type==='Stun'){
   g.lineCap='round'
-  for(const [width,color] of [[14,dark],[6,'#ffdc16']]){
+  for(const [width,color] of [[6+2*outline,dark],[6,'#ffdc16']]){
    g.lineWidth=width;g.strokeStyle=color;g.beginPath()
    for(let i=0;i<=96;i++){const angle=i*.115+0.5,r=1.8+i*.17;g.lineTo(r*Math.cos(angle),r*.9*Math.sin(angle))}
    g.stroke()
   }
  }else if(type==='Silence'){
-  shape('#dca5ff',[-20,-8],[-11,-8],[2,-19],[2,19],[-11,8],[-20,8])
-  poly(g,'#9960ed',[-10,6],[0,14],[0,-11])
-  for(const w of [12.6,4.6]){
-   g.strokeStyle=w===12.6?dark:'#ff91bd';g.lineWidth=w;g.lineCap='round'
+  shape('#f4faff',[-20,-8],[-11,-8],[2,-19],[2,19],[-11,8],[-20,8])
+  poly(g,'#83a5bc',[-10,6],[0,14],[0,-11])
+  for(const w of [4.6+2*outline,4.6]){
+   g.strokeStyle=w>4.6?dark:'#ff3434';g.lineWidth=w;g.lineCap='round'
    g.beginPath();g.moveTo(9,-6);g.lineTo(20,6);g.moveTo(20,-6);g.lineTo(9,6);g.stroke()
   }
  }else if(type==='Slow'){
@@ -61,7 +62,7 @@ function statusArt(type){
   }
   shape('#a2e84b',[-23,15],[-11,7],[6,6],[8,-5],[18,-6],[22,-2],[21,5],[16,8],[13,16],[-9,18])
   poly(g,'#46b957',[-17,14],[8,12],[15,8],[11,14],[-9,16])
-  ellipse(g,-7,-2,15.3,15.3,dark);ellipse(g,-7,-2,12,12,'#ffaa33')
+  ellipse(g,-7,-2,16,16,dark);ellipse(g,-7,-2,12,12,'#ffaa33')
   g.strokeStyle='#913f21';g.lineWidth=3;g.beginPath()
   for(let j=0;j<=65;j++){let a=j*.134,r=1+j*.134;g.lineTo(-7+r*Math.cos(a),-2+r*Math.sin(a))}g.stroke()
   ellipse(g,-13,-9,2.8,1.7,'#fff9ac')

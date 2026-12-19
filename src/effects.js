@@ -74,38 +74,57 @@ function sprite(a,i,x,move,ghost=false){
   g.restore()
  }
 }
+// Use battle pixels per world unit for detached gear. Measure its rotated
+// silhouette once on landing so every shape meets its own contact shadow.
 const lootCanvas=layer(440,440),lc=lootCanvas.getContext('2d'),lp=lc.createImageData(440,440),ld=new Float32Array(440*440)
+const gearScale=min(830/8.65,604/5.2)*.83
 function scatter(a,i,x){
  if(!a.drops){
- a.drops=[]
- for(let n of a.model){
- if(n.piece&&n.name!=='Boot L0')continue
- let type=['Racing helmet','Boxing glove','Giant spoon','Dinner fork','Scallop','Boot L0','Pearl'].indexOf(n.name)
- if(type<0)continue
- let mid=n.prop?meshCenter(n.faces):[[0,1.28,0],[n.parent>=0 && a.model[n.parent].name==="Claw_R"?-.905:.905,.075,0],[-.45,.69,0],[-.45,.69,0],[0,0,0],[0,0,0],[0,0,0]][type]
- let faces=n.faces.map(([p,q,r,c])=>[sub(p,mid),sub(q,mid),sub(r,mid),c])
- let outward=i?1:-1
- let delta=type===0?outward*269:type===1?-outward*208:type===2?outward*123:[-291,-101,39,116][type]
- a.drops.push({type,mesh:[{name:n.name,parent:-1,p:[0,1.98,0],faces}],from:x+[0,224,158,158,0,80,-45][type],to:(i?1035:397)+delta})
- }}
- for(let d of a.drops){
- let j=min(2,d.type),age=endAge-.18,duration=[.68,.57,.72][j],u=min(1,age/duration),b=max(0,age-duration)
- let hop=b<.24?24*sin(PI*b/.24):b<.38?7*sin(PI*(b-.24)/.14):0
- let drift=1-(1-u)**1.55,px=d.from+(d.to-d.from)*drift
- let ground=d.type>3?572:[517,538,550][j],py=[309,440,375][j]*(1-u)+ground*u-4*[85,119,112][j]*u*(1-u)-hop
- let angle=[-.32,3.48,-1.03][j]*drift+(j===0?-1:1)*.013*hop
- let size=(d.type>3?2.25:[1.26,1.29,1.38][j])*(1-.23*drift)
- ellipse(g,px,588,[71,55,102][j]*(.65+.35*u),11,'#60370f75')
- if(!d.landed){
- render(d.mesh,440,440,lp.data,ld,.24*(1-u)+.45*sin(PI*u),.16,size,clock,3)
- lc.putImageData(lp,0,0)
- if(u===1){
-  d.landed=layer(440,440)
-  d.landed.getContext('2d').drawImage(lootCanvas,0,0)
+  a.drops=[]
+  for(const n of a.model){
+   if(n.piece&&n.name!=='Boot L0')continue
+   const type=['Racing helmet','Boxing glove','Giant spoon','Dinner fork','Scallop','Boot L0','Pearl'].indexOf(n.name)
+   if(type<0||!n.faces.length)continue
+   const mid=meshCenter(n.faces),points=new Map()
+   const centered=p=>{if(!points.has(p))points.set(p,sub(p,mid));return points.get(p)}
+   const faces=n.faces.map(([p,q,r,c])=>[centered(p),centered(q),centered(r),c])
+   const v=[...points.values()],radius=Math.ceil(v.reduce((r,p)=>max(r,Math.hypot(...p)),0)*gearScale)
+   const dim=max(440,2*radius+24)
+   const canvas=dim===440?lootCanvas:layer(dim,dim),pen=canvas.getContext('2d')
+   const order=a.drops.length,sign=i?-1:1
+   const from=n.dropOrigin?[x+n.dropOrigin[0],418+n.dropOrigin[1]]:[x,418]
+   const to=max(radius+5,min(1435-radius,(i?1035:397)+sign*[-241,217,-87,77,-163,146,8,-306,268,41][order%10]))
+   a.drops.push({type,mesh:[{name:n.name,parent:-1,p:[0,1.98,0],faces}],v,from,to,dim,canvas,pen,
+    img:dim===440?lp:pen.createImageData(dim,dim),depth:dim===440?ld:new Float32Array(dim*dim),ground:580+order%3*8})
+  }
  }
- }
- g.save();g.translate(px,py);g.rotate(angle);g.drawImage(d.landed||lootCanvas,-220,-224);g.restore()
- if(b>0&&b<.33)for(let v=-2;v<=2;v++)ellipse(g,px+v*(19+55*b),582-25*sin(b*PI/.33)*(1-abs(v)*.21),14*(1-b/.33),9*(1-b/.33),'#fff0c6c0')
+ for(const d of a.drops){
+  const j=min(2,d.type),age=max(0,endAge-.18),duration=[.68,.57,.72][j],u=min(1,age/duration),b=max(0,age-duration)
+  const hop=b<.24?24*sin(PI*b/.24):b<.38?7*sin(PI*(b-.24)/.14):0
+  const drift=1-(1-u)**1.55,yaw=.24*(1-u)+.45*sin(PI*u)
+  const angle=[-.32,3.48,-1.03][j]*drift
+  const dim=d.dim
+  if(!d.landed){
+   const tilt=rotation([.16,0,0]),spin=rotation([0,yaw,0])
+   let floor=-Infinity,lo=Infinity,hi=-Infinity
+   for(const v of d.v){
+    const [vx,vy]=tilt(spin(v))
+    const xx=gearScale*(vx*cos(angle)+vy*sin(angle)),yy=gearScale*(vx*sin(angle)-vy*cos(angle))
+    floor=max(floor,yy);lo=min(lo,xx);hi=max(hi,xx)
+   }
+   d.bottom=floor;d.width=hi-lo
+   render(d.mesh,dim,dim,d.img.data,d.depth,yaw,.16,gearScale*8.65/dim,clock,3)
+   d.pen.putImageData(d.img,0,0)
+   if(u===1){
+    d.landed=layer(dim,dim)
+    d.landed.getContext('2d').drawImage(d.canvas,0,0)
+   }
+  }
+  const px=d.from[0]+(d.to-d.from[0])*drift
+  const py=d.from[1]*(1-u)+(d.ground-d.bottom)*u-4*[85,119,112][j]*u*(1-u)-hop
+  ellipse(g,px,d.ground,max(9,d.width*.44)*(.65+.35*u),7,'#60370f75')
+  g.save();g.translate(px,py);g.rotate(angle);g.drawImage(d.landed||d.canvas,-dim/2,-dim*.51);g.restore()
+  if(b>0&&b<.33)for(let v=-2;v<=2;v++)ellipse(g,px+v*(19+55*b),d.ground-25*sin(b*PI/.33)*(1-abs(v)*.21),14*(1-b/.33),9*(1-b/.33),'#fff0c6c0')
  }
 }
 function soulTime(i){return (pair[i].release?2.14:1.85)+(pair.every(a=>a.h<=0)?i*.21:0)}
@@ -151,6 +170,15 @@ function fighter(a,i){
  else if(dead&&a.floating){let shrink=1-ease((endAge-.5)/3.8);if(shrink>0)shade(165*shrink,15*shrink,"#713d1985")}
  else shade(182-57*sin(PI*fall),dead?19-13*ease((endAge-.86)/.22):19,'#713d19a8')
  if(hit||dodge)for(let j=0;j<6;j++){let f=1-max(hit,dodge),xx=x-dir*(150+f*81+j*12);ellipse(g,xx,575-55*f*sin(j+1)**2,6+18*(1-f),6+13*(1-f),'#fff0cba8')}
+ if(!dead&&a.reviveAt!=null&&sim-a.reviveAt<15){
+  const u=ease((sim-a.reviveAt)/15)
+  g.save();g.globalAlpha=1-u
+  for(let k=0;k<7;k++){
+   const px=x+(k-3)*36,py=544-210*u-32*(k%3)
+   g.fillStyle='#65ff86';g.fillRect(px-10,py-3,20,6);g.fillRect(px-3,py-10,6,20)
+  }
+  g.restore()
+ }
  if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
  if(dead&&fall>0){if(!a.floating)sand(x);else if(a.release)sand(x,soulTime(i)+.84,true);scatter(a,i,x)}
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
@@ -158,7 +186,7 @@ function fighter(a,i){
 }
 function impact(){
  for(let f of fx){
- let age=(sim-f.start)/10;if(age<0||age>1)continue
+ let age=(sim-f.start)/10;if(age<0||age>1)continue 
  let side=f.i?1:-1,x=720+side*(125+f.slot*128),y=344-151*age+f.slot*44
  g.save();g.globalAlpha=min(1,(1-age)*3)
  if(f.msg.startsWith('-')&&age<.42){
@@ -169,7 +197,11 @@ function impact(){
  let z=f.msg.length>4?36:f.crit?106:79
  g.translate(x,y);g.rotate(-.1*side)
  if(/^[-+]?[0-9]+!?$/.test(f.msg))punchText(f.msg,f.crit?112:87,f.msg.startsWith('+')?'green':f.crit?'gold':({'#ff9933':'orange','#b760ff':'purple','#ef1932':'red'})[f.color]||'white')
- else label(f.msg,0,0,z,f.color,navy,9)
+ else {
+ const msg=f.msg.toUpperCase().replace(/ +/g,' ')
+ const size=min(54,495/max(1,msg.length))
+ punchText(msg,size,/REVIVED|HP/.test(msg)?'green':/DODGE|BLOCK|RESOLVE/.test(msg)?'gold':msg.includes('RIPOSTE')?'orange':'white')
+ }
  g.restore()
  }
 }

@@ -30,6 +30,7 @@ function runLook(run,rival=false){
  const lane=run.path?.at(-1)?.lane??0
  const key=appearanceMix(base^0x19778de1^Math.imul(run.floor,0x85ebca6b)^Math.round(lane*1000))
  const node=run.path?.at(-1)
+ if(node?.playerCrab&&node.guest&&node.floor===run.floor)return {index:node.visual,key:node.guest.key,giant:node.guest.giant,stage:min(4,Math.floor((run.floor-1)/10))}
  return bodies[node?.visual]&&node.floor===run.floor?{key,index:node.visual,stage:min(4,Math.floor((run.floor-1)/10))}:key
 }
 function build(k,gear=k===4?["hat",null,null,"glove"]:k===5?[null,null,null,"spoon"]:[],isolated=null,look=null){

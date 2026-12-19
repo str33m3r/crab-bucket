@@ -23,6 +23,10 @@ function floorNodes(floor){
    const past=journey.path.find(p=>p.floor===floor&&p.lane===lane)
    if(past)kind=past.room||null
   }
+  const guest=journey.guest
+  if(guest&&col===8&&j===0&&Math.floor((guest.floor-1)/10)===Math.floor((floor-1)/10)){
+   return {floor,lane,visual:guest.visual,k:0,room:null,playerCrab:true,guest,crabName:guest.name}
+  }
   return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15),true),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
  })
 }
@@ -77,12 +81,12 @@ function sandBoard(nodes,start,visited){
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'
  const pos=journey.path.filter(n=>n.floor>=start).at(-1)
  const [x,y]=pos?at(pos):[551,646]
- return '<div class="sandFrame"><div class="sandBoard"><button data-run-menu id="mapMenu">MENU</button><svg viewBox="0 0 1120 710">'+sandBackdrop()+lines+'</svg>'+tiles+'<div class="mapPlayer" style="left:'+x/11.2+'%;top:'+y/7.1+'%">'+miniature(null,build(journey.k,journey.bag,null,runLook(journey)))+'</div><div class="sandTitle">'+currentZone().Name+(start===1?'<span>Sandy Floor</span>':'')+'<small>Floor '+journey.floor+' / '+(master.Zones.length*10)+'</small></div><div class="floorRail">'+rail+'</div></div></div>'
+ return '<div class="sandFrame"><div class="sandBoard"><button data-run-menu id="mapMenu">MENU</button><button id="mapName" aria-label="Rename crab">'+journey.crabName+' ✎</button><svg viewBox="0 0 1120 710">'+sandBackdrop()+lines+'</svg>'+tiles+'<div class="mapPlayer" style="left:'+x/11.2+'%;top:'+y/7.1+'%">'+miniature(null,build(journey.k,journey.bag,null,runLook(journey)))+'</div><div class="sandTitle">'+bucketBiome().name+'<small>Floor '+journey.floor+' / '+(master.Zones.length*10)+'</small></div><div class="floorRail">'+rail+'</div></div></div>'
 }
 
 function showRoute(){
  if(!journey)return
- beach(zoneIndex());const start=10*zoneIndex()+1,route=$('route'),nodes=Array.from({length:10},(_,i)=>floorNodes(start+i)).flat()
+ beach(0,bucketBiome().sand);const start=10*zoneIndex()+1,route=$('route'),nodes=Array.from({length:10},(_,i)=>floorNodes(start+i)).flat()
  const visited=n=>journey.path.some(p=>p.floor===n.floor&&p.lane===n.lane)
  route.classList.add('sandy')
  route.innerHTML=sandBoard(nodes,start,visited)+'<div class="sandControls">'+mapStatus()+'<button id="mapBack">SACK</button></div><div id="scout" role="tooltip" hidden></div>'
@@ -115,6 +119,7 @@ function showRoute(){
  route.onpointerleave=route.onfocusout=hide
  route.onpointerdown=e=>{if(e.pointerType==='touch')inspect(e)}
  route.onclick=e=>{
+  if(e.target.closest?.('#mapName')){openRunMenu();editName();return}
   if(e.target.id==='mapBack'){route.close();return}
   const node=e.target.closest('[data-node]')
   if(!node)return
@@ -146,7 +151,7 @@ function mutationDraw(remaining,seed){
 function offerMutation(){
  const pool=mutationDraw(rewardMutations(),journey.lootSeed^Math.imul(journey.floor,0x726bd1))
  if(!pool.length){if(journey.clam==='room')return finishTreasure();journey.clam=false;checkpoint();showRoute();return}
- panelLoot(journey.clam==='room'?'Darwin’s Clam':'Zone Clear · Free Mutation','Choose one permanent mutation. It stays active for this run.',
+ panelLoot(journey.clam==='room'?'Darwin’s Clam':'Milestone · Free Mutation','Choose one permanent mutation. It stays active for this run.',
  '<div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+m.Rarity+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':''))
 }
 

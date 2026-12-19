@@ -25,6 +25,10 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98){
   }
   return q
  }
+ if(move===1&&actor?.h<=0&&!fall&&n.faces.length&&!n.dropOrigin&&/^(Racing helmet|Boxing glove|Giant spoon|Dinner fork|Scallop|Boot L0|Pearl)$/.test(n.name)){
+  const [px,py]=point(meshCenter(n.faces))
+  n.dropOrigin=[px-w/2,py-h/2]
+ }
  // Interpolate shell coordinates, so the markings follow every pose.
  const spots=n.name==='Spotted Shell',painted=spots||n.name==='Shell'
  for(let [a,b,c,col] of n.faces){

@@ -112,7 +112,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   }
   for(let i=0;i<55;i++)for(let j=0;j<12;j++){
    const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1)
-   const col=i%9===0?'77818e':'c1c9d0'
+   const col=(i+4)%9===0?'8793a1':'c1c9d0'
    tri(a,b,c,col);tri(a,c,d,col);tri(a,c,b,col);tri(a,d,c,col)
   }
   for(let j=0;j<12;j++)rod(point(55,j),point(55,j+1),.065,.065,'929fad')
@@ -458,9 +458,19 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   sweep([.52,.67,0],[.76,.99,0],[[0,.254,.13],[1,.006]],4,rim)
   rod([-.49,-.67,0],[-.28,-.38,0],.124,.124,gold)
   rod([-.66,-.16,0],[.09,-.67,0],.126,.126,gold);gem(-.55,-.76,0,.15,.14,gold);break
- case 'mapHeart':
-  for(let s of [-1,1])sweep([0,-.62,0],[s*.586,.61,0],[[0,.026],[.58,.61,.43],[.79,.57,.41],[.96,.404,.24],[1,.264,.19]],8,'fb1831')
-  break
+ case 'mapHeart':{
+  // One continuous bevel around the cleft and the rounded lobes.
+  const half=[[0,.51],[.23,.75],[.53,.81],[.8,.71],[.98,.49],[1,.18],[.9,-.09],[.66,-.39],[0,-1]]
+  const outline=half.concat(half.slice(1,-1).reverse().map(([x,y])=>[-x,y]))
+  const point=(i,r,z)=>[outline[i][0]*r,outline[i][1]*r,z]
+  for(let i=0;i<outline.length;i++){
+   const j=(i+1)%outline.length
+   const a=point(i,1,0),b=point(j,1,0),c=point(i,.8,.27),d=point(j,.8,.27)
+   const k=i<4||i>11?'ff4254':'c81034'
+   tri(a,c,b,k);tri(b,c,d,k);tri(c,[0,.05,.42],d,'fa1836')
+   tri(a,b,[0,0,-.26],'971435')
+  }
+  break}
  case 'mapShop':{
   // A teal and coral storefront clam with a five-petal sand dollar.
   sweep([0,-.70,0],[0,-.29,0],[[0,.55,.40],[.63,1,.67],[1,1.07,.72]],10,'fa536a')
@@ -480,17 +490,25 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')
   sweep([0,-.34,.25],[0,.46,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.4*max(.005,sin(j*PI/12))]),16,'fffbe1');break
  case 'mapBaron':
-  case 'mapSkull':
-   if(id==='mapBaron'){
-    for(let j=-1;j<=1;j++)sweep([j*.46,.86,0],[j*.65,1.61-.23*abs(j),0],[[0,.29],[1,.035]],5,gold)
-    box([0,.92,.03],.84,.15,.54,gold);gem(0,.98,.62,.15,.15,red)
-   }
-  sweep([0,-.35,0],[0,1.08,0],[[0,.74,.65],[.28,1,.75],[.7,.99,.72],[1,.64,.46]],9,'ffdfac')
+ case 'mapSkull':{
+  const bone='fff0c9',jaw='ffdfaa',ink='341f22'
+  sweep([0,-.43,0],[0,1.04,0],[[0,.62,.43],[.15,.88,.59],[.4,1,.69],[.66,.97,.67],[.85,.8,.56],[.97,.54,.37],[1,.31,.2]],14,bone)
   for(let s of [-1,1]){
-   sweep([s*.42,.3,.49],[s*.42,.29,.82],[[0,.34],[1,.284]],6,'3a2117')
-   box([s*.46,-.47,.33],.19,.31,.25,'ffefc3')
+   sweep([s*.405,.27,.46],[s*.405,.25,.755],[[0,.33,.32],[.84,.322,.305],[1,.288,.267]],10,ink)
   }
-  box([0,-.47,.37],.16,.28,.27,'fff0c7');gem(0,-.14,.7,.135,.175,'452518');break
+  for(let i=-1;i<=1;i++)box([i*.366,-.505,.3],.154,.226,.21,jaw)
+  sweep([0,-.224,.63],[0,.013,.716],[[0,.152,.09],[1,.026,.035]],5,ink)
+  if(id==='mapBaron'){
+   sweep([0,.80,0],[0,1.06,0],[[0,.78,.69],[.22,.846,.744],[.75,.846,.744],[1,.79,.69]],16,gold)
+   // Single crown band with joined peaks and a ruby.
+   const rimPt=(i,top)=>{const a=i*PI/6,r=top?.93:.77;return [r*sin(a),top?(i%2?1.12:i%6?1.51:1.69):1,r*.87*cos(a)]}
+   for(let j=0;j<12;j++){
+    const a=rimPt(j,0),b=rimPt(j+1,0),c=rimPt(j,1),d=rimPt(j+1,1)
+    tri(a,b,c,'ffd434');tri(c,b,d,'ffb509');tri(c,b,a,'bd6507');tri(d,b,c,'bd6507')
+   }
+   sweep([0,1.055,.70],[0,1.055,.84],[[0,.163,.19],[.65,.137,.164],[1,.095,.12]],6,'f52745')
+  }
+  break}
  case 'bottle_cap':
   can(.03,.33,1.18,red,16);can(.32,.39,1.1,'ff5942',16)
   for(let j=0;j<20;j++){let x=1.15*cos(j*PI/10),z=1.15*sin(j*PI/10);rod([x*1.06,-.07,z*1.06],[x,.28,z],.12,.082,'cb152a')}
@@ -557,7 +575,7 @@ function miniature(id,model){
  const canvas=layer(192,192) // transparent render target
  if(!canvas.toDataURL)return ''
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(192,192)
- render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='starter_bruiser'?-.55:id==='starter_resilience'?0:id==='mapHeart'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:(id==='mapHeart'||id==='starter_resilience')?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:namedMeshes.has(id)||id.startsWith('starter_')?.73:.94,0,3,model?1.84*model[0].modelScale:1.98)
+ render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='starter_bruiser'?-.55:id==='starter_resilience'?0:id==='mapHeart'?0:id==='mapBaron'||id==='mapSkull'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:(id==='mapHeart'||id==='starter_resilience'||id==='mapSkull'||id==='mapBaron')?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:namedMeshes.has(id)||id.startsWith('starter_')?.73:.94,0,3,model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)
  // Fit the projected silhouette rather than the unrotated mesh. Give long,
  // thin weapons extra reach and dense items such as ice a little breathing room.

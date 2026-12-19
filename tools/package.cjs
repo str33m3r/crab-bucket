@@ -19,7 +19,9 @@ F     Start fight
 S     Sack before combat
 M     Map before combat
 1-3   Combat supplies
-SPACE Start, pause or skip Crab Cam
+SPACE Skip when offered, otherwise start or pause combat
+Tap the name on the map to rename. Play in landscape on mobile.
+Use Graveyard to export a fallen crab or import a friend’s crab.
 
 Try Rusty Fork with Sea Glass and Lucky Pearl. Poison can restore HP.
 Restoring HP can grant a barrier. Hover over gear for odds and cooldowns.
