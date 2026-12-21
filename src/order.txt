@@ -29,3 +29,4 @@ menu.js
 input.js
 roster.js
 clamazon.js
+keyboard.js

@@ -33,9 +33,9 @@ function repaint(msg){
  const limb=tentacles.indexOf(i)
  const busy=limb>=0&&st.support[limb]
  if(busy)title='Supporting two-handed weapon'
- let css='cell'+(id?' loaded':'')+(id&&equipped(i)?' worn':'')+(choice===i?' active':legal?' match':'')
+ let css='cell'+(busy?' occupied2h':'')+(id?' loaded':'')+(id&&equipped(i)?' worn':'')+(choice===i?' active':legal?' match':'')
  let symbol=id
- let btn='<button class="'+css+'" aria-label="'+title+'" data-idx="'+i+'">'+(i>=19&&i<22?'<i>'+(i-18)+'</i>':'')+(busy?'<strong>2H</strong>':symbol?icon(symbol):'')+'</button>'
+ let btn='<button class="'+css+'" aria-label="'+title+'" '+(busy?'disabled ':'')+'data-idx="'+i+'">'+(i>=19&&i<22?'<i>'+(i-18)+'</i>':'')+(busy?'<strong>2H</strong>':symbol?icon(symbol):'')+'</button>'
  const size=limb<0?0:gripSize(runLook(journey),limb)
  return equipped(i)?'<label><span class="slotName">'+slotLabel(i)+(size?'<small>'+(size===2?'XXL':'XL')+'</small>':'')+'</span>'+btn+'</label>':btn
  }
@@ -48,7 +48,7 @@ function repaint(msg){
  let action=$('equipNow');action.hidden=!target
  if(target){
  let [name,idx,rarity,info]=catalog[target]
- $('hint').textContent=name+' · '+rarity+' · '+info
+ $('hint').textContent=name+' · ';$('hint').insertAdjacentHTML('beforeend',rarityTag(rarity));$('hint').append(' · '+info)
  action.textContent=choice<7||choice>=19?'Store':supplies.includes(target)?'Pack':'Equip'
  }else $('hint').textContent=msg||rivalSummary()||'Right-click for quick actions · Hover for stats · Drag to equip'
  if(journey&&!msg&&choice<0&&journey.routePicked&&rivalSummary()&&document.createTextNode)showRivalSummary()
@@ -118,16 +118,16 @@ function renderTraits(k){
   list.innerHTML=[...new Set(journey.mutations)].map(id=>{
    if(id.startsWith('starter_')&&startingIds.includes(id.slice(8))){
     const i=startingIds.indexOf(id.slice(8)),used=i===9&&journey.revived
-    return row(mutationLogo(id),master.Combat[i].Passive+(used?' · USED':''),passiveDescription(i))
+    return row(mutationLogo(id),master.Combat[i].Passive+' '+rarityTag(transferable().find(x=>x.ID===id)?.Rarity)+(used?' · USED':''),passiveDescription(i))
    }
    const m=allMutations().find(m=>m.ID===id)
-   return m?row(mutationLogo(id),displayName(m.Name),mutationDetails(m)):''
+   return m?row(mutationLogo(id),displayName(m.Name)+' '+rarityTag(m.Rarity),mutationDetails(m)):''
   }).join('')
  }else{
   help.textContent=inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
   list.innerHTML=allMutations().filter(m=>m.Status==='Approved'&&(!inRoom||knownMutation(m.ID))).map(m=>{
    const on=chosenMutations[k].has(m.ID)
-   return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
+   return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+rarityTag(m.Rarity)+'</small><b>'+(on?'✓':'+')+'</b></button>'
   }).join('')||'Choose a mutation in a normal run to unlock it here.'
  }
  list.scrollTop=offset

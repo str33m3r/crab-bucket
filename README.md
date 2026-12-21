@@ -1,4 +1,8 @@
-# Crab Bucket v0.33.1
+# Crab Bucket v0.33.31
+
+Open [the offline playtest](dist/Crab-Bucket-v0.33.31.html) after downloading it. See [the checkpoint notes](docs/Checkpoint.md) for the current workflow, design decisions and pending ideas.
+
+## Earlier development notes (v0.33.1)
 
 Clamazon appears on one path on floor 6 of each zone. Hover to compare, select to pin, then confirm. Selling removes the selected item immediately upon confirmation. The first refresh costs 5 and each additional refresh costs 2 more that visit. Weapon rate labels compare against a bare claw. Comparison rows measure the change against the equipped build.
 
@@ -26,11 +30,11 @@ Use Node.js and PowerShell (pwsh outside Windows). Run **node tools/build.cjs --
 
 ## Playing
 
-Open dist/Crab-Bucket-v0.28.0.html in a desktop browser. Select Species on the title screen to rotate each model, reroll cosmetics, cycle sample gear and preview Turtle stages. Select Play to start with the rim species.
+Open dist/Crab-Bucket-v0.33.31.html in a desktop browser. Select Species on the title screen to rotate each model, reroll cosmetics, cycle sample gear and preview Turtle stages. Select Play to start with the rim species.
 
 Run node tools/build.cjs --verify and node tests/models.cjs from this folder. The optional tools/roster-preview.cjs uses Playwright, Chrome and sharp.
 
-Open dist/Crab-Bucket-v0.28.0.html in Chrome or Edge. Choose Play, Continue or Crabinet to access Battle Room. Settings controls sound. Friends, Graveyard, Leaderboards and Achievements are placeholders. Use the same file and browser profile for saved progress.
+Open dist/Crab-Bucket-v0.33.31.html in Chrome or Edge. Choose Play, Continue or Crabinet to access Battle Room. Settings controls sound. Friends, Graveyard, Leaderboards and Achievements are placeholders. Use the same file and browser profile for saved progress.
 
 ## Spawn looks
 

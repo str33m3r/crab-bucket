@@ -1,3 +1,7 @@
+# 0.33.31
+
+Sand Bucket milestone covering v0.33.2 through v0.33.31. Includes the updated title, menu and inventory layouts, combat effects and audio, gear placement, new equipment, snail family, Sea Urchin and four Barons. See docs/Checkpoint.md.
+
 # 0.33.1
 
 Clamazon inventory viewer, overall block chance, dark Hermit shell opening and sand settling for dropped gear.

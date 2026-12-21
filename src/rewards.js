@@ -1,6 +1,6 @@
 // Standard PvE floors use a copy of the sandbox loadout.
 // Persistent, independently seeded run identity. Combat and loot RNG stay untouched.
-const bucketBiomes=[{id:'shore',name:'Shore Thing',sand:1}]
+const bucketBiomes=[{id:'shore',name:'Sand Bucket',sand:1}]
 function bucketBiome(){return bucketBiomes.find(b=>b.id===journey?.biome)||bucketBiomes[0]}
 const punNames=['Clawdia','Sir Pinch-a-Lot','Clawrence','Shellvis','Clawdius','Sandy Claws','Crabigail','Shellby','Crabraham','Snip Diesel','Crabriella','Pinch Charming','Shellton','Clawford','Shelldon','Crabatha','Clawdia Jean','Shellma','Pinchard','Snapoleon','Clawbert','Crabriel','Clawrence Jr','Shellvester','Clawdelia','Pinch Perkins','Clawdia Mae','Snap Jack','Crabulous Maximus','Shellshock Holmes','Clawdette','Clawson']
 function cleanName(s){
@@ -222,7 +222,7 @@ function finishFloor(){
 }
 function panelLoot(title,note,body){
  const modal=$('loot')
- modal.innerHTML=(journey.offer||journey.clam?'<button data-run-menu style="float:right">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?bucketBiome().name+' · Floor '+(journey.floor-1)+' cleared':bucketBiome().name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body
+ modal.innerHTML='<div class="fitContents">'+(journey.offer||journey.clam?'<button data-run-menu style="float:right">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?bucketBiome().name+' · Floor '+(journey.floor-1)+' cleared':bucketBiome().name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body+'</div>'
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
@@ -258,20 +258,31 @@ function compareReward(id,cash=journey.cash){
   return '<div><strong>'+title+' · '+old+'</strong> '+(rows||'No direct stat change')+'</div>'
  }).join('')+'</div>'
 }
-function inspectInventory(){
+function rewardTraits(){
+ const pool=allMutations()
+ return [...new Set(journey.mutations)].map(id=>{
+  const m=pool.find(x=>x.ID===id),i=startingIds.indexOf(id.slice(8))
+  if(!m&&i<0)return ''
+  return '<article tabindex="0">'+mutationLogo(id)+'<b>'+(m?displayName(m.Name):master.Combat[i].Passive)+'</b> '+rarityTag(m?.Rarity)+(i===9&&journey.revived?' · USED':'')+'<p>'+(m?mutationDetails(m):passiveDescription(i))+'</p></article>'
+ }).join('')||'No mutations yet'
+}
+function inspectInventory(shop=false){
+ const heldBy=gripPlan(journey.bag,runLook(journey))?.support||[]
  const grid=(a,z)=>(a===0?(isOcto()?tentacles:[3,4,5,6,0,1,2]):journey.bag.slice(a,z).map((_,i)=>i)).map(i=>{
   const id=journey.bag[a+i]
   let place=slotLabel(a+i)||(a===19?'Combat '+(i+1):'Bag '+(i+1))
+  if(a===0&&heldBy[tentacles.indexOf(i)])return '<button class="occupied2h" disabled aria-label="Supporting two-handed weapon">2H</button>'
   return '<button data-inspect="'+(a+i)+'" aria-label="'+place+' · '+(id?definitions[id].Name:'Empty')+'">'+(id?icon(id):'·')+'</button>'
  }).join('')
- return '<div class="rewardBag"><h3>Equipped</h3><div>'+grid(0,7)+'</div><h3>SACK · '+journey.bag.slice(7,19).filter(Boolean).length+'/12</h3><div>'+grid(7,19)+'</div><h3>Combat items</h3><div>'+grid(19,22)+'</div><p id="inspectText">Hover or tap a slot to inspect.</p></div>'
+ return '<div class="rewardBag">'+(shop?'':'<nav class="rewardTabs"><button data-side="gear" aria-pressed="true">Sack</button><button data-side="traits" aria-pressed="false">Mutations</button></nav><aside class="rewardTraits" hidden></aside>')+'<h3>Equipped</h3><div>'+grid(0,7)+'</div><h3>SACK · '+journey.bag.slice(7,19).filter(Boolean).length+'/12</h3><div>'+grid(7,19)+'</div><h3>Combat items</h3><div>'+grid(19,22)+'</div><p id="inspectText">Hover or tap a slot to inspect.</p></div>'
 }
+function ownedMark(owned){return owned?' <span class="ownedTick" aria-label="ALREADY OWNED" title="ALREADY OWNED">✓</span>':''}
 function showOffers(){
  discardOffer=null
  const o=journey.offer
  const card=(key,title)=>{
   const id=o[key],r=definitions[id]
-  return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(journey.bag.includes(id)?' <span class="ownedTick" aria-label="ALREADY OWNED" title="ALREADY OWNED">✓</span>':'')+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+r.Rarity+'</strong><span>'+itemLines(id)+'</span></button>'
+  return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(ownedMark(journey.bag.includes(id)))+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><span>'+itemLines(id)+'</span></button>'
  }
  if(journey.chest)return chestOffers(card)
  panelLoot('Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
@@ -282,7 +293,7 @@ function showOffers(){
 function chooseDiscard(key){
  discardOffer=key
  panelLoot('SACK Full','Choose an item to replace with '+definitions[journey.offer[key]].Name+'. Discards pay nothing.',
- '<div class="discardGrid">'+journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'">'+icon(id)+'<b>'+definitions[id].Name+'</b><span>'+itemLines(id)+'</span></button>').join('')+'</div><button data-back>Back to rewards</button>')
+ '<div class="discardGrid">'+journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'">'+icon(id)+'<b>'+definitions[id].Name+'</b><span>'+itemLines(id)+'</span></button>').join('')+'</div><button data-back aria-label="Close replacement options">×</button>')
 }
 function pickupSlot(bag,id){
  return equipTargets(id).find(j=>!bag[j]&&canPlace(bag,id,j))??bag.findIndex((v,j)=>!v&&j>=7&&j<19)
@@ -342,7 +353,9 @@ function inspectSlot(e){
  const btn=e.target.closest('[data-inspect]')
  if(!btn||!journey)return
  const id=journey.bag[Number(btn.dataset.inspect)]
- $('inspectText').textContent=btn.getAttribute('aria-label')+(id?' · '+(definitions[id].Slot?definitions[id].Slot+' · ':'')+definitions[id].Rarity+' · '+details(id):'')
+ const label=$('inspectText')
+ label.textContent=btn.getAttribute('aria-label')
+ if(id){label.append(' · '+(definitions[id].Slot?definitions[id].Slot+' · ':''));label.insertAdjacentHTML('beforeend',rarityTag(definitions[id].Rarity));label.append(' · '+details(id))}
 }
 $('loot').onpointerover=$('loot').onfocusin=inspectSlot
 $('loot').oncancel=e=>e.preventDefault()
@@ -350,6 +363,13 @@ $('loot').onclick=e=>{
  const btn=e.target.closest('button')
  if(!btn||!journey)return
  const data=btn.dataset
+ if(data.side){
+  const box=btn.closest('.rewardBag'),pane=box.querySelector('.rewardTraits'),traits=data.side==='traits'
+  for(const b of box.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',String(b===btn))
+  box.classList.toggle('traitsOpen',traits);pane.hidden=!traits
+  if(traits){pane.innerHTML=rewardTraits();pane.scrollTop=0}
+  return
+ }
  if(data.inspect!==undefined){inspectSlot(e);return}
  if('return' in data)return leaveJourney()
  if(journey.chest&&'payChest' in data)return payChest()

@@ -1,5 +1,5 @@
-const namedMeshes=new Set(['dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(["brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -91,7 +91,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   gem(0,0,.04,.24,.24,'299aff');break
  case 'starter_resilience':
   gearShape('mapHeart',{box,sweep,rod,pincer,tri})
-  panel([0,.08,.64],.117,.37,.066,healing);panel([0,.08,.64],.37,.117,.066,healing);break
+  panel([0,-.025,.45],.117,.37,.066,healing);panel([0,-.025,.45],.37,.117,.066,healing);break
  case 'starter_bruiser':
   sweep([-1,0,0],[1,0,0],[[0,.105],[1,.105]],12,'cddde8')
   for(const s of [-1,1])for(const [x,r,w,c] of [[.57,.65,.16,'242935'],[.84,.47,.108,'414b59'],[1,.16,.08,steel]]){
@@ -187,6 +187,33 @@ function gearShape(id,{box,sweep,rod,pincer,tri}){
   }
   for(let i=0;i<4;i++)sweep([0,0,.39],[.62*cos(i*PI/2),.62*sin(i*PI/2),.39],[[0,.22],[1,.012]],5,'ffef33')
   break
+ case 'brass_dome':
+  sweep([0,-.24,0],[0,.78,0],[[0,.81],[.12,.84,.84,gold],[.19,.7],[.72,.64],[.94,.45],[1,.2]],10,'bf6625')
+  gem(0,.24,.62,.38,.37,'14ccde');ring(0,.24,.72,.38,.38,.074,gold)
+  for(const x of [-.15,.15])box([x,.24,.83],.03,.34,.04,navy)
+  break
+ case 'ballast':
+  panel([0,0,0],.78,.64,.18,navy);panel([0,0,.17],.71,.57,.08,'b75a22')
+  for(const x of [-.54,.54])for(const y of [-.41,.41])gem(x,y,.26,.083,.083,gold)
+  ring(0,0,.26,.35,.35,.07,gold);gem(0,0,.26,.26,.26,'26bccc');break
+ case 'depth_gauge':
+  gem(0,0,0,.53,.53,navy);ring(0,0,.19,.47,.47,.095,gold)
+  gem(0,0,.24,.38,.38,rim);rod([-.05,-.06,.64],[.21,.26,.59],.052,.017,red);gem(0,0,.65,.055,.055,navy);break
+ case 'rescue_ring':
+  ring(0,0,0,.45,.45,.15,'ff5025')
+  for(let j=0;j<4;j++)box([.45*cos(j*PI/2),.45*sin(j*PI/2),0],.14,.14,.157,rim)
+  break
+ case 'star_shard':
+  for(let j=0;j<5;j++)sweep([0,0,0],[.68*sin(j*PI*.4),.68*cos(j*PI*.4),0],[[0,.27],[1,.025]],5,'ff6742')
+  gem(0,0,.19,.17,.17,gold);break
+ case 'reef_rake':
+  can(-.76,1.21,.13,'844021',8);box([0,1.16,0],.66,.115,.12,'0ba5aa')
+  for(let j=-2;j<=2;j++)rod([j*.29,1.2,0],[j*.29,1.91,.13],.11,.018,steel)
+  box([0,1.13,.13],.16,.13,.05,gold);break
+ case 'wreck_axe':
+  can(-.76,1.88,.144,'844021',8)
+  for(const side of [-1,1])sweep([0,1.42,0],[side*.84,1.42,0],[[0,.14,.24],[.43,.13,.27],[.84,.095,.54,'15b4c2'],[1,.025,.62,rim]],8,navy)
+  box([0,1.42,0],.18,.33,.21,gold);break
  case 'dock_mallet':
   can(-.76,1.51,.134,'844021',8)
   for(let j=0;j<5;j++)can(-.57+j*.18,-.49+j*.18,.149,'fea928',8)
@@ -491,12 +518,16 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   sweep([0,-.34,.25],[0,.46,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.4*max(.005,sin(j*PI/12))]),16,'fffbe1');break
  case 'mapBaron':
  case 'mapSkull':{
-  const bone='fff0c9',jaw='ffdfaa',ink='341f22'
-  sweep([0,-.43,0],[0,1.04,0],[[0,.62,.43],[.15,.88,.59],[.4,1,.69],[.66,.97,.67],[.85,.8,.56],[.97,.54,.37],[1,.31,.2]],14,bone)
+     const bone='fff0c9',jaw='ffdfaa',ink='341f22'
+  sweep([0,-.43,0],[0,1.04,0],[[0,.53,.32],[.07,.74,.48],[.16,.88,.59],[.29,.97,.66],[.45,1,.69],[.6,.976,.68],[.74,.913,.64],[.85,.79,.559],[.94,.61,.436],[1,.32,.23]],16,bone)
   for(let s of [-1,1]){
    sweep([s*.405,.27,.46],[s*.405,.25,.755],[[0,.33,.32],[.84,.322,.305],[1,.288,.267]],10,ink)
   }
-  for(let i=-1;i<=1;i++)box([i*.366,-.505,.3],.154,.226,.21,jaw)
+  // Taper each tooth into the same ivory cheek plane.
+  for(let i=-1;i<=1;i++){
+   const z=.232-.052*abs(i)
+   sweep([i*.34,-.72+.055*abs(i),z],[i*.34,-.20,z],[[0,.175,.224],[.12,.209,.267],[.54,.241,.29],[1,.26,.27]],4,bone)
+  }
   sweep([0,-.224,.63],[0,.013,.716],[[0,.152,.09],[1,.026,.035]],5,ink)
   if(id==='mapBaron'){
    sweep([0,.80,0],[0,1.06,0],[[0,.78,.69],[.22,.846,.744],[.75,.846,.744],[1,.79,.69]],16,gold)
@@ -575,7 +606,7 @@ function miniature(id,model){
  const canvas=layer(192,192) // transparent render target
  if(!canvas.toDataURL)return ''
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(192,192)
- render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='starter_bruiser'?-.55:id==='starter_resilience'?0:id==='mapHeart'?0:id==='mapBaron'||id==='mapSkull'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:(id==='mapHeart'||id==='starter_resilience'||id==='mapSkull'||id==='mapBaron')?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:namedMeshes.has(id)||id.startsWith('starter_')?.73:.94,0,3,model?1.84*model[0].modelScale:1.98)
+ render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='golden_slipper'?-1.06:id==='deadeye'?-.07:id==='starter_bruiser'?-.55:id==='starter_resilience'?0:id==='mapHeart'?0:id==='mapBaron'||id==='mapSkull'?-.19:id?.startsWith('map')?-.105:-.28,model?.29:id==='starter_resilience'?0:id==='rubber_bands'?.79:id==='golden_slipper'?.62:id==='deadeye'?.05:(id==='mapHeart'||id==='starter_resilience'||id==='mapSkull'||id==='mapBaron')?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:namedMeshes.has(id)||id.startsWith('starter_')?.73:.94,0,3,model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)
  // Fit the projected silhouette rather than the unrotated mesh. Give long,
  // thin weapons extra reach and dense items such as ice a little breathing room.

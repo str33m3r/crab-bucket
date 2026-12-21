@@ -82,18 +82,19 @@ function runMenuView(confirming){
  $('renameArea').hidden=confirming||!journey?.speciesRun;$('nameForm').hidden=true;$('renameCrab').hidden=false
  $('renameCrab').textContent='RENAME · '+(journey?.crabName||'CRAB')
  $('runHeading').textContent=confirming?'FORFEIT RUN?':'RUN PAUSED'
- $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN BATTLE ROOM.':'F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
+ $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN BATTLE ROOM.':'ARROWS MOVE · ENTER SELECTS · F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
  $('runResume').textContent=confirming?'KEEP PLAYING':'RESUME'
- $('runSave').hidden=confirming||['live','paused'].includes(state)
+ $('sound').hidden=confirming;$('forfeit').hidden=!journey;
+ $('runSave').hidden=!journey||confirming||['live','paused'].includes(state)
  $('forfeit').textContent=confirming?'YES, FORFEIT':'FORFEIT RUN'
 }
 function openRunMenu(){
- if(!journey||$('home').open||$('plunge').open||$('runMenu').open||state==='done'&&!journey.offer&&!journey.clam&&!journey.chest)return
+ if((!journey&&bagOpen)||$('home').open||$('plunge').open||$('runMenu').open||state==='done'&&!journey?.offer&&!journey?.clam&&!journey?.chest)return
  hideQuick();$('tip').hidden=true;runMenuView(false);$('runMenu').showModal();$('runResume').focus()
 }
 window.addEventListener('click',e=>{if(e.target.closest('[data-run-menu]'))openRunMenu()})
 window.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||!journey||$('home').open||$('plunge').open||$('workshop').open)return
+ if(e.key!=='Escape'||(!journey&&bagOpen)||$('home').open||$('plunge').open||$('workshop').open)return
  e.stopImmediatePropagation();e.preventDefault()
  if(!$('runMenu').open&&$('loot').open&&$('shopSack')?.getAttribute('aria-expanded')==='true'){if(!e.repeat)$('shopSack').click();return}
  if($('runMenu').open&&!$('nameForm').hidden){runMenuView(false);return}

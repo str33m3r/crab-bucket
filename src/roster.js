@@ -38,18 +38,18 @@
   for(const [p,x,y] of eyes){p[0]=x+gaze[0]*.088*cos(yaw)*model[0].modelScale;p[1]=y-gaze[1]*.077*model[0].modelScale}
   const scale=model[0].modelScale
   render(model,img.width,img.height,img.data,z,yaw,.2,.91*zoom,t*.001,0,min(1.73/zoom,1.7*scale))
-  groundPreview(ctx,img,model,yaw,.876,zoom)
+  ctx.putImageData(img,0,0)
   requestAnimationFrame(drawModel)
  }
  open.onclick=()=>{
   zoom=1;gaze=[0,0];current=chosenBody
-  panel.innerHTML='<div class="rHead"><b>Species</b><button id="closeModels">Back</button></div><div class="rBody"><div class="rGrid">'+bodies.map(([name],i)=>'<button data-form="'+i+'"><canvas width="196" height="132"></canvas>'+name+'</button>').join('')+'</div><div class="rDetail"><div class="rScene"><h2 id="speciesName"></h2><canvas id="rosterCanvas" tabindex="0" aria-label="Drag or use arrow keys to rotate" width="690" height="476"></canvas><div id="speciesInfo" hidden></div></div><div class="rTools"><button id="modelKit"></button><button id="modelStage"></button><button id="changeLook">Reroll look</button></div><button id="useForm"></button><small>Species stats</small></div></div>'
+  panel.innerHTML='<div class="rHead"><b>Species</b><button id="closeModels" aria-label="Close species">×</button></div><div class="rBody"><div class="rGrid">'+bodies.map(([name],i)=>'<button data-form="'+i+'"><canvas width="196" height="132"></canvas>'+name+'</button>').join('')+'</div><div class="rDetail"><div class="rScene"><h2 id="speciesName"></h2><canvas id="rosterCanvas" tabindex="0" aria-label="Drag or use arrow keys to rotate" width="690" height="476"></canvas><div id="speciesInfo" hidden></div></div><div class="rTools"><button id="modelKit"></button><button id="modelStage"></button><button id="changeLook">Reroll look</button></div><button id="useForm"></button><small>Species stats</small></div></div>'
   panel.showModal()
   panel.querySelectorAll('[data-form]').forEach((b,j)=>{
    const c=b.querySelector('canvas'),p=c.getContext('2d'),im=p.createImageData(c.width,c.height)
    const m=build(0,[],null,{index:j,key:j===15&&key===82?7:key,stage:0})
    render(m,c.width,c.height,im.data,new Float32Array(c.width*c.height),j===4?-.85:j>=9&&j<15?-.62:-.23,.19,1.01,0,3,1.48)
-   groundPreview(p,im,m,j===4?-.85:j>=9&&j<15?-.62:-.23,.873)
+   p.putImageData(im,0,0)
    b.onclick=()=>{current=j;yaw=j===4?-.91:j>=9&&j<15?-.68:-.26;refresh()}
   })
   const surface=$('rosterCanvas')

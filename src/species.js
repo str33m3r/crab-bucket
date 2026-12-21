@@ -65,16 +65,19 @@ function royalGear(seed){
  return bag
 }
 function enemyBag(k,node=journey?.path.at(-1)){
+ if(node?.snail)return Array(7).fill(null)
  if(node?.playerCrab&&node.guest)return node.guest.gear.slice()
  if(journey?.speciesRun&&node?.visual===8)return royalGear(journey.lootSeed^node.floor)
  return master.Fighters[k].gear.slice()
 }
-function attackStarts(d,shared){return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
+function attackStarts(d,shared){if(d.length===5)return [0,8,52,16,24];return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
+ if(node?.elite)return node.elite
+ if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham'][node.snail]
  if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }
-function bodyHeight(index,key){return index===5?2.05+(appearanceMix(key??917)%13)/60:index===9?.91:index===15?1.25:index===14?1.14:index===11?1.72:1.28}
+function bodyHeight(index,key){return index===5?2.05+(appearanceMix(key??917)%13)/60:index===9?.91:index===15?1.25:index===14?1.33:index===11?1.72:1.28}
 // Connected tapered sections with a soft bend at each control point.
 function anatomy(index,key,stage,tools){
  const {rod,sweep,joint,body}=tools
@@ -94,6 +97,7 @@ function anatomy(index,key,stage,tools){
  const tube=(a,b,r,v,c)=>sweep(a,b,[[0,r],[1,v]],6,c)
  const chain=(pts,r,c)=>{for(let i=1;i<pts.length;i++)tube(pts[i-1],pts[i],r[i-1],r[i],c)}
  function curl(path,r,c){
+  if(oct&&tools.giant)r=r.map((v,j)=>v*(j?1.62:1.34))
   if(oct){
    const pts=[path[0]],widths=[r[0]]
    for(let j=1;j<path.length;j++)for(const t of [.23,.77]){
@@ -118,7 +122,7 @@ function anatomy(index,key,stage,tools){
  else if(horseshoe){
   sweep([0,-.42,0],[0,.63,0],[[0,W,1.3],[.13,W,1.34,bely],[.58,W*.83,1.14],[.9,W*.48,.67],[1,.39,.39]],12,main)
   dot3([0,-.19,-1.15],.89,main,.83,.37)
-  tube([0,-.24,-1.48],[0,.22,-3.2-(h%8)/12],.18,.012,bely)
+  joint('Telson',body,[0,-.24,-1.48]);tube([0,0,0],[0,.46,-1.72-(h%8)/12],.18,.012,bely)
  }else if(turtle){
   const R=[.99,1.05,1.12,1.17,1.25][stage],H=.81+.106*stage
   oval([0,-.24,-.28],R,.52,1.25,'ffcc63')
@@ -211,8 +215,8 @@ function anatomy(index,key,stage,tools){
   let dx=(tail?.58:horseshoe?.86:snow?1.34:index===2?1.48:1.22)*[.75,1,.96,.73][i],z=[.46,.16,-.29,-.69][i]
   const tip=[s*dx,-p[1]+.04,z]
   if(turtle){
-   const end=[s*.73,-p[1]+.035,-.68]
-   sweep([0,0,0],end,[[0,.19],[.48,.37,.22],[.84,.26,.15],[1,.09,.08]],8,leg)
+   const f=tools.giant?1.44:1,end=[s*.73*Math.sqrt(f),-p[1]+.035,-.68*Math.sqrt(f)]
+   sweep([0,0,0],end,[[0,.19],[.48,.37*f,.22*f],[.84,.26*f,.15*f],[1,.09*f,.08*f]],8,leg)
    return end
   }
   const mid=[s*dx*.72,snow?.06:-.11,z*.73],a=[s*dx,-p[1]*.57,z]

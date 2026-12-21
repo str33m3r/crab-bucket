@@ -2,7 +2,7 @@ const surface=layer(830,604),sc=surface.getContext('2d'),pixels=sc.createImageDa
 function sprite(a,i,x,move,ghost=false){
  actor=a;spooky=ghost
  if(a.h<=0&&!a.knocked)a.knocked=a.model.map((n,j)=>n.name.startsWith('Eye_')?a.corpse.find(v=>v.name===n.name):n)
- render(ghost?a.soul:fall?a.corpse:a.knocked||a.model,830,604,pixels.data,depth,i?-.27-.46*swing(a,1):.29+.46*swing(a,1),.17,.83,clock,move)
+ render(ghost?a.soul:fall?a.corpse:a.knocked||a.model,830,604,pixels.data,depth,(i?-1:1)*(a.snail?.96+.1*swing(a,0):a.rise!=null?.28+.81*sin(PI*a.rise/2.14)**2:.28+.46*swing(a,1)),.17,.83,clock,a.rise!=null?8:move)
  sc.putImageData(pixels,0,0);g.save()
  if(ghost){
  let age=endAge-soulTime(i)
@@ -93,7 +93,7 @@ function scatter(a,i,x){
    const canvas=dim===440?lootCanvas:layer(dim,dim),pen=canvas.getContext('2d')
    const order=a.drops.length,sign=i?-1:1
    const from=n.dropOrigin?[x+n.dropOrigin[0],418+n.dropOrigin[1]]:[x,418]
-   const to=max(radius+5,min(1435-radius,(i?1035:397)+sign*[-241,217,-87,77,-163,146,8,-306,268,41][order%10]))
+   const to=max(radius+5,min(1435-radius,(i?1046:394)+sign*[-241,217,-87,77,-163,146,8,-306,268,41][order%10]))
    a.drops.push({type,mesh:[{name:n.name,parent:-1,p:[0,1.98,0],faces}],v,from,to,dim,canvas,pen,
     img:dim===440?lp:pen.createImageData(dim,dim),depth:dim===440?ld:new Float32Array(dim*dim),ground:580+order%3*8})
   }
@@ -167,8 +167,8 @@ function chime(f,d,low=false){
 function fighter(a,i){
  let dir=i?-1:1,dead=a.h<=0,done=state==='done',dancing=done&&!dead&&endAge>.4
  fall=dead?min(1,max(0,(endAge-.18)/.68)):0
- let hit=max(swing(a,0),swing(a,1)),dodge=recoil(sim-a.evade,1.35,6),hurt=recoil(sim-a.flinch,1.1,4.2)
- let x=(i?1035:397)+dir*(hit*(i?150:112)-dodge*104-hurt*24)*(1-fall)
+ let hit=a.snail?swing(a,0):max(swing(a,0),swing(a,1)),dodge=recoil(sim-a.evade,1.35,6),hurt=recoil(sim-a.flinch,1.1,4.2)
+ let x=(720-dir*326)+dir*(hit*132-dodge*104-hurt*24)*(1-fall)
  const footprint=(a.model[0].modelScale||1)*([1,.97,.96,1.09,.93,1.14,1.04,1.04,1.08,1.13,.88,.9,.95,.95,.83,1.15][a.model[0].species]||1)
  const shade=(w,h,c)=>ellipse(g,x,574,w*footprint,h*sqrt(footprint),c)
  if(dead&&a.release){let phase=endAge-soulTime(i),f=1-ease((phase-1.32)/.8),width=156-56*ease((endAge-.86)/1.2)+56*ease(phase/.84);if(f>0)shade(width*f,14*f,"#713d197f")}
@@ -205,7 +205,7 @@ function impact(){
  else {
  const msg=f.msg.toUpperCase().replace(/ +/g,' ')
  const size=min(54,495/max(1,msg.length))
- punchText(msg,size,/REVIVED|HP/.test(msg)?'green':/DODGE|BLOCK|RESOLVE/.test(msg)?'gold':msg.includes('RIPOSTE')?'orange':'white')
+ punchText(msg,size,(msg==='MISS'||msg==='DODGE'||msg==='BLOCK')?'miss':/REVIVED|HP/.test(msg)?'green':/BLOCK|RESOLVE/.test(msg)?'gold':msg.includes('RIPOSTE')?'orange':'white')
  }
  g.restore()
  }

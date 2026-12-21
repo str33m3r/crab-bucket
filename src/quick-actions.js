@@ -71,7 +71,7 @@ $('cols').onpointerdown=e=>{
  openQuick(Number(tile.dataset.idx),e.clientX,e.clientY)
 }
 document.addEventListener('contextmenu',e=>{
- if(bagOpen&&e.timeStamp-secondaryAt<900){e.preventDefault();e.stopPropagation()}
+ if(!e.target.closest?.('.clamazon')&&bagOpen&&e.timeStamp-secondaryAt<900){e.preventDefault();e.stopPropagation()}
 },true)
 $('cols').oncontextmenu=e=>{
  const tile=e.target.closest('[data-idx]')

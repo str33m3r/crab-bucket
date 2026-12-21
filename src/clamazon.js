@@ -174,15 +174,18 @@ function showShop(selling=false,delivery=''){
  const labels=isOcto()?['Weapons','Weapons','Weapon','Consumables']:['Weapons','Armor','Accessories','Consumables']
  const tile=(id,i)=>{
   if(!id||(!selling&&shop.sold.includes(i)))return '<div class="shopEmpty">'+(id?'Sold':'')+'</div>'
-  const price=shopPrice(id,selling)
-  return '<button data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+'</button>'
+  const price=shopPrice(id,selling),owned=!selling&&bag.includes(id)
+  return '<button title="'+(selling?'Sell ':'')+definitions[id].Name+'" data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+(owned?' · Already owned':'')+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+ownedMark(owned)+'</button>'
  }
  let offset=0
- const shelf=selling?'<h3>Sell gear &amp; supplies</h3><div class="sellGrid">'+bag.map((id,i)=>id?tile(id,i):'').join('')+'</div>':
+ const supported=gripPlan(bag,runLook(journey))?.support||[]
+ const group=(name,indices)=>'<div class="saleRow"><b>'+name+'</b>'+indices.map(i=>bag[i]?tile(bag[i],i):'<div class="vacant">'+(supported[tentacles.indexOf(i)]?'2H':'·')+'</div>').join('')+'</div>'
+ const shelf=selling?'<div class="saleBag"><h3>SACK · RIGHT-CLICK TO SELL</h3>'+
+ group('GEAR',isOcto()?tentacles:[3,4,5,6,0,1,2])+group('BAG',[7,8,9,10,11,12])+group('',[13,14,15,16,17,18])+group('ITEMS',[19,20,21])+'</div>':
  rows.map((row,i)=>'<div class="stockRow"><b>'+labels[i]+'</b>'+row.map(id=>tile(id,offset++)).join('')+'</div>').join('')
  modal.innerHTML='<section class="clamazon" style="background-image:url('+sandURI+')">'+jeffScene(delivery)+
- '<button data-run-menu>Menu</button><button id="shopSack" aria-expanded="false">Sack</button><h2 id="lootTitle">Clamazon</h2><div class="shopWallet">'+currency(cash)+'</div>'+
- '<div class="shelves">'+shelf+'</div><aside id="shopDetail" hidden></aside><div class="shopActions"><button id="selling">'+(selling?'Shop':'Sell')+'</button><button id="reroll" '+(cash<reroll?'disabled':'')+'>Reroll '+currency(reroll)+'</button><button id="exitShop">Leave</button></div></section>'
+ '<button data-run-menu>Menu</button><h2 id="lootTitle">Clamazon</h2><div class="shopWallet">'+currency(cash)+'</div>'+
+ '<div class="shelves">'+shelf+'</div><aside id="shopDetail" hidden></aside><div class="shopActions"><button id="shopSack" aria-expanded="'+selling+'">'+(selling?'Shop':'Sack')+'</button><button id="reroll" '+(cash<reroll?'disabled':'')+'>Reroll '+currency(reroll)+'</button><button id="exitShop">Leave</button></div></section>'
  if(!modal.open)modal.showModal()
  const scene=modal.querySelector('.clamazon'),info=$('shopDetail')
  setupMarket(scene,delivery)
@@ -198,21 +201,22 @@ function showShop(selling=false,delivery=''){
   clear();locked=pin;active=i;btn.classList.add('selectedStock')
   const price=shopPrice(id,selling),blocked=selling?'':cash<price?'Need '+(price-cash)+' more':pickupSlot(bag,id)<0?'Sack full':''
   info.hidden=false;info.scrollTop=0
-  info.innerHTML='<button id="closeTrade" aria-label="Close">×</button><b style="color:'+rarityColors[r.Rarity]+'">'+r.Name+'</b><small>'+(r.Slot||'Consumable')+' · '+r.Rarity+'</small>'+itemLines(id)+
+  info.style.setProperty('--tone',rarityColors[r.Rarity])
+  info.innerHTML='<button id="closeTrade" aria-label="Close">×</button><b class="itemName">'+r.Name+ownedMark(bag.includes(id))+'</b><small>'+(r.Slot||'Supply')+' · '+rarityTag(r.Rarity)+'</small>'+itemLines(id)+
    (!selling&&r.Slot?compareReward(id,cash-price):selling?'<small>'+ (equipped(i)?slotLabel(i):i>=19?'Combat item':'In sack')+'</small>':'')+
    '<button id="trade" '+(blocked?'disabled':'')+'>'+(blocked||((selling?'Sell ':'Buy ')+currency(price)))+'</button>'
-  $('closeTrade').onclick=clear
+  $('closeTrade').onclick=()=>{clear();btn.blur()}
   $('trade').onclick=()=>{if(active===i&&scene.isConnected&&tradeItem(id,i,selling))showShop(selling,selling?'':id)}
  }
  for(const btn of scene.querySelectorAll('[data-stock]')){
   btn.onpointerenter=e=>{if(e.pointerType!=='touch')preview(btn,false)}
   btn.onfocus=()=>preview(btn,false)
-  btn.onpointerdown=e=>{
-   if(e.button===2&&!selling)btn.oncontextmenu(e)
-  }
+
+
+
   btn.oncontextmenu=e=>{
    e.preventDefault()
-   if(selling||!scene.isConnected)return
+   if(!scene.isConnected)return
    preview(btn,true)
    if(!$('trade').disabled)$('trade').click()
   }
@@ -220,26 +224,27 @@ function showShop(selling=false,delivery=''){
  }
  scene.onpointerover=e=>{if(!locked&&!e.target.closest('.shelves,#shopDetail'))clear()}
  const sack=$('shopSack')
- function toggleSack(){
-  const panel=scene.querySelector('.rewardBag')
-  clear()
-  if(panel)panel.remove()
-  else scene.insertAdjacentHTML('beforeend',inspectInventory())
-  sack.textContent=panel?'Sack':'Close'
-  sack.setAttribute('aria-expanded',String(!panel))
- }
+ function toggleSack(){showShop(!selling)}
  sack.onclick=toggleSack
+
+
+
+
+
+
+
+
  scene.addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
-  if(e.key.toLowerCase()==='s'||(e.key==='Escape'&&scene.querySelector('.rewardBag'))){
+  if(e.key.toLowerCase()==='s'||(e.key==='Escape'&&selling)){
    e.preventDefault();e.stopImmediatePropagation();toggleSack()
   }
  },true)
  scene.onkeydown=e=>{if(e.key==='Escape'&&!info.hidden){e.preventDefault();e.stopPropagation();clear()}}
- $('selling').onclick=()=>showShop(!selling)
+
  $('reroll').onclick=()=>{
   if(journey.cash<reroll)return
-  journey.cash-=reroll;shop.roll++;shop.sold=[];checkpoint();showShop()
+  journey.cash-=reroll;shop.roll++;shop.sold=[];checkpoint();showShop(selling)
  }
  $('exitShop').onclick=()=>{delete journey.shop;finishTreasure()}
 }

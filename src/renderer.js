@@ -10,7 +10,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98){
  const camera=p=>tilt(cam(p))
  const root=[camera([0,-center,0]),camera([1,0,0]),camera([0,1,0]),camera([0,0,1])]
  for(const n of nodes){
- const [offset,angles]=pose(n.name,t,move),rot=rotation(angles)
+ const [offset,angles,shrink=1]=pose(n.name,t,move),turn=rotation(n.pitch?[angles[0]+n.pitch,angles[1],angles[2]]:angles),rot=shrink===1?turn:p=>mul(turn(p),shrink)
  const [o,X,Y,Z]=trans[n.parent]||root
  const vector=([x,y,z])=>[X[0]*x+Y[0]*y+Z[0]*z,X[1]*x+Y[1]*y+Z[1]*z,X[2]*x+Y[2]*y+Z[2]*z]
  const O=add(o,vector(add(n.p,offset))),I=vector(rot([1,0,0])),J=vector(rot([0,1,0])),K=vector(rot([0,0,1]))
@@ -57,6 +57,30 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98){
   const edge=max(dx,dy*.866+dx*.5)
   gain=edge>.475?.56:edge>.417?1.24:1+.12*cos(row*2+Math.round(U/.69-row*.5))
  }
+ if(n.fade&&(col==='83db45'||col==='ffd52d')){
+  const height=a[1]+l*(b[1]-a[1])+m*(c[1]-a[1])
+  const blend=ease((.39-height)/1.12)
+  data[i*4]=r*(1-blend)+n.fade[0]*light*blend
+  data[i*4+1]=g*(1-blend)+n.fade[1]*light*blend
+  data[i*4+2]=bl*(1-blend)+n.fade[2]*light*blend
+  data[i*4+3]=255
+  continue
+ }
+ if(n.name==='Whorl'&&col==='af5124'){
+  const coord=k=>a[k]+l*(b[k]-a[k])+m*(c[k]-a[k])
+  const x=coord(0),y=coord(1),z=coord(2)
+  const radius=Math.hypot(y,z)
+  const phase=2.16*Math.pow(radius,.77)-Math.atan2(y,-z)/(2*PI)+.18
+  const fold=phase-Math.round(phase),fade=ease((abs(x)-.19)/.25)
+  const seam=1-ease((abs(fold)-.036)/.052)
+  const lip=1-ease((abs(fold-.122)-.033)/.047)
+  const warm=1+.19*cos((fold-.22)*2*PI)
+  const shade=light*((1-fade)+fade*(warm-.56*seam))
+  data[i*4]=(211+42*lip*fade)*shade
+  data[i*4+1]=(103+77*lip*fade)*shade
+  data[i*4+2]=(39+45*lip*fade)*shade
+  data[i*4+3]=255;continue
+ }
  if(painted&&col==='394962'||nodes[0].species===15&&n.name==='Carapace'){
   const coord=k=>a[k]+l*(b[k]-a[k])+m*(c[k]-a[k])
   const x=coord(0),y=coord(1),z=coord(2)
@@ -81,7 +105,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98){
  if(lichen){
   data[i*4]=(lichen===1?111:69)*light*gain;data[i*4+1]=(lichen===1?160:120)*light*gain;data[i*4+2]=40*light*gain;data[i*4+3]=255;continue
  }
- data[i*4]=r*gain;data[i*4+1]=g*gain;data[i*4+2]=bl*gain;data[i*4+3]=255
+ data[i*4]=r*gain;data[i*4+1]=g*gain;data[i*4+2]=bl*gain;data[i*4+3]=n.name==="Jelly"?Math.round(206-78*max(0,min(1,a[1]+l*(b[1]-a[1])+m*(c[1]-a[1])))):255
  }
  }
  }

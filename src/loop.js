@@ -9,20 +9,34 @@ function frame(ms){
  if($('home').open){walkBeach(ms);last=ms;return}
  if($('plunge').open){last=ms;return}
  if($('runMenu').open){last=ms;return}
- $('arenaMenu').hidden=!journey||bagOpen||state==='done'
+ $('arenaMenu').hidden=bagOpen||state==='done'
  if(bagOpen){previewFrame(ms);last=ms;return}if(ms-last<8)return
  let dt=min(120,ms-last);last=ms
  if(state==='paused'){if(!pausedFrame){draw();pausedFrame=true}return}pausedFrame=false
  if(replay){playReplay(dt);return}
+ if(recovery){
+  recovery.age+=dt/1000
+  if(recovery.rider){
+   pair[1].drop=min(1,recovery.age/1.12)
+   if(pair[1].drop>=1)releaseRider()
+   draw();return
+  }
+  for(const a of pair)if(a.rise!=null)a.rise=recovery.age
+  if(recovery.age<2.14){draw();return}
+  pair.forEach(restoreFossil);recovery=null;finishTick();if(!recovery)captureFight()
+  if(state==='done')startReplay()
+  draw();return
+ }
  clock+=dt/1000
  let wasDone=state==='done'
  if(state==='live'){
  elapsed+=dt*rate
- while(elapsed>=100&&state==='live'){elapsed-=100;tick();captureFight();fx=fx.filter(f=>t-f.start<12)}
+ while(elapsed>=100&&state==='live'&&!recovery){elapsed-=100;tick();if(recovery){draw();return}captureFight();fx=fx.filter(f=>t-f.start<12)}
  }
  if(!wasDone&&state==='done'){startReplay();if(replay){playReplay(0);return}}
  if(wasDone){
  let before=endAge;endAge+=dt/1000
+ if(before<1.35&&endAge>=1.35&&!pair.every(a=>a.h<=0))announce(pair[0].h>0?'Victory':'Defeat')
  if(before<.86&&endAge>=.86&&pair.some(a=>a.h<=0&&!a.floating)){shake=7;chime(152,.21,true)}
  pair.forEach((a,i)=>{if(a.release&&before<soulTime(i)+.84&&endAge>=soulTime(i)+.84){shake=3;chime(119,.16,true)}if(a.h<=0&&before<soulTime(i)&&endAge>=soulTime(i))chime(554,1.34)})
  }

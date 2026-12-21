@@ -11,7 +11,8 @@ const flavor={
  ink:'Hot enough to thaw a crab. Strong enough to wake all eight legs.',
  ice:'Instant winter in a bucket.'
 }
-const rarityColors={Common:'#fff5db',Rare:'#67d7ff',Epic:'#db9aff',Legendary:'#ffbb55',Mythic:'#ff737c'}
+function rarityTag(r){return r?'<span class="tierText" style="--tier:'+rarityColors[r]+'">'+r+'</span>':''}
+const rarityColors={Common:'#fff5db',Rare:'#67d7ff',Epic:'#ce85ff',Legendary:'#ffbb55',Mythic:'#ff737c'}
 // Each shield rolls independently on an eligible incoming strike.
 function blockPercent(st){
  return Math.round(100*(1-st.blocks.reduce((miss,b)=>miss*(1-Math.min(100,Math.max(0,b.chance))/100),1)))
@@ -56,7 +57,7 @@ function describeItem(index,actions){
  if(!id)return ''
  const [name,where,rarity,bonus]=catalog[id]
  const kind=supplies.includes(id)?'Supply':where[0]===3?'Claw':where[0]===5?'Accessory':slots[where[0]]
- let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarity+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(definitions[id].Flavor||'')+'</div>'
+ let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarityTag(rarity)+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(definitions[id].Flavor||'')+'</div>'
  if(!actions)return out
  out=''
  const k=$('s0').selectedIndex
@@ -64,7 +65,7 @@ function describeItem(index,actions){
  out+='<div class="moves">'
  for(let j of dest){
   let title=equipped(j)?slotLabel(j):j>=19?'Slot '+(j-18):'Store'
-  let note=b[j]?'Replace '+catalog[b[j]][0]:equipped(j)?'Equip':j>=19?'Pack':'Back to bag'
+  let note=b[j]?'Replace '+catalog[b[j]][0]:equipped(j)?'Equip':j>=19?'Pack':'Store in sack'
   const changes=compareMove(k,b,index,j)
   out+='<button type="button" data-move="'+j+'"><strong>'+title+'</strong><small>'+note+'</small>'
   for(let row of changes)out+='<span class="'+(row.better?'gain':'loss')+'">'+(row.better?'↑ ':'↓ ')+row.name+' '+row.old+' → '+row.next+'</span>'
@@ -83,9 +84,9 @@ $('compare').onclick=e=>{
  if(btn.id==='dismiss'){choice=-1;repaint();return}
  if(btn.dataset.move!==undefined)pick(Number(btn.dataset.move))
 }
-$('cols').onpointerover=e=>{
+$('cols').onfocusin=$('cols').onpointerover=e=>{
  let tile=e.target.closest('[data-idx]')
- if(menuIndex>=0||!tile||!bagOpen||choice>=0||dragging||e.pointerType!=='mouse'||window.innerWidth<680)return
+ if(menuIndex>=0||!tile||!bagOpen||choice>=0||dragging||(e.type!=='focusin'&&(e.pointerType!=='mouse'||window.innerWidth<680)))return
  let info=describeItem(Number(tile.dataset.idx),false)+hoverStats(Number(tile.dataset.idx))
  if(!info)return
  let tip=$('tip'),rect=tile.getBoundingClientRect()
@@ -94,6 +95,7 @@ $('cols').onpointerover=e=>{
  tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,rect.top))+'px'
 }
 $('cols').onpointerout=()=>{$('tip').hidden=true}
+$('cols').onfocusout=()=>{$('tip').hidden=true}
 window.addEventListener('scroll',()=>{$('tip').hidden=true})
 
 function itemLines(id){

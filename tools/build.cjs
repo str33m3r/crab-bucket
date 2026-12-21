@@ -6,6 +6,15 @@ const v=read('VERSION').trim()
 if(!/^\d+\.\d+\.\d+$/.test(v))throw Error('Invalid version')
 const {readBooks,compile}=require('./content.cjs')
 const data=compile(readBooks())
+// Preserve the workbook revision used by the v0.33.31 playtest.
+const extra=JSON.parse(read('data/extra-items.json'))
+for(const tab of ['Equipment','Sets']){
+ const [cols,rows]=data.items[tab]
+ for(const row of extra[tab]){
+  if(row.length!==cols.length||rows.some(old=>old[0]===row[0]&&(tab==='Equipment'||old[1]===row[1])))throw Error('Duplicate or invalid '+tab+' row '+row[0])
+  rows.push(row)
+ }
+}
 const json=JSON.stringify(data)
 console.log('Catalog checked:',data.items.Equipment[1].length,'gear,',data.items.Consumables[1].length,'supplies,',data.Mutations.length,'mutations,',data.Fighters.length,'fighters,',data.Zones.length,'zones')
 const js='const master='+json+';\n'+read('src/order.txt').trim().split('\n').map(f=>read('src/'+f)).join('\n')

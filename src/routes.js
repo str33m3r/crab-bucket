@@ -27,6 +27,23 @@ function floorNodes(floor){
   if(guest&&col===8&&j===0&&Math.floor((guest.floor-1)/10)===Math.floor((floor-1)/10)){
    return {floor,lane,visual:guest.visual,k:0,room:null,playerCrab:true,guest,crabName:guest.name}
   }
+  const draw=(appearanceMix(h^Math.imul(j+1,0x38a4159))>>>0)%100
+  const sand=journey.speciesRun&&(!journey.biome||journey.biome==='shore')
+  if(sand&&!kind&&col===9){
+   const order=[7,10,11,12]
+   for(let slot=3;slot>0;slot--){
+    const k=appearanceMix(journey.lootSeed^Math.imul(slot,0x76421))%(slot+1)
+    ;[order[k],order[slot]]=[order[slot],order[k]]
+   }
+   const snail=order[(floor/10-1)%4]
+   return {floor,lane,snail,baron:true,visual:0,k:0,room:null}
+  }
+  if(sand&&!kind&&(col===8||col===6&&!mystery)){
+   const mantis=((j+(h>>>5))&1)===0
+   return {floor,lane,k:0,visual:mantis?11:12,elite:mantis?'Haymaker':'Red Snapper',room:null}
+  }
+  const snail=!kind&&col<8&&col!==6&&journey.speciesRun?(sand&&draw>=85&&draw<94?9:draw<3?2:draw>=94?3:sand&&floor>2&&draw<9?4:sand&&floor>3&&draw<14?5:sand&&floor>5&&draw<18?6:draw<(floor<=10?30:floor<=20?25:21)?1:0):0
+  if(snail)return {floor,lane,mystery,snail,visual:0,k:0,room:null,recover:mystery?event===5:col>0&&j===((h>>>4)%lanes.length)}
   return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15),true),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
  })
 }
@@ -48,12 +65,25 @@ function availableNode(n){
 function foeStats(k,floor,node=journey.path.at(-1)){
  const look=journey.speciesRun&&node?.floor===floor?runLook({...journey,floor,path:[node]},true):null
  const base=stats(k,enemyBag(k,node),false,null,look)
+ if(node?.snail){
+  const [hp,power,period,def]=[null,[44,5,39,4],[32,2,7,1],[36,4,26,0],[44,5,31,3],[40,5,32,7],[41,5,29,3],[67,10,24,9],[67,10,24,9],[38,4,32,6],[73,9,27,8],[63,8,23,6],[70,12,34,10]][node.snail]
+  const level=floor-1,fast=node.snail===2,boss=node.snail===7||node.snail===8||node.snail>=10
+  if(node.snail===11){
+   const times=[32,32,64,32,32]
+   return {...base,charge:0,snail:11,singleAttack:false,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,
+    maxHP:Math.round(hp+level*2.5+level*level*.085),atk:times.map(()=>Math.round(1+level*.117)),d:times,shared:times.map(()=>false),support:times.map(()=>false),shields:times.map(()=>false)}
+  }
+  return {...base,charge:0,iceHits:0,snail:node.snail,singleAttack:true,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,
+   maxHP:Math.round(hp+level*(boss?2.5:1.9)+level*level*(boss?.085:.05)),atk:[Math.round(power+level*(fast?.11:boss?.59:.31)),0],
+   d:[period,period],shared:[true,false],support:[false,true]}
+ }
  if(!journey.fresh)return base
  // Preserve the opening ten floors. Let later zones outgrow early gear.
  const late=Math.max(0,floor-10)
  const hp=.39+.024*floor+.013*late+.00044*late*late
  const attack=.37+.023*floor+.009*late+.00018*late*late
- base.maxHP=Math.round(base.maxHP*hp)
+ base.maxHP=Math.round(base.maxHP*hp*(node?.elite?1.16:1))
+ if(node?.elite)base.crit+=.04
  base.atk=base.atk.map((n,j)=>base.support[j]||base.shields[j]?0:Math.max(1,Math.round(n*attack)))
  return base
 }
@@ -81,7 +111,7 @@ function sandBoard(nodes,start,visited){
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'
  const pos=journey.path.filter(n=>n.floor>=start).at(-1)
  const [x,y]=pos?at(pos):[551,646]
- return '<div class="sandFrame"><div class="sandBoard"><button data-run-menu id="mapMenu">MENU</button><button id="mapName" aria-label="Rename crab">'+journey.crabName+' ✎</button><svg viewBox="0 0 1120 710">'+sandBackdrop()+lines+'</svg>'+tiles+'<div class="mapPlayer" style="left:'+x/11.2+'%;top:'+y/7.1+'%">'+miniature(null,build(journey.k,journey.bag,null,runLook(journey)))+'</div><div class="sandTitle">'+bucketBiome().name+'<small>Floor '+journey.floor+' / '+(master.Zones.length*10)+'</small></div><div class="floorRail">'+rail+'</div></div></div>'
+ return '<div class="sandFrame"><div class="sandBoard"><button data-run-menu id="mapMenu">MENU</button><button id="mapName" aria-label="Rename crab">'+journey.crabName+' ✎</button><svg preserveAspectRatio="none" viewBox="0 0 1120 710">'+sandBackdrop()+lines+'</svg>'+tiles+'<div class="mapPlayer" style="left:'+x/11.2+'%;top:'+y/7.1+'%">'+miniature(null,build(journey.k,journey.bag,null,runLook(journey)))+'</div><div class="sandTitle">'+bucketBiome().name+'<small>Floor '+journey.floor+' / '+(master.Zones.length*10)+'</small></div><div class="floorRail">'+rail+'</div></div></div>'
 }
 
 function showRoute(){
@@ -98,7 +128,7 @@ function showRoute(){
   if(n.room){scout.innerHTML='<div class="roomSummary">'+roomInfo(n)+'</div>';return}
   const s=foeStats(n.k,n.floor,n)
   const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
-  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail===11?stat('4 × POISON','3.2s · 10% ON HIT'):(n.snail===3||n.snail===5||n.snail>=9)?stat('ATK',hand(0)):n.snail?stat('ATK',hand(0))+stat('Social Anxiety','Every 4 hits · 50% less damage for 1.5s'):stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+(n.elite?stat('Miniboss',n.visual===11?'Mantis Shrimp · Crit stuns':'Lobster · Bleed on hit'):n.snail>=3?stat(n.baron?'Baron':'Trait',['','','','Poison · 1/s for 2s','Heal 3 on retreat','Reflect 1 + fight rider next','Every third hit freezes 1s','Poison on retreat · 2/s for 2s','Poison on retreat · 2/s for 2s','Return 2 per hit','Half HP · reflect 2 per hit','STUN · 1s every 6.4s','3rd hit · 2x + stun 1s'][n.snail]):'')+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()
  const popup=$('scout')
@@ -116,7 +146,8 @@ function showRoute(){
   popup.style.top=Math.max(5,Math.min(box.height-h-10,above>6?above:r.bottom-box.top+9))+'px'
  }
  route.onpointerover=route.onfocusin=inspect
- route.onpointerleave=route.onfocusout=hide
+ route.onfocusout=hide
+ route.onpointerleave=()=>{if(!route.querySelector('.node.keyPick:focus'))hide()}
  route.onpointerdown=e=>{if(e.pointerType==='touch')inspect(e)}
  route.onclick=e=>{
   if(e.target.closest?.('#mapName')){openRunMenu();editName();return}
@@ -152,7 +183,7 @@ function offerMutation(){
  const pool=mutationDraw(rewardMutations(),journey.lootSeed^Math.imul(journey.floor,0x726bd1))
  if(!pool.length){if(journey.clam==='room')return finishTreasure();journey.clam=false;checkpoint();showRoute();return}
  panelLoot(journey.clam==='room'?'Darwin’s Clam':'Milestone · Free Mutation','Choose one permanent mutation. It stays active for this run.',
- '<div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+m.Rarity+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':''))
+ '<div class="rewardBody"><div><div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+rarityTag(m.Rarity)+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':'')+'</div>'+inspectInventory()+'</div>')
 }
 
 
