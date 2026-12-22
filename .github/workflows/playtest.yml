@@ -1,0 +1,21 @@
+name: Publish Crab Bucket milestone
+on:
+  push:
+    tags: ['playtest-v*']
+permissions:
+  contents: read
+concurrency: crab-bucket-production
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/playtest-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node cloud43/verify44.mjs && node cloud43/test.mjs && node testProfile43.cjs
+      - run: npx --yes wrangler@4 pages deploy cloud43/pages --project-name=crab-bucket-playtest
+        env:
+          CLOUDFLARE_ACCOUNT_ID: dacb0ad24d7dc17d59f5c52515cc0235
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
