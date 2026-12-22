@@ -79,6 +79,11 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     p.splice(0,3,-z*.28,(y+.945)*.28,(x+.21)*.28)
    }
   }
+  if(!isolated&&id==='pirate_hat'){
+   for(const p of new Set(n.faces.flatMap(face=>face.slice(0,3)))){
+    p[0]*=1.22;p[1]*=1.48
+   }
+  }
   if(!isolated&&id==='brass_dome'&&index===14)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))for(let k=0;k<3;k++)p[k]*=.69
   if(isolated&&id==='ship_anchor')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=-1;p[1]*=-1}
   if((id==='pot_lid'||newShellIDs.has(id))&&!isolated){
@@ -378,7 +383,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  const crown=a.turtle?[0,.59,1.28]:a.hermit?[0,1.14,.48]:index===7?[0,.81,.24]:[0,a.oct?1.44:a.horseshoe?.63:.55,-.08]
  const hatBase=crown.slice()
  const chest=a.turtle?1.73:a.horseshoe?1.29:.82
-  for(const j of [0,1,5,6])if(specialGear.has(ids[j]))prop(ids[j],j,body,j===0?hatBase:j===1?[0,-.2,chest]:charm(j))
+  for(const j of [0,1,5,6])if(ids[j]!=='diving_goggles'&&specialGear.has(ids[j]))prop(ids[j],j,body,j===0?hatBase:j===1?[0,-.2,chest]:charm(j))
  // Find the shoulder surface along the pad's outward normal.
  function seatPad(part,side){
   const direction=unit([side*.54,1,.28]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -615,7 +620,7 @@ prev=next}
 if(s<0)mirror(n)
 continue}
  }
- if(a.tail&&gear[0]==='hat'){
+ if(a.tail&&(gear[0]==='hat'||(hatIDs.has(ids[0])&&ids[0]!=='diving_goggles'))){
  for(const part of nodes)if(part.name.startsWith('Antenna_')){
   part.p[2]=1.02
   for(const q of new Set(part.faces.flatMap(f=>f.slice(0,3)))){

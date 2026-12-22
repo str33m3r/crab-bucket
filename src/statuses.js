@@ -9,6 +9,7 @@ function speedFactor(a){
  return Math.max(10,permanent+extra)/Math.max(10,permanent)*Math.max(.01,1-(strength(a,'Slow')+(a.chill||0))/100)
 }
 function giveTimed(a,r){
+ if(r.Effect==='Blind'&&a.gear?.[0]==='diving_goggles')return
  const key=r.Effect,prior=speedFactor(a)
  const queue=a.timed[key]??=[]
  queue.push({ticks:r.Seconds*10,power:r.Power})

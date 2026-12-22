@@ -235,11 +235,22 @@ function anatomy(index,key,stage,tools){
   const X=(turtle||oct?.414:.47)+(h%5)*.014,z=turtle?1.66:horseshoe?.92:.61
   // Keep stalk roots embedded even during a hit. Only the tips clear the hat.
   const stalk=!oct&&!turtle,base=stalk?.45:z
-  const depth=stalk&&hat?(hat==='bottle_cap'?1.23:1.34):z+.15
+  const depth=stalk&&hat&&hat!=='diving_goggles'?(hat==='bottle_cap'?1.23:1.34):z+.15
   joint('Eye_'+side,body,[s*X*.77,stalk?.08:.22,base])
   const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach+.04),depth-base],r=(turtle?.242:oct?.42:.397)
   if(!oct&&!turtle)tube([0,0,0],p,.105,.089,tools.merchant?'db5529':main)
   crabEyes(sweep,p,r)
+  // Fit the goggles to each moving eye independently, preserving the pupils.
+  if(hat==='diving_goggles'){
+   const at=(x,y,z)=>add(p,[r*x,r*y,r*z])
+   sweep(at(0,0,-.27),at(0,0,.65),[[0,r*1.09],[.67,r*1.09],[.7,r*1.12,r*1.12,'ffaf17'],[1,r*1.12]],20,'152840')
+   for(let j=0;j<20;j++){
+    const edge=i=>at(.952*cos(i*PI/10),.952*sin(i*PI/10),.87)
+    rod(edge(j),edge(j+1),.146*r,.146*r,'18d8ec')
+   }
+   const rise=(shape.eyes[s>0?0:1]-shape.eyes[s>0?1:0])*(turtle?.12:oct?.135:.5)
+   rod(at(-s*.68,0,.7),at(-s*X/r,rise/r,.7),r*.16,r*.16,'173451')
+  }
  }
  function foot(s,i,p){
   let dx=(tail?.58:horseshoe?.86:snow?1.34:index===2?1.48:1.22)*[.75,1,.96,.73][i],z=[.46,.16,-.29,-.69][i]

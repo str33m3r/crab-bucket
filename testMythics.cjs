@@ -23,12 +23,12 @@ const game=eval([
  section('function ovalMesh(sweep)','function urchinCore('),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,stats,definitions,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
-for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs]){
+for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs,...game.hatIDs]){
  const r=game.definitions[id]
  if(game.mythicGear.has(id))assert.equal(r.Rarity,'Mythic')
- else assert.equal(r.Slot,game.newShellIDs.has(id)?'Shell':'Legs')
+ else assert.equal(r.Slot,game.hatIDs.has(id)?'Head':game.newShellIDs.has(id)?'Shell':'Legs')
  const faces=game.build(0,[],id)[0].faces
  assert(faces.length>0&&faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)),id)
  const pixels=new Uint8ClampedArray(192*192*4)
@@ -107,3 +107,26 @@ a.barrier=10;hit();assert.equal(a.barrier,0);assert.equal(a.h,9989)
 a.moonUntil=t+10;hit();assert.equal(a.h,9989)
 a.moonUntil=0;b.h=20;hit();assert.equal(a.h,9987)
 console.log('Four shells, Pinchy Slippers and reflection passed')
+
+for(const id of game.hatIDs)for(let index=0;index<16;index++){
+ const model=game.build(0,[id],null,{index,key:917,stage:0})
+ const fitted=model.filter(n=>id==='diving_goggles'?n.name.startsWith('Eye_')&&n.faces.some(face=>face[3]==='18d8ec'):n.prop===id)
+ assert.equal(fitted.length,id==='diving_goggles'?2:1,id+' on species '+index)
+ assert(fitted.every(n=>n.faces.length&&n.faces.every(face=>face.slice(0,3).flat().every(Number.isFinite))))
+}
+const head=id=>game.stats(0,[id])
+assert.equal(head('traffic_cone').def,head(null).def+6)
+assert.equal(head('chef_hat').maxHP,head(null).maxHP+15)
+assert.equal(head('pirate_hat').atk[0],head(null).atk[0]+5)
+assert.equal(head('pirate_hat').crit,head(null).crit+.05)
+assert.equal(head('diving_goggles').crit,head(null).crit+.15)
+;[a,b]=start();a.h=100;a.gear[0]='chef_hat'
+assert.equal(game.healCrab(a,20),26)
+assert.equal(game.healCrab(a,25),33)
+a.h=a.maxHP-4;assert.equal(game.healCrab(a,20),4)
+const blind={Effect:'Blind',Power:40,Seconds:4}
+b.gear[0]='diving_goggles'
+game.applyPower(0,blind);assert(!b.timed.Blind)
+game.applyPower(0,{Effect:'Slow',Power:10,Seconds:2});assert(b.timed.Slow)
+b.gear[0]=null;game.applyPower(0,blind);assert.equal(b.timed.Blind[0].power,40)
+console.log('Headgear, healing and Blind checks passed')

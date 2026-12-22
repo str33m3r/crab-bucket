@@ -49,6 +49,7 @@ function openQuick(index,x,y){
  const allowed=!!preFightEffects[definitions[id].Effect]
  $('quickDesc').textContent=!allowed?catalog[id][3]+' · Combat only':full?'Full HP · Use consumes this item for 0 HP':definitions[id].Effect==='Heal'?'Restore '+healingAmount(pair[0],definitions[id].Power)+' HP now':catalog[id][3]
  const item=definitions[id],gain=healingAmount(pair[0],item.Power)
+ if(item.Effect==='Coffee'&&allowed)$('quickDesc').textContent='Restore '+gain+' HP · Thaw · +25% Speed for '+item.Seconds+'s'
  if(['Heal','Coffee'].includes(item.Effect)&&gain<healingPower(pair[0],item.Power)&&pair[0].abilities.some(p=>p.Trigger==='Overheal')){
   $('quickDesc').textContent='Restore '+gain+' HP · '+(healingPower(pair[0],item.Power)-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Speed for '+item.Seconds+'s':'')
  }

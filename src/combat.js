@@ -77,6 +77,7 @@ function drinkCoffee(a,r,chain){
 }
 function applyPower(i,p,chain=new Set()){
  const a=pair[i],b=pair[1-i],q=p.Power+(p.Effect==='Poison'?(a.venomBonus||0):0),d=p.Seconds*10
+ if(p.Effect==='Blind'&&b.gear?.[0]==='diving_goggles'){pop(1-i,'IMMUNE','#7afaff');return}
  if(p.Effect==='Haste')return giveTimed(a,p)
  if(timedTypes.includes(p.Effect))cue(p.Effect)
  if(timedTypes.includes(p.Effect))return giveTimed(['Regen','Thorns'].includes(p.Effect)?a:b,p)
@@ -131,7 +132,10 @@ function locked(i){
  a.resolve=Math.max(0,a.resolve-.5)
  return false
 }
-function healingPower(crab,amount){return hasTrait(crab,'starter_resilience')?Math.floor(amount*1.25):amount}
+function healingPower(crab,amount){
+ const base=hasTrait(crab,'starter_resilience')?amount*1.25:amount
+ return crab.gear?.[0]==='chef_hat'?Math.round(base*1.3):Math.floor(base)
+}
 function healingAmount(crab,amount){return Math.max(0,Math.min(healingPower(crab,amount),(crab.maxHP??100)-crab.h))}
 function healCrab(crab,amount,chain=new Set()){
  const gain=healingAmount(crab,amount)

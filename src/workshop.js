@@ -63,7 +63,7 @@ async function readBook(file){
 
 function details(id){
  let r=definitions[id],lines=[itemStatLabel(id)]
- if(mythicGear.has(id)||id==='hermit_slippers'||id==='moon_boots'||id==='puffer_shell')lines.push(r.Flavor)
+ if(mythicGear.has(id)||id==='hermit_slippers'||id==='moon_boots'||id==='puffer_shell'||id==='chef_hat'||id==='diving_goggles')lines.push(r.Flavor)
  if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(setBonusText).join(', '))
  for(const p of book.Passives)if(p.Item===id){
   const when={Start:'Battle start',Poison:'Apply poison',Hurt:'Lose HP to direct damage',Heal:'Restore HP',Block:definitions[id].Block&&definitions[id].Slot==='Claw'?'Block with this shield':'Block'}[p.Trigger]||p.Trigger
