@@ -383,6 +383,13 @@ function tick(){
   actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true)
   if(b.h>0)applyPower(i,{Effect:'Slow',Power:30,Seconds:2},chain)
  }
+ if(b.h>0&&a.h>0&&(a.gear?.[5]==='electric_eel'||a.gear?.[6]==='electric_eel')){
+  a.eelHits=((a.eelHits||0)+1)%6
+  if(!a.eelHits&&!b.immune){
+   pop(i,'STATIC SHOCK','#59f7ff')
+   applyPower(i,{Effect:'Stun',Seconds:1,Power:0},chain)
+  }
+ }
  trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
  if(actual&&a.h>0&&(b.h>0||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)

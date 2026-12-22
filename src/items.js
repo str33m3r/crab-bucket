@@ -22,6 +22,7 @@ const mythicGear=new Set(["poseidon_trident","mantis_gauntlet","crab_cracker","p
 const footwearIDs=new Set(["swim_fins","roller_skates","steel_toes","hermit_slippers","moon_boots"])
 const newShellIDs=new Set(["coconut_husk","iron_skillet","puffer_shell","submarine_hull"])
 const hatIDs=new Set(["traffic_cone","pirate_hat","chef_hat","diving_goggles"])
+const accessoryIDs=new Set(["fish_hook","shark_tooth","four_leaf_kelp","electric_eel","gold_doubloon"])
 const heavyGear=[
  {ID:'dock_mallet',Name:'Dock Mallet',Grip:'Two',Attack:32,Interval:4.5,Rarity:'Rare',Flavor:'Both claws or one oversized claw.'},
  {ID:'ship_anchor',Name:'Ship Anchor',Grip:'Colossal',Attack:64,Interval:5,Rarity:'Legendary',Flavor:'Requires one colossal claw.'}
@@ -45,7 +46,7 @@ function displayName(value){
 const coreIds=new Set(['hat','glove','spoon','fork','shell','boot','pearl','heal','ice','ink',...master.Fighters.flatMap(f=>f.gear.filter(Boolean))])
 function importRows(data){
  // Existing saved workbooks may lack newer equipment.
- for(const row of starterRows().Equipment)if((mythicGear.has(row.ID)||footwearIDs.has(row.ID)||newShellIDs.has(row.ID)||hatIDs.has(row.ID))&&!data.Equipment.some(r=>r.ID===row.ID))data.Equipment.push(row)
+ for(const row of starterRows().Equipment)if((mythicGear.has(row.ID)||footwearIDs.has(row.ID)||newShellIDs.has(row.ID)||hatIDs.has(row.ID)||accessoryIDs.has(row.ID))&&!data.Equipment.some(r=>r.ID===row.ID))data.Equipment.push(row)
  for(const weapon of heavyGear)if(!data.Equipment.some(r=>r.ID===weapon.ID)){
   const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
   data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
@@ -109,6 +110,7 @@ function rateLabel(ratio){
  return (n>0?'+':'')+n+'%'
 }
 function statLabel(r){
+ if(r.ID==='gold_doubloon')return '+10% Victory Sand Dollars (rounded up)'
  const grip=r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':''
  const labels=[]
  for(const key of ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount']){

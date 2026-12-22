@@ -11,7 +11,9 @@ const pose=()=>[[0,0,0],[0,0,0]]
 const {sin,cos,PI,min,max}=Math
 const cue=()=>{},roll=()=>.8,speciesHit=()=>{},shoreHit=()=>{},livingFossil=()=>{},finishTick=()=>{}
 let pair,t=1,fx=[],shake=0,recovery=null
+const sim=0,swing=()=>0
 const game=eval([
+ section('function victoryPay','function floorOffer'),
  section('const timedTypes=', 'function timedLabel')+section('function timedLabel','// Capture'),
  section('let seed=42,journey=null','function swap(b,i,j)'),
  section('function hurt(i,value','for(let i of [0,1]){$'),
@@ -23,12 +25,12 @@ const game=eval([
  section('function ovalMesh(sweep)','function urchinCore('),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,stats,definitions,accessoryIDs,victoryPay,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
-for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs,...game.hatIDs]){
+for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs,...game.hatIDs,...game.accessoryIDs]){
  const r=game.definitions[id]
  if(game.mythicGear.has(id))assert.equal(r.Rarity,'Mythic')
- else assert.equal(r.Slot,game.hatIDs.has(id)?'Head':game.newShellIDs.has(id)?'Shell':'Legs')
+ else assert.equal(r.Slot,game.accessoryIDs.has(id)?'Accessory':game.hatIDs.has(id)?'Head':game.newShellIDs.has(id)?'Shell':'Legs')
  const faces=game.build(0,[],id)[0].faces
  assert(faces.length>0&&faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)),id)
  const pixels=new Uint8ClampedArray(192*192*4)
@@ -130,3 +132,27 @@ game.applyPower(0,blind);assert(!b.timed.Blind)
 game.applyPower(0,{Effect:'Slow',Power:10,Seconds:2});assert(b.timed.Slow)
 b.gear[0]=null;game.applyPower(0,blind);assert.equal(b.timed.Blind[0].power,40)
 console.log('Headgear, healing and Blind checks passed')
+
+for(const id of game.accessoryIDs)for(let index=0;index<15;index++){
+ const worn=game.build(0,[,,,,,id,id],null,{index,key:917,stage:0}).filter(n=>n.prop===id)
+ assert.equal(worn.length,2)
+ assert(worn.every(n=>n.faces.length&&n.faces.every(face=>face.slice(0,3).flat().every(Number.isFinite))))
+}
+const charm=id=>game.stats(0,[,,,,,id])
+assert.equal(charm('fish_hook').atk[0],charm(null).atk[0]+3)
+assert.equal(charm('shark_tooth').crit,charm(null).crit+.08)
+assert.equal(charm('electric_eel').speedBonus,10)
+assert.equal(charm('four_leaf_kelp').dodge,charm(null).dodge+.05)
+const pay=(items,n)=>game.victoryPay(11,[null,null,null,null,null,...items],()=>n)
+assert.equal(pay(['gold_doubloon'],.5).pay,13)
+assert.equal(pay(['four_leaf_kelp'],.1).pay,11)
+assert.equal(pay(['four_leaf_kelp'],.099).pay,22)
+assert.equal(pay(['gold_doubloon','four_leaf_kelp'],0).pay,26)
+assert.equal(pay([null,null,'gold_doubloon'],0).pay,11)
+;[a,b]=start();a.gear[5]='electric_eel';b.stun=0;b.dodge=1;hit();b.dodge=0
+for(let j=0;j<5;j++)hit()
+assert.equal(b.stun,0);hit();assert.equal(b.stun,10)
+b.immune=30;b.stun=0
+for(let j=0;j<6;j++)hit()
+assert.equal(b.stun,0)
+console.log('Accessory models, bonuses, victory pay and eel stuns passed')

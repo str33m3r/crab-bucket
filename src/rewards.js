@@ -164,6 +164,14 @@ function startJourney(fresh,appearanceSeed){
  prepareFloor();checkpoint();switchTab(false);showRoute()
  $('hint').textContent='Run started · HP and supplies carry forward · Win to earn rewards'
 }
+function victoryPay(base,bag,random){
+ const slots=bag.slice(5,7)
+ const coins=slots.filter(id=>id==='gold_doubloon').length
+ const kelp=slots.filter(id=>id==='four_leaf_kelp').length
+ const lucky=kelp>0&&random()<kelp*.1
+ const total=base+Math.ceil(base*coins/10)
+ return {pay:total*(lucky?2:1),lucky}
+}
 function floorOffer(){
  let n=(journey.lootSeed^Math.imul(journey.floor,2654435761))>>>0
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
@@ -184,7 +192,8 @@ function floorOffer(){
  })
  const stat=pick(valid.length?valid:['HP'])
  const extra=journey.mutations.includes('starter_jack_of_all_trades')?pick(valid.length?valid:['HP']):null
- return {gear,supply,stat,extra,gain:zone[stat],pay:base+Math.floor(random()*(2*spread+1))-spread}
+ const payout=victoryPay(base+Math.floor(random()*(2*spread+1))-spread,journey.bag,random)
+ return {gear,supply,stat,extra,gain:zone[stat],...payout}
 }
 function rewardValues(key,gain){
  const {k,bag,stats:bonus}=journey
@@ -290,7 +299,7 @@ function showOffers(){
   return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(ownedMark(journey.bag.includes(id)))+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><span>'+itemLines(id)+'</span></button>'
  }
  if(journey.chest)return chestOffers(card)
- panelLoot('Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
+ panelLoot(o.lucky?'Lucky Tide · 2× Sand Dollars!':'Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
  '<div class="rewardBody"><div><div class="lootGrid">'+card('gear','Equipment')+card('supply','Consumable')+
  '<button class="lootCard" data-claim="stat"><small>Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+(o.extra?'<small>Jack of All Trades · '+statText(o.extra,1)+'</small>':'')+'</button></div>'+
  ''+'<button class="skipLoot" data-claim="skip"><span class="rewardPay">Skip · '+currency(2*o.pay)+' TOTAL</span></button></div>'+inspectInventory()+'</div>')
