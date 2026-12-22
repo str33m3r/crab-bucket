@@ -75,6 +75,7 @@ function importRows(data){
      row[key]=n
     }
    }
+   if(row.ID==='four_leaf_kelp'&&row.Name==='Four-Leaf Kelp')row.Name='Four-Leaf Clover'
    if(row.ID==='hermit_slippers'&&['Hermit Slippers','Clawfoot Slippers'].includes(row.Name))row.Name='Pinchy Slippers'
    if(row.Name)row.Name=row.ID==='ocean_heart'?'Heart of the Ocean':displayName(row.Name)
    if(row.ID){

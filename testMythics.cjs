@@ -156,3 +156,5 @@ b.immune=30;b.stun=0
 for(let j=0;j<6;j++)hit()
 assert.equal(b.stun,0)
 console.log('Accessory models, bonuses, victory pay and eel stuns passed')
+
+assert.equal(game.definitions.four_leaf_kelp.Name,'Four-Leaf Clover')
