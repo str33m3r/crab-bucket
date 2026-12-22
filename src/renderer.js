@@ -3,8 +3,10 @@ function rotation([x,y,z]){
  return ([i,j,k])=>{let u=j*a-k*b,v=j*b+k*a,w=i*d+v*e;return [w*f-u*g,w*g+u*f,v*d-i*e]}
 }
 let colors={}
+const shoeMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=null){
  data.fill(0);depth.fill(-1e6)
+ let glints
  let cam=rotation([0,yaw,0]),tilt=rotation([pitch,0,0]),scale=min(w/8.65,h/5.2)*zoom,trans=[]
  // Compose each joint with the camera once. Project vertices with one affine transform.
  const camera=p=>tilt(cam(p))
@@ -34,6 +36,10 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
    cache.set(p,q)
   }
   return q
+ }
+ if(n.piece==='golden_slipper'&&!shoeMotion?.matches){
+  const phase=((t*.54+trans.length*.381)%1+1)%1
+  if(phase<.23)(glints??=[]).push([...point([0,.29,.19]),sin(PI*phase/.23)])
  }
  if(move===1&&actor?.h<=0&&!fall&&n.faces.length&&!n.dropOrigin&&/^(Racing helmet|Boxing glove|Giant spoon|Dinner fork|Scallop|Boot L0|Pearl)$/.test(n.name)){
   const [px,py]=point(meshCenter(n.faces))
@@ -118,6 +124,16 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
  data[i*4]=r*gain;data[i*4+1]=g*gain;data[i*4+2]=bl*gain;data[i*4+3]=n.name==="Jelly"?Math.round(206-78*max(0,min(1,a[1]+l*(b[1]-a[1])+m*(c[1]-a[1])))):255
  }
  }
+ }
+ if(glints)for(const [x,y,z,pulse] of glints){
+  const cx=Math.round(x),cy=Math.round(y),r=Math.ceil(scale*.18*pulse)
+  if(cx<0||cy<0||cx>=w||cy>=h||depth[cy*w+cx]>z+.1)continue
+  for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+   if(cx+i<0||cx+i>=w||cy+j<0||cy+j>=h)continue
+   if(abs(i)+abs(j)+3*abs(i*j)>r)continue
+   const k=4*((cy+j)*w+cx+i)
+   data[k]=255;data[k+1]=252;data[k+2]=204;data[k+3]=Math.max(data[k+3],Math.round(pulse*255))
+  }
  }
 }
 

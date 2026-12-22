@@ -72,6 +72,7 @@ function importRows(data){
      row[key]=n
     }
    }
+   if(row.ID==='hermit_slippers'&&row.Name==='Hermit Slippers')row.Name='Clawfoot Slippers'
    if(row.Name)row.Name=row.ID==='ocean_heart'?'Heart of the Ocean':displayName(row.Name)
    if(row.ID){
     if(!/^[a-z][a-z0-9_]{0,39}$/.test(row.ID)||row.ID in Object.prototype||defs[row.ID])fail('Use a unique lowercase ID')

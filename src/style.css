@@ -1263,6 +1263,10 @@ svg:has(>.traitMotion),svg:has(>.koStar){filter:drop-shadow(0 .14em .04em #01082
 @keyframes traitHop{0%,18%,34%,100%{transform:translateY(0)}10%{transform:translateY(-6%)}25%{transform:translateY(-3%)}}
 }
 
+.shoeGlint{opacity:0;animation:shoeTwinkle 2.6s ease-in-out infinite}
+.shoeGlint.late{animation-delay:-1.15s}
+@keyframes shoeTwinkle{0%,34%,100%{opacity:0;transform:scale(.12) rotate(-20deg)}16%{opacity:1;transform:scale(1) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.shoeGlint{animation:none;opacity:.84}}
 .meshIcon{filter:drop-shadow(0 .11em .035em #0511246b)}
 
 #loot .rewardTraits article.mutationRow{grid-template-columns:21% minmax(0,1fr);align-items:center;gap:3%;padding:3%;font-size:1.08cqw}

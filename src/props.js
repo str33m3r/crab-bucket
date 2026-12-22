@@ -756,7 +756,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    const t=j*PI/8
    gem(.146*sin(t),.134+.134*cos(t),.06,.05,.052,'fff1c3')
   }
-  gem(0,.307,.225,.072,.07,'fff6dc');break
+  break
  case 'rubber_bands':
   for(let j=0;j<3;j++)hoop(-.02*j,.195+j*.085,0,.14,.032,.024,[gold,'ff4184','40ffd0'][j]);break
  case 'hot_pepper':
@@ -823,7 +823,8 @@ function miniature(id,model){
    ctx.drawImage(src,left,top,w,h,96-w*factor/2,96-h*factor/2,w*factor,h*factor)
   }
  }
- const svg='<svg class="meshIcon" viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/></svg>'
+ const sparkle=!model&&id==='golden_slipper'?'<g fill="#fffdeb" stroke="#ffcb35" stroke-width="2"><g transform="translate(57 71)"><path class="shoeGlint" d="M0 -23 Q2 -3 17 0 Q2 2 0 23 Q-2 2 -17 0 Q-2 -3 0 -23"/></g><g transform="translate(130 99) scale(.68)"><path class="shoeGlint late" d="M0 -23 Q2 -3 17 0 Q2 2 0 23 Q-2 2 -17 0 Q-2 -3 0 -23"/></g></g>':''
+ const svg='<svg class="meshIcon" viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/>'+sparkle+'</svg>'
  if(!model)propCache.set(id,svg)
  return svg
 }
