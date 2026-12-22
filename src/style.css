@@ -1387,23 +1387,28 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 
 #home #profileOpen{position:absolute;inset:2% 13.55% auto auto;z-index:2;width:10.75cqw;height:3.5cqw;border:.16cqw solid ivory;background:#07173c;color:#fff5d2;border-radius:1cqw;padding:0;box-shadow:none;display:flex;align-items:center;justify-content:center;font:1000 1.33cqw/1 system-ui}
 #home #profileOpen:is(:hover,.keyPick){background:#ffda23;color:#07173c}
-#playerProfile{--u:min(1vw,1.7778vh);box-sizing:border-box;width:calc(48 * var(--u));max-height:92vh;margin:auto;border:calc(.27 * var(--u)) solid #ffda23;border-radius:calc(2 * var(--u));padding:calc(2 * var(--u));background:#071738;color:#fff6da;text-align:center;font:900 calc(1.18 * var(--u))/1.25 system-ui;box-shadow:0 .4rem 0 #031029}
-#namePanel{margin:0 auto 1em;color:#81e3ff}
-#nameForm div{display:flex;gap:.6em;margin-top:.5em}
-#playerProfile #playerName{flex:1;min-width:0;border-radius:.6em;border:2px solid #81e3ff;padding:.45em;font:inherit;background:#fff;color:#102c50}
-#playerProfile #saveName{background:#ffda23;color:#071738}
-#playerProfile #profileTitle,#playerProfile #playerName{text-transform:none;overflow-wrap:anywhere}
+#playerProfile{box-sizing:border-box;width:min(39em,96vw);max-width:96vw;max-height:96dvh;margin:auto;border:3px solid #ffda23;border-radius:1.4em;padding:1.25em;background:#071738;color:#fff6da;text-align:center;font:900 clamp(11px,min(3vw,3.1dvh),17px)/1.25 system-ui;box-shadow:0 .3em 0 #031029}
 #playerProfile::backdrop{background:#031632aa}
 #playerProfile [hidden]{display:none!important}
-#playerProfile small{color:#81e3ff;letter-spacing:.1em}
-#playerProfile h2{margin:.1em 0 .5em;color:#ffda23;font:1000 calc(2.65 * var(--u))/1.1 system-ui}
-#profileNumbers{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(.75 * var(--u))}
-#profileNumbers div{padding:1em 0;background:#143153;border-radius:.75em;font-size:.9em}
-#profileNumbers strong{display:block;color:#83ff9a;font-size:2.25em}
-#profileNote{font-weight:750;font-size:.92em;margin:1.15em 0 .2em;text-transform:none}
-#playerProfile button{border:2px solid #ffda23;background:#102c50;color:white;font:inherit;border-radius:.6em;padding:.5em .8em;margin-top:.6em}
-#playerProfile #profileClose{position:absolute;top:calc(1.2 * var(--u));right:calc(1.2 * var(--u));width:calc(3.5 * var(--u));height:calc(3.5 * var(--u));font:1000 calc(2.4 * var(--u))/1 system-ui;display:grid;place-content:center;margin:0;padding:0;border-radius:.4em}
-#googleSlot{display:flex;justify-content:center;margin-top:.7em}
+#playerProfile small{color:#81e3ff;letter-spacing:.08em}
+#playerProfile h2{margin:.1em 0 0;color:#ffda23;font:1000 2em/1.1 system-ui}
+#playerProfile button{border:2px solid #ffda23;background:#102c50;color:white;font:inherit;border-radius:.6em;padding:.5em .8em;margin:0}
+#playerProfile #profileClose{position:absolute;top:1em;right:1em;box-sizing:border-box;width:2.75em;height:2.75em;display:grid;place-items:center;padding:0}
+#profileClose svg{width:55%;height:55%;pointer-events:none}
+#playerProfile button:hover:enabled{border-color:white;background:#205180}
+#profileAccount,#profileActions{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:5.65em}
+#profileUsernameForm{width:100%;margin:0}
+#profileUsernameForm label{display:block;color:#81e3ff;font-size:.9em;text-transform:none}
+#profileUsernameForm div{display:flex;gap:.6em;margin-top:.4em}
+#playerProfile #playerName{flex:1;min-width:0;border-radius:.6em;border:2px solid #81e3ff;padding:.4em .65em;font:800 max(16px,1em)/1.15 system-ui;background:#fff8da;color:#102c50;text-transform:none!important}
+#playerProfile #saveName{background:#ffda23;color:#071738}
+#profileNumbers{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+#profileNumbers div{padding:.85em 0;background:#143153;border-radius:.75em;font-size:.9em}
+#profileNumbers strong{display:block;color:#83ff9a;font-size:2.15em}
+#playerProfile #profileNote{font:750 .92em/1.3 system-ui;min-height:2.6em;display:grid;align-items:center;margin:.65em 0 .3em;text-transform:none}
+#profileActions{min-height:2.6em}
+#googleSlot{display:flex;justify-content:center;max-width:100%}
+@media(max-height:360px){#playerProfile{padding:.65em 1em}#profileNumbers div{padding:.4em 0}#playerProfile #profileNote{margin:.2em 0}}
 
 #pack #flap strong,#loot .clamazon #lootTitle{transform:none!important}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,#profileClose,button[data-back],button[aria-label^="Close" i],.dollars,#coin,.shopWallet):not([hidden]),#pack #flap #coin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
