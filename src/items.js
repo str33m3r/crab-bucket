@@ -101,7 +101,22 @@ function rateLabel(ratio){
  const n=Math.round((ratio-1)*100)
  return (n>0?'+':'')+n+'%'
 }
-function statLabel(r){return (r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':'')+([ 'Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount','Interval'].filter(k=>r[k]).map(k=>k==='Interval'?rateLabel(master.Combat[0]['Interval (s)']/r[k])+' attack speed':(r[k]>0?'+':'')+r[k]+(['Speed','Dodge','Crit','Block'].includes(k)?'% ':' ')+(k==='Amount'?'damage per block':k==='Speed'?'Attack Speed':k)).join(' · ')||'No base bonuses')}
+function statLabel(r){
+ const grip=r.Grip==='Two'?'Two-handed · ':r.Grip==='Colossal'?'Colossal · ':''
+ const labels=[]
+ for(const key of ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount']){
+  if(key==='Speed' && r.Interval){
+   const rate=master.Combat[0]['Interval (s)']/r.Interval*(1+(r.Speed||0)/100)
+   labels.push(rateLabel(rate)+' Attack Speed')
+   continue
+  }
+  if(!r[key])continue
+  const unit=['Speed','Dodge','Crit','Block'].includes(key)?'% ':' '
+  const name=key==='Amount'?'damage per block':key==='Speed'?'Attack Speed':key
+  labels.push((r[key]>0?'+':'')+r[key]+unit+name)
+ }
+ return grip+(labels.join(' · ')||'No base bonuses')
+}
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
