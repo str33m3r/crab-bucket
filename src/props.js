@@ -289,7 +289,15 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    rod([x,1.31,0],[x,h-.25,0],.105,.08,gold)
    sweep([x,h-.36,0],[x,h+.12,0],[[0,.08],[.23,.22],[1,.01]],5,gold)
   }
-  gem(0,1.03,.14,.18,.24,'ff1432');break
+  {
+   const point=(i,s,z)=>[0.205*s*sin(i*2*PI/4),1.14+0.3*s*cos(i*2*PI/4),z]
+   for(let i=0;i<4;i++){
+    const a=point(i,1,.16),b=point(i+1,1,.16),c=point(i,.58,.26),d=point(i+1,.58,.26)
+    const color=['ff2342','a00327','dc001c','ff5864','ff2141','cb0020'][i]
+    tri(a,c,b,color);tri(b,c,d,color);tri(c,[0,1.14,.31],d,'ff102a')
+    tri(a,b,[0,1.14,.01],'a80014')
+   }
+  };break
  case 'mantis_gauntlet':
   can(-.29,.19,.37,'16617a',9)
   for(let i=0;i<4;i++)can(.05+i*.2,.25+i*.2,.4+i*.047,['0ad3bc','19ee83','98ff36','ffcc17'][i],10)
