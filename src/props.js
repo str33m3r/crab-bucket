@@ -281,7 +281,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   for(let j=0;j<5;j++)sweep([0,0,0],[.68*sin(j*PI*.4),.68*cos(j*PI*.4),0],[[0,.27],[1,.025]],5,'ff6742')
   gem(0,0,.19,.17,.17,gold);break
  case 'poseidon_trident':
-  can(-.78,1.36,.12,'126490',9)
+  can(-.78,.98,.12,'126490',9);can(.98,1.36,.12,gold,9)
   for(const y of [-.76,.26,.94,1.14])can(y,y+.09,.16,gold,10)
   for(const j of [-1,0,1]){
    const x=j*.52,h=j?1.84:2.12
@@ -305,14 +305,21 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    for(let k=0;k<3;k++)rod([s*.48,1.14+k*.21,0],[s*.22,1.18+k*.21,0],.125,.015,steel)
   }
   gem(0,.59,0,.29,.29,gold);break
- case 'pirate_hook':
-  can(-.23,.45,.25,navy,9);can(.31,.49,.35,gold,10)
-  for(let j=0;j<14;j++){
-   const pt=k=>[.42-.42*cos(k*.36),.93+.46*sin(k*.36),0]
-   rod(pt(j),pt(j+1),.15-j*.01,.14-j*.01,'ab84ff')
+ case 'pirate_hook':{
+  can(-.38,.31,.33,'2e185a',10)
+  for(const y of [-.35,.22])can(y,y+.12,.38,'8a52fc',12)
+  can(.33,.53,.23,navy,10)
+  const metal='ffe5ac'
+  const path=[[0,.4,.18],[-.15,1,.21],[0,1.44,.2],[.52,1.56,.15],[.89,1.25,.13],[.82,.89,.07],[.52,.69,.001]]
+  for(let k=1;k<path.length;k++){
+   const [x,y,r]=path[k-1],[X,Y,R]=path[k]
+   sweep([x,y,0],[X,Y,0],[[0,r],[1,R]],10,metal)
+   if(k>1)gem(x,y,0,r,r,metal)
   }
-  rod([0,.45,0],[0,.93,0],.17,.15,'ab84ff')
-  gem(0,.28,.3,.15,.17,'fc1c61');break
+  for(const j of [0,1,2])rod([-.13+j*.25,1.41+j*.05,0],[-.24+j*.25,1.75+j*.04,0],.117,.005,'e64c39')
+  gem(0,0,.33,.18,.22,'16ffc8');gem(0,0,.5,.053,.13,navy)
+  break
+ }
  case 'king_crown':
   can(-.2,.17,.71,gold,12);can(-.13,.02,.73,'e97319',12)
   for(let j=0;j<8;j++){
@@ -327,13 +334,19 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   for(let j=0;j<44;j++)rod(pt(j),pt(j+1),.045+j*.001,.046+j*.001,j%8===0?gold:'fff3d1')
   gem(0,0,.82,.14,.14,'51fff1');break
  }
- case 'ocean_heart':
-  ring(0,.49,0,.15,.15,.055,gold)
-  for(const s of [-1,1]){
-   gem(.22*s,.14,0,.31,.3,'16ebfc')
-   rod([.22*s,.09,0],[0,-.55,0],.31,.03,'0874de')
+ case 'ocean_heart':{
+  const edge=gold
+  ring(0,.64,0,.15,.15,.056,edge)
+  const pts=[[0,.33],[-.18,.51],[-.45,.51],[-.65,.32],[-.65,.06],[-.48,-.17],[0,-.66],[.48,-.17],[.65,.06],[.65,.32],[.45,.51],[.18,.51]]
+  const colors=['007adc','0adfff','50fff7','0160e8']
+  for(let i=0;i<12;i++){
+   const p=pts[i],q=pts[(i+1)%12],u=[...p,0],w=[...q,0]
+   tri(u,w,[0,0,.29],colors[i%4]);tri(w,u,[0,0,-.24],colors[(i+1)%4])
+   rod(u,w,.045,.045,edge);gem(...u,.045,.045,edge)
   }
-  gem(-.18,.2,.28,.078,.1,rim);break
+  gem(0,-.63,0,.09,.09,gold)
+  break
+ }
  case 'reef_rake':
   can(-.76,1.21,.13,'844021',8);box([0,1.16,0],.66,.115,.12,'0ba5aa')
   for(let j=-2;j<=2;j++)rod([j*.29,1.2,0],[j*.29,1.91,.13],.11,.018,steel)
