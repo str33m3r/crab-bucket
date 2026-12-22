@@ -1,4 +1,4 @@
-function hurt(i,value,color,periodic=false,burst=false){
+function hurt(i,value,color,periodic=false,burst=false,reflected=false){
  if(pair[i].moonUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
@@ -10,6 +10,12 @@ function hurt(i,value,color,periodic=false,burst=false){
   const credit=(source.shellCredit||0)+Math.min(Math.max(a.h,0),n)*15
   source.barrier+=Math.floor(credit/100)
   source.shellCredit=credit%100
+ }
+ // Only HP actually lost counts. Keep tenths across hits and never reflect a reflection.
+ if(!reflected&&a.gear?.[1]==='puffer_shell'&&source?.h>0&&n>0){
+  const lost=(a.spineCredit||0)+Math.min(Math.max(a.h,0),n)
+  a.spineCredit=lost%10
+  if(lost>=10)hurt(1-i,Math.floor(lost/10),'#ff9944',false,true,true)
  }
  a.h-=n
  if(a.snail===10&&!a.inflated&&a.h>0&&a.h<=a.maxHP/2){
@@ -327,7 +333,7 @@ function tick(){
  if(!disabled[i]&&a.snail&&t<a.hideEnd){a.next=a.next.map(x=>x+1);continue}
  if(disabled[i]||a.stun||a.cold)continue
  a.next.forEach((x,j)=>{
- if(a.stun||a.cold||x>t+1e-8||a.support?.[j]||a.shields?.[j])return
+ if(a.h<=0||a.stun||a.cold||x>t+1e-8||a.support?.[j]||a.shields?.[j])return
  a.hit[j]=t
  if(j>=2&&a.snail!==11)a.hit[j%2]=t
  // Only the legacy practice fighter has a discrete missing-health bonus.

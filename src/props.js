@@ -1,5 +1,5 @@
-const namedMeshes=new Set(['swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(['coconut_husk','iron_skillet','puffer_shell','submarine_hull','swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('coconut_husk iron_skillet puffer_shell submarine_hull swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -699,6 +699,58 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   gem(0,0,.19,.34,.18,gold);eye(.15,.024,.526,.104)
   rod([-.21,0,.25],[-.48,0,.25],.04,.19,gold)
   sweep([.79,-.35,.22],[.79,.35,.22],[[0,.105],[1,.105]],7,rim);break
+ case 'coconut_husk':{
+  sweep([0,0,-.18],[0,0,.56],[[0,.6],[.15,.78,.78,'fff1c7'],[.27,.79,.79,'783817'],[.55,.69,.69,'9d5025'],[.84,.47],[1,.27]],14,'884020')
+  for(let j=0;j<14;j++){
+   const a=2*PI*j/14,x=cos(a),y=sin(a)
+   rod([x*.76,y*.76,.05],[x*.51,y*.51,.435],.023,.013,j%2?'542716':'d18142')
+   rod([x*.51,y*.51,.435],[x*.32,y*.32,.541],.014,.006,'633317')
+  }
+  for(const [x,y] of [[-.14,.075],[.14,.075],[0,-.14]]){
+   gem(x,y,.559,.092,.09,'c57738');gem(x,y,.59,.077,.073,'401e12')
+  }
+  break
+ }
+ case 'iron_skillet':{
+  rod([.35,.29,0],[1.07,.89,0],.132,.096,'343843')
+  rod([.72,.599,0],[1.11,.923,0],.128,.12,'db4230')
+  ring(1.15,.96,0,.083,.083,.034,'272937')
+  sweep([0,0,-.14],[0,0,.12],[[0,.58],[.42,.68],[1,.72]],28,'353948')
+  ring(0,0,.12,.69,.69,.05,'757d8a')
+  ring(0,0,.135,.57,.57,.019,'191d28')
+  for(const a of [.46,.93])gem(.51*cos(a),.51*sin(a),.134,.048,.048,steel)
+  for(let j=-2;j<=2;j++)rod([-.25,j*.105,.13],[.25,j*.105,.13],.02,.02,'20232f')
+  break
+ }
+ case 'puffer_shell':{
+  sweep([0,-.69,0],[0,.69,0],[[0,.12],[.12,.48],[.34,.71],[.48,.76,.76,'ffac1b'],[.72,.68,.68,'ffac1b'],[.91,.42,.42,'ffb926'],[1,.15,.15,'ffbd2b']],20,'fff3c7')
+  for(let j=0;j<14;j++){
+   const a=j*PI/7
+   rod([.63*cos(a),.61*sin(a),0],[.965*cos(a),.9*sin(a),.05],.113,.008,j<8?'ff8b17':'f5bb64')
+  }
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++)rod([s*.63,-.03,.24],[s*.95,-.18+j*.15,.31],.107,.023,'ff7420')
+   crabEyes(sweep,[s*.28,.145,.656],.154)
+   for(let j=0;j<3;j++)gem(s*(.33+.081*j),-.057,.66-j*.055,.037,.037,'d77529')
+   rod([s*.21,.46,.41],[s*.3,.7,.62],.095,.003,'ffe36e')
+  }
+  gem(0,-.105,.741,.131,.107,'fc6934')
+  gem(0,-.106,.836,.067,.052,'552539');break
+ }
+ case 'submarine_hull':{
+  sweep([0,0,-.22],[0,0,.39],[[0,.6],[.18,.81],[.39,.85,.85,'f6920b'],[.75,.74,.74,'ffc413'],[1,.56,.56,'ffbd21']],18,navy)
+  for(const s of [-1,1]){
+   box([s*.725,0,.095],.14,.27,.13,'56647c')
+   for(const y of [-.16,0,.16])box([s*.726,y,.23],.09,.035,.012,navy)
+  }
+  ring(0,0,.368,.542,.542,.092,'364961')
+  for(let j=0;j<10;j++)gem(.547*cos(j*PI/5),.547*sin(j*PI/5),.449,.045,.045,steel)
+  sweep([0,0,.37],[0,0,.58],[[0,.46],[.35,.45],[.85,.32,.32,'00bde4'],[1,.17]],20,'0373bf')
+  rod([-.26,.117,.531],[-.093,.29,.53],.045,.03,'8efaff')
+  rod([0,.67,0],[0,.995,0],.105,.105,'647284')
+  rod([-.09,.968,0],[.27,.968,0],.118,.118,gold)
+  gem(.269,.968,0,.097,.097,navy);break
+ }
  case 'pot_lid':
   sweep([0,0,-.1],[0,0,.27],[[0,.70,.70],[.16,.74,.74],[.31,.74,.74,rim],[.43,.67,.67,steel],[.78,.5,.5],[1,.26,.26,steel]],32,'708394')
   panel([0,0,.34],.21,.12,.11,navy);break

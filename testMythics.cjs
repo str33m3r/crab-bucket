@@ -23,12 +23,12 @@ const game=eval([
  section('function ovalMesh(sweep)','function urchinCore('),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,stats,definitions,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
-for(const id of [...game.mythicGear,...game.footwearIDs]){
+for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs]){
  const r=game.definitions[id]
  if(game.mythicGear.has(id))assert.equal(r.Rarity,'Mythic')
- else assert.equal(r.Slot,'Legs')
+ else assert.equal(r.Slot,game.newShellIDs.has(id)?'Shell':'Legs')
  const faces=game.build(0,[],id)[0].faces
  assert(faces.length>0&&faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)),id)
  const pixels=new Uint8ClampedArray(192*192*4)
@@ -86,3 +86,24 @@ for(const id of game.footwearIDs)for(let index=0;index<15;index++){
 console.log('Five footwear items passed on 15 species')
 
 assert.deepEqual(game.build(0,[],'roller_skates')[0].faces,game.build(0,[],'sand_skater')[0].faces)
+
+assert.equal(game.definitions.hermit_slippers.Name,'Pinchy Slippers')
+for(const id of game.newShellIDs)for(let index=0;index<15;index++){
+ const worn=game.build(0,[null,id],null,{index,key:917,stage:0}).find(n=>n.prop===id)
+ assert(worn?.faces.length,id+' on species '+index)
+ assert(worn.faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)))
+}
+const shell=id=>game.stats(0,[null,id])
+assert.equal(shell('submarine_hull').maxHP,shell(null).maxHP+30)
+assert.equal(shell('submarine_hull').speedBonus,-15)
+assert.equal(shell('puffer_shell').def,shell(null).def+12)
+assert.equal(shell('iron_skillet').speedBonus,-5)
+assert.equal(shell('coconut_husk').maxHP,shell(null).maxHP+10)
+;[a,b]=start();a.gear[1]=b.gear[1]='puffer_shell'
+assert.equal(hit(),100);assert.equal(a.h,9990);assert.equal(b.h,9900)
+b.barrier=95;hit();assert.equal(a.h,9990)
+game.hurt(1,5,'red',true);assert.equal(a.h,9989)
+a.barrier=10;hit();assert.equal(a.barrier,0);assert.equal(a.h,9989)
+a.moonUntil=t+10;hit();assert.equal(a.h,9989)
+a.moonUntil=0;b.h=20;hit();assert.equal(a.h,9987)
+console.log('Four shells, Pinchy Slippers and reflection passed')

@@ -81,7 +81,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   }
   if(!isolated&&id==='brass_dome'&&index===14)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))for(let k=0;k<3;k++)p[k]*=.69
   if(isolated&&id==='ship_anchor')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=-1;p[1]*=-1}
-  if(id==='pot_lid'&&!isolated){
+  if((id==='pot_lid'||newShellIDs.has(id))&&!isolated){
    const radius=a.turtle?1.19:a.oct?.74:a.horseshoe?.89:.8
    n.p[1]=-.24
    for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=radius;p[1]*=radius;p[2]*=.82}
