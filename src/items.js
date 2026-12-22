@@ -18,6 +18,7 @@ function bankDiscoveries(run){
 const canTest=id=>usedInRun.has('item:'+id)
 const knownMutation=id=>usedInRun.has('mutation:'+id)
 // Playtest rows use the existing Equipment schema and allow workbook overrides.
+const mythicGear=new Set(["poseidon_trident","mantis_gauntlet","crab_cracker","pirate_hook","nautilus_shell","king_crown","ocean_heart"])
 const heavyGear=[
  {ID:'dock_mallet',Name:'Dock Mallet',Grip:'Two',Attack:32,Interval:4.5,Rarity:'Rare',Flavor:'Both claws or one oversized claw.'},
  {ID:'ship_anchor',Name:'Ship Anchor',Grip:'Colossal',Attack:64,Interval:5,Rarity:'Legendary',Flavor:'Requires one colossal claw.'}
@@ -40,6 +41,8 @@ function displayName(value){
 }
 const coreIds=new Set(['hat','glove','spoon','fork','shell','boot','pearl','heal','ice','ink',...master.Fighters.flatMap(f=>f.gear.filter(Boolean))])
 function importRows(data){
+ // Existing saved workbooks predate the Mythic expansion.
+ for(const row of starterRows().Equipment)if(mythicGear.has(row.ID)&&!data.Equipment.some(r=>r.ID===row.ID))data.Equipment.push(row)
  for(const weapon of heavyGear)if(!data.Equipment.some(r=>r.ID===weapon.ID)){
   const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
   data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
@@ -68,7 +71,7 @@ function importRows(data){
      row[key]=n
     }
    }
-   if(row.Name)row.Name=displayName(row.Name)
+   if(row.Name)row.Name=row.ID==='ocean_heart'?'Heart of the Ocean':displayName(row.Name)
    if(row.ID){
     if(!/^[a-z][a-z0-9_]{0,39}$/.test(row.ID)||row.ID in Object.prototype||defs[row.ID])fail('Use a unique lowercase ID')
     if(!row.Name)fail('Missing name')
@@ -96,7 +99,7 @@ function importRows(data){
  }
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
-function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat==='Speed'?'Attack Speed':s.Stat)}
+function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat==='Speed'?'Speed':s.Stat)}
 function rateLabel(ratio){
  const n=Math.round((ratio-1)*100)
  return (n>0?'+':'')+n+'%'
@@ -107,18 +110,18 @@ function statLabel(r){
  for(const key of ['Attack','Defense','HP','Speed','Dodge','Crit','Block','Amount']){
   if(key==='Speed' && r.Interval){
    const rate=master.Combat[0]['Interval (s)']/r.Interval*(1+(r.Speed||0)/100)
-   labels.push(rateLabel(rate)+' Attack Speed')
+   labels.push(rateLabel(rate)+' Speed')
    continue
   }
   if(!r[key])continue
   const unit=['Speed','Dodge','Crit','Block'].includes(key)?'% ':' '
-  const name=key==='Amount'?'damage per block':key==='Speed'?'Attack Speed':key
+  const name=key==='Amount'?'damage per block':key==='Speed'?'Speed':key
   labels.push((r[key]>0?'+':'')+r[key]+unit+name)
  }
  return grip+(labels.join(' · ')||'No base bonuses')
 }
 function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
- if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Attack Speed for '+r.Seconds+'s'
+ if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
 function skin(id){return definitions[id]?.Model||powers[definitions[id]?.Effect]||id}
 const catalogKey='crab-bucket-book-'+master.revision
@@ -261,7 +264,8 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
  d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))
- atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0)))
+ const treasury=b[0]==='king_crown'&&player?Math.min(30,Math.floor((cash||0)/5)):0
+ atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0))*(100+treasury)/100)
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  support.forEach((v,i)=>{if(v)atk[i]=0})
  return {support,shared,species,starter,mutations,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}

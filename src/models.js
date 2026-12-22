@@ -120,7 +120,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    }
 }
   // Display angles only. The held and worn versions use their original sockets.
-  const lean=({cocktail_pick:.76,soup_ladle:.76,rusty_fork:.76,dock_mallet:.398,reef_rake:.398,wreck_axe:.398})[isolated]
+  const lean=({cocktail_pick:.76,soup_ladle:.76,rusty_fork:.76,dock_mallet:.398,poseidon_trident:.398,reef_rake:.398,wreck_axe:.398})[isolated]
   if(lean||isolated==='golden_slipper'){
    const turn=rotation([0,isolated==='golden_slipper'?-.54:0,-(lean||0)])
    for(const pt of new Set(n.faces.flatMap(face=>face.slice(0,3))))pt.splice(0,3,...turn(pt))
@@ -570,7 +570,7 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
   }
  if(ids[slot]!=='lunch_tray'){
   const outward=rotation([0,0,-s*(paired?PI/2:ids[slot]==='ship_anchor'?.58:ids[slot]==='cocktail_pick'?1.06:.88)])
-  if(paired&&['dock_mallet','reef_rake','wreck_axe'].includes(ids[slot])){
+  if(paired&&['poseidon_trident','dock_mallet','reef_rake','wreck_axe'].includes(ids[slot])){
    // Extend the shaft through the second palm before rotating it horizontally.
    sweep([0,-1.75,0],[0,-.71,0],[[0,.15],[1,.15]],8,'844021')
   }

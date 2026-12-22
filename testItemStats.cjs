@@ -11,9 +11,9 @@ for(const source of [html,fs.readFileSync('src/items.js','utf8')]){
   const names=label(id).split(' · ').filter(x=>/^[+0-9-]/.test(x)).map(x=>x.replace(/^[+0-9.%-]+ /,''))
   assert.equal(new Set(names).size,names.length,id)
  }
- assert.equal(label('reef_rake'),'Two-handed · +23 Attack · -13% Attack Speed')
+ assert.equal(label('reef_rake'),'Two-handed · +23 Attack · -13% Speed')
  book.Modifiers=[2,3].map(n=>({Item:'reef_rake',Stat:'Attack',Chance:100,Min:n,Max:n}))
- assert.equal(label('reef_rake'),'Two-handed · +28 Attack · -13% Attack Speed')
+ assert.equal(label('reef_rake'),'Two-handed · +28 Attack · -13% Speed')
  book.Modifiers=[]
 }
 console.log(rows.length,'equipment descriptions passed')

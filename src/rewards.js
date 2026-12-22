@@ -73,7 +73,7 @@ function showGraves(){
 }
 
 const runKey='crab-bucket-path-'+(document.documentElement?.hasAttribute?.('data-fresh')?'fresh-':'')+master.revision
-const runStats={Attack:'Attack',Defense:'Defense',HP:'HP',Speed:'Attack Speed',Dodge:'Dodge',Crit:'Critical Chance'}
+const runStats={Attack:'Attack',Defense:'Defense',HP:'HP',Speed:'Speed',Dodge:'Dodge',Crit:'Critical Chance'}
 const rarityOrder=['Common','Rare','Epic','Legendary','Mythic']
 const zoneIndex=()=>Math.min(master.Zones.length-1,Math.floor((journey.floor-1)/10))
 const currentZone=()=>master.Zones[zoneIndex()]

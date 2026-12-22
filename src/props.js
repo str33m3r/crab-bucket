@@ -1,5 +1,5 @@
-const namedMeshes=new Set(["brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(['poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -280,6 +280,60 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
  case 'star_shard':
   for(let j=0;j<5;j++)sweep([0,0,0],[.68*sin(j*PI*.4),.68*cos(j*PI*.4),0],[[0,.27],[1,.025]],5,'ff6742')
   gem(0,0,.19,.17,.17,gold);break
+ case 'poseidon_trident':
+  can(-.78,1.36,.12,'126490',9)
+  for(const y of [-.76,.26,.94,1.14])can(y,y+.09,.16,gold,10)
+  for(const j of [-1,0,1]){
+   const x=j*.52,h=j?1.84:2.12
+   rod([0,1.03,0],[x,1.31,0],.14,.1,gold)
+   rod([x,1.31,0],[x,h-.25,0],.105,.08,gold)
+   sweep([x,h-.36,0],[x,h+.12,0],[[0,.08],[.23,.22],[1,.01]],5,gold)
+  }
+  gem(0,1.22,.14,.18,.24,'1afffa');break
+ case 'mantis_gauntlet':
+  can(-.29,.19,.37,'16617a',9)
+  for(let i=0;i<4;i++)can(.05+i*.2,.25+i*.2,.4+i*.047,['0ad3bc','19ee83','98ff36','ffcc17'][i],10)
+  gem(0,1,.02,.61,.48,'ff3955')
+  for(const x of [-.34,0,.34])gem(x,1.05,.43,.17,.22,'ff9141')
+  gem(0,.42,.5,.14,.14,'33ffff');break
+ case 'crab_cracker':
+  for(const s of [-1,1]){
+   rod([s*.35,-.83,0],[0,.59,0],.16,.12,'da223e')
+   rod([0,.59,0],[s*.57,1.1,0],.2,.23,steel)
+   rod([s*.57,1.1,0],[s*.52,1.75,0],.23,.16,navy)
+   rod([s*.52,1.75,0],[s*.13,2.08,0],.17,.025,rim)
+   for(let k=0;k<3;k++)rod([s*.48,1.14+k*.21,0],[s*.22,1.18+k*.21,0],.125,.015,steel)
+  }
+  gem(0,.59,0,.29,.29,gold);break
+ case 'pirate_hook':
+  can(-.23,.45,.25,navy,9);can(.31,.49,.35,gold,10)
+  for(let j=0;j<14;j++){
+   const pt=k=>[.42-.42*cos(k*.36),.93+.46*sin(k*.36),0]
+   rod(pt(j),pt(j+1),.15-j*.01,.14-j*.01,'ab84ff')
+  }
+  rod([0,.45,0],[0,.93,0],.17,.15,'ab84ff')
+  gem(0,.28,.3,.15,.17,'fc1c61');break
+ case 'king_crown':
+  can(-.2,.17,.71,gold,12);can(-.13,.02,.73,'e97319',12)
+  for(let j=0;j<8;j++){
+   const x=.61*sin(j*PI/4),z=.61*cos(j*PI/4),h=j%2?.48:.73
+   rod([x,.12,z],[x*1.22,h,z*1.22],.26,.035,gold)
+   gem(x*1.22,h,z*1.22,.09,.1,rim)
+   if(j%2===0)gem(x*1.2,.1,z*1.2,.16,.2,'ff234d')
+  }break
+ case 'nautilus_shell':{
+  gem(0,0,0,.77,.68,'ff966d')
+  const pt=j=>{const a=j*.29,r=.04+j*.015;return [r*cos(a),r*sin(a),.78-r*r*.89]}
+  for(let j=0;j<44;j++)rod(pt(j),pt(j+1),.045+j*.001,.046+j*.001,j%8===0?gold:'fff3d1')
+  gem(0,0,.82,.14,.14,'51fff1');break
+ }
+ case 'ocean_heart':
+  ring(0,.49,0,.15,.15,.055,gold)
+  for(const s of [-1,1]){
+   gem(.22*s,.14,0,.31,.3,'16ebfc')
+   rod([.22*s,.09,0],[0,-.55,0],.31,.03,'0874de')
+  }
+  gem(-.18,.2,.28,.078,.1,rim);break
  case 'reef_rake':
   can(-.76,1.21,.13,'844021',8);box([0,1.16,0],.66,.115,.12,'0ba5aa')
   for(let j=-2;j<=2;j++)rod([j*.29,1.2,0],[j*.29,1.91,.13],.11,.018,steel)

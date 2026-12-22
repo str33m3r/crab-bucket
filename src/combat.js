@@ -3,6 +3,13 @@ function hurt(i,value,color,periodic=false,burst=false){
  a.barrier-=shield
  const tucked=a.snail&&t<a.hideEnd
  const n=tucked?Math.ceil((value-shield)/2):value-shield
+ const source=pair[1-i]
+ if(source?.gear?.[1]==='nautilus_shell'&&source.h>0&&n>0){
+  // Carry fractional points across small hits, including poison and burn.
+  const credit=(source.shellCredit||0)+Math.min(Math.max(a.h,0),n)*15
+  source.barrier+=Math.floor(credit/100)
+  source.shellCredit=credit%100
+ }
  a.h-=n
  if(a.snail===10&&!a.inflated&&a.h>0&&a.h<=a.maxHP/2){
   a.inflated=true;a.inflateAt=t
@@ -295,9 +302,17 @@ function restoreFossil(a,i){
  if(!i&&journey){journey.revived=true;checkpoint()}
  pop(i,'REVIVED!','#84ff71')
 }
+function oceanPulse(a,i){
+ if(!t||t%30||a.h<=0||a.h>=a.maxHP)return
+ const count=Number(a.gear?.[5]==='ocean_heart')+Number(a.gear?.[6]==='ocean_heart')
+ if(!count)return
+ const gain=healCrab(a,Math.max(1,Math.round(a.maxHP*.02*count)))
+ if(gain){pop(i,'+'+gain,'#66ffbb');trigger(i,'Heal')}
+}
 function tick(){
  if(!t){trigger(0,'Start');trigger(1,'Start')}
  // Count control durations at one shared tick boundary, including all eight arms.
+ pair.forEach(oceanPulse)
  const disabled=pair.map((_,i)=>locked(i))
  for(let i of [0,1]){
  let a=pair[i],b=pair[1-i]
@@ -318,7 +333,14 @@ function tick(){
  if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
- let damage=Math.round(Math.max(0,a.atk[j]*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(crit?2:1)*(1-strength(a,"Weakness")/100)-blocked)/(1+b.def*(1-strength(b,"Armor Break")/100)/100))
+ const weapon=a.gear?.[tentacles[j]]
+ const counts=a.weaponHits??=[]
+ const hits=counts[j]=(counts[j]||0)+1
+ const pierce=weapon==='mantis_gauntlet'&&hits%5===0
+ const power=a.atk[j]*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
+ const guard=1+b.def*(1-strength(b,'Armor Break')/100)/100
+ let damage=Math.round(Math.max(0,power*(crit?2:1)*(pierce?2:1)-blocked)/(pierce?1:guard))
+ const priorHP=b.h
  const slam=a.snail===12&&!a.silence&&++a.charge===3
  if(slam){
   a.charge=0;damage*=2;shake=10
@@ -326,6 +348,23 @@ function tick(){
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(slam&&actual&&b.h>0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
+ if(pierce)pop(i,'CAVITATION','#81eeff')
+ if(weapon==='pirate_hook'&&crit&&actual&&a.h>0){
+  const gain=healCrab(a,Math.round(Math.min(actual,Math.max(0,priorHP))*.15),chain)
+  if(gain){pop(i,'+'+gain,'#66ffbb');trigger(i,'Heal',chain)}
+ }
+ if(weapon==='crab_cracker'&&b.def>0&&(b.shatters||0)<5){
+  b.initialDefense??=b.def
+  b.shatters=(b.shatters||0)+1
+  b.def=b.initialDefense*(10-b.shatters)/10
+  pop(1-i,'DEF -'+b.shatters*10+'%','#ffc459')
+ }
+ if(weapon==='poseidon_trident'&&hits%3===0&&b.h>0){
+  pop(1-i,'TIDAL SURGE','#50eaff')
+  fx.at(-1).tidal=true
+  actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true)
+  if(b.h>0)applyPower(i,{Effect:'Slow',Power:30,Seconds:2},chain)
+ }
  trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
  if(actual&&a.h>0&&(b.h>0||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)

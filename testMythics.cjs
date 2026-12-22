@@ -1,0 +1,60 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const html=fs.readFileSync('cloud43/pages/index.html','utf8')
+const master=JSON.parse(html.split('const master=')[1].split(';\n')[0])
+function section(start,end){
+ const i=html.indexOf(start),j=html.indexOf(end,i)
+ assert(i>=0&&j>i,start)
+ return html.slice(i,j)
+}
+const localStorage={getItem:()=>null},hasTrait=()=>false,healingPalette=()=>['','','#55eeee']
+const pose=()=>[[0,0,0],[0,0,0]]
+const {sin,cos,PI,min,max}=Math
+const cue=()=>{},roll=()=>.8,speciesHit=()=>{},shoreHit=()=>{},livingFossil=()=>{},finishTick=()=>{}
+let pair,t=1,fx=[],shake=0,recovery=null
+const game=eval([
+ section('const timedTypes=', 'function timedLabel')+section('function timedLabel','// Capture'),
+ section('let seed=42,journey=null','function swap(b,i,j)'),
+ section('function hurt(i,value','for(let i of [0,1]){$'),
+ section('function pop(i,msg','function changeRamp'),
+ section('function oceanPulse','function finishTick'),
+ section('function ovalMesh(sweep)','function urchinCore('),
+ section('function rotation([x,y,z])','// Place the lowest visible point'),
+ section('const namedMeshes=', 'const mutationMeshes='),
+ '({render,build,stats,definitions,mythicGear,gearShape,gripPlan,tick,statLabel})'
+].join('\n'))
+for(const id of game.mythicGear){
+ const r=game.definitions[id]
+ assert.equal(r.Rarity,'Mythic')
+ const faces=game.build(0,[],id)[0].faces
+ assert(faces.length>0&&faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)),id)
+ const pixels=new Uint8ClampedArray(192*192*4)
+ game.render(game.build(0,[],id),192,192,pixels,new Float32Array(192*192),-.31,.23,.73,0,3)
+ assert(pixels.filter((v,i)=>i%4===3&&v).length>300,id)
+ let parts=0
+ const record=(...args)=>{assert(args.flat(Infinity).every(v=>typeof v!=='number'||Number.isFinite(v)));parts++}
+ game.gearShape(id,{box:record,sweep:record,rod:record,tri:record})
+ assert(parts>0)
+ console.log(r.Name,game.statLabel(r))
+}
+const crown=cash=>game.stats(0,['king_crown'],true,{},null,cash).atk[0]
+assert.equal(crown(4),crown(0))
+assert.equal(crown(150),crown(0)*1.3)
+assert.equal(crown(200),crown(150))
+assert.equal(game.gripPlan([,,, 'crab_cracker'],null),null)
+assert(game.gripPlan([,,, 'poseidon_trident'],null).support[1])
+function actor(id){return {gear:[,,,id],d:[10],next:[0],atk:[100],hit:[],period:[],abilities:[],blocks:[],h:10000,maxHP:10000,def:0,barrier:0,resolve:0,poison:[],burn:[],timed:{},dodge:0,crit:0}}
+function start(id){t=1;pair=[actor(id),actor()];pair[1].next=[Infinity];return pair}
+function hit(){pair[0].next=[t];const before=pair[1].h;game.tick();t++;return before-pair[1].h}
+let [a,b]=start('poseidon_trident')
+assert.deepEqual([hit(),hit(),hit()],[100,100,175])
+assert.equal(b.timed.Slow[0].power,30)
+;[a,b]=start('mantis_gauntlet');b.def=100
+assert.deepEqual(Array.from({length:5},hit),[50,50,50,50,200])
+;[a,b]=start('crab_cracker');b.def=100
+for(let j=0;j<7;j++)hit()
+assert.equal(b.def,50)
+;[a,b]=start('pirate_hook');a.crit=1;a.h=500;hit();assert.equal(a.h,530)
+;[a,b]=start();a.gear[1]='nautilus_shell';hit();assert.equal(a.barrier,15)
+a.gear[5]='ocean_heart';a.h=500;t=29;hit();assert.equal(a.h,500);hit();assert.equal(a.h,700)
+assert(!/attack speed/i.test(html))
+console.log('Seven Mythics passed')

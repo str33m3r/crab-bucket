@@ -17,7 +17,7 @@ function quickMove(index){
 function preBuff(r){giveTimed(pair[0],r);return timedLabel(r)}
 const preFightEffects={
  Regen:preBuff,Thorns:preBuff,
- Coffee:r=>'Restored '+drinkCoffee(pair[0],r)+' HP · +25% Attack Speed for '+(pair[0].caffeine/10)+'s',
+ Coffee:r=>'Restored '+drinkCoffee(pair[0],r)+' HP · +25% Speed for '+(pair[0].caffeine/10)+'s',
  Barrier:r=>{pair[0].barrier+=r.Power;return "Barrier +"+r.Power},
  Heal:r=>{const amount=healCrab(pair[0],r.Power)
   return 'Restored '+amount+' HP'
@@ -50,7 +50,7 @@ function openQuick(index,x,y){
  $('quickDesc').textContent=!allowed?catalog[id][3]+' · Combat only':full?'Full HP · Use consumes this item for 0 HP':definitions[id].Effect==='Heal'?'Restore '+healingAmount(pair[0],definitions[id].Power)+' HP now':catalog[id][3]
  const item=definitions[id],gain=healingAmount(pair[0],item.Power)
  if(['Heal','Coffee'].includes(item.Effect)&&gain<healingPower(pair[0],item.Power)&&pair[0].abilities.some(p=>p.Trigger==='Overheal')){
-  $('quickDesc').textContent='Restore '+gain+' HP · '+(healingPower(pair[0],item.Power)-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Attack Speed for '+item.Seconds+'s':'')
+  $('quickDesc').textContent='Restore '+gain+' HP · '+(healingPower(pair[0],item.Power)-gain)+' excess HP for Barrier'+(item.Effect==='Coffee'?' · +25% Speed for '+item.Seconds+'s':'')
  }
  $('quickUse').disabled=!allowed
  $('quickEquip').textContent=index>=19?'Store':'Equip'

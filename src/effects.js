@@ -203,6 +203,19 @@ function impact(){
  let age=(sim-f.start)/10;if(age<0||age>1)continue 
  let side=f.i?1:-1,x=720+side*(125+f.slot*128),y=344-151*age+f.slot*44
  g.save();g.globalAlpha=min(1,(1-age)*3)
+ if(f.tidal&&age<.65){
+  const u=age/.65
+  g.save();g.translate(720+side*(620*u-310),440);g.scale(side,1)
+  g.globalAlpha=1-u*u;g.lineJoin='round'
+  for(let j=2;j>=0;j--){
+   g.save();g.translate(-j*63,j*9);g.scale(1-j*.19,1-j*.19)
+   g.beginPath();g.moveTo(-135,36);g.bezierCurveTo(-35,18,-34,-147,64,-70)
+   g.bezierCurveTo(10,-77,16,3,82,34);g.closePath()
+   g.fillStyle=j?'#196de2':'#11cde9';g.fill()
+   g.lineWidth=7;g.strokeStyle='#c5ffff';g.stroke();g.restore()
+  }
+  g.restore()
+ }
  if(f.msg.startsWith('-')&&age<.42){
  let u=age/.42
  for(let j=0;j<11;j++){let a=j*2.4,r=u*(88+14*(j%5));g.fillStyle=j%2?cream:gold;g.fillRect(x+cos(a)*r,414+sin(a)*r,14*(1-u),14*(1-u))}
