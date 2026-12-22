@@ -19,7 +19,7 @@ const canTest=id=>usedInRun.has('item:'+id)
 const knownMutation=id=>usedInRun.has('mutation:'+id)
 // Playtest rows use the existing Equipment schema and allow workbook overrides.
 const mythicGear=new Set(["poseidon_trident","mantis_gauntlet","crab_cracker","pirate_hook","nautilus_shell","king_crown","ocean_heart"])
-const footwearIDs=new Set(["swim_fins","roller_skates","steel_toes","hermit_slippers","moon_boots"])
+const footwearIDs=new Set(["peg_legs","swim_fins","roller_skates","steel_toes","hermit_slippers","moon_boots"])
 const newShellIDs=new Set(["coconut_husk","iron_skillet","puffer_shell","submarine_hull"])
 const hatIDs=new Set(["traffic_cone","pirate_hat","chef_hat","diving_goggles"])
 const accessoryIDs=new Set(["fish_hook","shark_tooth","four_leaf_kelp","electric_eel","gold_doubloon"])
@@ -44,6 +44,17 @@ function displayName(value){
  })
 }
 const coreIds=new Set(['hat','glove','spoon','fork','shell','boot','pearl','heal','ice','ink',...master.Fighters.flatMap(f=>f.gear.filter(Boolean))])
+const pirateSet="Dead Man's Treasure"
+const piratePieces=new Set(['pirate_hat','pirate_hook','gold_doubloon','peg_legs'])
+const pirateBonuses=[
+ {Set:pirateSet,Pieces:2,Stat:'Crit',Bonus:10},
+ {Set:pirateSet,Pieces:3,Stat:'Victory Sand Dollars',Bonus:25},
+ {Set:pirateSet,Pieces:4,Stat:'Barrier on Crit',Bonus:5,Cooldown:2}
+]
+function piratePayBonus(bag){
+ const unique=new Set(wornItems(bag).filter(id=>piratePieces.has(id)))
+ return unique.size>=pirateBonuses[1].Pieces?pirateBonuses[1].Bonus:0
+}
 function importRows(data){
  // Existing saved workbooks may lack newer equipment.
  for(const row of starterRows().Equipment)if((mythicGear.has(row.ID)||footwearIDs.has(row.ID)||newShellIDs.has(row.ID)||hatIDs.has(row.ID)||accessoryIDs.has(row.ID))&&!data.Equipment.some(r=>r.ID===row.ID))data.Equipment.push(row)
@@ -51,6 +62,9 @@ function importRows(data){
   const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
   data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
  }
+ // Restore membership for old catalogs. Special combat and reward effects live outside workbook stat columns.
+ for(const row of data.Equipment)if(piratePieces.has(row.ID))row.Set=pirateSet
+ data.Sets=data.Sets.filter(s=>s.Set!==pirateSet)
  data.Mutations??=master.Mutations.map(m=>({...m}))
  const defs=Object.create(null),newCatalog=Object.create(null)
  const gearSlots={Head:[0],Shell:[1],Legs:[2],Claw:[3,4],Accessory:[5,6]}
@@ -103,9 +117,13 @@ function importRows(data){
   seen.add(m.ID)
   m.Name=displayName(m.Name)
  }
+ data.Sets.push(...pirateBonuses)
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
-function setBonusText(s){return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat==='Speed'?'Speed':s.Stat)}
+function setBonusText(s){
+ if(s.Stat==='Victory Sand Dollars')return s.Pieces+' pcs · +'+s.Bonus+'% Victory Sand Dollars'
+ if(s.Stat==='Barrier on Crit')return s.Pieces+' pcs · +'+s.Bonus+' Barrier on Crit ('+s.Cooldown+'s cooldown)'
+ return s.Pieces+' pcs · '+(s.Bonus>0?'+':'')+s.Bonus+(['Crit','Speed','Dodge'].includes(s.Stat)?'% ':' ')+(s.Stat==='Amount'?'damage blocked per block':s.Stat==='Speed'?'Speed':s.Stat)}
 function rateLabel(ratio){
  const n=Math.round((ratio-1)*100)
  return (n>0?'+':'')+n+'%'
@@ -267,7 +285,10 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  }
  if(mutations.includes('starter_fortified')&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
  if(mutations.includes('starter_bruiser'))inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
- for(let s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces)inc(s.Stat,s.Bonus)
+ for(const s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces){
+  if(s.Stat==='Barrier on Crit')abilities.push({Trigger:'Crit',Effect:'Barrier',Power:s.Bonus,Chance:100,Cooldown:s.Cooldown,slot:-1,ready:0})
+  else if(s.Stat!=='Victory Sand Dollars')inc(s.Stat,s.Bonus)
+ }
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
  d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))

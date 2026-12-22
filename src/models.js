@@ -429,6 +429,14 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  const tip=a.foot(s,i,p)
  if(!(index===3&&i===3)&&specialGear.has(ids[2])){
   prop(ids[2],2,leg,tip,s<0&&ids[2]!=='rubber_bands');n.piece=ids[2]
+  if(ids[2]==='peg_legs'){
+   const width=a.turtle?1.16:index===6||index===7?1.25:a.tail?.8:1
+   const height=a.turtle?.61:Math.max(.5,(p[1]*.43-.02)/.54)
+   for(const q of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+    q[0]*=width;q[2]*=width;q[1]*=height
+    if(a.turtle){q[0]-=s*q[1]*.58;q[2]+=q[1]*.54}
+   }
+  }
   if(ids[2]==='rubber_bands'){
    // Center three cuffs around the actual lower leg or flipper axis.
    const ankle=a.turtle?mul(tip,.68):[tip[0],-p[1]*.57,tip[2]]

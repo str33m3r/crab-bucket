@@ -25,7 +25,7 @@ const game=eval([
  section('function ovalMesh(sweep)','function urchinCore('),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,accessoryIDs,victoryPay,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,stats,definitions,piratePieces,pirateBonuses,setBonusText,accessoryIDs,victoryPay,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
 for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs,...game.hatIDs,...game.accessoryIDs]){
  const r=game.definitions[id]
@@ -158,3 +158,24 @@ assert.equal(b.stun,0)
 console.log('Accessory models, bonuses, victory pay and eel stuns passed')
 
 assert.equal(game.definitions.four_leaf_kelp.Name,'Four-Leaf Clover')
+
+const outfit=['pirate_hat',null,'peg_legs','pirate_hook',null,'gold_doubloon',null]
+const pirateStats=bag=>game.stats(0,bag)
+const cash=bag=>game.victoryPay(100,bag,()=>1).pay
+for(let mask=0;mask<16;mask++){
+ const gear=outfit.map((id,i)=>mask&(1<<[0,2,3,5].indexOf(i))?id:null)
+ const count=gear.filter(Boolean).length
+ const crit=(gear[0]?5:0)+(gear[3]?15:0)+(count>=2?10:0)
+ assert(Math.abs(pirateStats(gear).crit-pirateStats([]).crit-crit/100)<1e-8)
+ assert.equal(cash(gear),100+(gear[5]?10:0)+(count>=3?25:0))
+ assert.equal(pirateStats(gear).abilities.some(a=>a.Trigger==='Crit'&&a.Effect==='Barrier'),count===4)
+}
+assert.equal(cash([,,, 'pirate_hook','pirate_hook','gold_doubloon']),110)
+assert.equal(cash(['pirate_hat',,,,, 'gold_doubloon',null,'peg_legs']),110)
+assert.equal(game.victoryPay(11,outfit,()=>1).pay,15)
+;[a,b]=start();Object.assign(a,pirateStats(outfit),{gear:outfit,crit:1,next:[0]})
+hit();assert.equal(a.barrier,5)
+t=20;hit();assert.equal(a.barrier,5)
+t=21;hit();assert.equal(a.barrier,10)
+console.log(game.pirateBonuses.map(game.setBonusText))
+console.log('All 16 pirate combinations, distinct pieces, payouts and 2s cooldown passed')

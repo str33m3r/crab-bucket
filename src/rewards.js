@@ -169,7 +169,7 @@ function victoryPay(base,bag,random){
  const coins=slots.filter(id=>id==='gold_doubloon').length
  const kelp=slots.filter(id=>id==='four_leaf_kelp').length
  const lucky=kelp>0&&random()<kelp*.1
- const total=base+Math.ceil(base*coins/10)
+ const total=base+Math.ceil(base*(coins*10+piratePayBonus(bag))/100)
  return {pay:total*(lucky?2:1),lucky}
 }
 function floorOffer(){

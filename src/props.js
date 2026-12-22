@@ -1,5 +1,5 @@
-const namedMeshes=new Set(['fish_hook','shark_tooth','four_leaf_kelp','electric_eel','gold_doubloon','traffic_cone','pirate_hat','chef_hat','diving_goggles','coconut_husk','iron_skillet','puffer_shell','submarine_hull','swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('fish_hook shark_tooth four_leaf_kelp electric_eel gold_doubloon traffic_cone pirate_hat chef_hat diving_goggles coconut_husk iron_skillet puffer_shell submarine_hull swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(['peg_legs','fish_hook','shark_tooth','four_leaf_kelp','electric_eel','gold_doubloon','traffic_cone','pirate_hat','chef_hat','diving_goggles','coconut_husk','iron_skillet','puffer_shell','submarine_hull','swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('peg_legs fish_hook shark_tooth four_leaf_kelp electric_eel gold_doubloon traffic_cone pirate_hat chef_hat diving_goggles coconut_husk iron_skillet puffer_shell submarine_hull swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -877,6 +877,24 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  case 'pot_lid':
   sweep([0,0,-.1],[0,0,.27],[[0,.70,.70],[.16,.74,.74],[.31,.74,.74,rim],[.43,.67,.67,steel],[.78,.5,.5],[1,.26,.26,steel]],32,'708394')
   panel([0,0,.34],.21,.12,.11,navy);break
+ case 'peg_legs':{
+  sweep([0,-.03,0],[0,.52,0],[[0,.1],[.14,.106],[.66,.14],[1,.16]],10,'b5642c')
+  for(let j=0;j<8;j++){
+   const a=j*PI/4
+   rod([.103*cos(a),.045,.103*sin(a)],[.132*cos(a+.12),.284,.132*sin(a+.12)],.009,.011,j%2?'ffac54':'783416')
+  }
+  can(-.033,.042,.112,navy,10)
+  can(.04,.074,.117,gold,10)
+  can(.276,.423,.171,'6a291b',12)
+  can(.292,.397,.176,'b6292c',12)
+  can(.407,.528,.19,navy,12)
+  can(.502,.562,.204,gold,12)
+  can(.557,.568,.137,'422022',12)
+  for(let j=0;j<6;j++)gem(.177*cos(j*PI/3),.463,.177*sin(j*PI/3),.025,.025,gold)
+  box([0,.345,.17],.062,.051,.022,gold)
+  box([0,.345,.193],.036,.028,.009,'752629')
+  break
+ }
  case 'swim_fins':{
   sweep([0,.04,-.19],[0,.04,.52],[[0,.12,.04],[.43,.17,.054],[1,.26,.03]],8,'00bdce')
   gem(0,.12,-.005,.15,.115,'163968')
