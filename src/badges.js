@@ -5,7 +5,7 @@ function badge(body){
 function artPath(color,d,stroke='#04142c'){return '<path fill="'+color+'" stroke="'+stroke+'" d="'+d+'"/>'}
 const pathArt=artPath
 function cartoonEyes(x,y,angle=0){
- return '<g transform="translate('+x+' '+y+') rotate('+angle+')"><path fill="white" d="M-18 -10H-2V9H-18Z M2 -10H18V9H2Z"/><path fill="#05172e" stroke="none" d="M-11 -4h7v9h-7zM5 -4h7v9H5z"/></g>'
+ return '<g transform="translate('+x+' '+y+') rotate('+angle+')"><g stroke="none"><circle cx="-10" r="9.7" fill="white"/><circle cx="10" r="9.7" fill="white"/><circle cx="-9" r="5.3" fill="#09090d"/><circle cx="9" r="5.3" fill="#09090d"/></g></g>'
 }
 function crabArt(k){
  const c=['#ff5235','#fb9b26','#e0d6ff','#3aaaff','#fb3435','#ffd51e'][k]||'#ff5347'

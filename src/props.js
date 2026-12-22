@@ -833,17 +833,37 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   gem(0,0,.118,.063,.061,'4fce35');break
  }
  case 'electric_eel':{
-  const p=i=>[.344*sin(i*.275-.93),.432-i*.045,0]
-  for(let j=0;j<24;j++){
-   const r=.155-.0057*j
-   sweep(p(j),p(j+1),[[0,r],[1,r-.005]],10,'1358be')
-   if(j%3)gem(...p(j),r,r,'1358be')
-   if(j%3===0)gem(...p(j),r+.009,r*.82,'1ef0ff')
+  const body='103868',light='22f9fe',N=36
+  const path=i=>{
+   const u=i*PI/N
+   return [.49*sin(1.79*u-.62),.49*cos(1.79*u-.62),.05*cos(u)]
   }
-  gem(-.25,.406,0,.235,.186,'128cef')
-  for(const s of [-1,1])crabEyes(sweep,[-.25+s*.091,.44,.148],.072)
-  rod([-.32,.338,.226],[-.18,.338,.226],.017,.017,navy)
-  bolt(.32,.273,.34,'ffeb10',.205);break
+  const r=i=>.184-(i/N)**1.7*.179
+  const ringAt=(i,k)=>{
+   const p=path(i),u=path(max(0,i-1)),w=path(min(N,i+1)),a=k*PI/8
+   const dx=w[0]-u[0],dy=w[1]-u[1],l=Math.hypot(dx,dy)
+   return [p[0]-dy/l*r(i)*cos(a),p[1]+dx/l*r(i)*cos(a),p[2]+r(i)*sin(a)]
+  }
+  for(let j=0;j<N;j++){
+   const p=path(j)
+   for(let k=0;k<16;k++){
+    const a=ringAt(j,k),b=ringAt(j,k+1),c=ringAt(j+1,k),d=ringAt(j+1,k+1)
+    tri(a,b,c,body);tri(b,d,c,body)
+   }
+   if(j>=8&&j%4===0&&j<32)rod(p,[p[0]*(1.65-j*.008),p[1]*(1.65-j*.008),p[2]],r(j)*.61,.003,light)
+   const tip=k=>{const [x,y,z]=path(k);return [x,y,z+r(k)*.96]}
+   rod(tip(j),tip(j+1),.027*(1-j/N),.027*(1-(j+1)/N),light)
+  }
+  const [x,y,z]=path(0)
+  gem(x,y,z+.064,.267,.219,body)
+  gem(x,y-.092,z+.164,.202,.112,'3283c4')
+  for(const s of [-1,1]){
+   rod([x+s*.166,y+.142,z+.078],[x+s*.331,y+.35,z+.032],.087,.004,light)
+   crabEyes(sweep,[x+s*.112,y+.075,z+.267],.104)
+  }
+  rod([x-.087,y-.076,z+.309],[x+.085,y-.076,z+.309],.012,.012,navy)
+  bolt(.03,-.038,.266,'ffee43',.3)
+  break
  }
  case 'gold_doubloon':
   sweep([0,0,-.116],[0,0,.121],[[0,.52],[.22,.585],[.78,.585],[1,.53,.53,'ffcb19']],24,'d98204')
