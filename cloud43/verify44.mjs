@@ -1,0 +1,48 @@
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {accountServer} from './server.mjs'
+const sqlite=new DatabaseSync(':memory:')
+sqlite.exec(readFileSync(new URL('./migrations/0001_profiles.sql',import.meta.url),'utf8'))
+const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
+const origin='https://unit.test'
+let nonce
+const srv=(await import('./pages/_worker.js')).default
+const {generateKeyPairSync,sign:signTest}=await import('node:crypto')
+const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048})
+globalThis.fetch=async()=>Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'sample',alg:'RS256',use:'sig'}]})
+const encode=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url')
+function testId(sub){
+ const iat=Math.floor(Date.now()/1000)
+ const msg=encode({kid:'sample',alg:'RS256'})+'.'+encode({sub,nonce,iat,exp:iat+3600,iss:'accounts.google.com',aud:'test',email_verified:true})
+ return msg+'.'+signTest('RSA-SHA256',Buffer.from(msg),privateKey).toString('base64url')
+}
+async function call(path,cookie='',data,expected=200,source=origin){
+ const body=JSON.stringify(data)
+ const r=await srv.fetch(new Request(origin+'/api/'+path,{method:body?'POST':'GET',headers:{cookie,origin:source,'content-type':'application/json'},body}),{DB,GOOGLE_CLIENT_ID:'test'})
+ assert.equal(r.status,expected,path)
+ return {result:await r.json(),cookie:r.headers.getSetCookie().at(-1)?.split(';')[0]}
+}
+async function sign(credential){
+ const challenge=await call('profile')
+ assert.equal((await call('profile',challenge.cookie)).result.nonce,challenge.result.nonce);nonce='wrong';await call('login',challenge.cookie,{credential:testId(credential)},401)
+ nonce=challenge.result.nonce
+ return (await call('login',challenge.cookie,{credential:testId(credential)})).cookie
+}
+const a=await sign('A'),b=await sign('B')
+const owner=(await call('profile',a)).result.player.id
+const row={owner,id:'run1',escaped:true,wins:35,barons:5,floor:50}
+await call('runs','',row,403)
+await call('runs',b,row,403)
+await call('runs',a,row,403,'https://other.test')
+await call('runs',a,{...row,floor:52},400)
+await call('runs',a,row)
+await call('runs',a,row)
+assert.equal((await call('profile',b)).result.player.stats.runs,0)
+await call('logout',a,{})
+assert.equal((await call('profile',a)).result.player,null)
+const next=await sign('A')
+assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50})
+sqlite.exec('UPDATE sessions SET expires=0')
+assert.equal((await call('profile',next)).result.player,null)
+console.log('SQLite account tests passed with simulated Google identity')

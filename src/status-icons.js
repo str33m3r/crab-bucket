@@ -1,34 +1,47 @@
-function statusArt(type){
+let fossilArt
+function statusArt(type,g=screenCanvas.getContext('2d')){
+ if(type==='Living Fossil'){
+  if(!fossilArt){
+   const data=miniature('starter_living_fossil').split('href="')[1]?.split('"')[0]
+   if(!data||typeof Image==='undefined')return
+   fossilArt=new Image();fossilArt.src=data
+  }
+  if(fossilArt.naturalWidth)g.drawImage(fossilArt,-27,-27,54,54)
+  return
+ }
  g.save()
+ const outline=4
  if(type==='Freeze'){
  g.lineCap='round'
- for(let width of [9,4]){
- g.lineWidth=width;g.strokeStyle=width===9?'#03122c':'#9ff5ff'
+ for(let width of [4+outline*2,4]){
+ g.lineWidth=width;g.strokeStyle=width>4?'#06152c':'#9ff5ff'
  for(let j=0;j<6;j++){
  g.beginPath();g.moveTo(0,0);g.lineTo(0,-18);g.moveTo(-6,-14);g.lineTo(0,-9);g.lineTo(6,-14);g.stroke();g.rotate(PI/3)}
  }
  }else if(type==='Poison'){
- const dark='#041624',lime='#8efb1e'
+ const dark='#06152c',lime='#b760ff'
  g.translate(-2,-3);g.lineCap='round';g.lineJoin='round'
- for(let [width,col] of [[8,dark],[3.8,lime]]){
+ for(let [width,col] of [[3.8+2*outline,dark],[3.8,lime]]){
  g.strokeStyle=col;g.lineWidth=width
  for(let s of [-1,1]){
  g.beginPath();g.moveTo(-13,15+s*5);g.lineTo(13,15-s*5);g.stroke()
  for(let x of [-1,1])for(let y of [-1,1])ellipse(g,x*13,15-s*x*5+y*1.6,width*.56,width*.56,col)
  }}
  g.beginPath();g.moveTo(-8,5);g.lineTo(-8,1);g.bezierCurveTo(-22,-3,-19,-22,0,-22);g.bezierCurveTo(19,-22,22,-3,8,1);g.lineTo(8,6);g.lineTo(-8,6);g.closePath()
- g.fillStyle=grad(g,-22,28,'#deff64','#80fc07','#30bc07');g.fill();g.strokeStyle=dark;g.lineWidth=3;g.stroke()
+ g.fillStyle=grad(g,-22,28,'#edc1ff','#b760ff','#812ed5');g.fill();g.strokeStyle=dark;g.lineWidth=outline;g.stroke()
  for(let s of [-1,1]){ellipse(g,7*s,-8,4.5,5,dark);g.fillStyle=dark;g.fillRect(3*s-1,2,2,5)}
  poly(g,dark,[0,-6],[-2.5,-1],[2.5,-1])
  }else{
  const dark='#06152c'
- g.lineJoin='round';g.lineWidth=4;g.strokeStyle=dark
+ g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=dark
  function shape(color,...points){poly(g,color,...points);g.stroke()}
- if(type==='Haste'){
-  shape('#ffd61d',[-20,5],[-11,-15],[-4,-11],[1,-14],[7,-3],[20,4],[21,12],[12,16],[-21,12])
-  poly(g,'#fffbd9',[-19,6],[10,10],[19,7],[19,11],[11,14],[-19,10])
-  poly(g,'#ff8a12',[-16,2],[-11,-9],[-6,-4],[-8,3])
-  for(let y of [-6,0])poly(g,dark,[y+6,y-3],[y+9,y],[y+2,y+3],[y,y])
+ if(type==='Resolve'){
+  shape('#45dfff',[-19,-15],[0,-21],[19,-15],[16,6],[0,21],[-16,6])
+  poly(g,'#e5ffff',[-12,-10],[0,-14],[0,13],[-10,3])
+ }else if(type==='Haste'){
+  shape('#ffcf13',[0,-21],[15,-21],[3,-5],[13,-5],[-14,22],[-4,4],[-14,4])
+  poly(g,'#fff495',[0,-19],[11,-19],[-3,-4],[-10,2])
+  poly(g,'#ff9700',[-9,15],[2,-3],[9,-3])
  }else if(type==='Barrier'){
   shape('#30caff',[0,-21],[18,-14],[15,5],[10,13],[0,21],[-10,13],[-15,5],[-18,-14])
   poly(g,'#217ae0',[0,-17],[14,-12],[11,5],[0,16])
@@ -41,16 +54,16 @@ function statusArt(type){
   ellipse(g,-7,5,3,5,'#ffc6c8')
  }else if(type==='Stun'){
   g.lineCap='round'
-  for(const [width,color] of [[14,dark],[6,'#ffdc16']]){
+  for(const [width,color] of [[6+2*outline,dark],[6,'#ffdc16']]){
    g.lineWidth=width;g.strokeStyle=color;g.beginPath()
    for(let i=0;i<=96;i++){const angle=i*.115+0.5,r=1.8+i*.17;g.lineTo(r*Math.cos(angle),r*.9*Math.sin(angle))}
    g.stroke()
   }
  }else if(type==='Silence'){
-  shape('#dca5ff',[-20,-8],[-11,-8],[2,-19],[2,19],[-11,8],[-20,8])
-  poly(g,'#9960ed',[-10,6],[0,14],[0,-11])
-  for(const w of [12.6,4.6]){
-   g.strokeStyle=w===12.6?dark:'#ff91bd';g.lineWidth=w;g.lineCap='round'
+  shape('#f4faff',[-20,-8],[-11,-8],[2,-19],[2,19],[-11,8],[-20,8])
+  poly(g,'#83a5bc',[-10,6],[0,14],[0,-11])
+  for(const w of [4.6+2*outline,4.6]){
+   g.strokeStyle=w>4.6?dark:'#ff3434';g.lineWidth=w;g.lineCap='round'
    g.beginPath();g.moveTo(9,-6);g.lineTo(20,6);g.moveTo(20,-6);g.lineTo(9,6);g.stroke()
   }
  }else if(type==='Slow'){
@@ -62,7 +75,7 @@ function statusArt(type){
   }
   shape('#a2e84b',[-23,15],[-11,7],[6,6],[8,-5],[18,-6],[22,-2],[21,5],[16,8],[13,16],[-9,18])
   poly(g,'#46b957',[-17,14],[8,12],[15,8],[11,14],[-9,16])
-  ellipse(g,-7,-2,15.3,15.3,dark);ellipse(g,-7,-2,12,12,'#ffaa33')
+  ellipse(g,-7,-2,16,16,dark);ellipse(g,-7,-2,12,12,'#ffaa33')
   g.strokeStyle='#913f21';g.lineWidth=3;g.beginPath()
   for(let j=0;j<=65;j++){let a=j*.134,r=1+j*.134;g.lineTo(-7+r*Math.cos(a),-2+r*Math.sin(a))}g.stroke()
   ellipse(g,-13,-9,2.8,1.7,'#fff9ac')
@@ -80,9 +93,9 @@ function statusArt(type){
   ellipse(g,0,0,10,11,'#78b1ef');ellipse(g,0,0,6,7,dark)
   shape('#ff535b',[-21,14],[15,-21],[21,-15],[-15,21])
  }else if(type==='Regen'){
-  shape('#62ed4a',[-7,-19],[7,-19],[7,-7],[19,-7],[19,7],[7,7],[7,19],[-7,19],[-7,7],[-19,7],[-19,-7],[-7,-7])
-  poly(g,'#c6ff83',[-5,-17],[5,-17],[5,-12],[-1,-12],[-1,-1],[-17,-1],[-17,-5],[-5,-5])
-  poly(g,'#25b656',[5,17],[-5,17],[-5,12],[1,12],[1,1],[17,1],[17,5],[5,5])
+  shape(healingPalette()[2],[-7,-19],[7,-19],[7,-7],[19,-7],[19,7],[7,7],[7,19],[-7,19],[-7,7],[-19,7],[-19,-7],[-7,-7])
+  poly(g,healingPalette()[1],[-5,-17],[5,-17],[5,-12],[-1,-12],[-1,-1],[-17,-1],[-17,-5],[-5,-5])
+  poly(g,healingPalette()[3],[5,17],[-5,17],[-5,12],[1,12],[1,1],[17,1],[17,5],[5,5])
  }else if(type==='Thorns'){
   shape('#69d046',[-20,18],[-15,5],[-21,-7],[-9,-4],[-2,-12],[15,-19],[4,-5],[1,2],[15,1],[7,12],[-3,11],[-12,21])
   poly(g,'#c2fa52',[-15,14],[-4,-8],[8,-14],[-6,8])
@@ -93,9 +106,20 @@ function statusArt(type){
  }
  g.restore()
 }
-function drawStatus(x,type,value){
- g.save();g.translate(x,252);statusArt(type);g.restore()
- label((type==='Bleed'?'×':'')+value,x+13,270,value>=100?16:21,cream,'#030a19',5)
+function drawStatus(x,type,value,g=screenCanvas.getContext("2d")){
+ g.save();g.translate(x,252);statusArt(type==='Chill'?'Slow':type,g);g.restore()
+ if(type==='Living Fossil')return
+ const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'?'%':'')
+ g.save()
+ g.translate(x+13,270)
+ g.font='1000 21px "Arial Black",Impact,system-ui,sans-serif'
+ g.textBaseline='alphabetic';g.textAlign='center'
+ const metrics=g.measureText(text),height=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent
+ const factor=value===Infinity?Math.min(1.72,16/(height||10)):1
+ g.scale(factor,factor)
+ g.lineJoin='round';g.lineWidth=5/factor;g.strokeStyle='#030a19';g.fillStyle=cream
+ const center=((metrics.actualBoundingBoxAscent||0)-(metrics.actualBoundingBoxDescent||0))/2
+ g.strokeText(text,0,center);g.fillText(text,0,center);g.restore()
 }
 
 

@@ -17,8 +17,8 @@ function startReplay(){
  if(!camEligible(pair,journey)||!historyFrames.length)return
  const frames=historyFrames.slice(),duration=(frames.length-1)*.1
  replay={frames,duration,age:0,dir:pair[0].h<=0?-1:1,notice:$('notice').textContent}
- $('notice').textContent='CRAB CAM · SLOW MOTION'
- $('go').hidden=false;$('go').className='';$('go').textContent='Skip'
+ $('notice').innerHTML=crabFont('CRAB CAM')+' · SLOW MOTION'
+ $('go').hidden=false;$('go').disabled=false;$('go').className='';$('go').textContent='Skip'
  $('openPack').disabled=true
 }
 function finishReplay(){
@@ -47,8 +47,8 @@ function playReplay(dt){
   g.translate(-720-r.dir*165*hit,-416-45*hit)
   g.drawImage(bg,0,0);pair.forEach(fighter);impact();g.restore()
   hud()
-  box(556,226,328,6,3,navy)
-  if(u>0)box(556,226,328*u,6,3,gold)
+  box(583,265,274,7,3,navy)
+  if(u>0)box(583,265,274*u,7,Math.min(3,137*u),gold)
  }finally{
   ;({pair,t,state,sim,fx,clock,actor,fall,spooky}=live)
   screening=false

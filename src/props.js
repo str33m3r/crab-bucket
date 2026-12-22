@@ -1,76 +1,431 @@
-const namedMeshes=new Set(["hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(["brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
 }
-function gearShape(id,{box,sweep,rod}){
+function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
+ const healing=healingPalette()[2].slice(1)
  const steel='b5cede',rim='f9ffff',gold='ffbf12',red='ef2935',navy='233952',green='50c532'
- const can=(y,t,r,c,n=10)=>sweep([0,y,0],[0,t,0],[[0,r],[1,r]],n,c)
- const gem=(x,y,z,r,h,c)=>sweep([x,y-h,z],[x,y+h,z],[[0,.3*r],[.36,r],[.72,.86*r],[1,.27*r]],7,c)
- const ring=(x,y,z,w,h,r,c)=>{let pt=i=>[x+w*cos(i*PI/5),y+h*sin(i*PI/5),z];for(let i=0;i<10;i++)rod(pt(i),pt(i+1),r,r,c)}
- switch(id){
- case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'pinch_hitter':case 'double_stuffed':{
-  const iris=(x,y,z)=>{
-   box([x,y,z],.147,.167,.102,rim)
-   box([x+.021,y-.02,z+.11],.067,.082,.02,'110e27')
+ const round=!id.startsWith('map')&&!['ice','sea_glass'].includes(id)
+ // Rounded rectangle, with a small bevel along the front and back edges.
+ function panel([x,y,z],w,h,d,color){
+  const radius=Math.min(w,h)*.28,b=Math.min(d*.48,radius*.38)
+  let last
+  for(const [depth,inset] of [[-d,b],[b-d,0],[d-b,0],[d,b]]){
+   const edge=[]
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const t=(i+j/3)*PI/2
+    edge.push([x+(i===0||i===3?1:-1)*(w-radius)+(radius-inset)*cos(t),y+(i<2?1:-1)*(h-radius)+(radius-inset)*sin(t),z+depth])
+   }
+   for(let i=0;i<16;i++){
+    const k=(i+1)%16
+    if(last){tri(last[i],last[k],edge[i],color);tri(edge[i],last[k],edge[k],color)}
+    else tri([x,y,z+depth],edge[k],edge[i],color)
+    if(depth===d)tri([x,y,z+depth],edge[i],edge[k],color)
+   }
+   last=edge
   }
-  const eyes=(y,z)=>{iris(-.188,y+.034,z);iris(.188,y,z)}
-  const bun='ffad3a',aqua='24d6db',coral='ff463a',berry='b667ef'
-  if(id==='over_shell'){
-   for(let i=0;i<3;i++){
-    const y=i*.36-.68
-    sweep([0,y,0],[0,y+.57,0],[[0,.88],[.17,.95,.78,rim],[.68,.69],[1,.3]],9,[aqua,'3093ea','5255df'][i])
+ }
+ const can=(y,t,r,c,n=round?28:10)=>sweep([0,y,0],[0,t,0],[[0,r],[1,r]],n,c)
+ const gem=(x,y,z,r,h,c)=>sweep([x,y-h,z],[x,y+h,z],round?Array.from({length:10},(_,i)=>[(1-cos(i*PI/9))/2,r*Math.max(.01,sin(i*PI/9))]):[[0,.3*r],[.36,r],[.72,.86*r],[1,.27*r]],round?16:7,c)
+ const ring=(x,y,z,w,h,r,c)=>{const n=round?36:10,pt=i=>[x+w*cos(i*2*PI/n),y+h*sin(i*2*PI/n),z];for(let i=0;i<n;i++)rod(pt(i),pt(i+1),r,r,c)}
+ function drop(col,x=0,y=0,z=0,u=1){
+  sweep([x,y-.79*u,z],[x,y+.99*u,z],[[0,.14*u],[.09,.46*u],[.27,.61*u],[.46,.54*u],[.74,.235*u],[1,.012*u]],12,col)
+
+ }
+ let depthGlobal=0,sizeGlobal=1
+  function prism(points,c,side='a61a35',z=.1){
+   const p=(j,h)=>[...points[j],depthGlobal+h*sizeGlobal]
+   for(let j=0;j<points.length;j++){
+    const b=(j+1)%points.length
+    tri(p(j,z),p(b,z),p(j,-.12),side);tri(p(b,z),p(b,-.12),p(j,-.12),side)
+    tri(p(j,-.12),p(b,z),p(j,z),side);tri(p(j,-.12),p(b,-.12),p(b,z),side)
    }
-   eyes(.13,.81)
-  }else if(id==='steady_shell'){
-   sweep([0,-.97,0],[0,.83,0],[[0,.055],[.36,.78,.29],[.86,.91,.33],[1,.42,.27]],7,gold)
-   sweep([0,-.75,.17],[0,.68,.17],[[0,.04],[.4,.62,.25],[.87,.72,.25],[1,.34]],7,'307ce7')
-   eyes(.18,.44)
-  }else if(id==='big_pincers'){
-   for(const s of [-1,1]){
-    gem(s*.53,-.26,0,.52,.65,coral)
-    for(const k of [-1,1])sweep([s*.53+k*.15,-.03,0],[s*.53+k*.31,.81-.12*k*s,0],[[0,.28],[.58,.21],[1,.026]],7,k===s?'ee1b24':'ff8f26')
-    iris(s*.49,-.21,.47)
+   for(let j=1;j<points.length-1;j++){tri(p(0,z),p(j,z),p(j+1,z),c);tri(p(j+1,z),p(j,z),p(0,z),c)}
+  }
+  function bolt(x,y,u,c,depth=0){
+   depthGlobal=depth;sizeGlobal=u;const p=(a,b)=>[x+a*u,y+b*u]
+   prism([p(-.57,-.09),p(.05,1),p(.54,1),p(.08,.22)],c,'cb6a16')
+   prism([p(-.57,-.09),p(.08,.22),p(.62,.22),p(-.04,-.09)],c,'cb6a16')
+   prism([p(-.04,-.09),p(.62,.22),p(-.41,-1)],c,'cb6a16')
+  }
+ function scallop(x,y,z,u,spiked=false){
+  for(let j=-4;j<=4;j++){
+   const t=j*.317
+   const a=[x+u*.06*j,y-.71*u,z],b=[x+u*1.08*sin(t),y+u*(1.45*cos(t)-.54),z]
+   sweep(a,b,[[0,.09*u],[.5,.21*u,.19*u],[.85,.236*u,.16*u],[.95,.17*u,.11*u],[1,.07*u,.04*u]],9,j%2?'dd76ce':'ffa6e7')
+   if(spiked)rod(add(b,[0,-.08*u,.02]),add(b,[u*.38*sin(t),u*.42*cos(t),.12]),.12*u,.006,'fff8db')
+  }
+  panel([x,y-.72*u,z+.04],.46*u,.126*u,.12*u,'e37ad5')
+ }
+ if(id.startsWith('field_')){
+  const k=id.slice(6)
+  if(k==='turbo'){
+   ring(0,0,0,.71,.71,.31,'20263a')
+   ring(0,0,.23,.49,.49,.1,'899cbd')
+   for(let i=0;i<16;i++){
+    const a=i*PI/8,p=(v,z)=>[.99*cos(a+v),.99*sin(a+v),z]
+    rod(p(-.06,-.21),p(.06,.21),.095,.095,'414963')
    }
-  }else if(id==='snack_tank'){
-   box([0,0,0],.68,.67,.38,coral);box([0,0,.39],.69,.34,.034,'ffb429')
-   for(const s of [-1,1])box([0,s*.68,0],.78,.093,.4,'ffcb34')
-   for(let i=-1;i<=1;i++)gem(i*.36,.76,0,.26,.32-.11*abs(i),'ffe694')
-   eyes(.05,.51)
-  }else if(id==='sand_skater'){
-   box([-.19,.29,0],.44,.41,.37,'228ae2');box([.04,-.13,0],.73,.29,.39,aqua)
-   box([.04,-.44,0],.84,.08,.46,rim)
-   for(const s of [-1,1])gem(.04+s*.47,-.67,.22,.226,.24,'ff7599')
-   eyes(.16,.39)
-  }else if(id==='shell_cement'){
-   gem(0,-.11,0,.83,.85,'949fc2')
-   can(.18,.29,.99,gold);sweep([0,.29,0],[0,.92,0],[[0,.82],[.53,.69],[1,.37]],9,'ffac09')
-   box([0,.63,.05],.102,.34,.58,'ffdc36');eyes(-.16,.77)
-  }else if(id==='lucky_snap'){
-   gem(0,0,0,.61,.64,gold)
+  }else if(k==='island'){
+   const axis=[-.12,.61,.78],center=[-.23,.05,0]
+   const at=t=>add(center,mul(axis,t))
+   sweep(at(-.85),at(0),[[0,.09],[.12,.39],[.34,.64],[.62,.78],[1,.83]],14,'834326')
+   sweep(at(-.02),at(.045),[[0,.77],[1,.739]],14,'fff6d9')
+   sweep(at(.045),at(.06),[[0,.55],[1,.535]],14,'b99066')
+   sweep(at(.059),at(.069),[[0,.49],[1,.45]],14,'e7c79b')
+   drop('20bcff',.57,-.17,.65,.55)
+  }else if(k==='poison'){
+   drop('a044f8')
+  }else if(k==='frost'){
+   for(let j=0;j<6;j++){
+    const a=j*PI/3,v=[sin(a),cos(a),0];rod([0,0,0],v,.13,.065,'92faff')
+    for(const d of [-1,1])rod(mul(v,.47),[.72*v[0]+d*.22*v[1],.72*v[1]-d*.22*v[0],0],.078,.042,rim)
+   }gem(0,0,0,.28,.31,'478aff')
+  }else if(['spikes','venom','rider'].includes(k)){
+   urchinCore(sweep,k==='venom'?13:9,k!=='rider')
+   if(k==='rider')for(const d of [-1,1])eye(.48*d,.21,.84,.21)
+
+  }else if(k==='skull'){
+   gem(0,.18,0,.96,.83,'ffe9c7');for(const d of [-1,1])gem(d*.39,.21,.74,.26,.29,'420d2c')
+   for(let j=-1;j<=1;j++)panel([j*.34,-.55,.28],.163,.27,.26,'ffdfab')
+  }else if(k==='elite'){
+   panel([0,0,0],1.53,.38,.15,'402338')
+   for(const x of [-1.04,1.04])panel([x,0,.15],.2,.3,.095,gold)
+   sweep([0,0,.1],[0,0,.32],[[0,.74],[.78,.79],[1,.72]],8,gold)
+   sweep([0,0,.32],[0,0,.36],[[0,.59],[1,.59]],8,navy)
    for(let i=0;i<5;i++){
-    const t=i*2*PI/5
-    sweep([.3*sin(t),.3*cos(t),0],[sin(t),cos(t),0],[[0,.41],[1,.016]],5,'ffdf16')
+    const p=j=>[.49*sin(j*PI*.4),.49*cos(j*PI*.4),.4]
+    tri(p(i+2),p(i),[0,0,.4],'ffe44c')
    }
-   eyes(.06,.52)
+  }else if(k==='stun'){
+   // Faceted arrowhead with a wooden shaft.
+   for(const d of [-1,1]){
+    const a=[0,1.09,0],b=[d*.83,-.64,0],c=[0,-.31,0],peak=[0,.04,.32]
+    for(const [v,w] of [[a,b],[b,c],[c,a]]){
+     tri(v,w,peak,d<0?'edf6ff':'99adbf');tri(w,v,peak,d<0?'edf6ff':'99adbf')
+     tri(v,w,[0,.04,-.24],'546478');tri(w,v,[0,.04,-.24],'546478')
+    }
+   }
+   panel([0,-.58,0],.23,.37,.15,'93522b')
+   panel([0,-.81,0],.3,.088,.19,'633619')
+  }else if(k==='slam'){
+   rod([0,-1,0],[0,.7,0],.17,.13,'ac5731');panel([0,.45,0],.98,.45,.4,'84afdf')
+   for(const x of [-.78,.78])panel([x,.45,0],.15,.52,.46,'42689d')
+  }else{for(const d of [-1,1])rod([d*.88,.87,0],[0,-.6,0],.21,.17,'fa4934');gem(0,-.28,.14,.54,.56,gold)}
+  return
+ }
+
+ function eye(x,y,z,r,side=1){
+  crabEyes(sweep,[x,y,z],r,side)
+ }
+ function hoop(x,y,z,r,h,w,c){
+  let last
+  for(let i=0;i<=24;i++){
+   const a=i*PI/12
+   const row=[[r,-h],[r,h],[r-w,h],[r-w,-h]].map(([d,t])=>[x+d*cos(a),y+t,z+d*sin(a)])
+   if(last)for(let j=0;j<4;j++){
+    const k=(j+1)%4
+    tri(last[j],last[k],row[j],c);tri(row[j],last[k],row[k],c)
+   }
+   last=row
+  }
+ }
+ switch(id){
+ case 'starter_jack_of_all_trades':
+  for(let s of [-1,1]){
+   panel([s*.44,.44,0],.38,.38,.13,s<0?'ff6352':'2da2ff')
+   panel([s*.44,-.44,0],.38,.38,.13,s<0?'23d999':gold)
+  }
+  panel([0,0,.18],.12,.55,.08,rim);panel([0,0,.18],.55,.12,.08,rim);break
+ case 'starter_heavy_handed':
+  pincer(1,false,{claw:'ff8020',tip:'ffcb46'},(d,e,z)=>[2.25*(.96*e+.398*z),2.25*(1.3632*z-.28*e),-2.25*d]);break
+ case 'starter_boo':
+  gem(0,.3,0,.75,.7,'ffffff');can(-.51,.32,.75,'ffffff',16)
+  for(let j=-1;j<=1;j++)gem(j*.49,-.49,0,.26,.3,'ffffff')
+  for(let s of [-1,1])gem(.26*s,.21,.7,.105,.22,navy)
+  break
+ case 'starter_frenzy':{
+  bolt(0,0,1,'ffcb16')
+  break}
+ case 'starter_fortified':
+  panel([0,-.18,0],.8,.6,.37,'91a8ca')
+  for(let j=-1;j<=1;j++)panel([j*.61,.56,0],.21,.27,.37,steel)
+  panel([0,-.51,.39],.26,.32,.06,navy);gem(0,-.23,.39,.26,.24,navy)
+  panel([0,-.8,0],.92,.1,.45,'67779c');break
+ case 'starter_chill':
+  for(let j=0;j<6;j++){
+   const p=(r,t=0)=>[r*sin(j*PI/3)+t*cos(j*PI/3),r*cos(j*PI/3)-t*sin(j*PI/3),0]
+   rod(p(0),p(1),.12,.105,'7feaff')
+   for(let s of [-1,1])rod(p(.52),p(.77,s*.23),.08,.08,rim)
+  }
+  gem(0,0,.04,.24,.24,'299aff');break
+ case 'starter_resilience':
+  gearShape('mapHeart',{box,sweep,rod,pincer,tri})
+  panel([0,-.025,.45],.117,.37,.066,healing);panel([0,-.025,.45],.37,.117,.066,healing);break
+ case 'starter_bruiser':
+  sweep([-1,0,0],[1,0,0],[[0,.105],[1,.105]],12,'cddde8')
+  for(const s of [-1,1])for(const [x,r,w,c] of [[.57,.65,.16,'242935'],[.84,.47,.108,'414b59'],[1,.16,.08,steel]]){
+   sweep([s*(x-w),0,0],[s*(x+w),0,0],[[0,r*.86],[.18,r],[.8,r],[1,r*.86]],20,c)
+  }break
+ case 'starter_royal_inheritance':{
+   sweep([0,.80,0],[0,1.06,0],[[0,.78,.69],[.22,.846,.744],[.75,.846,.744],[1,.79,.69]],16,gold)
+   // Single crown band with joined peaks and a ruby.
+   const rimPt=(i,top)=>{const a=i*PI/6,r=top?.93:.77;return [r*sin(a),top?(i%2?1.12:i%6?1.51:1.69):1,r*.87*cos(a)]}
+   for(let j=0;j<12;j++){
+    const a=rimPt(j,0),b=rimPt(j+1,0),c=rimPt(j,1),d=rimPt(j+1,1)
+    tri(a,b,c,'ffd434');tri(c,b,d,'ffb509');tri(c,b,a,'bd6507');tri(d,b,c,'bd6507')
+   }
+   sweep([0,1.055,.70],[0,1.055,.84],[[0,.163,.19],[.65,.137,.164],[1,.095,.12]],6,'f52745')
+  break}
+ case 'starter_living_fossil':{
+  // A thick ivory ammonite with a recessed inner coil and fine growth ridges.
+  const section=(i,j)=>{
+   const t=(Math.min(i,60)-60)*PI/15+4.03,a=j*PI/6
+   const r=Math.exp(.143*(t-4.03)),w=.49*r
+   const end=[1,.91,.64,.12][Math.max(0,i-60)]
+   const ridge=(i%2?.976:1)*w*end
+   const radial=r+ridge*cos(a),lip=Math.max(i-60,0)*.064
+   return [radial*cos(t)-lip*sin(t),radial*sin(t)+lip*cos(t),ridge*1.04*sin(a)+.11*r]
+  }
+  for(let i=0;i<63;i++)for(let j=0;j<12;j++){
+   const a=section(i,j),b=section(i+1,j),c=section(i+1,j+1),d=section(i,j+1)
+   const color=j===5||j===6?'b5916e':i>60?'e0c098':i%2?'f5dfbe':'f9e7c9'
+   tri(a,b,c,color);tri(a,c,d,color);tri(a,c,b,color);tri(a,d,c,color)
+   if(i===62)tri(b,c,section(63,0),'dfc09d')
+  }
+  gem(0,0,0,.125,.095,'b39170')
+  break}
+ case 'starter_undercurrent':
+  for(let j=-1;j<=1;j++)for(let i=0;i<12;i++){
+   const p=k=>[(k-6)/6,.5*j+.17*sin(k*.54),0]
+   rod(p(i),p(i+1),.15,.15,['215dfa','23b7ff','69ffe9'][j+1])
+  }break
+ case 'starter_knockout':{
+  const star=(i,z)=>{const t=i*PI/5,r=i%2?.49:1;return [sin(t)*r,cos(t)*r,z]}
+  for(let i=0;i<10;i++){
+   const a=star(i,.08),b=star(i+1,.08),c=star(i,-.16),d=star(i+1,-.16)
+   tri(a,[0,0,.46],b,i%2?'ffaf05':'fff060');tri(a,b,c,'ea620c');tri(b,d,c,'ea620c')
+  }
+  break}
+ case 'starter_lacerate':
+  for(let j=-1;j<=1;j++){
+   const x=j*.53,y=j*.08,h=j?.76:1
+   sweep([x-.44,y-h,0],[x+.48,y+h,0],[[0,.008],[.19,.12],[.49,.16],[.77,.09],[1,.006]],5,'e4162e')
+  }break
+ case 'starter_adaptive_evolution':
+  for(let j=0;j<14;j++){
+   const p=(s,i)=>[s*.56*cos(i*.34),i*.145-1,s*.32*sin(i*.34)]
+   for(let s of [-1,1])rod(p(s,j),p(s,j+1),.128,.128,s<0?'35eca1':'178cd9')
+   if(j%3===0)rod(p(-1,j),p(1,j),.065,.065,rim)
+  }break
+ case 'statAttack':
+  gearShape('mapBlade',{box,sweep,rod,pincer,tri});break
+ case 'statDefense':
+  gearShape('steady_shell',{box,sweep,rod,pincer,tri});break
+ case 'statDodge':{
+  // A sidestep arrow with a tapered tail.
+  const mint='21e9be'
+  let prev
+  for(let i=0;i<=16;i++){
+   const t=i/16,x=-.76+.98*t*t,y=-.79+1.15*(2*t-t*t)
+   const angle=Math.atan2(2.3*(1-t),1.96*t),r=.09+.164*t
+   const row=Array.from({length:10},(_,j)=>{
+    const a=j*PI/5
+    return [x-r*sin(angle)*cos(a),y+r*cos(angle)*cos(a),r*sin(a)]
+   })
+   if(prev)for(let j=0;j<10;j++){
+    const k=(j+1)%10
+    tri(prev[j],prev[k],row[j],mint);tri(row[j],prev[k],row[k],mint)
+   }
+   prev=row
+  }
+  sweep([.15,.36,0],[1.07,.36,0],[[0,.47,.75],[1,.012,.012]],4,'39ffcb')
+  break
+ }
+ case 'statSpeed':{
+  const shape=[[.01,.99],[.69,.99],[.13,.21],[.58,.21],[-.61,-1],[-.18,-.17],[-.62,-.17]]
+  const pt=(i,z)=>[...shape[i],z]
+  for(let i=0;i<7;i++){
+   const j=(i+1)%7
+   tri(pt(i,-.14),pt(i,.11),pt(j,.11),'f5940b');tri(pt(i,-.14),pt(j,.11),pt(j,-.14),'f5940b')
+  }
+  for(const [i,j,k,c] of [[0,1,2,'fff078'],[0,2,6,'ffdf14'],[6,2,5,'ffce00'],[2,3,5,'fff078'],[3,4,5,'ffce00']])tri(pt(i,.11),pt(k,.11),pt(j,.11),c)
+  break
+ }
+ case 'statCrit':
+  for(let i=0;i<8;i++){
+   const a=i*PI/4,r=i%2?.76:1
+   sweep([0,0,0],[r*cos(a),r*sin(a),0],[[0,.37],[1,.012]],6,'ff5b17')
+  }
+  for(let i=0;i<4;i++)sweep([0,0,.39],[.62*cos(i*PI/2),.62*sin(i*PI/2),.39],[[0,.22],[1,.012]],5,'ffef33')
+  break
+ case 'brass_dome':
+  sweep([0,-.24,0],[0,.78,0],[[0,.81],[.12,.84,.84,gold],[.19,.7],[.72,.64],[.94,.45],[1,.2]],10,'bf6625')
+  gem(0,.24,.62,.38,.37,'14ccde');ring(0,.24,.72,.38,.38,.074,gold)
+  for(const x of [-.15,.15])box([x,.24,.83],.03,.34,.04,navy)
+  break
+ case 'ballast':
+  panel([0,0,0],.78,.64,.18,navy);panel([0,0,.17],.71,.57,.08,'b75a22')
+  for(const x of [-.54,.54])for(const y of [-.41,.41])gem(x,y,.26,.083,.083,gold)
+  ring(0,0,.26,.35,.35,.07,gold);gem(0,0,.26,.26,.26,'26bccc');break
+ case 'depth_gauge':
+  gem(0,0,0,.53,.53,navy);ring(0,0,.19,.47,.47,.095,gold)
+  gem(0,0,.24,.38,.38,rim);rod([-.05,-.06,.64],[.21,.26,.59],.052,.017,red);gem(0,0,.65,.055,.055,navy);break
+ case 'rescue_ring':
+  ring(0,0,0,.45,.45,.15,'ff5025')
+  for(let j=0;j<4;j++)box([.45*cos(j*PI/2),.45*sin(j*PI/2),0],.14,.14,.157,rim)
+  break
+ case 'star_shard':
+  for(let j=0;j<5;j++)sweep([0,0,0],[.68*sin(j*PI*.4),.68*cos(j*PI*.4),0],[[0,.27],[1,.025]],5,'ff6742')
+  gem(0,0,.19,.17,.17,gold);break
+ case 'reef_rake':
+  can(-.76,1.21,.13,'844021',8);box([0,1.16,0],.66,.115,.12,'0ba5aa')
+  for(let j=-2;j<=2;j++)rod([j*.29,1.2,0],[j*.29,1.91,.13],.11,.018,steel)
+  box([0,1.13,.13],.16,.13,.05,gold);break
+ case 'wreck_axe':
+  can(-.76,1.88,.144,'844021',8)
+  for(const side of [-1,1])sweep([0,1.42,0],[side*.84,1.42,0],[[0,.14,.24],[.43,.13,.27],[.84,.095,.54,'15b4c2'],[1,.025,.62,rim]],8,navy)
+  box([0,1.42,0],.18,.33,.21,gold);break
+ case 'dock_mallet':
+  can(-.76,1.51,.134,'844021',8)
+  for(let j=0;j<5;j++)can(-.57+j*.18,-.49+j*.18,.149,'fea928',8)
+  sweep([-.82,1.41,0],[.82,1.41,0],[[0,.39],[.08,.48,.48,'d2edfc'],[.18,.48,.48,'6c4537'],[.82,.48,.48,'bb6838'],[.92,.48,.48,'d2edfc'],[1,.39]],16,steel)
+  box([0,1.41,.46],.2,.2,.055,gold)
+  break
+ case 'ship_anchor':
+  can(-.85,1.76,.19,'567795',8)
+  ring(0,-1.12,0,.32,.32,.105,gold)
+  box([0,-.51,0],.75,.092,.11,gold)
+  for(const side of [-1,1]){
+   const p=[side*.85,1.52,0],q=[side*1.13,1.02,0]
+   rod([0,1.68,0],p,.24,.22,'567795');rod(p,q,.22,.135,steel)
+   sweep(q,[side*1.25,.52,0],[[0,.34],[1,.012]],4,gold)
+  }
+  gem(0,1.65,.17,.22,.24,gold)
+  break
+ case 'gigantism':
+  pincer(1,false,{claw:'ee3522',tip:'ff8426'},(d,e,z)=>[2.25*(.96*e+.398*z),2.25*(1.3632*z-.28*e),-2.25*d])
+  break
+ case 'toxic_touch':case 'venom_gland':case 'paper_cut':case 'razor_tips':case 'deadeye':case 'tide_pool':case 'spiteful_shell':case 'buying_power':case 'feeding_frenzy':
+ case 'over_shell':case 'steady_shell':case 'big_pincers':case 'snack_tank':case 'sand_skater':case 'shell_cement':case 'lucky_snap':case 'side_hustle':case 'double_stuffed':{
+  const bun='ffad3a',aqua='24d6db',coral='ff463a',berry='b667ef'
+  if(id==='toxic_touch')drop('55df28')
+  else if(id==='venom_gland'){
+   gem(0,-.23,0,.71,.73,'8534d8');can(.23,.66,.29,'c3eeff');can(.59,.76,.4,rim);can(.76,.98,.25,'ab5d27')
+   for(const [x,y,r] of [[-.28,-.3,.13],[.01,-.04,.1],[.28,-.42,.17]])gem(x,y,.65,r,r,'bbfc43')
+  }else if(id==='paper_cut'||id==='razor_tips'){
+   if(id==='paper_cut'){
+    box([0,0,0],.7,.8,.09,rim)
+    drop(red,.32,-.24,.33,.66)
+   }else for(const x of [-.55,0,.55]){
+    const a=[x-.2,-.59,0],b=[x+.26,.98-abs(x)*.36,0],c=[x+.02,.23,0],d=[x+.19,-.54,0],e=[x-.03,-.54,.19]
+    tri(a,e,c,steel);tri(c,e,b,rim);tri(e,d,b,'83abcf')
+    panel([x,-.65,0],.224,.138,.19,red)
+   }
+  }else if(id==='deadeye'){
+   sweep([0,0,.2],[0,0,.71],[[0,.76],[.18,.84],[.88,.84],[1,.79]],36,rim)
+   ring(0,0,.73,.59,.59,.074,red)
+   sweep([0,0,.71],[0,0,.8],[[0,.2],[1,.2]],24,red)
+   for(const x of [-1,1]){box([x*.66,0,.83],.24,.05,.06,red);box([0,x*.66,.83],.05,.24,.06,red)}
+  }else if(id==='tide_pool'){
+   for(const [y,r,c] of [[-.73,.97,'197edb'],[-.61,.78,'197edb']])
+    hoop(0,y,0,r,.043,.086,c)
+   sweep([0,-.44,0],[0,1.03,0],[[0,.08],[.065,.32],[.18,.464],[.33,.49],[.47,.432],[.74,.203],[1,.009]],18,'29c8ff')
+   box([0,.032,.493],.074,.255,.032,healing);box([0,.032,.494],.248,.074,.033,healing)
+  }else if(id==='spiteful_shell'){
+   scallop(0,-.12,0,.88,true)
+  }else if(id==='buying_power'){
+   sweep([0,.17,.41],[0,.17,.68],[[0,.63],[1,.63]],32,gold)
+   ring(0,.17,.69,.53,.53,.045,'ffe480')
+   for(let j=0;j<5;j++){
+    const t=j*2*PI/5
+    rod([.09*sin(t),.17+.09*cos(t),.7],[.39*sin(t),.17+.39*cos(t),.7],.082,.022,'a05417')
+   }
+  }else if(id==='feeding_frenzy'){
+   sweep([-.69,-.69,0],[.23,.23,0],[[0,.13],[1,.17]],12,'ffecc2')
+   for(const x of [-1,1])gem(-.71+x*.11,-.71-x*.11,0,.17,.17,rim)
+   sweep([-.32,-.32,0],[.82,.82,0],[[0,.16],[.15,.32],[.46,.55],[.65,.59],[.82,.5],[.95,.29],[1,.04]],16,'d95121')
+   bolt(.32,.32,.41,'ffe22d',.59)
+  }else if(id==='over_shell'){
+   scallop(0,0,0,1)
+   box([0,-.02,.24],.135,.46,.065,healing);box([0,-.02,.24],.46,.135,.066,healing)
+  }else if(id==='steady_shell'){
+   const outline=[[0,1],[-.84,.7],[-.79,-.1],[-.59,-.53],[0,-1],[.59,-.53],[.79,-.1],[.84,.7]]
+   let last
+   for(const [r,z,c] of [[1,-.18,gold],[1,.07,'dc8420'],[.93,.17,'ffda44'],[.81,.17,gold],[.77,.12,'b97211']]){
+    const edge=outline.map(([x,y])=>[x*r,y*r,z])
+    if(last)for(let i=0;i<8;i++){
+     const j=(i+1)%8
+     tri(last[i],last[j],edge[i],c);tri(edge[i],last[j],edge[j],c)
+    }
+    last=edge
+   }
+   for(let i=0;i<8;i++)tri(last[i],last[(i+1)%8],[0,.08,.34],i<4?'308dfa':'225ad8')
+  }else if(id==='big_pincers'){
+   // Rotate the crab's open claws so the gap between the tips reads at icon size.
+   for(const side of [-1,1])pincer(side,false,{claw:'ee3522',tip:'ff8426'},
+    (d,e,z)=>[side*(.49+e*.985+z*.175),1.399*z-.123*e,-d])
+  }else if(id==='snack_tank'){
+   ring(0,.51,0,.37,.29,.083,gold)
+   panel([0,-.15,0],.92,.59,.36,'ec3b36')
+   panel([0,.27,0],.944,.18,.38,'ff8525')
+   for(const x of [-.65,.65])panel([x,.12,.42],.09,.18,.055,gold)
+   box([0,-.19,.39],.096,.33,.05,healing);box([0,-.19,.39],.33,.096,.052,healing)
+  }else if(id==='sand_skater'){
+   panel([-.32,.32,0],.39,.49,.29,'1755cd')
+   panel([-.32,.74,0],.45,.105,.32,aqua)
+   panel([.045,-.08,0],.79,.275,.32,'229eff')
+
+   for(let j=0;j<3;j++){
+    const y=.61-j*.153
+    rod([.09,y,-.245],[.09,y,.245],.042,.042,rim)
+    for(const d of [-1,1])rod([.09,y,.245*d],[.01,y,.31*d],.041,.034,rim)
+   }
+   panel([-.32,.849,0],.32,.013,.207,navy)
+   panel([.06,-.364,0],.88,.091,.35,rim)
+   for(const x of [-.45,.54]){
+    sweep([x,-.68,-.35],[x,-.68,.35],[[0,.07],[1,.07]],10,steel)
+    for(const d of [-1,1]){
+     const p=z=>[x,-.68,d*z]
+     sweep(p(.215),p(.405),[[0,.221],[.15,.265],[.85,.265],[1,.221]],16,'fc4161')
+     sweep(p(.4),p(.421),[[0,.16],[1,.153]],16,rim)
+     sweep(p(.42),p(.449),[[0,.095],[1,.087]],10,navy)
+     sweep(p(.448),p(.46),[[0,.049],[1,.043]],8,gold)
+    }
+   }
+
+  }else if(id==='shell_cement'){
+   panel([0,0,0],.9,.97,.26,'e4eaff')
+   for(let j=0;j<5;j++){
+    const n=j%2?3:2
+    for(let i=0;i<n;i++){
+     const x=n===2?(i-.5)*.94:(i-1)*.72
+     panel([x,j*.41-.82,0],n===3?(i===1?.44:.206):.438,.174,.327,(i+j)%2?'7389ad':'94aaca')
+    }
+   }
+   scallop(.085,0,.49,.58)
+  }else if(id==='lucky_snap'){
+   panel([0,0,0],.69,.69,.67,'fffaf0')
+   for(const [x,y] of [[0,0],[-.38,-.38],[.38,.38],[.38,-.38],[-.38,.38]])
+    sweep([x,y,.667],[x,y,.69],[[0,.119],[1,.119]],16,'12192c')
+   sweep([0,.685,0],[0,.708,0],[[0,.12],[1,.12]],16,'12192c')
+   for(const y of [-.32,0,.32])sweep([.685,y,y],[.711,y,y],[[0,.116],[1,.116]],16,'12192c')
   }else if(id==='side_hustle'){
-   gem(.23,-.02,0,.72,.64,berry)
-   for(let i=-1;i<=1;i++)rod([-1+.1*abs(i),i*.24,0],[-.18,i*.24,0],.051,.086,aqua)
-   for(let i=-1;i<=1;i++)can(.53+i*.12,.64+i*.12,.432,gold)
-   eyes(.025,.6)
-  }else if(id==='pinch_hitter'){
-   can(-.93,-.37,.51,'bf2639');can(-.67,-.5,.53,rim)
-   gem(0,.22,0,.74,.78,red);gem(-.58,-.12,.27,.28,.36,'c92419')
-   eyes(.17,.68)
+   for(let j=0;j<2;j++){
+    const x=j*.77-.64,c=j?'ba74ff':'743de6'
+    for(const side of [-1,1])sweep([x,side*.74,0],[x+.61,0,0],[[0,.192],[1,.222]],8,c)
+    gem(x+.61,0,0,.215,.217,c)
+   }
+   for(let j=-1;j<=1;j++)rod([-1.22+abs(j)*.14,j*.26,0],[-.36-.2*abs(j),j*.26,0],.021,.087,aqua)
   }else{
    can(-.8,-.59,.84,bun)
    for(let i=0;i<2;i++){
     const y=-.59+i*.39
     can(y,y+.23,.86,'812e15');box([0,y+.24,0],.69,.053,.69,gold);can(y+.28,y+.37,.88,green)
    }
-   sweep([0,.15,0],[0,.75,0],[[0,.88],[.41,.848],[.83,.59],[1,.31]],10,bun)
-   eyes(.22,.879)
+   sweep([0,.15,0],[0,.75,0],[[0,.88],[.41,.848],[.83,.59],[1,.31]],24,bun)
   }
   break
  }
@@ -81,14 +436,15 @@ function gearShape(id,{box,sweep,rod}){
   sweep([-1,0,0],[.65,0,0],[[0,.08],[.24,.43,.39,rim],[.55,.55,.43,skin],[1,.18,.18,skin]],8,skin)
   for(let s of [-1,1]){
    sweep([.47,0,0],[1.06,s*.51,0],[[0,.15],[1,.22,.08]],5,skin)
-   gem(-.58,.115,s*.377,.099,.108,navy)
+   eye(-.56,.11,s*.383,.151,s)
   }
   rod([0,.34,0],[.29,.72,0],.22,.01,skin)
   rod([-.21,.02,.39],[.3,-.22,.42],.15,.018,fresh?'206ab6':'576936');break
  }
  case 'ice':
-  for(let j=-1;j<=1;j++)sweep([0,-.65,0],[j*.92,j?.43:1.18,0],[[0,.29],[.72,.44,.4,j?'48cffa':'92f6ff'],[1,.014,.01,'eaffff']],6,'57dbfc')
-  for(let j=-1;j<=1;j++)gem(j*.54,-.58,.28,.42,.26,'7ee7ff')
+  panel([0,0,0],.71,.71,.68,'60dafa')
+  panel([0,0,.68],.592,.592,.018,'9bedff')
+  for(const t of [-.22,.12])rod([t-.23,-.19,.716],[t+.17,.29,.716],.04,.054,'eaffff')
   break
  case 'ink':
   can(-.66,.49,.68,'ffe6be');can(.49,.55,.69,rim);can(.55,.56,.59,'713617')
@@ -96,13 +452,13 @@ function gearShape(id,{box,sweep,rod}){
   for(let j=-1;j<=1;j++){rod([j*.3,.68,0],[j*.3-.09,.94,0],.055,.071,rim);rod([j*.3-.09,.94,0],[j*.3+.04,1.2,0],.071,.018,rim)}
   break
  case 'bubble_wrap':
-  box([0,0,0],.84,.84,.06,'8ed9fa')
-  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){gem(x*.53,y*.53,.07,.242,.23,'c7f8ff');gem(x*.53-.06,y*.53+.09,.26,.058,.056,rim)}
+  panel([0,0,0],.84,.84,.06,'8ed9fa')
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){gem(x*.53,y*.53,.07,.242,.23,'c7f8ff')}
   break
  case 'jawbreaker':
-  sweep([0,-.81,0],[0,.81,0],[[0,.14],[.16,.59,.59,'42c4ff'],[.34,.77,.77,'fff15e'],[.56,.82,.82,'fb4485'],[.77,.68,.68,'9a62ed'],[.93,.42,.42,'53efef'],[1,.15,.15,rim]],12,red);break
+  sweep([0,-.81,0],[0,.81,0],[[0,.14],[.16,.59,.59,'42c4ff'],[.34,.77,.77,'fff15e'],[.56,.82,.82,'fb4485'],[.77,.68,.68,'9a62ed'],[.93,.42,.42,'53efef'],[1,.15,.15,rim]],24,red);break
  case 'lobster_roll':
-  for(let j of [-1,1])sweep([-1,0,.32*j],[1,0,.32*j],[[0,.19],[.14,.38],[.86,.38],[1,.17]],8,'f4a941')
+  for(let j of [-1,1])sweep([-1,0,.32*j],[1,0,.32*j],[[0,.19],[.14,.38],[.86,.38],[1,.17]],16,'f4a941')
   for(let j=-2;j<=2;j++){gem(j*.35,.31,0,.29,.26,j%2?'ff623e':'f53d27');gem(j*.35,.49,.14,.14,.105,'fff3cc')}
   break
  case 'sticky_taffy':
@@ -110,40 +466,71 @@ function gearShape(id,{box,sweep,rod}){
   for(let s of [-1,1]){rod([.42*s,0,0],[1.07*s,0,0],.11,.55,'bc6ffc');can(-.08,.08,.65,'ffe3fc')}
   break
  case 'sour_lemon':
-  sweep([-1,0,0],[1,0,0],[[0,.04],[.16,.46],[.48,.7],[.8,.5],[1,.04]],9,'ffde13')
-  rod([.48,.42,0],[.04,.91,0],.21,.012,green);break
+  sweep([-1,0,0],[1,0,0],[[0,.04],[.16,.46],[.48,.7],[.8,.5],[1,.04]],18,'ffde13')
+  rod([.48,.42,0],[1.03,.86,0],.21,.012,green);break
  case 'sea_urchin':
-  gem(0,0,0,.59,.56,'562a92')
-  for(let j=0;j<28;j++){const t=j*2.4,h=(j-13.5)/14,r=sqrt(1-h*h);rod([0,0,0],[r*cos(t),h,r*sin(t)],.19,.01,j%2?'9227d3':'40226f')}
-  for(let j of [-1,1]){gem(j*.18,.04,.54,.125,.14,rim);gem(j*.18,.04,.65,.062,.07,navy)}
+  {
+   const mini=(a,b,rings,n,c)=>sweep(mul(a,.65),mul(b,.65),rings.map(([u,x,y=x,color])=>[u,x*.65,y*.65,color]),n,c)
+   urchinCore(mini,9)
+   for(const d of [-1,1])crabEyes(mini,[d*.49,.21,.818],.205)
+  }
   break
  case 'pocket_sand':
-  sweep([0,-.76,0],[0,.93,0],[[0,.59],[.29,.86],[.69,.53],[.78,.31],[1,.59]],9,'c87c33')
+  sweep([0,-.76,0],[0,.93,0],[[0,.59],[.29,.86],[.69,.53],[.78,.31],[1,.59]],16,'c87c33')
   can(.48,.6,.42,'ffdc72');can(.93,.96,.5,'ffce62')
   for(let j=-1;j<=1;j++)gem(.36*j,1.1+.12*j,0,.09,.08,gold)
   break
  case 'hot_sauce':case 'vinegar':case 'kelp_juice':case 'royal_jelly':{
   const tone=({hot_sauce:'f52b16',vinegar:'b84829',kelp_juice:'16b168',royal_jelly:'ffae13'})[id],r=id==='hot_sauce'?.45:id==='royal_jelly'?.83:.65
-  sweep([0,-.89,0],[0,.76,0],[[0,r*.8],[.08,r],[.61,r],[.8,.31,.31,'c7f5ff'],[1,.31]],9,tone)
+  sweep([0,-.89,0],[0,.76,0],[[0,r*.8],[.08,r],[.57,r],[.65,r*.94],[.8,.31,.31,'c7f5ff'],[1,.31]],20,tone)
   can(.77,1.02,.35,id==='hot_sauce'?red:'92532b')
-  if(id==='royal_jelly')for(let i=-1;i<=1;i++)rod([i*.24,.88,0],[i*.4,1.37-.12*abs(i),0],.18,.034,gold)
   can(-.52,-.02,r+.025,'ffedc6')
-  gem(0,-.26,r+.04,.185,.2,tone)
-  if(id==='kelp_juice')for(let j of [-1,1])rod([0,.5,0],[j*.73,.98,0],.22,.01,green)
+  if(id==='royal_jelly'){
+   panel([0,-.393,r+.06],.247,.046,.031,'cf7500')
+   for(const j of [-1,0,1])sweep([j*.159,-.36,r+.06],[j*.306,j?-.135:-.059,r+.06],[[0,.13,.036],[1,.016,.018]],8,'e98700')
+  }else gem(0,-.26,r+.04,.185,.2,tone)
   break
  }
- case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');gem(-.24,.29,.56,.18,.18,rim);break
+ case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');break
  case 'shell':for(let j=-3;j<=3;j++)sweep([0,-.65,0],[.32*j,.72-.067*j*j,0],[[0,.12],[.86,.256],[1,.16]],6,j%2?'fba4e3':'d865bd');break
- case 'glove':can(-1,-.44,.47,red);can(-.85,-.66,.51,rim);gem(0,.2,0,.77,.87,red);gem(-.54,-.06,.31,.33,.4,'cb1d27');break
- case 'hat':can(-.52,.25,.87,'203efa');gem(0,.24,0,.89,.61,'2439de');box([0,-.21,.69],.69,.34,.22,navy)
-  for(let j of [-1,1]){box([j*.15,.32,.79],.08,.14,.06,rim);box([j*.15,.69,0],.08,.08,.47,rim)}break
- case 'boot':box([0,-.44,0],.7,.31,.46,'cf742b');box([.22,.16,0],.47,.62,.46,'b55c28');box([0,-.76,0],.75,.11,.49,navy)
-  for(let j=0;j<3;j++)box([-.06,j*.24,.46],.26,.055,.05,gold);break
+ case 'hat':{
+let cobalt='1e40fb',white='ffffff'
+// Recessed black lining, with the face open between the cheek guards.
+for(let i=0;i<20;i++){
+ const p=(j,h)=>{const t=(-.30+j*1.60/20)*PI;return [1.2*cos(t),h,-.91*sin(t)]}
+ const a=p(i,.28),b=p(i+1,.28),c=p(i+1,1.51),d=p(i,1.51)
+ tri(a,b,c,cobalt);tri(a,c,d,cobalt)
+ tri(a,c,b,'080d18');tri(a,d,c,'080d18')
+}
+box([0,.92,.51],.95,.605,.062,'080b14')
+box([0,1.445,.79],.94,.056,.28,'070b15')
+
+for(let s of [-1,1]){
+ box([s*1,.86,.65],.14,.59,.34,cobalt)
+ sweep([s*1.09,.72,.51],[s*1.33,.72,.51],[[0,.23],[.8,.23],[1,.18]],10,'d6d5e1')
+}
+let bands=[[-1.32,.1],[-1.15,.56],[-.82,.86],[-.48,.967],[-.29,.99],[-.11,1],[.11,1],[.29,.99],[.48,.967],[.82,.86],[1.15,.56],[1.32,.1]]
+for(let j=1;j<bands.length;j++){
+ let [x,r]=bands[j-1],[u,v]=bands[j]
+ let arc=(X,R,i)=>[X,1.49+R*.89*sin(i*PI/6),.02+1.14*R*cos(i*PI/6)]
+ for(let i=0;i<6;i++){
+ let a=arc(x,r,i),b=arc(u,v,i),c=arc(u,v,i+1),d=arc(x,r,i+1),color=[5,7].includes(j)?white:cobalt
+ tri(a,b,c,color);tri(a,c,d,color)
+ 
+ if(j===1)tri([x,1.49,.02],a,d,cobalt)
+ if(j===bands.length-1)tri([u,1.49,.02],c,b,cobalt)
+ }
+ tri(arc(x,r,0),arc(x,r,6),arc(u,v,6),cobalt);tri(arc(x,r,0),arc(u,v,6),arc(u,v,0),cobalt)
+}
+box([0,1.55,.94],.93,.094,.23,cobalt)
+ break}
+ case 'boot':panel([0,-.44,0],.7,.31,.46,'cf742b');panel([.22,.16,0],.47,.62,.46,'b55c28');panel([0,-.76,0],.75,.11,.49,navy)
+  for(let j=0;j<3;j++)panel([-.06,j*.24,.46],.26,.055,.05,gold);break
  case 'fork':case 'spoon':{
   const p=(x,y)=>[x+.42*y,y-.42*x,0]
   rod(p(0,-1),p(0,.48),.099,.095,steel);rod(p(0,-1),p(0,-.35),.155,.156,gold)
   if(id==='fork'){rod(p(-.32,.36),p(.32,.36),.143,.143,steel);for(let j=-1;j<=1;j++)rod(p(j*.28,.36),p(j*.28,1.01),.09,.068,rim)}
-  else {gem(.32,.77,0,.45,.57,steel);gem(.32,.77,.13,.37,.45,rim)}
+  else sweep([.32,.77,-.18],[.32,.77,.07],[[0,.17,.21],[.36,.36,.46],[.89,.45,.57],[1,.45,.57],[1,.38,.49],[.48,.31,.39,'95a9ba'],[.28,.01,.01,'8299ae']],24,steel)
   break
  }
 
@@ -171,25 +558,61 @@ function gearShape(id,{box,sweep,rod}){
   sweep([.52,.67,0],[.76,.99,0],[[0,.254,.13],[1,.006]],4,rim)
   rod([-.49,-.67,0],[-.28,-.38,0],.124,.124,gold)
   rod([-.66,-.16,0],[.09,-.67,0],.126,.126,gold);gem(-.55,-.76,0,.15,.14,gold);break
- case 'mapHeart':
-  for(let s of [-1,1])sweep([0,-.62,0],[s*.586,.61,0],[[0,.026],[.58,.61,.43],[.79,.57,.41],[.96,.404,.24],[1,.264,.19]],8,'fb1831')
-  break
+ case 'mapHeart':{
+  // One continuous bevel around the cleft and the rounded lobes.
+  const half=[[0,.51],[.23,.75],[.53,.81],[.8,.71],[.98,.49],[1,.18],[.9,-.09],[.66,-.39],[0,-1]]
+  const outline=half.concat(half.slice(1,-1).reverse().map(([x,y])=>[-x,y]))
+  const point=(i,r,z)=>[outline[i][0]*r,outline[i][1]*r,z]
+  for(let i=0;i<outline.length;i++){
+   const j=(i+1)%outline.length
+   const a=point(i,1,0),b=point(j,1,0),c=point(i,.8,.27),d=point(j,.8,.27)
+   const k=i<4||i>11?'ff4254':'c81034'
+   tri(a,c,b,k);tri(b,c,d,k);tri(c,[0,.05,.42],d,'fa1836')
+   tri(a,b,[0,0,-.26],'971435')
+  }
+  break}
+ case 'mapShop':{
+  // A teal and coral storefront clam with a five-petal sand dollar.
+  sweep([0,-.70,0],[0,-.29,0],[[0,.55,.40],[.63,1,.67],[1,1.07,.72]],10,'fa536a')
+  for(let j=-3;j<=3;j++){
+   const end=[.30*j,.96-.064*j*j,-.52]
+   rod([0,-.4,-.26],end,.13,.23,'ff8396')
+   rod([0,-.4,-.14],add(end,[0,-.08,.11]),.12,.195,j%2?'17aaae':'38e4ce')
+  }
+  sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)
+  for(let i=0;i<5;i++){
+   const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
+   sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
+  }
+  break}
  case 'mapClam':
   sweep([0,-.55,0],[0,-.18,0],[[0,.43],[1,1,.79]],9,'aa47df')
   for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')
-  gem(0,.06,.17,.4,.4,'fffbe1');break
+  sweep([0,-.34,.25],[0,.46,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.4*max(.005,sin(j*PI/12))]),16,'fffbe1');break
  case 'mapBaron':
-  case 'mapSkull':
-   if(id==='mapBaron'){
-    for(let j=-1;j<=1;j++)sweep([j*.46,.86,0],[j*.65,1.61-.23*abs(j),0],[[0,.29],[1,.035]],5,gold)
-    box([0,.92,.03],.84,.15,.54,gold);gem(0,.98,.62,.15,.15,red)
-   }
-  sweep([0,-.35,0],[0,1.08,0],[[0,.74,.65],[.28,1,.75],[.7,.99,.72],[1,.64,.46]],9,'ffdfac')
+ case 'mapSkull':{
+     const bone='fff0c9',jaw='ffdfaa',ink='341f22'
+  sweep([0,-.43,0],[0,1.04,0],[[0,.53,.32],[.07,.74,.48],[.16,.88,.59],[.29,.97,.66],[.45,1,.69],[.6,.976,.68],[.74,.913,.64],[.85,.79,.559],[.94,.61,.436],[1,.32,.23]],16,bone)
   for(let s of [-1,1]){
-   sweep([s*.42,.3,.49],[s*.42,.29,.82],[[0,.34],[1,.284]],6,'3a2117')
-   box([s*.46,-.47,.33],.19,.31,.25,'ffefc3')
+   sweep([s*.405,.27,.46],[s*.405,.25,.755],[[0,.33,.32],[.84,.322,.305],[1,.288,.267]],10,ink)
   }
-  box([0,-.47,.37],.16,.28,.27,'fff0c7');gem(0,-.14,.7,.135,.175,'452518');break
+  // Taper each tooth into the same ivory cheek plane.
+  for(let i=-1;i<=1;i++){
+   const z=.232-.052*abs(i)
+   sweep([i*.34,-.72+.055*abs(i),z],[i*.34,-.20,z],[[0,.175,.224],[.12,.209,.267],[.54,.241,.29],[1,.26,.27]],4,bone)
+  }
+  sweep([0,-.224,.63],[0,.013,.716],[[0,.152,.09],[1,.026,.035]],5,ink)
+  if(id==='mapBaron'){
+   sweep([0,.80,0],[0,1.06,0],[[0,.78,.69],[.22,.846,.744],[.75,.846,.744],[1,.79,.69]],16,gold)
+   // Single crown band with joined peaks and a ruby.
+   const rimPt=(i,top)=>{const a=i*PI/6,r=top?.93:.77;return [r*sin(a),top?(i%2?1.12:i%6?1.51:1.69):1,r*.87*cos(a)]}
+   for(let j=0;j<12;j++){
+    const a=rimPt(j,0),b=rimPt(j+1,0),c=rimPt(j,1),d=rimPt(j+1,1)
+    tri(a,b,c,'ffd434');tri(c,b,d,'ffb509');tri(c,b,a,'bd6507');tri(d,b,c,'bd6507')
+   }
+   sweep([0,1.055,.70],[0,1.055,.84],[[0,.163,.19],[.65,.137,.164],[1,.095,.12]],6,'f52745')
+  }
+  break}
  case 'bottle_cap':
   can(.03,.33,1.18,red,16);can(.32,.39,1.1,'ff5942',16)
   for(let j=0;j<20;j++){let x=1.15*cos(j*PI/10),z=1.15*sin(j*PI/10);rod([x*1.06,-.07,z*1.06],[x,.28,z],.12,.082,'cb152a')}
@@ -199,30 +622,40 @@ function gearShape(id,{box,sweep,rod}){
   for(let y of [.01,.14,1.22,1.34])can(y,y+.07,1,rim)
   can(1.41,1.42,.83,navy);ring(.3,1.59,0,.29,.25,.08,steel);break
  case 'sardine_tin':
-  box([0,0,0],.96,.38,.13,steel);box([0,0,.14],.89,.31,.04,'087e99')
-  gem(0,0,.19,.34,.18,gold);box([.19,.06,.48],.045,.045,.032,navy)
+  panel([0,0,0],.96,.38,.13,steel);panel([0,0,.14],.89,.31,.04,'087e99')
+  gem(0,0,.19,.34,.18,gold);eye(.15,.024,.526,.104)
   rod([-.21,0,.25],[-.48,0,.25],.04,.19,gold)
   sweep([.79,-.35,.22],[.79,.35,.22],[[0,.105],[1,.105]],7,rim);break
  case 'pot_lid':
-  sweep([0,0,-.1],[0,0,.27],[[0,1.03,.52],[.2,1.07,.56],[.31,1,.51,rim],[1,.48,.22,steel]],12,'708394')
-  box([0,0,.34],.21,.12,.11,navy);break
+  sweep([0,0,-.1],[0,0,.27],[[0,.70,.70],[.16,.74,.74],[.31,.74,.74,rim],[.43,.67,.67,steel],[.78,.5,.5],[1,.26,.26,steel]],32,'708394')
+  panel([0,0,.34],.21,.12,.11,navy);break
  case 'golden_slipper':
-  box([0,.08,.07],.16,.09,.24,'f38902');gem(0,.16,.08,.23,.14,gold)
-  rod([0,.1,.2],[.04,.25,.41],.16,.055,'fff26b');break
+  sweep([0,.014,.048],[0,.099,.048],[[0,.141,.322],[.35,.168,.354],[.86,.17,.35],[1,.158,.336]],24,'e6930c')
+  sweep([0,.093,.048],[0,.114,.048],[[0,.158,.338],[1,.145,.331]],24,'fff0bc')
+  sweep([0,.103,.193],[0,.295,.193],[[0,.168,.202],[.36,.178,.198],[.71,.144,.158],[.94,.082,.086],[1,.026,.033]],20,gold)
+  for(let j=-4;j<=4;j++){
+   const t=j*PI/8
+   gem(.146*sin(t),.134+.134*cos(t),.06,.05,.052,'fff1c3')
+  }
+  gem(0,.307,.225,.072,.07,'fff6dc');break
  case 'rubber_bands':
-  for(let j=0;j<3;j++)sweep([-.02*j,.16+j*.085,0],[-.02*j,.23+j*.085,0],[[0,.14],[1,.14]],8,[gold,'ff4184','40ffd0'][j]);break
+  for(let j=0;j<3;j++)hoop(-.02*j,.195+j*.085,0,.14,.032,.024,[gold,'ff4184','40ffd0'][j]);break
  case 'hot_pepper':
   rod([0,.12,0],[.1,.37,0],.08,.035,green);gem(0,.08,0,.16,.13,green)
-  rod([0,.08,0],[.01,-.24,0],.2,.17,red);rod([.01,-.24,0],[.22,-.51,0],.17,.01,'ff3928');break
+  sweep([0,.07,0],[.02,-.29,0],[[0,.11],[.18,.165],[.48,.17],[.87,.14],[1,.118]],16,red)
+  gem(.025,-.26,0,.133,.131,red)
+  sweep([.024,-.263,0],[.28,-.49,0],[[0,.127],[.4,.099],[.75,.049],[1,.007]],14,red);break
  case 'sea_glass':gem(0,0,0,.27,.34,'23efc7');break
- case 'cork_float':can(-.26,.26,.21,'bf7735',7);can(-.11,.12,.224,'ffdf85',7);can(.26,.31,.2,'f6c589');break
+ case 'cork_float':can(-.26,.26,.21,'bf7735',18);can(-.11,.12,.224,'ffdf85',18);can(.26,.31,.2,'f6c589');break
  case 'pull_tab':ring(0,0,0,.18,.28,.075,steel);box([0,-.06,0],.18,.05,.055,rim);break
  case 'lunch_tray':
-  box([.13,.13,.14],.77,.94,.11,steel)
+  panel([.13,.13,.14],.77,.94,.11,steel)
   for(let [x,y,w,h] of [[.13,-.22,.67,.49],[-.22,.65,.3,.27],[.48,.65,.3,.27]]){
-   box([x,y,.27],w,h,.04,rim);box([x,y,.32],w-.065,h-.06,.025,'718aa1')
+   panel([x,y,.27],w,h,.04,rim);panel([x,y,.32],w-.065,h-.06,.025,'718aa1')
   }
-  gem(.47,.66,.39,.15,.16,'68c834');break
+  for(const [x,y,r,c] of [[.43,.65,.115,'6aba22'],[.55,.58,.079,'87db27'],[.54,.73,.052,'60a41b'],[-.24,.64,.136,'ffa218'],[-.13,.7,.063,'ffc930'],[-.08,-.21,.233,'d6421b'],[.1,-.27,.148,'ed582a'],[-.19,-.038,.078,'ed582a'],[.33,-.11,.055,'d6421b'],[.47,-.39,.088,'ffca24']])
+   sweep([x,y,.348],[x,y,.391],[[0,r],[1,r*.84]],12,c)
+  break
  default:{
   const pick=id==='cocktail_pick',rust=id==='rusty_fork'
   const Q=(x,y,z=0)=>[x-.37*y,y+.37*x,z]
@@ -240,15 +673,38 @@ function gearShape(id,{box,sweep,rod}){
  }
 }
 
+const mutationMeshes=new Set(master.Mutations.map(m=>m.ID))
 const propCache=new Map()
 function miniature(id,model){
  if(!model&&propCache.has(id))return propCache.get(id)
- const canvas=layer(192,192)
+ const canvas=layer(192,192) // transparent render target
  if(!canvas.toDataURL)return ''
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(192,192)
- render(model||build(0,[],id),192,192,img.data,new Float32Array(192**2),model?.31:id==='mapHeart'?0:id?.startsWith('map')?-.105:-.28,model?.29:id==='mapHeart'?.045:.23,model?1.13/model[0].modelScale:id?.startsWith('map')?.95:.94,0,3,model?1.84*model[0].modelScale:1.98)
+ const mutation=typeof id==='string'&&(mutationMeshes.has(id)||id.startsWith('field_')||id.startsWith('starter_'))
+ // All collectible meshes share Fortified's camera. Keep map and character views independent.
+ const map=!model&&id.startsWith('map')
+ const yaw=model?.31:!map?-.31:id==='mapHeart'?-.16:id==='mapBaron'||id==='mapSkull'?-.24:-.2
+ const pitch=model?.29:map&&['mapHeart','mapSkull','mapBaron'].includes(id)?.11:.23
+ const octIcon=id==='starter_eight_armed'?build(0,[],null,{index:15,key:0,stage:0,standard:true}):null
+ render(octIcon||model||build(0,[],id),192,192,img.data,new Float32Array(192**2),yaw,pitch,octIcon?.69:model?1.13/model[0].modelScale:id.startsWith('map')?.95:mutation||namedMeshes.has(id)?.73:.94,0,3,octIcon?1.6:model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)
- const svg='<svg viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/></svg>'
+ // Fit the projected silhouette rather than the unrotated mesh. Give long,
+ // thin weapons extra reach and dense items such as ice a little breathing room.
+ if(!model&&(namedMeshes.has(id)||mutation)){
+  let left=192,right=-1,top=192,bottom=-1,pixels=0
+  for(let i=0;i<192*192;i++)if(img.data[4*i+3]){
+   const x=i%192,y=Math.floor(i/192)
+   left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y);pixels++
+  }
+  if(pixels){
+   const w=right-left+1,h=bottom-top+1
+   const size=max(w,h),factor=(id==='lucky_snap'?100:mutation?min(161,max(137,111*size/sqrt(pixels))):min(167,max(134,118*size/sqrt(pixels))))/size
+   const src=layer(192,192);src.getContext('2d').putImageData(img,0,0)
+   ctx.clearRect(0,0,192,192)
+   ctx.drawImage(src,left,top,w,h,96-w*factor/2,96-h*factor/2,w*factor,h*factor)
+  }
+ }
+ const svg='<svg class="meshIcon" viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/></svg>'
  if(!model)propCache.set(id,svg)
  return svg
 }

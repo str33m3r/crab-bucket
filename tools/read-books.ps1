@@ -41,6 +41,12 @@ foreach($book in $schema.PSObject.Properties){
    $rows=[Collections.Generic.List[object]]::new()
    foreach($row in $doc.SelectNodes("//*[local-name()='sheetData']/*[local-name()='row']")){
     if([int]$row.r -lt 2){continue}
+    # Ignore only the summary, never a formula in a playable species row.
+    if($tab -eq 'Spawn'){
+     $first=$row.SelectSingleNode("*[local-name()='c'][1]")
+     $label=if($first.t -eq 's'){$strings[[int]$first.v]}else{Read-CellText $first}
+     if($label -eq 'TOTAL'){continue}
+    }
     $values=@{}
     foreach($cell in $row.SelectNodes("*[local-name()='c']")){
      $ref=$cell.r

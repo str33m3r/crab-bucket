@@ -13,7 +13,7 @@ function markDrop(d){
  let over=slotAt(d.x,d.y),b=currentBag(),j=over?Number(over.dataset.idx):-1
  if(d.over!==over)d.over?.classList.remove('over')
  d.over=over
- if(over&&j!==d.index&&accepts(b[d.index],j)&&(!b[j]||accepts(b[j],d.index)))over.classList.add('over')
+ if(over&&j!==d.index&&swap(b.slice(),d.index,j))over.classList.add('over')
 }
 function scrollPack(){
  let d=dragging
@@ -57,7 +57,7 @@ window.addEventListener('pointermove',e=>{
  for(let el of $('cols').querySelectorAll('[data-idx]')){
  let j=Number(el.dataset.idx)
  el.classList.toggle('origin',j===d.index)
- el.classList.toggle('match',j!==d.index&&accepts(id,j)&&(!b[j]||accepts(b[j],d.index)))
+ el.classList.toggle('match',j!==d.index&&swap(b.slice(),d.index,j))
  }
  $('hint').textContent=catalog[id][0]+' · Drop on a highlighted slot'
  scrollRaf=requestAnimationFrame(scrollPack)
@@ -77,3 +77,5 @@ if(document.documentElement?.hasAttribute?.('data-fresh')){
  if(!journey)startJourney(true)
  else openPack()
 }else showHome()
+
+ document.documentElement?.classList?.add("ready")

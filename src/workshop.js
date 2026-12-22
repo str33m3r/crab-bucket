@@ -63,34 +63,37 @@ async function readBook(file){
 
 function details(id){
  let r=definitions[id],lines=[r.Slot?statLabel(rolled(id)):effectLabel(r)]
- if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(s=>s.Pieces+' pcs '+s.Stat+' '+s.Bonus).join(', '))
- for(let p of book.Passives)if(p.Item===id)lines.push(p.Name+' • '+p.Trigger+' '+p.Chance+'% '+effectLabel(p)+(p.Cooldown?' / '+p.Cooldown+'s CD':''))
+ if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(setBonusText).join(', '))
+ for(const p of book.Passives)if(p.Item===id){
+  const when={Start:'Battle start',Poison:'Apply poison',Hurt:'Lose HP to direct damage',Heal:'Restore HP',Block:definitions[id].Block&&definitions[id].Slot==='Claw'?'Block with this shield':'Block'}[p.Trigger]||p.Trigger
+  lines.push(p.Name+' • '+when+' → '+(p.Chance<100?p.Chance+'% ':'')+effectLabel(p)+(p.Cooldown?' · '+p.Cooldown+'s cooldown':''))
+ }
  return lines.filter(Boolean).join(' | ')
 }
 function listItems(msg=''){
- $('importLabel').hidden=$('defaults').hidden=inRoom
+ $('importLabel').hidden=$('defaults').hidden=false
  const b=currentBag(),query=$('findItem').value.toLowerCase()
- $('loadReport').textContent=(msg||Object.keys(catalog).filter(id=>!inRoom||canTest(id)).length+' designs')+' · '+b.slice(7,19).filter(Boolean).length+'/12 in bag · Add copies for testing'
- $('shelfItems').innerHTML=Object.keys(catalog).filter(id=>!inRoom||canTest(id)).filter(id=>(id+' '+definitions[id].Name+' '+definitions[id].Rarity+' '+(definitions[id].Effect||'')).toLowerCase().includes(query)).map(id=>{
+ $('loadReport').textContent=(msg||Object.keys(catalog).length+' designs')+' · '+b.slice(7,19).filter(Boolean).length+'/12 in bag · Add copies for testing'
+ $('shelfItems').innerHTML=Object.keys(catalog).filter(id=>(id+' '+definitions[id].Name+' '+definitions[id].Rarity+' '+(definitions[id].Effect||'')).toLowerCase().includes(query)).map(id=>{
   let r=definitions[id],i=b.indexOf(id,7),inBag=i>=7&&i<19
-  return '<div class="record">'+icon(id)+'<div><strong style="color:'+rarityColors[r.Rarity]+'">'+r.Name+' · '+(r.Slot?r.Slot+' · ':'')+r.Rarity+'</strong><small>'+id+' · '+(r.Slot||'Supply')+' · '+details(id)+'</small></div>'+(inBag?'<button data-remove="'+id+'">Remove</button>':'')+'<button data-add="'+id+'">+ Add</button></div>'
+  return '<div class="record">'+icon(id)+'<div><strong><span class="itemName">'+r.Name+'</span> · '+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><small>'+id+' · '+(r.Slot||'Supply')+' · '+details(id)+'</small></div>'+(inBag?'<button data-remove="'+id+'">Remove</button>':'')+'<button data-add="'+id+'">+ Add</button></div>'
  }).join('')
- if(inRoom){
-  if(!$('shelfItems').children.length)$('shelfItems').textContent=query?'No matching unlocks.':'Fight with equipment or use a supply in a normal run to unlock it here.'
-  return
- }
+
  for(const z of master.Zones){
   if(!['zone',z.Name,z.ID].join(' ').toLowerCase().includes(query))continue
   const row=document.createElement('div')
   row.className='mutationPreview'
-  row.textContent=z.Name+' · Zone Preview · '+['Common','Rare','Epic','Legendary','Mythic'].map(k=>k+' '+z[k]+'%').join(' / ')
+  row.textContent=z.Name+' · Zone Preview · '
+  for(const k of ['Common','Rare','Epic','Legendary','Mythic']){
+   row.insertAdjacentHTML('beforeend',rarityTag(k));row.append(' '+z[k]+'%'+(k==='Mythic'?'':' / '))
+  }
   $('shelfItems').append(row)
  }
  for(const m of master.Mutations){
   if(![m.ID,m.Name,m.Rarity,'mutation'].join(' ').toLowerCase().includes(query))continue
   const row=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('small')
   row.className='mutationPreview'
-  title.textContent=displayName(m.Name)+' · '+m.Rarity+(m.Status==='Approved'?' · Toggle under Equipped':' · Mutation Draft')
+  title.textContent=displayName(m.Name)+' · ';title.insertAdjacentHTML('beforeend',rarityTag(m.Rarity));title.append((m.Status==='Approved'?' · Toggle under Equipment':' · Mutation Draft'))
   sub.textContent=m.ID+' · '+m.Description
   row.append(title,sub)
   $('shelfItems').append(row)
@@ -99,7 +102,7 @@ function listItems(msg=''){
 $('shelfItems').onclick=e=>{
  let {add,remove}=e.target.dataset,b=currentBag()
  if(remove){let j=b.indexOf(remove,7);if(j<7||j>=19)return;b[j]=null}
- else if(add){if(inRoom&&!canTest(add))return;let j=pickupSlot(b,add);if(j<0)return listItems('Bag full — remove an item');b[j]=add}
+ else if(add){let j=pickupSlot(b,add);if(j<0)return listItems('Bag full — remove an item');b[j]=add}
  else return
  choice=-1;repaint();listItems()
 }

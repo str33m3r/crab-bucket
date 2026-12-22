@@ -41,6 +41,32 @@ function compile(input){
   })
   if(file==='Items')master.items[tab]=[cols,master[tab].map(r=>cols.map(k=>r[k])),lists]
  }
+ // Join by stable IDs and names. Sorting the workbook must never change model indices.
+ const idsInOrder='crab fiddler_crab ghost_crab blue_crab hermit_crab snow_crab land_crab coconut_crab king_crab horseshoe_crab shrimp mantis_shrimp lobster blue_lobster turtle octopus'.split(' ')
+ if(master.Spawn.length!==16||master.Combat.length!==16||master.Turtle.length!==5)throw Error('Species.xlsx requires 16 species and five Turtle stages')
+ master.Spawn=idsInOrder.map(id=>{
+  const r=master.Spawn.find(x=>x.ID===id)
+  if(!r||r.Species.toLowerCase().replaceAll(' ','_')!==id)throw Error('Check species ID '+id)
+  return r
+ })
+ for(const k of ['Player %','Enemy %']){
+  let sum=0
+  for(const r of master.Spawn){
+   const tickets=num(r,k,0,100)*2
+   if(!Number.isInteger(tickets))fail(r,k+' needs 0.5% steps')
+   sum+=tickets
+  }
+  if(sum!==200)throw Error(k+' must total 100%')
+ }
+ master.Combat=master.Spawn.map(({Species})=>master.Combat.find(r=>r.Species===Species))
+ master.Turtle=['Baby','Kid','Teen','Adult','Ancient'].map((stage,i)=>master.Turtle.find(r=>r.Stage===stage&&Number(r.Floor)===1+10*i))
+ for(const r of [...master.Combat,...master.Turtle]){
+  if(!r)throw Error('Missing species or Turtle stage')
+  for(const key of ['HP','ATK','DEF','Crit %','Dodge %']){
+   if(!Number.isInteger(num(r,key,key==='HP'?1:0,key.includes('%')?100:10000)))fail(r,key+' must be an integer')
+  }
+  num(r,'Interval (s)',.2,60)
+ }
  const equipment=master.Equipment,all=[...equipment,...master.Consumables]
  const core={hat:'Head',glove:'Claw',fork:'Claw',spoon:'Claw',shell:'Shell',boot:'Legs',pearl:'Accessory',heal:'Heal',ice:'Freeze',ink:'Coffee'}
  for(const [id,type] of Object.entries(core)){
@@ -51,10 +77,13 @@ function compile(input){
  for(const r of master.MutationEffects){
   link(r,'Mutation ID',master.Mutations)
   num(r,'Chance',0,100);num(r,'Power',-10000);num(r,'Seconds');num(r,'Cooldown')
-  const positive=['Barrier','Heal','Regen','Thorns','Resolve','Attack','Defense','HP','Speed','Crit','Dodge']
+  const positive=['Venom','Buying Power','Haste','Barrier','Heal','Regen','Thorns','Resolve','Attack','Defense','HP','Speed','Crit','Dodge']
   if(r.Target!==(positive.includes(r.Effect)?'Self':'Enemy'))fail(r,'Wrong target for '+r.Effect)
   if(r.Trigger==='Always'){
-   if(!['Attack','Defense','HP','Speed','Crit','Dodge'].includes(r.Effect)||r.Chance!==100||r.Seconds||r.Cooldown)fail(r,'Always requires a permanent stat at 100% chance')
+   if(['Venom','Buying Power'].includes(r.Effect)&&r.Power<=0)fail(r,'Positive power required')
+   if(!['Attack','Defense','HP','Speed','Crit','Dodge','Venom','Buying Power'].includes(r.Effect)||r.Chance!==100||r.Seconds||r.Cooldown)fail(r,'Always requires a permanent stat at 100% chance')
+  }else if(r.Trigger==='Item'){
+   if(r.Effect!=='Haste'||r.Power<=0||!Number.isInteger(r.Seconds)||r.Seconds<=0)fail(r,'Item needs Haste and whole seconds')
   }else if(r.Trigger==='Overheal'){
    if(r.Effect!=='Barrier'||r.Unit!=='% excess'||r.Power<0)fail(r,'Overheal requires Barrier in % excess')
   }else if(r.Trigger==='Freeze or stun'){

@@ -2,13 +2,13 @@ function showRivalSummary(){
  const hint=$('hint'),node=journey.path.at(-1),name=encounterName(node)
  hint.textContent='VS '
  const tag=document.createElement('span')
- tag.style.color=rivalTint(node.visual);tag.textContent=name
+ tag.style.color=rivalTint(node.visual,node.snail,node.elite);tag.textContent=name
  hint.append(tag,document.createTextNode(rivalSummary().slice(3+name.length)))
 }
 function rivalSummary(){
  const node=journey?.path?.at(-1)
  if(!node||!journey.routePicked||node.room)return ''
- const st=foeStats(node.k,node.floor)
+ const st=foeStats(node.k,node.floor,node)
  return 'VS '+encounterName(node)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · '+st.def+' DEF'
 }
 const preview=$('turntable'),pc=preview.getContext('2d'),pb=pc.createImageData(720,340),pd=new Float32Array(720*340)
@@ -28,25 +28,43 @@ function repaint(msg){
  sample={k,model:build(k,b,null,runLook(journey))};saveGear()
  let target=choice<0?null:b[choice]
  function tile(i){
- let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:i<7?slots[i]:i>=19?'Combat '+(i-18):'Empty'
- let legal=target&&accepts(target,i)&&(!id||accepts(id,choice))
- let css='cell'+(id?' loaded':'')+(id&&i<7?' worn':'')+(choice===i?' active':legal?' match':'')
+ let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
+ let legal=target&&swap(b.slice(),choice,i)
+ const limb=tentacles.indexOf(i)
+ const busy=limb>=0&&st.support[limb]
+ if(busy)title='Supporting two-handed weapon'
+ let css='cell'+(busy?' occupied2h':'')+(id?' loaded':'')+(id&&equipped(i)?' worn':'')+(choice===i?' active':legal?' match':'')
  let symbol=id
- let btn='<button class="'+css+'" aria-label="'+title+'" data-idx="'+i+'">'+(i>=19?'<i>'+(i-18)+'</i>':'')+(symbol?icon(symbol):'')+'</button>'
- return i<7?'<label>'+slots[i]+btn+'</label>':btn
+ let btn='<button class="'+css+'" aria-label="'+title+'" '+(busy?'disabled ':'')+'data-idx="'+i+'">'+(i>=19&&i<22?'<i>'+(i-18)+'</i>':'')+(busy?'<strong>2H</strong>':symbol?icon(symbol):'')+'</button>'
+ const size=limb<0?0:gripSize(runLook(journey),limb)
+ return equipped(i)?'<label><span class="slotName">'+slotLabel(i)+(size?'<small>'+(size===2?'XXL':'XL')+'</small>':'')+'</span>'+btn+'</label>':btn
  }
  for(let [id,start,num] of [['armor',0,3],['hands',3,4],['storage',7,12],['supply',19,3]])$(id).innerHTML=Array.from({length:num},(_,j)=>tile(j+start)).join('')
+ if(isOcto()){
+  $('hands').innerHTML=tentacles.slice(0,4).map(tile).join('')
+  $('armor').innerHTML=tentacles.slice(4).map(tile).join('')
+ }
+ $('armor').style.gridTemplateColumns=isOcto()?'repeat(4,1fr)':''
  let action=$('equipNow');action.hidden=!target
  if(target){
  let [name,idx,rarity,info]=catalog[target]
- $('hint').textContent=name+' · '+rarity+' · '+info
+ $('hint').textContent=name+' · ';$('hint').insertAdjacentHTML('beforeend',rarityTag(rarity));$('hint').append(' · '+info)
  action.textContent=choice<7||choice>=19?'Store':supplies.includes(target)?'Pack':'Equip'
  }else $('hint').textContent=msg||rivalSummary()||'Right-click for quick actions · Hover for stats · Drag to equip'
  if(journey&&!msg&&choice<0&&journey.routePicked&&rivalSummary()&&document.createTextNode)showRivalSummary()
- const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.atk[0]+' / '+(st.d[0]/10).toFixed(1)+'s'],['R · Atk / Time',st.atk[1]+' / '+(st.d[1]/10).toFixed(1)+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',st.blocks.map(v=>v.chance+'% × '+v.amount).join(' + ')||'—']]
- $('numbers').innerHTML=rows.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')
- $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block shows chance × damage prevented.'.toUpperCase()
+ if(choice<0&&state==='ready'&&document.createElement&&pair[0].timed){
+  const buffs=statusList(pair[0]).filter(([key])=>['Barrier','Haste','Thorns','Regen'].includes(key))
+  for(const [key,value] of buffs){
+   const tile=layer(132,120),pen=tile.getContext('2d')
+   pen.scale(2,2);pen.translate(0,-224);drawStatus(28,key,value,pen)
+   tile.title=key+' '+value;tile.className='prepStatus';$('hint').append(tile)
+  }
+ }
+ const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.support[0]?'2H':st.atk[0]+' / '+Number((st.d[0]/10).toFixed(2))+'s'],['R · Atk / Time',st.support[1]?'2H':st.atk[1]+' / '+Number((st.d[1]/10).toFixed(2))+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
+ $('numbers').classList.remove('forecast');$('numbers').innerHTML=rows.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')
+ $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block is the chance at least one block activates when hit while you are not stunned.'.toUpperCase()
  showComparison()
+ if(choice>=0)previewSack(choice)
 
 }
 function pick(i){
@@ -58,10 +76,20 @@ function pick(i){
  else {repaint('Choose an item first');return}
  repaint()
 }
-$('cols').onclick=e=>{let el=e.target.closest('[data-idx]');if(el&&(!e.detail||e.pointerType==='touch'))pick(Number(el.dataset.idx))}
+$('cols').onclick=e=>{
+ const el=e.target.closest('[data-idx]')
+ if(!el)return
+ const index=Number(el.dataset.idx)
+ if(choice<0&&supplies.includes(currentBag()[index])){
+  const r=el.getBoundingClientRect()
+  openQuick(index,e.clientX||r.left,e.clientY||r.top)
+ }else if(!e.detail||e.pointerType==='touch')pick(index)
+ // Equipment stays drag or right-click only.
+}
 $('equipNow').onclick=()=>{
  let b=currentBag(),id=b[choice];if(!id)return
- let dest=choice<7||choice>=19?Array.from({length:12},(_,j)=>j+7):catalog[id][1]
+ let dest=movesFor(b,choice)
+ if(!dest.length)return
  pick(dest.find(j=>!b[j])??dest[0])
 }
 
@@ -77,45 +105,40 @@ function switchTab(mutations){
 }
 $('gearTab').onclick=()=>switchTab(false)
 $('mutTab').onclick=()=>switchTab(true)
-function describeMutation(id){
- const m=master.Mutations.find(m=>m.ID===id)
- if(!m)return
- const amounts=master.MutationEffects.filter(p=>p['Mutation ID']===id).map(p=>{
+function mutationDetails(m){
+ const amounts=master.MutationEffects.filter(p=>p['Mutation ID']===m.ID).map(p=>{
   if(p.Trigger==='Overheal')return p.Power+'% of excess healing'
   if(p.Effect==='Resolve')return '+'+p.Power+' Resolve per application'
-  if(p.Trigger==='Always')return (p.Power>0?'+':'')+p.Power+(['Speed','Dodge','Crit'].includes(p.Effect)?'% ':' ')+p.Effect
+  if(p.Trigger==='Always')return ''
   return p.Chance+'% on '+p.Trigger+' · '+effectLabel(p)
- })
- $('mutHelp').textContent=displayName(m.Name)+' · '+m.Description+'\n'+amounts.join(' · ')
+ }).filter(Boolean)
+ return [m.Description,...amounts].join(' ')
+}
+function describeMutation(id){
+ if(journey)return
+ const m=allMutations().find(m=>m.ID===id)
+ if(m)$('mutHelp').textContent=displayName(m.Name)+' · '+mutationDetails(m)
 }
 function renderTraits(k){
- const active=journey?new Set(journey.mutations):chosenMutations[k],list=$('traits'),offset=list.scrollTop
- $('mutCount').textContent=active.size+' active · No slot limit'
- $('mutHelp').textContent=journey?'All acquired mutations are active.':inRoom?'Tap an unlocked mutation to add or remove it for testing.':'Hover to inspect. Add a mutation to practice.'
- list.innerHTML=master.Mutations.filter(m=>m.Status==='Approved'&&(!journey||active.has(m.ID))&&(!inRoom||knownMutation(m.ID))).map(m=>{
-  const on=active.has(m.ID)
-  return '<button class="traitToggle" data-mut="'+m.ID+'" data-active="'+on+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span><small>'+m.Rarity+'</small><b>'+(on?'✓':'+')+'</b></button>'
- }).join('')||(journey?'Visit Darwin’s Clam or clear a zone for a free mutation.':'Choose a mutation in a normal run to unlock it here.')
+ const list=$('traits'),offset=list.scrollTop,help=$('mutHelp')
+ help.hidden=!!journey
+ if(journey){
+  list.innerHTML=[...new Set(journey.mutations)].map(id=>mutationRow(id)).join('')
+ }else list.innerHTML=''
  list.scrollTop=offset
 }
 $('traits').onpointerover=$('traits').onfocusin=e=>describeMutation(e.target.closest('[data-mut]')?.dataset.mut)
 $('traits').onclick=e=>{
  const id=e.target.closest('[data-mut]')?.dataset.mut
  if(!id||state!=='ready')return
- if(!journey){
-  const active=chosenMutations[$('s0').selectedIndex]
-  if(inRoom&&!knownMutation(id))return
-  if(inRoom&&active.has(id))active.delete(id);else active.add(id)
-  choice=-1;hideQuick();repaint();syncPlayer()
-  $('traits').querySelector('[data-mut="'+id+'"]').focus({preventScroll:true})
- }
+
  describeMutation(id)
 }
 function openPack(){
  paintSatchel()
  if(state==='live'||state==='paused')return
  if(state==='done')reset()
- if(inRoom)$('pickRival').selectedIndex=$('s1').selectedIndex
+
  choice=-1;bagOpen=true;document.querySelector('main').hidden=true;$('pack').hidden=false;repaint();window.scrollTo(0,0)
 }
 function closePack(){
@@ -128,8 +151,23 @@ for(let j=0;j<3;j++)$('blank'+j).onclick=openPack
 
 function syncPlayer(){
  const a=pair[0],b=currentBag(),st=stats(a.k,b)
- Object.assign(a,st,{gear:b.slice(0,7),model:build(a.k,b,null,a.look),period:st.d.slice(),next:[0,st.d[1]/2]})
- if(a.caffeine)scaleTimers(a,1/coffeeRate)
+ const look=runLook(journey)
+ if(look?.giant!==a.look?.giant){
+  a.look=look;a.corpse=deadModel(a.k,look);a.soul=spirit(a.k,look)
+ }
+ Object.assign(a,st,{gear:wornItems(b),model:build(a.k,b,null,a.look),period:st.d.slice(),next:attackStarts(st.d,st.shared)})
+ if(a.caffeine)scaleTimers(a,1/speedFactor(a))
  ui()
 }
 
+
+function mutationRow(id,preview=false){
+ const row=(icon,name,info)=>(preview?'<article tabindex="0" class="mutationRow">':'<section class="mutationRow">')+icon+'<div><strong>'+name+'</strong><div>'+info+'</div></div>'+(preview?'</article>':'</section>')
+   if(id.startsWith('starter_')&&startingIds.includes(id.slice(8))){
+    const i=startingIds.indexOf(id.slice(8)),used=i===9&&journey.revived
+    return row(mutationLogo(id),master.Combat[i].Passive+' '+rarityTag(starterTier(i))+(used?' · USED':''),passiveDescription(i))
+   }
+   const m=allMutations().find(m=>m.ID===id)
+   return m?row(mutationLogo(id),displayName(m.Name)+' '+rarityTag(m.Rarity),mutationDetails(m)):''
+
+}

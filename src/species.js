@@ -17,18 +17,110 @@ const bodies=[
  ['Turtle','8db52a 99bb32 8fb137 ffd647 efb53c',1],
  ['Octopus','9224be b039cc 8d29ba e58dea ff9dde',1]
 ]
-const turtleStages=['Baby','Kid','Adult','Giant','Ancient']
+const turtleStages=master.Turtle.map(r=>r.Stage)
 const octoColors=['9224be b039cc 8d29ba e58dea ff9dde','ed5019 ff691d c9310f ffc772 ffe4b0','ff456d ff6383 e53766 ffaac8 fff2ce','066489 008d92 066c82 80f6cd b6ffde']
 let chosenBody=0
-function rollSpecies(seed){
- const weights=[100,100,100,100,100,65,100,80,24,10,100,65,90,2,18,50]
- let ticket=appearanceMix(seed^0x971be23)%weights.reduce((a,b)=>a+b)
- return weights.findIndex(w=>(ticket-=w)<0)
+function speciesTicket(ticket,enemy=false){
+ if(enemy){
+  // Preserve player odds. Allocate enemy tickets by tier, then split across registered species.
+  const odds={Common:74,Rare:16,Epic:7,Legendary:2,Mythic:1}
+  const counts={}
+  for(const row of master.Spawn)counts[row.Rarity]=(counts[row.Rarity]||0)+1
+  const weights=master.Spawn.map(row=>(odds[row.Rarity]??1)/counts[row.Rarity])
+  let target=(ticket+.000001)*weights.reduce((a,b)=>a+b,0)/200
+  return master.Spawn.findIndex((_,i)=>(target-=weights[i])<0)
+ }
+ const field=enemy?'Enemy %':'Player %'
+ return master.Spawn.findIndex(row=>(ticket-=row[field]*2)<0)
 }
+function rollSpecies(seed,enemy=false){
+ const h=appearanceMix(seed^0x971be23)>>>0;return speciesTicket(enemy?h/4294967296*200:h%200,enemy)
+}
+// IDs stay stable across display-name changes. Both lobsters share Lacerate.
+const startingIds=['jack_of_all_trades','heavy_handed','boo','frenzy','fortified','chill','resilience','bruiser','royal_inheritance','living_fossil','undercurrent','knockout','lacerate','lacerate','adaptive_evolution','eight_armed']
+const starterId=index=>startingIds[index]&&'starter_'+startingIds[index]
+function grantStarter(run){
+ if(!run.speciesRun)return
+ const id=starterId(run.visual)
+ run.mutations=[id,...new Set(run.mutations.filter(m=>m!==id&&(!m.startsWith('starter_')||transferable().some(x=>x.ID===m))))]
+}
+// Body, anatomy and initial equipment stay species-specific.
+function starterTier(i){
+ return i===0?'Epic':[8,9,14,15].includes(i)?'Legendary':[3,5,10,11].includes(i)?'Epic':'Rare'
+}
+function transferable(){
+ return [0,2,3,4,5,6,7,9,10,11,12].map(i=>({
+  ID:starterId(i),Name:master.Combat[i].Passive,Status:'Approved',
+  Rarity:starterTier(i),
+  Description:passiveDescription(i)
+ }))
+}
+function allMutations(){return master.Mutations.concat(transferable())}
+function rewardMutations(){
+ return allMutations().filter(m=>m.Status==='Approved'&&!journey.mutations.includes(m.ID)&&!(isOcto()&&m.ID==='starter_fortified'))
+}
+function hasTrait(a,id){return a.starter===id||a.mutations?.includes(id)}
+function speciesBase(look){
+ const index=look.index,r=index===14?master.Turtle[look.stage]:master.Combat[index]
+ const major=index===1?crabAppearance(index,look.key).majorSide:0
+ return {HP:r.HP,Defense:r.DEF,Crit:r['Crit %'],Dodge:r['Dodge %'],
+  Left:major===-1?5:r.ATK,Right:major===1?5:r.ATK,
+  'Left Sec':major===-1?2:r['Interval (s)'],'Right Sec':major===1?2:r['Interval (s)']}
+}
+function royalGear(seed){
+ const bag=Array(7).fill(null)
+ const pool=Object.keys(definitions).filter(id=>definitions[id].Rarity==='Legendary'&&definitions[id].Grip!=='Colossal'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
+ if(pool.length){
+  const id=pool[appearanceMix(seed)%pool.length]
+  bag[catalog[id][1].find(j=>j<7)]=id
+ }
+ return bag
+}
+function enemyBag(k,node=journey?.path.at(-1),run=journey){
+ if(node?.snail)return Array(7).fill(null)
+ if(node?.playerCrab&&node.guest)return node.guest.gear.slice()
+ if(node?.elite==='Haymaker')return [null,null,null,'glove','glove',null,null]
+ if(run?.speciesRun&&node?.floor&&!node.room){
+  const floor=node.floor,oct=node.visual===15
+  const bag=Array(oct?28:7).fill(null)
+  const seed=appearanceMix(run.lootSeed^Math.imul(floor,0x59b5d)^Math.round(node.lane*1000))>>>0
+  const roll=i=>(appearanceMix(seed^Math.imul(i+1,0x9437))>>>0)
+  const look=runLook({...run,floor,path:[node]},true)
+  const limbs=oct?tentacles:[3,4],hand=limbs[roll(0)%limbs.length]
+  const pool=Object.keys(definitions).filter(id=>catalog[id]?.[1].some(j=>j<7))
+  function equip(slot,royal=false){
+   if(bag[slot]||gripPlan(bag,look)?.support[tentacles.indexOf(slot)])return
+   const choices=pool.filter(id=>{
+    const item=definitions[id]
+    if(!catalog[id][1].includes(slot>=22?3:slot))return false
+    if(royal?item.Rarity!=='Legendary':floor<({Common:1,Rare:5,Epic:13,Legendary:24,Mythic:38}[item.Rarity]??1))return false
+    const trial=bag.slice();trial[slot]=id
+    return !!gripPlan(trial,look)
+   })
+   if(choices.length)bag[slot]=choices[roll(10+slot)%choices.length]
+  }
+  if(node.visual===8)Object.assign(bag,royalGear(run.lootSeed^floor))
+  if(floor>=3||seed%3===0)equip(hand)
+  if(floor>=10)equip(limbs[(limbs.indexOf(hand)+1)%limbs.length])
+  if(!oct){
+   if(floor>=5)equip(seed%2)
+   if(floor>=16)equip(2)
+   if(floor>=21)equip(1-seed%2)
+   if(floor>=26)equip(5)
+   if(floor>=40)equip(6)
+  }
+  return bag
+ }
+ return master.Fighters[k].gear.slice()
+}
+function attackStarts(d,shared){if(d.length===5)return [0,8,52,16,24];return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
+ if(node?.elite)return node.elite
+ if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin'][node.snail]
+ if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }
-function bodyHeight(index,key){return index===5?2.05+(appearanceMix(key??917)%13)/60:index===9?.91:index===15?1.25:index===14?1.14:index===11?1.72:1.28}
+function bodyHeight(index,key){return index===5?2.05+(appearanceMix(key??917)%13)/60:index===9?.91:index===15?1.25:index===14?1.33:index===11?1.72:1.28}
 // Connected tapered sections with a soft bend at each control point.
 function anatomy(index,key,stage,tools){
  const {rod,sweep,joint,body}=tools
@@ -36,21 +128,19 @@ function anatomy(index,key,stage,tools){
  const oct=index===15,turtle=index===14,shrimp=index===10,mantis=index===11,lob=index===12||index===13
  const tail=lob||shrimp||mantis,snow=index===5,horseshoe=index===9,hermit=index===4
  const [,palette,scale]=bodies[index]
- const [shell,claw,leg,bely,tip]=(tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[pick]:palette).split(' ')
+ const [shell,claw,leg,bely,tip]=(tools.elite?(mantis?'ffb218 ff642b 6830ad fff199 ffda48':'b50b31 ff1734 740d32 ff996e ff4923'):tools.merchant?'fbb964 ffd28c b76534 ffe4a3 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[tools.standard?0:pick]:palette).split(' ')
  const tint=(col,v)=>col.match(/../g).map(a=>max(0,min(255,parseInt(a,16)+v)).toString(16).padStart(2,'0')).join('')
- const main=tint(tools.gold?"ffc401":shell,key==null?0:(h%19)-9)
+ const main=tint(tools.gold?"ffc401":shell,tools.standard||key==null?0:(h%19)-9)
  const shape=crabAppearance(index,key)
  const width=([1.09,1.02,.99,1.32,.93,.84,1.22,1.15,1.19,1.48,.8,.8,.9,.9,.91,.91][index])*shape.width
- const size=turtle?1.08*1.1**stage:scale
+ const size=tools.elite?scale*1.29:turtle?1.08*1.1**stage:scale
  const major=shape.majorSide===-1||([7,12,13].includes(index)&&(h&16))?-1:1
  const dot3=(p,r,c,d=r,b=r)=>sweep(add(p,[0,-b,0]),add(p,[0,b,0]),[[0,r*.36,d*.36],[.22,r*.84,d*.84],[.54,r,d],[.84,r*.77,d*.77],[1,r*.29,d*.29]],9,c)
- const oval=([x,y,z],rx,ry,rz,c)=>sweep([x,y-ry,z],[x,y+ry,z],Array.from({length:9},(_,i)=>{
-  const angle=PI*i/8,r=max(.025,sin(angle))
-  return [(1-cos(angle))/2,r*rx,r*rz]
- }),14,c)
+ const oval=ovalMesh(sweep)
  const tube=(a,b,r,v,c)=>sweep(a,b,[[0,r],[1,v]],6,c)
  const chain=(pts,r,c)=>{for(let i=1;i<pts.length;i++)tube(pts[i-1],pts[i],r[i-1],r[i],c)}
  function curl(path,r,c){
+  if(oct&&tools.giant)r=r.map((v,j)=>v*(j?1.62:1.34))
   if(oct){
    const pts=[path[0]],widths=[r[0]]
    for(let j=1;j<path.length;j++)for(const t of [.23,.77]){
@@ -75,7 +165,7 @@ function anatomy(index,key,stage,tools){
  else if(horseshoe){
   sweep([0,-.42,0],[0,.63,0],[[0,W,1.3],[.13,W,1.34,bely],[.58,W*.83,1.14],[.9,W*.48,.67],[1,.39,.39]],12,main)
   dot3([0,-.19,-1.15],.89,main,.83,.37)
-  tube([0,-.24,-1.48],[0,.22,-3.2-(h%8)/12],.18,.012,bely)
+  joint('Telson',body,[0,-.24,-1.48]);tube([0,0,0],[0,.46,-1.72-(h%8)/12],.18,.012,bely)
  }else if(turtle){
   const R=[.99,1.05,1.12,1.17,1.25][stage],H=.81+.106*stage
   oval([0,-.24,-.28],R,.52,1.25,'ffcc63')
@@ -84,23 +174,10 @@ function anatomy(index,key,stage,tools){
   joint('Shell detail',body,[0,0,0])
   if(stage>=3){
    if(stage===4){
-    const crown=['61ac39','91c835','279664'][pick%3]
-    tube([0,H-.14,-.28],[0,H+.43,-.28],.099,.062,'805129')
-    tube([0,H+.19,-.28],[.23,H+.36,-.29],.047,.029,'875025')
-    for(const [x,y,z,r] of [[.23,.5,-.28,.25],[-.21,.48,-.28,.25],[0,.67,-.28,.32]])
-     dot3([x,H+y,z],r,crown,r,.78*r)
-    for(let j=0;j<1+(h>>>7)%3;j++){
-     const sign=(j%2?1:-1)*(h&1?1:-1),x=sign*(j===2?.58:.78),z=j===2?-.61:.02
-     const p=[x,H+.04+((h>>>(j+9))%5)*.026,z]
-     tube([x*.85,H-.44,z],p,.041,.024,'447b21')
-     const yaw=sign*(.36+((h>>>(j*5+3))&31)*.064),tilt=.22+((h>>>(j*4+1))&15)*.052
-     const forward=[sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)]
-     const across=[cos(yaw),0,-sin(yaw)],up=cross(forward,across)
-     for(let k=0;k<6;k++){
-      const t=k*PI/3,petal=add(mul(across,.115*cos(t)),mul(up,.115*sin(t)))
-      dot3(add(p,petal),.079,['ff6283','fff2cd','b49bff','ff8238'][(pick+j)%4])
-     }
-     dot3(add(p,mul(forward,.059)),.071,'ffbe12')
+    for(const [x,z,size,lean] of [[-.46,-.51,.74,-.16],[.39,-.51,.94,.1],[.02,.18,.54,.07]]){
+     const y=H-.14-.22*Math.hypot(x,z+.28)
+     oval([x,y+.044,z],size*.35,.162,size*.36,'6aba39')
+     shorePalm(sweep,[x,y,z],size,lean)
     }
    }
   }
@@ -109,13 +186,14 @@ function anatomy(index,key,stage,tools){
   sweep([0,-.52,1.28],[0,.59,1.28],[[0,.44,.46],[.14,.66,.67,'dae591'],[.29,.73,.79,'e7efad'],[.44,.75,.77],[.72,.72,.68],[.93,.51,.46],[1,.26,.28]],12,main)
   for(const s of [-1,1]){
    dot3([s*.115,-.07,2.045],.037,'345629')
-   for(let i=0;i<3;i++)dot3([s*(.27+i*.115),.525-i*.048,1.36],.084,'759830',.1,.04)
+
   }
   if(stage>1)for(const s of [-1,1])for(let j=0;j<3;j++)dot3([s*(.52+.06*j),.12-.12*(j%2),1.62-.11*j],.057,'fff1b0')
  }else{
   sweep([0,-.56,0],[0,.55,0],[[0,W*.62,.53,bely],[.29,W*.93,.79,bely],[.43,W,.82,bely],[.58,W*1.06,.86],[.89,W*.78,.69],[1,W*.49,.43]],10,main)
   if(index===3)for(let s of [-1,1])tube([s*1.01,0,0],[s*1.69,.16,0],.23,.01,main)
   if(index===8)for(let j=-2;j<=2;j++){
+   if(tools.headgear&&abs(j)<2)continue
    const x=j*.48,v=.46-j*j*.075
    tube([x,v,-.09],[x*1.26,v+.42+(h%4)*.03,-.09],.19,.008,'ffc622')
   }
@@ -135,7 +213,7 @@ function anatomy(index,key,stage,tools){
  }
  if(hermit){
   joint(h%3?'Shell':'Spotted Shell',body,[0,0,0])
-  sweep([0,.31,.07],[0,.93,-2.53],[[0,.81],[.08,1.17,1.17,'c89a65'],[.13,1.23,1.23,'ffe2ab'],[.16,1.16],[.3,1.36],[.48,1.32],[.63,1.07],[.69,.79],[.72,.88],[.8,.74],[.85,.46],[.89,.51],[.96,.28],[1,.045]],14,'394962')
+  sweep([0,.31,.07],[0,.93,-2.53],[[0,.95,.95,'090910'],[.068,1.09,1.09,'120d12'],[.08,1.17,1.17,'c89a65'],[.13,1.23,1.23,'ffe2ab'],[.16,1.16],[.3,1.36],[.48,1.32],[.63,1.07],[.69,.79],[.72,.88],[.8,.74],[.85,.46],[.89,.51],[.96,.28],[1,.045]],14,'394962')
   // The renderer samples a spiral in local coordinates on this mesh.
  }
  if(tail){
@@ -155,18 +233,20 @@ function anatomy(index,key,stage,tools){
  const eye=(s,side,hat)=>{
   const reach=(turtle?.65:oct?.91:horseshoe?.61:snow?.88:index===2?1.06:1.02)+shape.eyes[s>0?1:0]
   const X=(turtle||oct?.414:.47)+(h%5)*.014,z=turtle?1.66:horseshoe?.92:.61
-  joint('Eye_'+side,body,[s*X*.77,.22,hat?max(1.19,z):z])
-  const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach-.10),.15],r=(turtle?.242:oct?.42:.397)
-  if(!oct&&!turtle)tube([0,0,0],p,.105,.089,main)
-  sweep(add(p,[0,0,-r*.75]),add(p,[0,0,r*.73]),[[0,r*.48],[.27,r*.96],[.62,r],[1,r*.66]],12,'ffffff')
-  sweep(add(p,[0,0,r*.72]),add(p,[0,0,r*.79]),[[0,r*.54],[1,r*.52]],12,'09090d')
+  // Keep stalk roots embedded even during a hit. Only the tips clear the hat.
+  const stalk=!oct&&!turtle,base=stalk?.45:z
+  const depth=stalk&&hat?(hat==='bottle_cap'?1.23:1.34):z+.15
+  joint('Eye_'+side,body,[s*X*.77,stalk?.08:.22,base])
+  const p=[s*X*.23,(turtle?.12+shape.eyes[s>0?1:0]*.22:oct?.59+shape.eyes[s>0?1:0]*.27:reach+.04),depth-base],r=(turtle?.242:oct?.42:.397)
+  if(!oct&&!turtle)tube([0,0,0],p,.105,.089,tools.merchant?'db5529':main)
+  crabEyes(sweep,p,r)
  }
  function foot(s,i,p){
   let dx=(tail?.58:horseshoe?.86:snow?1.34:index===2?1.48:1.22)*[.75,1,.96,.73][i],z=[.46,.16,-.29,-.69][i]
   const tip=[s*dx,-p[1]+.04,z]
   if(turtle){
-   const end=[s*.73,-p[1]+.035,-.68]
-   sweep([0,0,0],end,[[0,.19],[.48,.37,.22],[.84,.26,.15],[1,.09,.08]],8,leg)
+   const f=tools.giant?1.44:1,end=[s*.73*Math.sqrt(f),-p[1]+.035,-.68*Math.sqrt(f)]
+   sweep([0,0,0],end,[[0,.19],[.48,.37*f,.22*f],[.84,.26*f,.15*f],[1,.09*f,.08*f]],8,leg)
    return end
   }
   const mid=[s*dx*.72,snow?.06:-.11,z*.73],a=[s*dx,-p[1]*.57,z]
@@ -179,4 +259,41 @@ function anatomy(index,key,stage,tools){
   return tip
  }
  return {socket,oval,curl,eye,foot,dot3,tube,chain,oct,turtle,tail,lob,shrimp,mantis,snow,horseshoe,hermit,width,size,major,main,claw:oct?main:claw,leg,tip,bely}
+}
+
+function passiveDescription(index){
+ const overrides={
+  0:'Gain an extra random stat point with stat rewards. No combat effect.',
+  1:'Your XL claw swings two-handed weapons alone. Gigantism grows it to XXL for Colossal weapons.',
+  4:'Gain half your equipped shell defense as bonus defense, rounded down.',
+  5:'Each landed hit adds 5% slow. At 25%, clear Chill and freeze for 2 seconds.',
+  3:'Each hit adds +1% attack speed to your other speed bonuses until combat ends.',
+  10:'Each hit adds +2% attack speed and +2% damage. Direct HP damage removes half your stacks, rounded down.',
+  7:'Gain 1 ATK on each claw per full 20 max HP.',
+  9:'Revive once per run at 50% max HP.',
+  13:'Each hit has a 30% chance to add one Bleed stack, just like Lobster.',
+  15:'Eight independently timed arms. Only weapons and shields fit.',
+  14:'Base stats grow at the start of each new zone.'
+ }
+ return overrides[index]||master.Combat[index===13?12:index]['Effect • design target']
+}
+
+function crabEyes(sweep,[x,y,z],r,side=1){
+ const at=d=>[x,y,z+side*r*d]
+ sweep(at(-.75),at(.73),[[0,r*.48],[.27,r*.96],[.62,r],[1,r*.66]],12,'ffffff')
+ sweep(at(.72),at(.79),[[0,r*.54],[1,r*.52]],12,'09090d')
+}
+
+function shorePalm(sweep,base,size=1,lean=0){
+ const pt=(x,y,z)=>add(base,mul([x+y*lean,y,z],size)),tip=pt(0,.89,0)
+ sweep(base,tip,[[0,.129],[.38,.114],[.43,.118,.118,'774122'],[.74,.094],[.8,.099,.099,'784321'],[1,.081]],7,'a65f2e')
+ for(let j=0;j<7;j++){
+  const q=j*PI*2/7,reach=.67-.054*(j%2)
+  sweep(tip,pt(reach*sin(q),.67+.22*(j%2),reach*cos(q)),[[0,.06],[.44,.19,.105],[1,.012]],5,j%2?'109952':'45d751')
+ }
+ const oval=ovalMesh(sweep)
+ for(let j=0;j<5;j++){
+  const q=(j+.45)*2*PI/5,r=.117*size
+  oval(pt(.182*sin(q),.72-.038*(j%2),.182*cos(q)),r,r*1.06,r,j%2?'814728':'653419')
+ }
 }

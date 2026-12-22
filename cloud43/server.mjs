@@ -1,0 +1,66 @@
+const cookieName='__Host-crab',challenge='__Host-crab-login'
+const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age
+const random=()=>crypto.randomUUID()+crypto.randomUUID()
+const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
+const stats=(db,owner)=>db.prepare('SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons FROM runs WHERE owner=?').bind(owner).first()
+export function accountServer(verify){
+ return {async fetch(req,env){
+ const url=new URL(req.url),path=url.pathname
+ if(!path.startsWith('/api/'))return env.ASSETS.fetch(req)
+ const db=env.DB,clientId=env.GOOGLE_CLIENT_ID||null,now=Date.now()
+ const headers=new Headers({'cache-control':'private, no-store','x-content-type-options':'nosniff'})
+ const reply=(data,status=200)=>Response.json(data,{status,headers})
+ const fail=(status,error='request')=>reply({error},status)
+ const get=name=>(req.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(name+'='))?.slice(name.length+1)
+ if(url.protocol!=='https:'||req.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403)
+ try{
+ const session=get(cookieName),hash=session?await digest(session):null
+ const owner=hash?(await db.prepare('SELECT owner FROM sessions WHERE digest=? AND expires>?').bind(hash,now).first())?.owner:null
+ if(path==='/api/profile'&&req.method==='GET'){
+  if(owner)return reply({player:{id:owner,stats:await stats(db,owner)}})
+  if(!clientId)return reply({player:null})
+  const old=get(challenge),nonce=/^[a-f0-9-]{72}$/.test(old||'')?old:random()
+  headers.append('Set-Cookie',cookie(challenge,nonce,600))
+  return reply({player:null,clientId,nonce})
+ }
+ if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
+ if(!['/api/login','/api/logout','/api/runs'].includes(path))return fail(404)
+ if(path==='/api/logout'){
+  if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
+  headers.append('Set-Cookie',cookie(cookieName,'',0))
+  return reply({ok:true})
+ }
+ const length=Number(req.headers.get('Content-Length'))
+ if(length>8192)return fail(413)
+ let raw='',count=0
+ const decoder=new TextDecoder()
+ if(req.body)for await(const part of req.body){
+  count+=part.byteLength;if(count>8192)return fail(413)
+  raw+=decoder.decode(part,{stream:true})
+ }
+ let body;try{body=JSON.parse(raw+decoder.decode())}catch{return fail(400)}
+ if(!body)return fail(400)
+ if(path==='/api/login'){
+  const nonce=get(challenge)
+  if(!clientId||!nonce||typeof body.credential!=='string')return fail(400,'cookie')
+  let claims
+  try{claims=await verify(body.credential,clientId)}catch(e){return fail(401,e.stage||'validation')}
+  if(!claims.sub||claims.nonce!==nonce||claims.email_verified!==true||claims.azp&&claims.azp!==clientId)return fail(401,claims.nonce!==nonce?'expired':'account')
+  const token=random(),expires=now+14*86400000
+  const ops=[db.prepare('INSERT INTO players(id,google_sub) VALUES (?,?) ON CONFLICT(google_sub) DO NOTHING').bind(crypto.randomUUID(),claims.sub),
+    db.prepare('DELETE FROM sessions WHERE expires<=? OR digest=?').bind(now,hash||''),
+    db.prepare('INSERT INTO sessions(digest,owner,expires) SELECT ?,id,? FROM players WHERE google_sub=?').bind(await digest(token),expires,claims.sub)]
+  try{await db.batch(ops)}catch{return fail(503,'database')}
+  headers.append('Set-Cookie',cookie(challenge,'',0))
+  headers.append('Set-Cookie',cookie(cookieName,token,14*86400))
+  return reply({ok:true})
+ }
+ if(!owner||body.owner!==owner)return fail(403)
+ const {id,escaped,floor,wins,barons}=body
+ if(typeof id!=='string'||!/^[0-9a-zA-Z_.-]{1,90}$/.test(id)||typeof escaped!=='boolean'||![wins,barons,floor].every(Number.isInteger)||floor<1||floor>50||escaped&&floor!==50||wins<0||wins>floor-(escaped?0:1)||barons<0||barons>Math.min(wins,Math.floor(floor/10)))return fail(400)
+ // Browser results belong to personal profiles only. Never feed these records to ranked play.
+ await db.prepare('INSERT INTO runs(owner,id,escaped,floor,wins,barons) VALUES (?,?,?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,+escaped,floor,wins,barons).run()
+ return reply({stats:await stats(db,owner)})
+ }catch{return fail(503)}
+ }}
+}

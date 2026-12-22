@@ -1,13 +1,13 @@
 name: Publish Crab Bucket milestone
 on:
   push:
+    branches: [publish-playtest]
     tags: ['playtest-v*']
 permissions:
   contents: read
 concurrency: crab-bucket-production
 jobs:
   publish:
-    if: startsWith(github.ref, 'refs/tags/playtest-v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +15,14 @@ jobs:
         with:
           node-version: 24
       - run: node cloud43/verify44.mjs && node cloud43/test.mjs && node testProfile43.cjs
-      - run: npx --yes wrangler@4 pages deploy cloud43/pages --project-name=crab-bucket-playtest
+      - name: Deploy milestone to the existing production branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Add CLOUDFLARE_API_TOKEN under Actions secrets."; exit 1; }
+          project=crab-bucket-playtest
+          branch=$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$project" | jq -er '.result.production_branch | select(length > 0)')
+          npx --yes wrangler@4 pages deploy cloud43/pages --project-name="$project" --branch="$branch"
         env:
           CLOUDFLARE_ACCOUNT_ID: dacb0ad24d7dc17d59f5c52515cc0235
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

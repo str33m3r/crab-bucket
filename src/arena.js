@@ -92,25 +92,35 @@ beach()
 // A single slanted, extruded lettering treatment for results and hits.
 // Polygon outlines on an 8 by 12 grid. Inner paths cut counters out of the face.
 const arcadeGlyphs={
+ ' ':'',B:'0060828465868a6c0c 33535535 37575939',G:'20808333393959574744848c2c0a02',H:'003035555050808c5c58383c0c',K:'003035508047658c5c383c0c',L:'003039898c0c',M:'00204460808c5c5648363c0c',P:'0060828668383c0c 33535535',S:'208083333585878a6c0c095957270502',W:'003036485650808c6c483c0c',
  0:'2060828a6c2c0a02 33535939',1:'0320606c2c2506',2:'206082856739898c0c0726545333340402',3:'0060828465868a6c0c0959572724555303',4:'0030355550808c5c5808',5:'008083333565878a6c0c0959570700',6:'20608083333565868a6c2c0a02 37575939',7:'0080844c1c5303',8:'2060828465868a6c2c0a06250402 32525434 37575a3a',9:'2060828a6c0c095957270602 33535535',
  V:'00304750806c2c',I:'0070735359797c0c09292303',C:'2080833339898c2c0a02',T:'008083535c2c2303',O:'2060828a6c2c0a02 33535939',R:'00608285678c5c373c0c 33535535',Y:'003044508085575c2c2705',
  D:'0060828a6c0c 33535939',E:'008083333575773739898c0c',F:'00808333357577373c0c',A:'2060828c5c58383c0c02 33535535',
  '!':'1070682800 29696c2c','-':'04747707','+':'2050548487575a2a27070424'
 }
 function cutLettering(str,size){
- if(typeof Path2D==='undefined'||![...str].every(k=>arcadeGlyphs[k]))return
- const path=new Path2D(),u=size*.063,w=u*(str.length*10-2)
- for(let j=0;j<str.length;j++)for(const contour of arcadeGlyphs[str[j]].split(' ')){
-  for(let i=0;i<contour.length;i+=2){
-   const x=(10*j+parseInt(contour[i],16))*u-w/2,y=(parseInt(contour[i+1],16)-6)*u
-   if(i)path.lineTo(x,y);else path.moveTo(x,y)
-  }
-  path.closePath()
- }
+ if(typeof Path2D==='undefined')return
+ const path=new Path2D(),u=size*.019
+ const letters=[...str].map(k=>{
+  let d=k===' '?'M0 0Z':crabLetters[k]
+  if(!d&&arcadeGlyphs[k])d=arcadeGlyphs[k].split(' ').map(piece=>{
+   let v=''
+   for(let j=0;j<piece.length;j+=2)v+=(j?'L':'M')+parseInt(piece[j],16)*3.75+' '+parseInt(piece[j+1],16)*3.33
+   return v+'Z'
+  }).join('')
+  return {d,width:k==='C'?53:k==='!'?17:k===' '?20:35}
+ })
+ if(letters.some(l=>!l.d))return
+ const w=(letters.reduce((n,v)=>n+v.width,0)-4)*u
+ let x=-w/2
+ letters.forEach(({d,width},i)=>{
+  const m=new DOMMatrix().translate(x+width*u/2,0).rotate(str==='CRAB CAM'?0:(i%2?1:-1)*3).scale(u).translate(-width/2,-20)
+  path.addPath(new Path2D(d),m);x+=width*u
+ })
  return {path,w}
 }
-
 const outcomeTiles=new Map()
+function healingPalette(){return ['#fffdda','#baff54','#55ed6b','#12c294','#065558']}
 function punchText(text,size,tone){
  if(size!==174&&size!==85)return paintLettering(g,text,size,tone)
  const key=text+'-'+tone
@@ -121,9 +131,9 @@ function punchText(text,size,tone){
  g.drawImage(outcomeTiles.get(key),-700,-160)
 }
 function paintLettering(g,text,size,tone){
- const palette={white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:['#fffdda','#baff54','#55ed6b','#12c294','#065558']}[tone]
+ const palette={resolve:['#c1f8ff','#64e4ff','#64e4ff','#64e4ff','#247ca9'],miss:['#fff','#e2e8f0','#c4cfdd','#98a6bc','#344367'],white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
  g.save()
- g.transform(1.12,0,-.13,1,0,0)
+ g.transform(1,0,-.025,1,0,0)
  g.font='1000 '+size+'px Impact, "Arial Black", system-ui'
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='bevel'
  g.letterSpacing=size*.074+'px'
@@ -137,7 +147,7 @@ function paintLettering(g,text,size,tone){
  const paint=()=>cut?g.fill(cut.path,'evenodd'):g.fillText(text,0,0)
  ink(.129,.18,'#000000');ink(0,.18,'#000000')
  for(let i=10;i>0;i--)ink(.012*i,.094,i>4?palette[4]:palette[3])
- ink(0,.073,'#fff3bd')
+ ink(0,.065,'#080913')
  g.fillStyle=palette[1];paint()
  const facet=(col,...v)=>{
   g.save();g.beginPath();for(const [x,y] of v)g.lineTo(x*w,y*size)

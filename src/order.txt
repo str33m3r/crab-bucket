@@ -7,6 +7,7 @@ renderer.js
 items.js
 statuses.js
 replay.js
+quick-actions.js
 combat.js
 arena.js
 effects.js
@@ -18,7 +19,6 @@ badges.js
 satchel.js
 backpack.js
 comparison.js
-quick-actions.js
 workshop.js
 rooms.js
 routes.js
@@ -28,3 +28,6 @@ beach.js
 menu.js
 input.js
 roster.js
+clamazon.js
+profile.js
+keyboard.js
