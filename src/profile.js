@@ -31,8 +31,13 @@ const playerProfile=(()=>{
  function draw(){
   const s=read(),numbers=account?.stats||s.guest||empty()
   const pending=(s.jobs||[]).filter(j=>j.owner===account?.id).length
-  button.textContent=account?'MY STATS':'PROFILE'
-  $('profileTitle').textContent=account?'MY STATS':'GUEST STATS'
+  button.textContent=account?(account.username?'MY STATS':'SET NAME'):'PROFILE'
+  $('namePanel').hidden=!account
+  $('nameEdit').hidden=!account?.username||!$('nameForm').hidden
+  if(!account){$('nameForm').hidden=true;$('playerName').value=''}
+  else if(!account.username)$('nameForm').hidden=false
+  $('saveName').disabled=loading
+  $('profileTitle').textContent=account?(account.username||'Choose a username'):'GUEST STATS'
   $('profileScope').textContent=account?'GOOGLE ACCOUNT · PERSONAL RECORD':'ON THIS DEVICE'
   $('profileNumbers').innerHTML=[['RUNS',numbers.runs],['ESCAPES',numbers.escapes],['BEST FLOOR',numbers.best],['FIGHTS WON',numbers.wins],['BARONS BEATEN',numbers.barons],['ESCAPE RATE',(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%']].map(([label,value])=>'<div><strong>'+Number.parseInt(value||0,10)+(label==='ESCAPE RATE'?'%':'')+'</strong>'+label+'</div>').join('')
   $('profileNote').textContent=volatile?'Storage unavailable. Results last for this session only.':loading?'Checking account…':status||(pending?'Results waiting to sync.':account?'Completed runs sync here. Continue stays on this device.':'Only completed runs count. Abandoned runs are excluded.')
@@ -69,6 +74,24 @@ const playerProfile=(()=>{
    try{await api('login',{credential});await refresh()}catch(e){status='Sign-in failed ('+(e.reason||'connection')+'). Please retry.';draw()}
   }})}
   google.accounts.id.renderButton(slot,{type:'standard',theme:'outline',size:'medium',shape:'pill'})
+ }
+ $('nameEdit').onclick=()=>{
+  $('playerName').value=account.username
+  $('nameForm').hidden=false;draw();$('playerName').select()
+ }
+ $('nameForm').onsubmit=async e=>{
+  e.preventDefault()
+  if(!account||loading)return
+  const username=$('playerName').value
+  loading=true;draw()
+  try{
+   const saved=await api('username',{owner:account.id,username})
+   account.username=saved.username
+   $('nameForm').hidden=true
+   status=''
+  }catch(err){
+   status=err.reason==='409 taken'?'Username taken. Try another.':'Could not save. Check your connection and sign-in.'
+  }finally{loading=false;draw()}
  }
  button.onclick=()=>{draw();modal.showModal();if(hosted)refresh()}
  $('profileClose').onclick=()=>modal.close()

@@ -3,6 +3,7 @@ const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameS
 const random=()=>crypto.randomUUID()+crypto.randomUUID()
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
 const stats=(db,owner)=>db.prepare('SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons FROM runs WHERE owner=?').bind(owner).first()
+const ensureNames=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_names (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, username TEXT NOT NULL UNIQUE COLLATE NOCASE)').bind().run()
 export function accountServer(verify){
  return {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname
@@ -17,14 +18,18 @@ export function accountServer(verify){
  const session=get(cookieName),hash=session?await digest(session):null
  const owner=hash?(await db.prepare('SELECT owner FROM sessions WHERE digest=? AND expires>?').bind(hash,now).first())?.owner:null
  if(path==='/api/profile'&&req.method==='GET'){
-  if(owner)return reply({player:{id:owner,stats:await stats(db,owner)}})
+  if(owner){
+   await ensureNames(db)
+   const name=await db.prepare('SELECT username FROM player_names WHERE owner=?').bind(owner).first()
+   return reply({player:{id:owner,username:name?.username??null,stats:await stats(db,owner)}})
+  }
   if(!clientId)return reply({player:null})
   const old=get(challenge),nonce=/^[a-f0-9-]{72}$/.test(old||'')?old:random()
   headers.append('Set-Cookie',cookie(challenge,nonce,600))
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -56,6 +61,13 @@ export function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ if(path==='/api/username'){
+  const {username}=body
+  if(typeof username!=='string'||!/^[A-Za-z0-9_]{1,20}$/.test(username))return fail(400,'invalid')
+  await ensureNames(db)
+  const saved=await db.prepare('INSERT INTO player_names(owner,username) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM player_names WHERE username=? AND owner<>?) ON CONFLICT(owner) DO UPDATE SET username=excluded.username RETURNING username').bind(owner,username,username,owner).first()
+  return saved?reply(saved):fail(409,'taken')
+ }
  const {id,escaped,floor,wins,barons}=body
  if(typeof id!=='string'||!/^[0-9a-zA-Z_.-]{1,90}$/.test(id)||typeof escaped!=='boolean'||![wins,barons,floor].every(Number.isInteger)||floor<1||floor>50||escaped&&floor!==50||wins<0||wins>floor-(escaped?0:1)||barons<0||barons>Math.min(wins,Math.floor(floor/10)))return fail(400)
  // Browser results belong to personal profiles only. Never feed these records to ranked play.

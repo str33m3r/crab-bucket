@@ -1384,6 +1384,11 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 #home #profileOpen{position:absolute;inset:2% 13.55% auto auto;z-index:2;width:10.75cqw;height:3.5cqw;border:.16cqw solid ivory;background:#07173c;color:#fff5d2;border-radius:1cqw;padding:0;box-shadow:none;display:flex;align-items:center;justify-content:center;font:1000 1.33cqw/1 system-ui}
 #home #profileOpen:is(:hover,.keyPick){background:#ffda23;color:#07173c}
 #playerProfile{--u:min(1vw,1.7778vh);box-sizing:border-box;width:calc(48 * var(--u));max-height:92vh;margin:auto;border:calc(.27 * var(--u)) solid #ffda23;border-radius:calc(2 * var(--u));padding:calc(2 * var(--u));background:#071738;color:#fff6da;text-align:center;font:900 calc(1.18 * var(--u))/1.25 system-ui;box-shadow:0 .4rem 0 #031029}
+#namePanel{margin:0 auto 1em;color:#81e3ff}
+#nameForm div{display:flex;gap:.6em;margin-top:.5em}
+#playerProfile #playerName{flex:1;min-width:0;border-radius:.6em;border:2px solid #81e3ff;padding:.45em;font:inherit;background:#fff;color:#102c50}
+#playerProfile #saveName{background:#ffda23;color:#071738}
+#playerProfile #profileTitle,#playerProfile #playerName{text-transform:none;overflow-wrap:anywhere}
 #playerProfile::backdrop{background:#031632aa}
 #playerProfile [hidden]{display:none!important}
 #playerProfile small{color:#81e3ff;letter-spacing:.1em}
