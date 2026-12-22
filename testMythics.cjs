@@ -84,3 +84,5 @@ for(const id of game.footwearIDs)for(let index=0;index<15;index++){
  assert(worn.every(n=>n.faces.length&&n.faces.every(face=>face.slice(0,3).flat().every(Number.isFinite))))
 }
 console.log('Five footwear items passed on 15 species')
+
+assert.deepEqual(game.build(0,[],'roller_skates')[0].faces,game.build(0,[],'sand_skater')[0].faces)

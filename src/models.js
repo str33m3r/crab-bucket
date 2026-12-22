@@ -72,6 +72,13 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     p[0]=.96*x+.28*z;p[1]=.96*z-.28*x;p[2]=-y
    }
   }else gearShape(id,{box,sweep,rod,pincer,tri})
+  if(!isolated&&id==='roller_skates'){
+   // Turn the skate's toe toward the crab's front and seat the wheels on the ground.
+   for(const p of new Set(n.faces.flatMap(face=>face.slice(0,3)))){
+    const [x,y,z]=p
+    p.splice(0,3,-z*.28,(y+.945)*.28,(x+.21)*.28)
+   }
+  }
   if(!isolated&&id==='brass_dome'&&index===14)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))for(let k=0;k<3;k++)p[k]*=.69
   if(isolated&&id==='ship_anchor')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=-1;p[1]*=-1}
   if(id==='pot_lid'&&!isolated){
@@ -121,7 +128,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
 }
   // Display angles only. The held and worn versions use their original sockets.
   const lean=({cocktail_pick:.76,soup_ladle:.76,rusty_fork:.76,dock_mallet:.398,poseidon_trident:.398,reef_rake:.398,wreck_axe:.398})[isolated]
-  if(lean||isolated==='golden_slipper'||footwearIDs.has(isolated)){
+  if(lean||isolated==='golden_slipper'||(footwearIDs.has(isolated)&&isolated!=='roller_skates')){
    const turn=rotation([isolated==='swim_fins'?.49:0,footwearIDs.has(isolated)?-.83:isolated==='golden_slipper'?-.54:0,-(lean||0)])
    for(const pt of new Set(n.faces.flatMap(face=>face.slice(0,3))))pt.splice(0,3,...turn(pt))
   }

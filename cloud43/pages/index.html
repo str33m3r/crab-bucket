@@ -2454,17 +2454,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   can(.16,.22,.142,'ffdd20',10);break
  }
  case 'roller_skates':
-  for(const z of [-.145,.19]){
-   rod([-.19,.068,z],[.19,.068,z],.032,.032,steel)
-   for(const s of [-1,1]){
-    sweep([s*.12,.069,z],[s*.19,.069,z],[[0,.075],[1,.075]],10,'ffad19')
-    gem(s*.197,.069,z,.029,.029,navy)
-   }
-  }
-  box([0,.157,.025],.154,.036,.268,'702ace')
-  gem(0,.24,.143,.165,.116,'ff4283')
-  sweep([0,.18,-.076],[0,.45,-.076],[[0,.16],[.75,.14],[.76,.163,.163,'20ffff'],[1,.163]],10,'ff4283')
-  for(const y of [.28,.329,.378])box([0,y,.08],.11,.014,.025,rim)
+  gearShape('sand_skater',{box,sweep,rod,pincer,tri})
   break
  case 'steel_toes':
   box([0,.045,.038],.172,.046,.268,'1b2030')
@@ -2647,6 +2637,13 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     p[0]=.96*x+.28*z;p[1]=.96*z-.28*x;p[2]=-y
    }
   }else gearShape(id,{box,sweep,rod,pincer,tri})
+  if(!isolated&&id==='roller_skates'){
+   // Turn the skate's toe toward the crab's front and seat the wheels on the ground.
+   for(const p of new Set(n.faces.flatMap(face=>face.slice(0,3)))){
+    const [x,y,z]=p
+    p.splice(0,3,-z*.28,(y+.945)*.28,(x+.21)*.28)
+   }
+  }
   if(!isolated&&id==='brass_dome'&&index===14)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))for(let k=0;k<3;k++)p[k]*=.69
   if(isolated&&id==='ship_anchor')for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){p[0]*=-1;p[1]*=-1}
   if(id==='pot_lid'&&!isolated){
@@ -2696,7 +2693,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
 }
   // Display angles only. The held and worn versions use their original sockets.
   const lean=({cocktail_pick:.76,soup_ladle:.76,rusty_fork:.76,dock_mallet:.398,poseidon_trident:.398,reef_rake:.398,wreck_axe:.398})[isolated]
-  if(lean||isolated==='golden_slipper'||footwearIDs.has(isolated)){
+  if(lean||isolated==='golden_slipper'||(footwearIDs.has(isolated)&&isolated!=='roller_skates')){
    const turn=rotation([isolated==='swim_fins'?.49:0,footwearIDs.has(isolated)?-.83:isolated==='golden_slipper'?-.54:0,-(lean||0)])
    for(const pt of new Set(n.faces.flatMap(face=>face.slice(0,3))))pt.splice(0,3,...turn(pt))
   }
