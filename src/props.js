@@ -289,7 +289,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    rod([x,1.31,0],[x,h-.25,0],.105,.08,gold)
    sweep([x,h-.36,0],[x,h+.12,0],[[0,.08],[.23,.22],[1,.01]],5,gold)
   }
-  gem(0,1.03,.14,.18,.24,'1afffa');break
+  gem(0,1.03,.14,.18,.24,'ff1432');break
  case 'mantis_gauntlet':
   can(-.29,.19,.37,'16617a',9)
   for(let i=0;i<4;i++)can(.05+i*.2,.25+i*.2,.4+i*.047,['0ad3bc','19ee83','98ff36','ffcc17'][i],10)
@@ -306,18 +306,19 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   }
   gem(0,.59,0,.29,.29,gold);break
  case 'pirate_hook':{
-  can(-.38,.31,.33,'2e185a',10)
-  for(const y of [-.35,.22])can(y,y+.12,.38,'8a52fc',12)
+  const metal='e8f5ff'
+  can(-.38,.31,.33,'663542',10)
+  for(const y of [-.35,.22])can(y,y+.12,.38,gold,12)
   can(.33,.53,.23,navy,10)
-  const metal='ffe5ac'
-  const path=[[0,.4,.18],[-.15,1,.21],[0,1.44,.2],[.52,1.56,.15],[.89,1.25,.13],[.82,.89,.07],[.52,.69,.001]]
+  const path=[[0,.4,.17],[0,1.05,.16],[.1,1.34,.15],[.35,1.49,.14],[.65,1.46,.12],[.88,1.26,.1],[.91,1,.075],[.72,.68,.003]]
   for(let k=1;k<path.length;k++){
    const [x,y,r]=path[k-1],[X,Y,R]=path[k]
    sweep([x,y,0],[X,Y,0],[[0,r],[1,R]],10,metal)
    if(k>1)gem(x,y,0,r,r,metal)
   }
-  for(const j of [0,1,2])rod([-.13+j*.25,1.41+j*.05,0],[-.24+j*.25,1.75+j*.04,0],.117,.005,'e64c39')
-  gem(0,0,.33,.18,.22,'16ffc8');gem(0,0,.5,.053,.13,navy)
+  rod([.86,.91,0],[.65,1.02,0],.089,.005,metal)
+  gem(0,.06,.31,.262,.24,rim);box([0,-.12,.32],.16,.1,.12,rim)
+  for(const x of [-.105,.105])gem(x,.08,.513,.076,.082,'251330')
   break
  }
  case 'king_crown':
@@ -329,10 +330,15 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    if(j%2===0)gem(x*1.2,.1,z*1.2,.16,.2,'ff234d')
   }break
  case 'nautilus_shell':{
-  gem(0,0,0,.77,.68,'ff966d')
-  const pt=j=>{const a=j*.29,r=.04+j*.015;return [r*cos(a),r*sin(a),.78-r*r*.89]}
-  for(let j=0;j<44;j++)rod(pt(j),pt(j+1),.045+j*.001,.046+j*.001,j%8===0?gold:'fff3d1')
-  gem(0,0,.82,.14,.14,'51fff1');break
+  gem(0,0,0,.76,.69,'2e1a53')
+  const pt=i=>{const a=i*.195,r=.04+i*.0105;return [r*cos(a),r*sin(a),.76*Math.sqrt(max(.01,1-(r/.76)**2))+.035]}
+  for(let i=0;i<62;i++)rod(pt(i),pt(i+1),.04,.04,['ff326c','ff9940','ffda66'][Math.floor(i/21)])
+  for(let j=0;j<10;j++){
+   const a=j*PI/5
+   rod([.63*cos(a),.59*sin(a),0],[.98*cos(a+.2),.93*sin(a+.2),-.1],.14,.001,'bd4fff')
+  }
+  gem(0,0,.81,.137,.137,'ff6321')
+  break
  }
  case 'ocean_heart':{
   const edge=gold
