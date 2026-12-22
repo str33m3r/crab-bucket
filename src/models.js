@@ -121,8 +121,8 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
 }
   // Display angles only. The held and worn versions use their original sockets.
   const lean=({cocktail_pick:.76,soup_ladle:.76,rusty_fork:.76,dock_mallet:.398,poseidon_trident:.398,reef_rake:.398,wreck_axe:.398})[isolated]
-  if(lean||isolated==='golden_slipper'){
-   const turn=rotation([0,isolated==='golden_slipper'?-.54:0,-(lean||0)])
+  if(lean||isolated==='golden_slipper'||footwearIDs.has(isolated)){
+   const turn=rotation([isolated==='swim_fins'?.49:0,footwearIDs.has(isolated)?-.83:isolated==='golden_slipper'?-.54:0,-(lean||0)])
    for(const pt of new Set(n.faces.flatMap(face=>face.slice(0,3))))pt.splice(0,3,...turn(pt))
   }
   const center=meshCenter(n.faces)

@@ -80,7 +80,7 @@ function statusList(a){
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
  const permanent=a.inflated||a.snail===9||a.snail===13||a.snail===5
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
- return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
+ return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Moonwalk',seconds((a.moonUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
   ['Haste',seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))||a.ramp||a.frenzyCount],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }

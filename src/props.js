@@ -1,5 +1,5 @@
-const namedMeshes=new Set(['poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
-const specialGear=new Set('poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
+const namedMeshes=new Set(['swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const specialGear=new Set('swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
@@ -289,15 +289,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    rod([x,1.31,0],[x,h-.25,0],.105,.08,gold)
    sweep([x,h-.36,0],[x,h+.12,0],[[0,.08],[.23,.22],[1,.01]],5,gold)
   }
-  {
-   const point=(i,s,z)=>[0.205*s*sin(i*2*PI/4),1.14+0.3*s*cos(i*2*PI/4),z]
-   for(let i=0;i<4;i++){
-    const a=point(i,1,.16),b=point(i+1,1,.16),c=point(i,.58,.26),d=point(i+1,.58,.26)
-    const color=['ff2342','a00327','dc001c','ff5864','ff2141','cb0020'][i]
-    tri(a,c,b,color);tri(b,c,d,color);tri(c,[0,1.14,.31],d,'ff102a')
-    tri(a,b,[0,1.14,.01],'a80014')
-   }
-  };break
+  gem(0,1.03,.14,.18,.24,'ff1432');break
  case 'mantis_gauntlet':
   can(-.29,.19,.37,'16617a',9)
   for(let i=0;i<4;i++)can(.05+i*.2,.25+i*.2,.4+i*.047,['0ad3bc','19ee83','98ff36','ffcc17'][i],10)
@@ -710,6 +702,52 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
  case 'pot_lid':
   sweep([0,0,-.1],[0,0,.27],[[0,.70,.70],[.16,.74,.74],[.31,.74,.74,rim],[.43,.67,.67,steel],[.78,.5,.5],[1,.26,.26,steel]],32,'708394')
   panel([0,0,.34],.21,.12,.11,navy);break
+ case 'swim_fins':{
+  sweep([0,.04,-.19],[0,.04,.52],[[0,.12,.04],[.43,.17,.054],[1,.26,.03]],8,'00bdce')
+  gem(0,.12,-.005,.15,.115,'163968')
+  for(const s of [-1,1])rod([s*.115,.1,.06],[s*.23,.083,.52],.036,.023,'9cfff3')
+  rod([0,.1,.04],[0,.08,.52],.023,.014,'ffde32')
+  can(.16,.22,.142,'ffdd20',10);break
+ }
+ case 'roller_skates':
+  for(const z of [-.145,.19]){
+   rod([-.19,.068,z],[.19,.068,z],.032,.032,steel)
+   for(const s of [-1,1]){
+    sweep([s*.12,.069,z],[s*.19,.069,z],[[0,.075],[1,.075]],10,'ffad19')
+    gem(s*.197,.069,z,.029,.029,navy)
+   }
+  }
+  box([0,.157,.025],.154,.036,.268,'702ace')
+  gem(0,.24,.143,.165,.116,'ff4283')
+  sweep([0,.18,-.076],[0,.45,-.076],[[0,.16],[.75,.14],[.76,.163,.163,'20ffff'],[1,.163]],10,'ff4283')
+  for(const y of [.28,.329,.378])box([0,y,.08],.11,.014,.025,rim)
+  break
+ case 'steel_toes':
+  box([0,.045,.038],.172,.046,.268,'1b2030')
+  box([0,.147,.012],.159,.084,.235,'96451f')
+  sweep([0,.17,-.073],[0,.4,-.073],[[0,.17],[.8,.156],[.82,.175,.175,navy],[1,.175]],10,'a34a24')
+  sweep([0,.072,.216],[0,.247,.216],[[0,.177,.131],[.62,.177,.131],[1,.116,.077]],10,steel)
+  for(const x of [-.16,.16])box([x,.266,-.074],.02,.04,.078,gold)
+  break
+ case 'hermit_slippers':
+  sweep([0,.016,.047],[0,.103,.047],[[0,.166,.3],[1,.183,.31]],14,'ffca8f')
+  gem(0,.152,.144,.198,.164,'ff7251')
+  for(let k=0;k<12;k++)gem(.139*cos(k*PI/6),.12,-.077+.135*sin(k*PI/6),.048,.046,'fff2ce')
+  for(const s of [-1,1]){
+   rod([s*.082,.234,.195],[s*.102,.321,.214],.027,.021,'ff5535')
+   gem(s*.102,.322,.214,.046,.05,rim);gem(s*.102,.324,.252,.025,.026,navy)
+   gem(s*.17,.122,.269,.063,.06,'de302c')
+  }break
+ case 'moon_boots':
+  sweep([0,.02,.046],[0,.274,.046],[[0,.182,.31],[.2,.19,.323,'38eaff'],[.31,.19,.323,navy],[.51,.19,.32,rim],[.8,.165,.283],[1,.13,.2]],14,navy)
+  for(let j=0;j<3;j++)can(.2+j*.085,.276+j*.085,.18-j*.006,j===2?'6855dc':'cbd8fc',12)
+  for(const s of [-1,1]){
+   for(let k=0;k<10;k++){
+    const crescent=j=>[s*.185,.29+.079*sin(1.15+j*.4),.089*cos(1.15+j*.4)]
+    rod(crescent(k),crescent(k+1),.008+.023*sin(k*PI/10),.008+.023*sin((k+1)*PI/10),gold)
+   }
+  }
+  box([0,.239,.273],.087,.022,.019,'27eaff');break
  case 'golden_slipper':
   sweep([0,.014,.048],[0,.099,.048],[[0,.141,.322],[.35,.168,.354],[.86,.17,.35],[1,.158,.336]],24,'e6930c')
   sweep([0,.093,.048],[0,.114,.048],[[0,.158,.338],[1,.145,.331]],24,'fff0bc')

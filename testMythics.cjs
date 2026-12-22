@@ -17,14 +17,18 @@ const game=eval([
  section('function hurt(i,value','for(let i of [0,1]){$'),
  section('function pop(i,msg','function changeRamp'),
  section('function oceanPulse','function finishTick'),
+ section('const bodies=[','function speciesTicket'),
+ section('function bodyHeight','function passiveDescription'),
+ section('function crabEyes','function shorePalm'),
  section('function ovalMesh(sweep)','function urchinCore('),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,stats,definitions,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
-for(const id of game.mythicGear){
+for(const id of [...game.mythicGear,...game.footwearIDs]){
  const r=game.definitions[id]
- assert.equal(r.Rarity,'Mythic')
+ if(game.mythicGear.has(id))assert.equal(r.Rarity,'Mythic')
+ else assert.equal(r.Slot,'Legs')
  const faces=game.build(0,[],id)[0].faces
  assert(faces.length>0&&faces.every(face=>face.slice(0,3).flat().every(Number.isFinite)),id)
  const pixels=new Uint8ClampedArray(192*192*4)
@@ -58,3 +62,25 @@ assert.equal(b.def,50)
 a.gear[5]='ocean_heart';a.h=500;t=29;hit();assert.equal(a.h,500);hit();assert.equal(a.h,700)
 assert(!/attack speed/i.test(html))
 console.log('Seven Mythics passed')
+
+;[a,b]=start();b.gear[2]='hermit_slippers';b.dodge=1;b.h=700
+assert.equal(hit(),-3);assert.equal(b.h,703)
+b.h=b.maxHP-1;hit();assert.equal(b.h,b.maxHP)
+;[a,b]=start();b.gear[2]='moon_boots';b.dodge=1
+hit();hit();assert(!b.moonUntil)
+hit();b.dodge=0;b.barrier=10
+assert.equal(b.moonUntil,t+9)
+t=b.moonUntil-1;assert.equal(hit(),0);assert.equal(b.barrier,10)
+assert.equal(hit(),90)
+const legs=id=>game.stats(0,[null,null,id])
+assert.equal(legs('swim_fins').speedBonus,12)
+assert.equal(legs('steel_toes').atk[0],legs(null).atk[0]+5)
+assert.equal(legs('steel_toes').def,legs(null).def+10)
+assert.equal(legs('roller_skates').def,Math.max(0,legs(null).def-3))
+assert.equal(legs('roller_skates').dodge,legs(null).dodge+.14)
+for(const id of game.footwearIDs)for(let index=0;index<15;index++){
+ const worn=game.build(0,[null,null,id],null,{index,key:917,stage:0}).filter(n=>n.piece===id)
+ assert(worn.length>0,id+' on species '+index)
+ assert(worn.every(n=>n.faces.length&&n.faces.every(face=>face.slice(0,3).flat().every(Number.isFinite))))
+}
+console.log('Five footwear items passed on 15 species')

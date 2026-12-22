@@ -1,4 +1,5 @@
 function hurt(i,value,color,periodic=false,burst=false){
+ if(pair[i].moonUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
  const tucked=a.snail&&t<a.hideEnd
@@ -33,6 +34,13 @@ function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  // Keep the same chain for both fighters. Each physical copy rolls once.
  // Silence locks combat items. Stun suppresses reactions except initial Resolve.
  if(a.h<=0||a.stun)return
+ if(event==='Dodge'){
+  if(a.gear?.[2]==='hermit_slippers')applyPower(i,{Effect:'Heal',Power:3},chain)
+  if(a.gear?.[2]==='moon_boots'){
+   a.moonSteps=((a.moonSteps||0)+1)%3
+   if(!a.moonSteps){a.moonUntil=t+10;pop(i,'MOONWALK','#a7daff')}
+  }
+ }
  for(let p of a.abilities){
   if(p.Trigger!==event||p.ready>t||chain.has(p)||chain.size>=32)continue
   if(a.stun||a.h<=0)break
@@ -330,7 +338,7 @@ function tick(){
  const chain=new Set()
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  const weapon=a.gear?.[tentacles[j]]

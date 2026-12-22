@@ -11,7 +11,11 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
  }
  g.save()
  const outline=4
- if(type==='Freeze'){
+ if(type==='Moonwalk'){
+  g.beginPath();g.arc(0,0,20,-1.35,1.18,true);g.bezierCurveTo(-8,14,-12,-10,4,-20)
+  g.closePath();g.fillStyle='#ffe66a';g.strokeStyle='#102044';g.lineWidth=4;g.fill();g.stroke()
+  g.fillStyle='#a0ffff';g.fillRect(9,-8,6,15);g.fillRect(5,-4,14,6)
+ }else if(type==='Freeze'){
  g.lineCap='round'
  for(let width of [4+outline*2,4]){
  g.lineWidth=width;g.strokeStyle=width>4?'#06152c':'#9ff5ff'
