@@ -166,6 +166,10 @@ function bagFor(k){
  }
  return bags[k]
 }
+// One total per unconditional stat. Keep triggered effects and set requirements separate.
+function itemStatLabel(id){
+ return definitions[id].Slot?statLabel(rolled(id)):effectLabel(definitions[id])
+}
 function rolled(id){
  let r={...definitions[id]},hash=seed
  for(let ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619)

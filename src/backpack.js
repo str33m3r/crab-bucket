@@ -28,7 +28,7 @@ function repaint(msg){
  sample={k,model:build(k,b,null,runLook(journey))};saveGear()
  let target=choice<0?null:b[choice]
  function tile(i){
- let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
+ let id=b[i],title=id?catalog[id][0]+' · '+itemStatLabel(id):equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
  let legal=target&&swap(b.slice(),choice,i)
  const limb=tentacles.indexOf(i)
  const busy=limb>=0&&st.support[limb]

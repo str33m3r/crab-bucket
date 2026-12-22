@@ -395,7 +395,7 @@ function updateSlots(b){
   $('blank'+j).disabled=state!=='ready';$('blank'+j).hidden=!!id;el.hidden=!id;el.disabled=!id||used[j]||!!pair[0].silence||(state==='ready'?!preFightEffects[definitions[id].Effect]:state!=='live')
   el.className=used[j]?'spent':'';el.style.order=j
   // Never replace the pressed SVG between pointer down and click.
-  const title=id?(catalog[id][0]+' · '+catalog[id][3]).toUpperCase():''
+  const title=id?(catalog[id][0]+' · '+itemStatLabel(id)).toUpperCase():''
   if(id&&(el.item!==id+j||el.title!==title)){
    el.item=id+j;el.title=title
    el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name

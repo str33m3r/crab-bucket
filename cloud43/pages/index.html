@@ -3560,6 +3560,10 @@ function bagFor(k){
  }
  return bags[k]
 }
+// One total per unconditional stat. Keep triggered effects and set requirements separate.
+function itemStatLabel(id){
+ return definitions[id].Slot?statLabel(rolled(id)):effectLabel(definitions[id])
+}
 function rolled(id){
  let r={...definitions[id]},hash=seed
  for(let ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619)
@@ -4245,7 +4249,7 @@ function updateSlots(b){
   $('blank'+j).disabled=state!=='ready';$('blank'+j).hidden=!!id;el.hidden=!id;el.disabled=!id||used[j]||!!pair[0].silence||(state==='ready'?!preFightEffects[definitions[id].Effect]:state!=='live')
   el.className=used[j]?'spent':'';el.style.order=j
   // Never replace the pressed SVG between pointer down and click.
-  const title=id?(catalog[id][0]+' · '+catalog[id][3]).toUpperCase():''
+  const title=id?(catalog[id][0]+' · '+itemStatLabel(id)).toUpperCase():''
   if(id&&(el.item!==id+j||el.title!==title)){
    el.item=id+j;el.title=title
    el.innerHTML='<i>'+(j+1)+'</i>'+icon(id)+definitions[id].Name
@@ -5122,7 +5126,7 @@ function repaint(msg){
  sample={k,model:build(k,b,null,runLook(journey))};saveGear()
  let target=choice<0?null:b[choice]
  function tile(i){
- let id=b[i],title=id?catalog[id][0]+' · '+catalog[id][3]:equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
+ let id=b[i],title=id?catalog[id][0]+' · '+itemStatLabel(id):equipped(i)?slotLabel(i):i>=19?'Combat '+(i-18):'Empty'
  let legal=target&&swap(b.slice(),choice,i)
  const limb=tentacles.indexOf(i)
  const busy=limb>=0&&st.support[limb]
@@ -5512,7 +5516,7 @@ async function readBook(file){
 }
 
 function details(id){
- let r=definitions[id],lines=[r.Slot?statLabel(rolled(id)):effectLabel(r)]
+ let r=definitions[id],lines=[itemStatLabel(id)]
  if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(setBonusText).join(', '))
  for(const p of book.Passives)if(p.Item===id){
   const when={Start:'Battle start',Poison:'Apply poison',Hurt:'Lose HP to direct damage',Heal:'Restore HP',Block:definitions[id].Block&&definitions[id].Slot==='Claw'?'Block with this shield':'Block'}[p.Trigger]||p.Trigger
