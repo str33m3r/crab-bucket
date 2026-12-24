@@ -28,7 +28,7 @@ function climb(t){
     for(const p of points)eyes.push([p,...p])
    }
   }
-  const arms=model.map(n=>/^(Claw|Leg)_/.test(n.name)?n:{...n,faces:[]})
+  const arms=model.map(n=>n.name.startsWith('Claw_')?n:{...n,faces:[]})
   climber={model,arms,eyes,canvas,pen,img:pen.createImageData(420,280),depth:new Float32Array(420*280)}
  }
  const {model,arms,eyes,canvas,pen,img,depth}=climber
@@ -49,7 +49,7 @@ function climb(t){
   ctx.lineTo(720+380.25*cos(q),101+380.25*sin(.065)*sin(q))
  }
  ctx.closePath();ctx.clip();paint(model);ctx.restore()
- // Legs and claws grip the lip in front of the shell.
+ // Only claws cross the lip. Legs stay in the rim-clipped body pass.
  ctx.save();ctx.beginPath();ctx.rect(0,0,1440,154);ctx.clip();paint(arms);ctx.restore()
  climber.frame={dx,dy,t,base:chosenBody===14?-47:-34,zoom:chosenBody===14?1.34:chosenBody===5?1.01:1.10}
 
