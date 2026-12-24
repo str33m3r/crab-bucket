@@ -31,11 +31,11 @@ const playerProfile=(()=>{
  function draw(){
   const s=read(),numbers=account?.stats||s.guest||empty()
   const pending=(s.jobs||[]).filter(j=>j.owner===account?.id).length
-  button.textContent=account?(account.username?'MY STATS':'SET NAME'):'PROFILE'
+  button.textContent='PROFILE'
   $('profileUsernameForm').hidden=!account
   $('playerName').readOnly=loading
   updateSave()
-  $('profileTitle').textContent=account?'MY STATS':'GUEST STATS'
+  $('profileTitle').textContent=account?'PROFILE':'GUEST STATS'
   $('profileScope').textContent=account?'GOOGLE ACCOUNT · PERSONAL RECORD':'ON THIS DEVICE'
   $('profileNumbers').innerHTML=[['RUNS',numbers.runs],['ESCAPES',numbers.escapes],['BEST FLOOR',numbers.best],['FIGHTS WON',numbers.wins],['BARONS BEATEN',numbers.barons],['ESCAPE RATE',(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%']].map(([label,value])=>'<div><strong>'+Number.parseInt(value||0,10)+(label==='ESCAPE RATE'?'%':'')+'</strong>'+label+'</div>').join('')
   $('profileNote').textContent=volatile?'Storage unavailable. Results last for this session only.':loading?'Checking account…':status||(pending?'Results waiting to sync.':account?'Completed runs sync here. Continue stays on this device.':'Only completed runs count. Abandoned runs are excluded.')

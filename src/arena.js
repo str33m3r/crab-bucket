@@ -131,7 +131,7 @@ function punchText(text,size,tone){
  g.drawImage(outcomeTiles.get(key),-700,-160)
 }
 function paintLettering(g,text,size,tone){
- const palette={resolve:['#c1f8ff','#64e4ff','#64e4ff','#64e4ff','#247ca9'],miss:['#fff','#e2e8f0','#c4cfdd','#98a6bc','#344367'],white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
+ const palette={crab:['#ff912f','#ff5920','#ff8849','#fff0b9','#97202b'],resolve:['#c1f8ff','#64e4ff','#64e4ff','#64e4ff','#247ca9'],miss:['#fff','#e2e8f0','#c4cfdd','#98a6bc','#344367'],white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
  g.save()
  g.transform(1,0,-.025,1,0,0)
  g.font='1000 '+size+'px Impact, "Arial Black", system-ui'
@@ -148,14 +148,21 @@ function paintLettering(g,text,size,tone){
  ink(.129,.18,'#000000');ink(0,.18,'#000000')
  for(let i=10;i>0;i--)ink(.012*i,.094,i>4?palette[4]:palette[3])
  ink(0,.065,'#080913')
- g.fillStyle=palette[1];paint()
  const facet=(col,...v)=>{
   g.save();g.beginPath();for(const [x,y] of v)g.lineTo(x*w,y*size)
   g.closePath();g.clip();g.fillStyle=col;paint();g.restore()
  }
+ if(tone==='crab'){
+  // Match the six stops of the arena title, with the cream edge at the bottom.
+  const grad=g.createLinearGradient(-.045*size,-.5*size,.045*size,.5*size)
+  ;['#ff8c28','#ff581e','#ff7231','#ffac60','#ffda94','#fff1c2'].forEach((c,i)=>grad.addColorStop([0,.27,.43,.62,.82,1][i],c))
+  g.fillStyle=grad;paint()
+ }else{
+ g.fillStyle=palette[1];paint()
  facet(palette[2],[-.6,-.08],[.6,.03],[.6,.55],[-.6,.55])
  facet(palette[0],[-.6,-.6],[.6,-.6],[.6,-.3],[-.6,-.21])
  facet(palette[3],[-.6,.31],[.6,.12],[.6,.55],[-.6,.55])
+ }
  for(let i=0;i<text.length;i++){
   const x=i/text.length-.5,d=1/text.length
   facet('#ffffff47',[x,-.42],[x+d*.66,-.42],[x+d*.3,.08])

@@ -1,7 +1,9 @@
 function draw(){
+ const start=performance.now()
  g.drawImage(bg,0,0);g.save()
  g.translate(720,411);g.translate(-720,-411)
  pair.forEach(fighter);impact();g.restore();hud()
+ tuneBattle(performance.now()-start)
 }
 let pausedFrame=false,last=0
 function frame(ms){
@@ -9,8 +11,9 @@ function frame(ms){
  if($('home').open){walkBeach(ms);last=ms;return}
  if($('plunge').open){last=ms;return}
  if($('runMenu').open){last=ms;return}
- $('arenaMenu').hidden=bagOpen||state==='done'
- if(bagOpen){previewFrame(ms);last=ms;return}if(ms-last<8)return
+ const hideMenu=bagOpen||state==='done'
+ if($('arenaMenu').hidden!==hideMenu)$('arenaMenu').hidden=hideMenu
+ if(bagOpen){if(!$('route').open&&!$('loot').open&&!$('gearPane').hidden)previewFrame(ms);last=ms;return}if(ms-last<8)return
  let dt=min(120,ms-last);last=ms
  if(state==='paused'){if(!pausedFrame){draw();pausedFrame=true}return}pausedFrame=false
  if(replay){playReplay(dt);return}

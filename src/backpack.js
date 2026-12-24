@@ -14,7 +14,7 @@ function rivalSummary(){
 const preview=$('turntable'),pc=preview.getContext('2d'),pb=pc.createImageData(720,340),pd=new Float32Array(720*340)
 let sample,lastPaint=-100,dragX=null
 function previewFrame(ms){
- if(ms-lastPaint<33)return
+ if(ms-lastPaint<8)return
  lastPaint=ms;actor=sample;fall=0;spooky=false
  render(sample.model,720,340,pb.data,pd,turn,.13,.96,ms*.001,0,1.7)
  groundPreview(pc,pb,sample.model,turn,.926,1,true)
@@ -162,10 +162,14 @@ function syncPlayer(){
 
 
 function mutationRow(id,preview=false){
- const row=(icon,name,info)=>(preview?'<article tabindex="0" class="mutationRow">':'<section class="mutationRow">')+icon+'<div><strong>'+name+'</strong><div>'+info+'</div></div>'+(preview?'</article>':'</section>')
+ const row=(icon,name,info,spent=false)=>{
+  const tag=preview?'article':'section'
+  const attrs=(preview?' tabindex="0"':'')+(spent?' aria-label="Living Fossil spent"':'')
+  return '<'+tag+attrs+' class="mutationRow'+(spent?' spentFossil':'')+'">'+icon+'<div><strong>'+name+'</strong><div>'+info+'</div></div></'+tag+'>'
+ }
    if(id.startsWith('starter_')&&startingIds.includes(id.slice(8))){
     const i=startingIds.indexOf(id.slice(8)),used=i===9&&journey.revived
-    return row(mutationLogo(id),master.Combat[i].Passive+' '+rarityTag(starterTier(i))+(used?' · USED':''),passiveDescription(i))
+    return row(mutationLogo(id),master.Combat[i].Passive+' '+rarityTag(starterTier(i)),passiveDescription(i),used)
    }
    const m=allMutations().find(m=>m.ID===id)
    return m?row(mutationLogo(id),displayName(m.Name)+' '+rarityTag(m.Rarity),mutationDetails(m)):''

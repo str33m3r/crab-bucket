@@ -66,6 +66,11 @@ function availableNode(n){
  return !journey.routePicked&&n.floor===journey.floor&&(!last||linked(last,n))
 }
 function foeStats(k,floor,node=journey.path.at(-1),run=journey){
+ const foe=baseFoeStats(k,floor,node,run)
+ foe.maxHP=Math.max(1,Math.round(foe.maxHP*.9))
+ return foe
+}
+function baseFoeStats(k,floor,node,run){
  const look=run.speciesRun&&node?.floor===floor?runLook({...run,floor,path:[node]},true):null
  const base=stats(k,enemyBag(k,node,run),false,null,look)
  if(node?.snail){
@@ -190,5 +195,3 @@ function offerMutation(){
  panelLoot(journey.clam==='room'?'Darwin’s Clam':'Milestone · Free Mutation','Choose one permanent mutation. It stays active for this run.',
  '<div class="rewardBody"><div><div class="lootGrid">'+pool.map(m=>'<button class="lootCard" data-evolve="'+m.ID+'">'+mutationLogo(m.ID)+'<b>'+displayName(m.Name)+'</b><strong>'+rarityTag(m.Rarity)+'</strong><span>'+m.Description+'</span></button>').join('')+'</div>'+(journey.clam==='room'?'<button class="skipLoot" data-pass-clam>Skip</button>':'')+'</div>'+inspectInventory()+'</div>')
 }
-
-

@@ -55,6 +55,7 @@ function openQuick(index,x,y){
  }
  $('quickUse').disabled=!allowed
  $('quickEquip').textContent=index>=19?'Store':'Equip'
+ menu.style.left=menu.style.top='0px'
  menu.hidden=false
  menu.style.left=max(6,min(x,window.innerWidth-menu.offsetWidth-8))+'px'
  menu.style.top=max(6,min(y,window.innerHeight-menu.offsetHeight-8))+'px'
@@ -84,6 +85,3 @@ $('quickClose').onclick=hideQuick
 document.addEventListener('pointerdown',e=>{if(e.timeStamp!==secondaryAt&&menuIndex>=0&&!e.target.closest('#quick'))hideQuick()})
 window.addEventListener('resize',hideQuick)
 window.addEventListener('scroll',hideQuick)
-
-
-

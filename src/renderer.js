@@ -3,6 +3,9 @@ function rotation([x,y,z]){
  return ([i,j,k])=>{let u=j*a-k*b,v=j*b+k*a,w=i*d+v*e;return [w*f-u*g,w*g+u*f,v*d-i*e]}
 }
 let colors={}
+// Reuse projected coordinates across frames, but transform moved vertices anew.
+const projections=new WeakMap()
+let projectionId=0
 const shoeMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=null){
  data.fill(0);depth.fill(-1e6)
@@ -27,13 +30,18 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
  const vector=([x,y,z])=>[X[0]*x+Y[0]*y+Z[0]*z,X[1]*x+Y[1]*y+Z[1]*z,X[2]*x+Y[2]*y+Z[2]*z]
  const O=add(o,vector(add(carry?sub(n.p,nodes[1].p):n.p,offset))),I=vector(rot([1,0,0])),J=vector(rot([0,1,0])),K=vector(rot([0,0,1]))
  trans.push([O,I,J,K])
- const cache=new Map()
+ const stamp=++projectionId
+ let cache=projections.get(n.faces)
+ if(!cache){cache=new WeakMap();projections.set(n.faces,cache)}
  function point(p){
   let q=cache.get(p)
-  if(!q){
+  if(!q){q=[0,0,0];cache.set(p,q)}
+  if(q.stamp!==stamp){
+   q.stamp=stamp
    const x=p[0],y=p[1],z=p[2]
-   q=[w/2+(O[0]+I[0]*x+J[0]*y+K[0]*z)*scale,h*.51-(O[1]+I[1]*x+J[1]*y+K[1]*z)*scale,O[2]+I[2]*x+J[2]*y+K[2]*z]
-   cache.set(p,q)
+   q[0]=w/2+(O[0]+I[0]*x+J[0]*y+K[0]*z)*scale
+   q[1]=h*.51-(O[1]+I[1]*x+J[1]*y+K[1]*z)*scale
+   q[2]=O[2]+I[2]*x+J[2]*y+K[2]*z
   }
   return q
  }
@@ -43,21 +51,23 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
  }
  if(move===1&&actor?.h<=0&&!fall&&n.faces.length&&!n.dropOrigin&&/^(Racing helmet|Boxing glove|Giant spoon|Dinner fork|Scallop|Boot L0|Pearl)$/.test(n.name)){
   const [px,py]=point(meshCenter(n.faces))
-  n.dropOrigin=[px-w/2,py-h/2]
+  n.dropOrigin=[(px-w/2)*830/w,(py-h/2)*604/h]
  }
  // Interpolate shell coordinates, so the markings follow every pose.
  const spots=n.name==='Spotted Shell',painted=spots||n.name==='Shell'
- for(let [a,b,c,col] of n.faces){
+ for(const face of n.faces){
+ const a=face[0],b=face[1],c=face[2],col=face[3]
  const A=point(a),B=point(b),C=point(c)
  const ux=B[0]-A[0],uy=B[1]-A[1],vx=C[0]-A[0],vy=C[1]-A[1],det=ux*vy-uy*vx
  if(det>=-.001)continue
+ const invDet=1/det
  const uz=B[2]-A[2],vz=C[2]-A[2],nx=(uy*vz-uz*vy)*scale,ny=(uz*vx-ux*vz)*scale
  const inv=1/(sqrt(nx*nx+ny*ny+det*det)||1)
  const light=.66+inv*(.53*max(0,nx*.45+ny*.78-det*.43)+.15*max(0,-nx-ny*.3))
  let rgb=colors[col]??=col.match(/../g).map(x=>parseInt(x,16)),r=rgb[0]*light,g=rgb[1]*light,bl=rgb[2]*light+6
  let x0=max(0,Math.ceil(min(A[0],B[0],C[0]))),x1=min(w-1,Math.floor(max(A[0],B[0],C[0]))),y0=max(0,Math.ceil(min(A[1],B[1],C[1]))),y1=min(h-1,Math.floor(max(A[1],B[1],C[1])))
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
- let l=((x-A[0])*vy-(y-A[1])*vx)/det,m=((y-A[1])*ux-(x-A[0])*uy)/det
+ let l=((x-A[0])*vy-(y-A[1])*vx)*invDet,m=((y-A[1])*ux-(x-A[0])*uy)*invDet
  if(l<-.00001||m<-.00001||l+m>1.00001)continue
  let i=y*w+x,z=A[2]+l*uz+m*vz;if(depth[i]>=z)continue
  depth[i]=z

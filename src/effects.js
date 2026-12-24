@@ -1,8 +1,37 @@
-const surface=layer(830,604),sc=surface.getContext('2d'),pixels=sc.createImageData(830,604),depth=new Float32Array(830*604)
+// Separate each side and its ghost. A deferred canvas draw must never see
+// another fighter's pixels. Keep the HUD and arena at native resolution.
+const battleLayers=[]
+let battleScale=1,battleCeiling=1,slowFrames=0,fastFrames=0
+function sizeBattle(){
+ const width=min(innerWidth,innerHeight*16/9)
+ battleCeiling=width<900?.75:width<1150?.875:1
+ battleScale=battleCeiling
+ slowFrames=fastFrames=0
+}
+sizeBattle()
+window.addEventListener('resize',sizeBattle)
+function tuneBattle(cost){
+ slowFrames=cost>13?slowFrames+1:max(0,slowFrames-1)
+ fastFrames=cost<7?fastFrames+1:0
+ if(slowFrames>=4||fastFrames>=120){
+  battleScale=max(.5,min(battleCeiling,battleScale+(slowFrames>=4?-.125:.125)))
+  slowFrames=fastFrames=0
+ }
+}
+function battleLayer(slot){
+ const w=Math.round(830*battleScale),h=Math.round(604*battleScale)
+ let target=battleLayers[slot]
+ if(target?.w===w)return target
+ const surface=target?.surface||layer(w,h)
+ if(target){surface.width=w;surface.height=h}
+ const sc=surface.getContext('2d')
+ return battleLayers[slot]={surface,sc,w,h,pixels:sc.createImageData(w,h),depth:new Float32Array(w*h)}
+}
 function sprite(a,i,x,move,ghost=false){
+ const {surface,sc,w,h,pixels,depth}=battleLayer(i+(ghost?2:0))
  actor=a;spooky=ghost
  if(a.h<=0&&!a.knocked)a.knocked=a.model.map((n,j)=>n.name.startsWith('Eye_')?a.corpse.find(v=>v.name===n.name):n)
- render(ghost?a.soul:fall?a.corpse:a.knocked||a.model,830,604,pixels.data,depth,(i?-1:1)*(a.snail?.96+.1*swing(a,0):a.rise!=null?.28+.81*sin(PI*a.rise/2.14)**2:.28+.46*swing(a,1)),.17,.83,clock,a.rise!=null?8:move)
+ render(ghost?a.soul:fall?a.corpse:a.knocked||a.model,w,h,pixels.data,depth,(i?-1:1)*(a.snail?.96+.1*swing(a,0):a.rise!=null?.28+.81*sin(PI*a.rise/2.14)**2:.28+.46*swing(a,1)),.17,.83,clock,a.rise!=null?8:move)
  sc.putImageData(pixels,0,0);g.save()
  if(ghost){
  let age=endAge-soulTime(i)
@@ -32,7 +61,7 @@ function sprite(a,i,x,move,ghost=false){
  g.translate(x+drift*21*sin(u*2.8),y)
  g.rotate(.085*drift*sin(3.3*u))
  }else{
- let y=start+(494-start)*fall-4*110*fall*(1-fall)+98*ease((endAge-.86)/.26)
+ let y=start+(494-start)*fall-4*110*fall*(1-fall)+(a.snail===12?12:98)*ease((endAge-.86)/.26)
  g.beginPath();g.rect(0,-300,1440,875);g.clip();g.translate(x,y)}
  }else{
  const whack=move===1?recoil(sim-a.flinch,.85,4.3):0
@@ -42,7 +71,7 @@ function sprite(a,i,x,move,ghost=false){
  g.rotate((i?-1:1)*(.14*whack-.21*dodge))
  g.scale(1+.105*whack-.05*hop,1-.14*whack+.065*hop)
  if(a.cold)g.filter='brightness(1.38) grayscale(1) sepia(1) saturate(4) hue-rotate(155deg)'}
- g.drawImage(surface,-415,-302);g.restore()
+ g.drawImage(surface,-415,-302,830,604);g.restore()
  if(move===1&&!ghost&&a.stun&&!a.cold&&a.h>0&&(state==='live'||state==='paused')){
   const age=max(0,sim-(a.stunStart??sim))
   g.save()

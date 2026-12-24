@@ -412,10 +412,11 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   }else if(id==='buying_power'){
    sweep([0,.17,.41],[0,.17,.68],[[0,.63],[1,.63]],32,gold)
    ring(0,.17,.69,.53,.53,.045,'ffe480')
-   for(let j=0;j<5;j++){
-    const t=j*2*PI/5
-    rod([.09*sin(t),.17+.09*cos(t),.7],[.39*sin(t),.17+.39*cos(t),.7],.082,.022,'a05417')
-   }
+   const ink='773819'
+   rod([0,-.24,.72],[0,.36,.72],.046,.046,ink)
+   rod([-.19,0,.72],[.19,0,.72],.041,.041,ink)
+   sweep([0,.026,.72],[0,.59,.72],[[0,.093,.041],[.72,.093,.041],[1,.002,.002]],8,ink)
+   gem(0,-.21,.72,.069,.069,ink)
   }else if(id==='feeding_frenzy'){
    sweep([-.69,-.69,0],[.23,.23,0],[[0,.13],[1,.17]],12,'ffecc2')
    for(const x of [-1,1])gem(-.71+x*.11,-.71-x*.11,0,.17,.17,rim)
@@ -836,9 +837,9 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   const body='103868',light='22f9fe',N=36
   const path=i=>{
    const u=i*PI/N
-   return [.49*sin(1.79*u-.62),.49*cos(1.79*u-.62),.05*cos(u)]
+   return [.49*sin(1.79*u-.62),.49*cos(1.79*u-.62),.18*cos(u)+.1*sin(3*u)]
   }
-  const r=i=>.184-(i/N)**1.7*.179
+  const r=i=>.196-(i/N)**1.7*.179
   const ringAt=(i,k)=>{
    const p=path(i),u=path(max(0,i-1)),w=path(min(N,i+1)),a=k*PI/8
    const dx=w[0]-u[0],dy=w[1]-u[1],l=Math.hypot(dx,dy)
@@ -1010,15 +1011,15 @@ function miniature(id,model){
   }
   if(pixels){
    const w=right-left+1,h=bottom-top+1
-   const size=max(w,h),factor=(id==='lucky_snap'?100:mutation?min(161,max(137,111*size/sqrt(pixels))):min(167,max(134,118*size/sqrt(pixels))))/size
+   const size=max(w,h),factor=(id==='lucky_snap'?100:min(161,max(137,111*size/sqrt(pixels))))/size
    const src=layer(192,192);src.getContext('2d').putImageData(img,0,0)
    ctx.clearRect(0,0,192,192)
    ctx.drawImage(src,left,top,w,h,96-w*factor/2,96-h*factor/2,w*factor,h*factor)
   }
  }
+ const arcs=!model&&id==='electric_eel'?'<path class="eelArc" d="M25 61l-10 18 12-4-9 23M123 25l14-9-2 10 19-5"/><path class="eelArc late" d="M168 76l9 17-11-5 7 21M52 160l12 13 2-10 16 14"/>':''
  const sparkle=!model&&id==='golden_slipper'?'<g fill="#fffdeb" stroke="#ffcb35" stroke-width="2"><g transform="translate(57 71)"><path class="shoeGlint" d="M0 -23 Q2 -3 17 0 Q2 2 0 23 Q-2 2 -17 0 Q-2 -3 0 -23"/></g><g transform="translate(130 99) scale(.68)"><path class="shoeGlint late" d="M0 -23 Q2 -3 17 0 Q2 2 0 23 Q-2 2 -17 0 Q-2 -3 0 -23"/></g></g>':''
- const svg='<svg class="meshIcon" viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/>'+sparkle+'</svg>'
+ const svg='<svg class="meshIcon" viewBox="0 0 192 192" aria-hidden="true"><image width="192" height="192" href="'+canvas.toDataURL()+'"/>'+sparkle+arcs+'</svg>'
  if(!model)propCache.set(id,svg)
  return svg
 }
-

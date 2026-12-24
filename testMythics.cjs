@@ -179,3 +179,13 @@ t=20;hit();assert.equal(a.barrier,5)
 t=21;hit();assert.equal(a.barrier,10)
 console.log(game.pirateBonuses.map(game.setBonusText))
 console.log('All 16 pirate combinations, distinct pieces, payouts and 2s cooldown passed')
+
+;[a,b]=start()
+a.gear[6]='electric_eel'
+a.d=[10,10];a.atk=[100,100];b.stun=0
+for(let j=0;j<6;j++){
+ a.next=j%2?[Infinity,t]:[t,Infinity]
+ game.tick();t++
+ assert.equal(b.stun,j===5?10:0)
+}
+console.log('Eel triggers once on the sixth alternating claw hit')

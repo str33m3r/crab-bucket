@@ -23,18 +23,16 @@ function climb(t){
   const model=build(0,[],null,runLook({lootSeed:rimSeed,visual:chosenBody,floor:1})),canvas=layer(420,280),pen=canvas.getContext('2d')
   const eyes=[]
   for(const node of model){
-   if(node.name.startsWith('Leg_'))node.faces=[]
    if(node.name.startsWith('Eye_')){
     const points=new Set(node.faces.filter(f=>f[3]==='09090d').flatMap(f=>f.slice(0,3)))
     for(const p of points)eyes.push([p,...p])
    }
   }
-  const arms=model.map(n=>n.name.startsWith('Claw_')?n:{...n,faces:[]})
+  const arms=model.map(n=>/^(Claw|Leg)_/.test(n.name)?n:{...n,faces:[]})
   climber={model,arms,eyes,canvas,pen,img:pen.createImageData(420,280),depth:new Float32Array(420*280)}
  }
  const {model,arms,eyes,canvas,pen,img,depth}=climber
- const phase=t%4.4,slip=ease((phase-1.8)/.26)*(1-ease((phase-2.5)/1.82))
- const effort=sin(t*4.2),dy=slip*12+effort*3-6,dx=sin(t*2)*4+slip*9
+ const dy=18,dx=sin(t*2)*4
  const rect=c.getBoundingClientRect(),x=gazePoint?(gazePoint[0]-rect.left)*1440/rect.width-710:0,y=gazePoint?(gazePoint[1]-rect.top)*810/rect.height-45:150
  const amount=.108/max(60,Math.hypot(x,y))
  for(const [p,u,v] of eyes){p[0]=u+x*amount*model[0].modelScale;p[1]=v-y*amount*model[0].modelScale}
@@ -51,8 +49,8 @@ function climb(t){
   ctx.lineTo(720+380.25*cos(q),101+380.25*sin(.065)*sin(q))
  }
  ctx.closePath();ctx.clip();paint(model);ctx.restore()
- // Claws can curl over the lip. The chest and legs stay behind it.
- paint(arms)
+ // Legs and claws grip the lip in front of the shell.
+ ctx.save();ctx.beginPath();ctx.rect(0,0,1440,154);ctx.clip();paint(arms);ctx.restore()
  climber.frame={dx,dy,t,base:chosenBody===14?-47:-34,zoom:chosenBody===14?1.34:chosenBody===5?1.01:1.10}
 
 }
@@ -87,7 +85,7 @@ function openBeach(){
  walkBeach(performance.now())
 }
 function walkBeach(ms){
- if(ms-beachTime<14&&beachTime>=0)return
+ if(ms-beachTime<8&&beachTime>=0)return
  const still=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  if(still&&beachTime>=0){climb(0);return}
  beachTime=ms
@@ -106,12 +104,16 @@ function walkBeach(ms){
  guest.pen.putImageData(guest.img,0,0)
  ctx.drawImage(guest.tile,x-150,y-193-2*(1-cos(t*16)))
  if(!escapees.length){
-  if(!guest.friend)guest.friend=build(1,[],null,82)
+  if(!guest.friend){
+   const tile=layer(300,226),pen=tile.getContext('2d')
+   guest.friend={model:build(1,[],null,82),tile,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
+  }
+  const friend=guest.friend
   const fx=1226-68*sin(phase),fy=732+9*sin(phase*2)
   ellipse(ctx,fx,fy,90,11,'#93541899')
-  render(guest.friend,300,226,guest.img.data,guest.depth,-.4*cos(phase),.14,1.17,t+.5,5)
-  guest.pen.putImageData(guest.img,0,0)
-  ctx.drawImage(guest.tile,fx-150,fy-193-2*(1-cos(t*16+8)))
+  render(friend.model,300,226,friend.img.data,friend.depth,-.4*cos(phase),.14,1.17,t+.5,5)
+  friend.pen.putImageData(friend.img,0,0)
+  ctx.drawImage(friend.tile,fx-150,fy-193-2*(1-cos(t*16+8)))
   return
  }
  const count=min(escapees.length,8)
@@ -158,7 +160,7 @@ function crabFont(name,theme='crab'){
 crabFont.count=0
 
 $('flap').querySelector('strong').innerHTML=crabFont('Sack')
-$('home').insertAdjacentHTML?.('beforeend','<div class="creatorCredit"><span>Created by</span>'+crabFont('str33m3r')+'</div>')
+$('home').insertAdjacentHTML?.('beforeend','<span class="buildLabel">v'+$('gameVersion').textContent+'</span><div class="creatorCredit"><span>Created by</span>'+crabFont('str33m3r')+'</div>')
 
 // Tide pool and shoreline. Eight bars of plucked chords, bass and surf.
 ;(()=>{

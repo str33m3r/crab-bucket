@@ -96,7 +96,7 @@ function hud(){
   punchText(msg,msg.length>14?85:174,pair[0].h>0?'green':'red')
   g.restore();return
  }
- if(msg==='CRAB CAM'){g.save();g.translate(720,220);punchText(msg,44,'orange');g.restore();return}
+ if(msg==='CRAB CAM'){g.save();g.translate(720,220);punchText(msg,44,'crab');g.restore();return}
  let w=282
  box(720-w/2,190,w,59,20,navy,cream,3);label(msg,720,222,36,gold)
  }

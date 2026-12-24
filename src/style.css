@@ -1,4 +1,3 @@
-
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#144562,#050e23 85%);color:#fff6da;font:700 14px system-ui;min-height:100vh;display:grid;place-items:center}
 main{width:min(1260px,98vw);margin:12px auto}
@@ -1303,7 +1302,7 @@ svg:has(>.traitMotion),svg:has(>.koStar){filter:drop-shadow(0 .14em .04em #01082
 #home #friends:before{width:.78cqw;height:.78cqw;margin-right:.42cqw}
 #flap strong .crabFont{height:5.9cqw}
 #loot .clamazon #lootTitle .crabFont{height:6.05cqw}
-#loot .escapeScene .sunburst{inset:auto;width:260cqw;height:260cqw;margin:-130cqw 0 0 -130cqw;pointer-events:none}
+#loot .escapeScene .sunburst{inset:auto;width:260cqw;height:260cqw;margin:0;translate:-50% -50%;pointer-events:none}
 #loot .choicePage .rewardMenu,#loot .choicePage .cornerSkip{position:absolute;top:1cqw;display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;min-height:0;height:3.48cqw;box-sizing:border-box;width:auto;padding:0 1.24cqw;line-height:1;font-size:1.33cqw;margin:0;border-radius:.77cqw;float:none}
 #loot .choicePage .rewardMenu{left:2cqw}
 #loot .choicePage .cornerSkip{right:2cqw}
@@ -1412,11 +1411,25 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 
 #pack #flap strong,#loot .clamazon #lootTitle{transform:none!important}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,#profileClose,button[data-back],button[aria-label^="Close" i],.dollars,#coin,.shopWallet):not([hidden]),#pack #flap #coin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
-#pack #cols :is(#hands,#armor,#supply){padding-inline:0;gap:.65cqw;justify-content:center;justify-items:center}
-#pack #cols :is(#hands,#armor,#supply) .cell{width:7.1cqw;height:7.1cqw;min-height:0;aspect-ratio:1;box-sizing:border-box;align-self:center;justify-self:center}
+#pack #cols :is(#hands,#armor,#supply,#storage){padding-inline:0;gap:.8cqw;justify-content:center;grid-template-columns:repeat(4,minmax(0,1fr))}
+#pack #cols :is(#armor,#supply){grid-template-columns:repeat(3,calc(25% - .6cqw))}
+#pack #cols :is(#hands,#armor,#supply,#storage) .cell{width:100%;height:auto;min-height:0;aspect-ratio:1.23;box-sizing:border-box;align-self:center;justify-self:center}
+#home .buildLabel{position:absolute;left:2.25%;bottom:3.4%;z-index:2;pointer-events:none;color:#fff8db;font:900 1.55cqw/1.2 system-ui;text-transform:none!important;letter-spacing:.035em;-webkit-text-stroke:.35cqw #091632;paint-order:stroke fill;text-shadow:0 .17cqw #091632}
 #pack #cols :is(#hands,#armor) label{min-width:0;width:100%}
 #pack #tray #hint .prepStatus{position:static;display:inline-block;vertical-align:middle;width:3.45cqw;height:3.14cqw;background:none;border:0;box-shadow:none;margin:0 .14cqw}
-#loot .fitContents.choicePage{box-sizing:border-box;min-height:54cqw;display:flex;flex-direction:column;justify-content:center;padding:4.7cqw 2cqw 6.5cqw}
-#loot .fitContents.choicePage :is(.rewardMenu,.cornerSkip){top:.65cqw}
-#loot .choicePage>.previewNumbers{position:absolute;bottom:.85cqw;left:2%;width:96%;margin:0}
+#loot .fitContents.choicePage{box-sizing:border-box;min-height:54cqw;display:flex;flex-direction:column;justify-content:center;padding:6cqw 2cqw 7.8cqw}
+#loot .fitContents.choicePage :is(.rewardMenu,.cornerSkip){top:1.9cqw}
+#loot .choicePage>.previewNumbers{position:absolute;bottom:2cqw;left:2%;width:96%;margin:0}
 #notice svg.crabFont{display:inline-block;height:1.65em;width:auto;vertical-align:middle}
+#loot .escapeScene .trophy strong{transform:translateY(-1.3cqw)}
+.mutationRow.spentFossil{filter:grayscale(1);opacity:.52}
+#pack #tray #hint{flex:1 1 0;min-width:0;height:3.6cqw;overflow:auto;overflow-wrap:anywhere;align-content:center}
+#pack #tray #numbers{flex:0 0 100%}
+#pack .fitContents{overflow-anchor:none}
+#quick{box-sizing:border-box;max-height:96dvh;overflow:auto}
+.eelArc{fill:none;stroke:#adffff;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 3px #00cfff)}
+@media(prefers-reduced-motion:no-preference){
+ .eelArc{animation:eelSpark 2.3s steps(1) infinite}
+ .eelArc.late{animation-delay:-1.2s}
+ @keyframes eelSpark{0%,14%,100%{opacity:0}5%,11%{opacity:1}8%{opacity:.22}}
+}

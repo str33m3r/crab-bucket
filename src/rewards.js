@@ -425,15 +425,21 @@ function showEscape(run,win=true){
  const canvas=card.querySelector('canvas'),pen=canvas.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
  const model=build(run.k,gear,null,look),still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const start=performance.now()
- const burst=card.querySelector('.sunburst')
+ const burst=card.querySelector('.sunburst'),label=card.querySelector('.trophy strong')
+ let crop
  function aim(){
   const a=canvas.getBoundingClientRect(),b=card.getBoundingClientRect()
-  burst.style.left=(a.left+a.width/2-b.left)+'px';burst.style.top=(a.top+a.height/2-b.top)+'px'
+  if(!b.width||!b.height)return
+  if(!win&&crop){
+   const visibleHalf=crop[3]*min(a.width/704,a.height/400)
+   label.style.transform='translateY(-'+max(0,label.offsetTop-canvas.offsetTop-canvas.offsetHeight/2-visibleHalf-10)+'px)'
+  }
+  burst.style.left=100*(a.left+a.width/2-b.left)/b.width+'%'
+  burst.style.top=100*(a.top+a.height/2-b.top)/b.height+'%'
  }
  aim()
- const watch=new ResizeObserver(aim);watch.observe(card);modal.addEventListener('close',()=>watch.disconnect(),{once:true})
+ const watch=new ResizeObserver(aim);watch.observe(card);watch.observe(canvas);modal.addEventListener('close',()=>watch.disconnect(),{once:true})
  const tile=layer(540,390),tc=tile.getContext('2d')
- let crop
  function celebrate(now){
   if(!card.isConnected||!modal.open)return
   const t=(now-start)/1000
@@ -444,7 +450,11 @@ function showEscape(run,win=true){
     const x=i%540,y=Math.floor(i/540)
     left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y)
    }
-   crop=[(left+right)/2,(top+bottom)/2,min(666/max(1,right-left),376/max(1,bottom-top),5)]
+   // Keep the body on axis even when one claw holds a long weapon.
+   const cx=270,cy=(top+bottom)/2
+   const zoom=min(333/max(1,cx-left,right-cx),370/max(1,bottom-top),5)
+   crop=[cx,cy,zoom,(bottom-cy)*zoom]
+   aim()
   }
   const [cx,cy,z]=crop
   tc.putImageData(img,0,0);pen.clearRect(0,0,704,400)

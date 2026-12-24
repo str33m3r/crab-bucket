@@ -52,12 +52,23 @@ function compareStats(before,after){
  addStat('DPS',damageRate(before).toFixed(0),damageRate(after).toFixed(0))
  return rows
 }
+const itemQuips={
+ poseidon_trident:'The sea king keeps his salad fork at home.',
+ mantis_gauntlet:'Shrimply devastating.',crab_cracker:'Family dinners just got awkward.',
+ pirate_hook:'Bought it secondhand.',nautilus_shell:'Rent goes up with every spiral.',
+ king_crown:'Long live the king crab!',ocean_heart:'My other locket sank.',
+ hermit_slippers:'Two tiny roommates. Neither pays rent.',moon_boots:'One small sidestep for crabkind.',
+ puffer_shell:'Hug at your own risk.',chef_hat:'Tonight’s special is whoever loses.',
+ diving_goggles:'Finally, some sea clarity.',four_leaf_kelp:'Found it growing between a rock and a lucky plaice.',
+ electric_eel:'Always looking for a current outlet.',gold_doubloon:'Heads I win. Tails I plunder.',
+ dock_mallet:'For those pier pressure situations.',ship_anchor:'Really ties the boat together.'
+}
 function describeItem(index,actions){
  const b=currentBag(),id=b[index]
  if(!id)return ''
  const [name,where,rarity,bonus]=catalog[id]
  const kind=supplies.includes(id)?'Supply':where[0]===3?'Claw':where[0]===5?'Accessory':slots[where[0]]
- let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarityTag(rarity)+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(definitions[id].Flavor||'')+'</div>'
+ let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarityTag(rarity)+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(itemQuips[id]||definitions[id].Flavor||'')+'</div>'
  if(!actions)return out
  out=''
  const k=$('s0').selectedIndex
