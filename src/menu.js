@@ -26,7 +26,7 @@ $('newRun').onclick=()=>{
  if(parkedRun)bankDiscoveries(JSON.parse(parkedRun))
  $('home').close()
  journey=null;spentBag.length=0
- $('s0').selectedIndex=0;$('s1').selectedIndex=5;reset();openPack();startJourney(true,rimSeed);dropIn()
+ $('s0').selectedIndex=0;$('s1').selectedIndex=1;reset();openPack();startJourney(true,rimSeed);dropIn()
 }
 $('continueRun').onclick=()=>{
  $('home').close();restoreSpent();resumeJourney()

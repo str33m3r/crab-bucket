@@ -114,13 +114,54 @@ function cutLettering(str,size){
  const w=(letters.reduce((n,v)=>n+v.width,0)-4)*u
  let x=-w/2
  letters.forEach(({d,width},i)=>{
-  const m=new DOMMatrix().translate(x+width*u/2,0).rotate(str==='CRAB CAM'?0:(i%2?1:-1)*3).scale(u).translate(-width/2,-20)
+  const m=new DOMMatrix().translate(x+width*u/2,0).rotate((i%2?1:-1)*3).scale(u).translate(-width/2,-20)
   path.addPath(new Path2D(d),m);x+=width*u
  })
  return {path,w}
 }
 const outcomeTiles=new Map()
 function healingPalette(){return ['#fffdda','#baff54','#55ed6b','#12c294','#065558']}
+// Cache the replay title using the arena SVG's glyph coordinates and paint layers.
+let camTitle
+function drawCamTitle(){
+ if(!camTitle){
+  camTitle=layer(800,180)
+  const pen=camTitle.getContext('2d')
+  pen.translate(400,90);pen.scale(2.36,2.36);pen.translate(-123,-20)
+  pen.lineJoin='round';pen.lineWidth=5
+  const letters=[...'CRABCAM'].map((ch,i)=>({
+   path:new Path2D(crabLetters[ch]),x:[0,42.77,71.89,102.83,142,184.77,215.71][i],claw:ch==='C'
+  }))
+  const stops=['#ff8c28','#ff581e','#ff7231','#ffac60','#ffda94','#fff1c2']
+  for(const [dy,color] of [[7,'#080913'],[3,'#080913'],[0,'#080913'],[7,'#82132a'],[5,'#ad1920'],[3,'#cb311b'],[1,'#ea481b'],[0,null]]){
+   for(const {path,x,claw} of letters){
+    pen.save();pen.translate(x,dy);pen.scale(claw ? .81 : .9,.91)
+    if(color){
+     pen.fillStyle=pen.strokeStyle=color
+     if(color==='#080913')pen.stroke(path)
+     pen.fill(path,'evenodd')
+    }else{
+     const w=claw?51:33,grad=pen.createLinearGradient(.36*w,claw?-8:0,.45*w,41)
+     stops.forEach((c,i)=>grad.addColorStop([0,.27,.43,.62,.82,1][i],c))
+     pen.fillStyle=grad;pen.fill(path,'evenodd');pen.clip(path,'evenodd')
+     const facet=(c,d)=>{pen.fillStyle=c;pen.fill(new Path2D(d))}
+     if(claw){
+      facet('#ffed9682','M0 21L10 1L30 -8V1L17 7L11 21Z')
+      facet('#ffd65780','M30 -8L51 0L47 5L30 1Z')
+      facet('#c32a1257','M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z')
+      facet('#ffffff38','M11 21L22 20L29 41L14 36Z')
+     }else{
+      facet('#ffed9675','M-1 0H35L28 6L10 4L0 10Z')
+      facet('#ffffff30','M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z')
+      facet('#b3200930','M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z')
+     }
+    }
+    pen.restore()
+   }
+  }
+ }
+ g.drawImage(camTitle,480,0,480,108)
+}
 function punchText(text,size,tone){
  if(size!==174&&size!==85)return paintLettering(g,text,size,tone)
  const key=text+'-'+tone

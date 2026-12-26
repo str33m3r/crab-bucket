@@ -1,20 +1,51 @@
-let fossilArt
-function statusArt(type,g=screenCanvas.getContext('2d')){
- if(type==='Living Fossil'){
-  if(!fossilArt){
-   const data=miniature('starter_living_fossil').split('href="')[1]?.split('"')[0]
-   if(!data||typeof Image==='undefined')return
-   fossilArt=new Image();fossilArt.src=data
-  }
-  if(fossilArt.naturalWidth)g.drawImage(fossilArt,-27,-27,54,54)
-  return
+function effectArt(type,g){
+ const ink='#06152c',gold='#ffcf23',white='#fffbd8'
+ g.save();g.lineJoin=g.lineCap='round'
+ function path(d,c,w=0){const p=new Path2D(d);if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke(p)}else{g.fillStyle=c;g.fill(p)}}
+ function shape(d,c){path(d,c);path(d,ink,4)}
+ if(type==='Chill'){
+  const dot=(x,y,r,color)=>ellipse(g,x,y,r,r,color)
+  dot(-2,2,18.9,ink)
+  dot(-2,2,15.3,'#7ee7ff')
+  dot(-3.3,.4,13.2,'#f5ffff')
+  g.translate(-2,0);g.scale(1.3,1.3)
+  dot(-5,-2,2.3,ink);dot(5,-2,2.3,ink)
+  const carrot='M-1 0L12 4L-2 6Z'
+  path(carrot,'#ff8521');path(carrot,ink,1.7)
+ }else{
+  const silver=type==='Invulnerable'
+  shape('M0 -22L7 -8L22 -6L11 5L14 20L0 13L-14 20L-11 5L-22 -6L-7 -8Z',silver?'#c0d6f5':gold)
+ path('M0 -17V2L-17 -5L-6 -6Z',silver?'#ffffff':white)
+ path('M0 2L17 -5L9 4L11 15L0 11Z',silver?'#6b89ad':'#ff9025');
  }
+ g.restore()
+}
+function drawLivingFossil(g){
+ const ink='#06152c',bone='#ffedc3'
+ g.save();g.lineCap=g.lineJoin='round'
+ function path(d,c,w=0){let p=new Path2D(d);if(w){g.lineWidth=w;g.strokeStyle=c;g.stroke(p)}else{g.fillStyle=c;g.fill(p)}}
+ function shape(d,c){path(d,c);path(d,ink,4)}
+ const sand='#e0aa69',ridge='#aa6736',lit='#fffef4'
+
+ shape('M-21 18L-15 5C-21 -10 -9 -22 4 -21C19 -20 25 -5 19 8Q12 22 -5 19Z',bone)
+ path('M-18 16L-14 7Q-1 15 13 6L18 -3Q18 15 0 17Z',sand)
+ path('M-15 5C-5 14 12 10 12 -2C12 -14 -6 -15 -7 -4C-8 4 3 6 3 -2',ink,4)
+ path('M-10 -11Q-5 -17 3 -17',lit,3)
+ path('M-10 11L-13 16M-3 12L-4 17M5 11L7 15M12 6L15 9M14 -2L18 -3M12 -8L16 -11M7 -13L9 -18M0 -13L-1 -19M-7 -10L-11 -14M-9 -4L-15 -5M-7 2L-13 5',ridge,2.35)
+ path('M-2 5L-3 8M4 4L7 6M6 -2L10 -3M1 -5L0 -9',ridge,1.8)
+ g.restore()
+}
+function statusArt(type,g=screenCanvas.getContext('2d')){
+ if(type==='Living Fossil')return drawLivingFossil(g)
  g.save()
  const outline=4
- if(type==='Moonwalk'){
-  g.beginPath();g.arc(0,0,20,-1.35,1.18,true);g.bezierCurveTo(-8,14,-12,-10,4,-20)
-  g.closePath();g.fillStyle='#ffe66a';g.strokeStyle='#102044';g.lineWidth=4;g.fill();g.stroke()
-  g.fillStyle='#a0ffff';g.fillRect(9,-8,6,15);g.fillRect(5,-4,14,6)
+ if(type==='Chill'||type==='Invulnerable'||type==='Invincible'){
+  effectArt(type,g)
+ }else if(type==='Dodge'){
+  const arrow=new Path2D('M-20 19Q-20 -12 2 -12V-21L22 -6L2 9V0Q-10 -1 -15 19Z')
+  g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#06152c';g.fillStyle='#21e9be';g.fill(arrow);g.stroke(arrow)
+  poly(g,'#aaffea',[4,-17],[17,-6],[4,-6])
+  poly(g,'#0eb693',[4,-5],[17,-6],[4,5])
  }else if(type==='Freeze'){
  g.lineCap='round'
  for(let width of [4+outline*2,4]){
@@ -39,6 +70,9 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
  const dark='#06152c'
  g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=dark
  function shape(color,...points){poly(g,color,...points);g.stroke()}
+ function downArrow(){
+  shape('#ff474c',[5,-7],[17,-7],[17,4],[23,4],[11,20],[-2,4],[5,4])
+ }
  if(type==='Resolve'){
   shape('#45dfff',[-19,-15],[0,-21],[19,-15],[16,6],[0,21],[-16,6])
   poly(g,'#e5ffff',[-12,-10],[0,-14],[0,13],[-10,3])
@@ -47,9 +81,9 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
   poly(g,'#fff495',[0,-19],[11,-19],[-3,-4],[-10,2])
   poly(g,'#ff9700',[-9,15],[2,-3],[9,-3])
  }else if(type==='Barrier'){
-  shape('#30caff',[0,-21],[18,-14],[15,5],[10,13],[0,21],[-10,13],[-15,5],[-18,-14])
-  poly(g,'#217ae0',[0,-17],[14,-12],[11,5],[0,16])
-  poly(g,'#afffff',[-14,-12],[0,-17],[0,-11],[-10,-7],[-10,3])
+  shape('#c0d6f5',[0,-21],[18,-14],[15,5],[10,13],[0,21],[-10,13],[-15,5],[-18,-14])
+  poly(g,'#6b89ad',[0,-17],[14,-12],[11,5],[0,16])
+  poly(g,'#fff',[-14,-12],[0,-17],[0,-11],[-10,-7],[-10,3])
  }else if(type==='Burn'){
   shape('#ff6120',[-18,5],[-12,-11],[-8,-3],[1,-23],[10,-7],[14,-12],[18,5],[11,16],[0,20],[-12,16])
   poly(g,'#ffe344',[-9,9],[1,-8],[10,9],[4,16],[-4,16])
@@ -84,14 +118,18 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
   for(let j=0;j<=65;j++){let a=j*.134,r=1+j*.134;g.lineTo(-7+r*Math.cos(a),-2+r*Math.sin(a))}g.stroke()
   ellipse(g,-13,-9,2.8,1.7,'#fff9ac')
  }else if(type==='Weakness'){
-  shape('#ffb37b',[-21,9],[-15,-9],[-10,-16],[-1,-16],[2,-9],[-4,-5],[-7,-8],[-10,1],[-4,-1],[5,2],[9,11],[-3,16],[-15,14])
-  poly(g,'#dc6653',[-16,7],[-3,11],[6,6],[6,10],[-3,14])
-  shape('#ff4147',[9,-18],[19,-18],[19,-6],[24,-6],[14,6],[4,-6],[9,-6])
+  g.save();g.translate(-5,-1);g.rotate(.65)
+  shape('#b7cde2',[-5,7],[-5,-14],[0,-24],[5,-14],[5,7])
+  poly(g,'#f6fcff',[-3,6],[-3,-14],[0,-20],[0,6])
+  shape('#ffbf18',[-11,5],[11,5],[11,11],[4,11],[4,21],[-4,21],[-4,11],[-11,11])
+  poly(g,'#fff18a',[-9,7],[8,7],[-9,9])
+  g.restore()
+  downArrow()
  }else if(type==='Armor Break'){
   shape('#c0d6f5',[-4,-20],[14,-14],[11,3],[-4,19],[-18,6],[-22,-13])
   poly(g,'#6b89ad',[-4,-15],[10,-11],[8,3],[-4,14])
   poly(g,'#fff',[-18,-11],[-7,-15],[-14,-7],[-14,2])
-  shape('#ff474c',[5,-7],[17,-7],[17,4],[23,4],[11,20],[-2,4],[5,4])
+  downArrow()
  }else if(type==='Blind'){
   shape('#fff9ee',[-22,0],[-12,-11],[0,-14],[12,-11],[22,0],[12,11],[0,14],[-12,11])
   ellipse(g,0,0,10,11,'#78b1ef');ellipse(g,0,0,6,7,dark)
@@ -111,7 +149,7 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
  g.restore()
 }
 function drawStatus(x,type,value,g=screenCanvas.getContext("2d")){
- g.save();g.translate(x,252);statusArt(type==='Chill'?'Slow':type,g);g.restore()
+ g.save();g.translate(x,252);statusArt(type,g);g.restore()
  if(type==='Living Fossil')return
  const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'?'%':'')
  g.save()
@@ -125,6 +163,3 @@ function drawStatus(x,type,value,g=screenCanvas.getContext("2d")){
  const center=((metrics.actualBoundingBoxAscent||0)-(metrics.actualBoundingBoxDescent||0))/2
  g.strokeText(text,0,center);g.fillText(text,0,center);g.restore()
 }
-
-
-

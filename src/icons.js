@@ -1,4 +1,5 @@
 function icon(id){
+ if(id==='star_pearl')return '<svg viewBox="-30 -30 60 60"><circle r="25" fill="#9867ef" stroke="#111936" stroke-width="3"/><circle cx="-3" cy="-3" r="21" fill="#c9adff"/><path d="M0 -21L6 -7L21 -6L11 5L13 19L0 12L-13 19L-11 5L-21 -6L-6 -7Z" fill="#ffce22" stroke="#583427" stroke-width="2"/><path d="M0 -17V2L-16 -5L-5 -6Z" fill="#fff9cc"/></svg>'
  if(definitions[id]&&namedMeshes.has(id))return miniature(id)
  const effect=definitions[id]?.Effect
  if(effect&&timedTypes.includes(effect)){

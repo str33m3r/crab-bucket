@@ -40,6 +40,7 @@ function frame(ms){
  if(!wasDone&&state==='done'){startReplay();if(replay){playReplay(0);return}}
  if(wasDone){
  let before=endAge;endAge+=dt/1000
+ if(before<2.05&&endAge>=2.05)awardHeart()
  if(before<1.35&&endAge>=1.35&&!pair.every(a=>a.h<=0))announce(pair[0].h>0?'Victory':'Defeat')
  if(before<.86&&endAge>=.86&&pair.some(a=>a.h<=0&&!a.floating)){shake=7;chime(152,.21,true)}
  pair.forEach((a,i)=>{if(a.release&&before<soulTime(i)+.84&&endAge>=soulTime(i)+.84){shake=3;chime(119,.16,true)}if(a.h<=0&&before<soulTime(i)&&endAge>=soulTime(i))chime(554,1.34)})

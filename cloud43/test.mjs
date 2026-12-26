@@ -22,6 +22,12 @@ async function sign(credential){
 }
 const a=await sign('A'),b=await sign('B')
 const owner=(await call('profile',a)).result.player.id
+const card={species:0,gear:['pirate_hat',null,null,'spoon',null,null,null],bg:0,skin:1}
+await call('card',b,{owner,card},403)
+await call('card',a,{owner,card:{...card,species:999}},400)
+await call('card',a,{owner,card})
+assert.deepEqual((await call('profile',a)).result.player.card,card)
+assert.equal((await call('profile',b)).result.player.card,null)
 const row={owner,id:'run1',escaped:true,wins:35,barons:5,floor:50}
 await call('runs','',row,403)
 await call('runs',b,row,403)

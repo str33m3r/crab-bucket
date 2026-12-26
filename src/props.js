@@ -9,6 +9,20 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
  const steel='b5cede',rim='f9ffff',gold='ffbf12',red='ef2935',navy='233952',green='50c532'
  const round=!id.startsWith('map')&&!['ice','sea_glass'].includes(id)
  // Rounded rectangle, with a small bevel along the front and back edges.
+ function shield(silver){
+   const outline=silver?[[0,1],[-.91,.69],[-.76,-.31],[0,-1],[.76,-.31],[.91,.69]]:[[0,1],[-.84,.7],[-.79,-.1],[-.59,-.53],[0,-1],[.59,-.53],[.79,-.1],[.84,.7]]
+   let last
+   const rings=silver?[[1,-.18,gold],[1,.07,'dc8420'],[.93,.17,'ffda44'],[.78,.17,gold],[.75,.14,'b97211']]:[[1,-.18,gold],[1,.07,'dc8420'],[.93,.17,'ffda44'],[.81,.17,gold],[.77,.12,'b97211']]
+   for(const [r,z,c] of rings){
+    const edge=outline.map(([x,y])=>[x*r,y*r,z])
+    if(last)for(let i=0;i<outline.length;i++){
+     const j=(i+1)%outline.length
+     tri(last[i],last[j],edge[i],c);tri(edge[i],last[j],edge[j],c)
+    }
+    last=edge
+   }
+   for(let i=0;i<outline.length;i++)tri(last[i],last[(i+1)%outline.length],[0,.08,.34],silver?(i<3?'c0d6f5':'6b89ad'):(i<4?'308dfa':'225ad8'))
+ }
  function panel([x,y,z],w,h,d,color){
   const radius=Math.min(w,h)*.28,b=Math.min(d*.48,radius*.38)
   let last
@@ -223,7 +237,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
  case 'statAttack':
   gearShape('mapBlade',{box,sweep,rod,pincer,tri});break
  case 'statDefense':
-  gearShape('steady_shell',{box,sweep,rod,pincer,tri});break
+  shield(true);break
  case 'statDodge':{
   // A sidestep arrow with a tapered tail.
   const mint='21e9be'
@@ -426,17 +440,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    scallop(0,0,0,1)
    box([0,-.02,.24],.135,.46,.065,healing);box([0,-.02,.24],.46,.135,.066,healing)
   }else if(id==='steady_shell'){
-   const outline=[[0,1],[-.84,.7],[-.79,-.1],[-.59,-.53],[0,-1],[.59,-.53],[.79,-.1],[.84,.7]]
-   let last
-   for(const [r,z,c] of [[1,-.18,gold],[1,.07,'dc8420'],[.93,.17,'ffda44'],[.81,.17,gold],[.77,.12,'b97211']]){
-    const edge=outline.map(([x,y])=>[x*r,y*r,z])
-    if(last)for(let i=0;i<8;i++){
-     const j=(i+1)%8
-     tri(last[i],last[j],edge[i],c);tri(edge[i],last[j],edge[j],c)
-    }
-    last=edge
-   }
-   for(let i=0;i<8;i++)tri(last[i],last[(i+1)%8],[0,.08,.34],i<4?'308dfa':'225ad8')
+   shield(false)
   }else if(id==='big_pincers'){
    // Rotate the crab's open claws so the gap between the tips reads at icon size.
    for(const side of [-1,1])pincer(side,false,{claw:'ee3522',tip:'ff8426'},

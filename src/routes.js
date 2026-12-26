@@ -4,7 +4,6 @@ function floorNodes(floor){
  const lanes=[[.62,1.38],[.43,1.57],[.16,.72,1.28,1.84],[.08,.58,1.42,1.92],[.38,1.62],[.17,.78,1.22,1.83],[.09,.65,1.35,1.91],[.28,.79,1.21,1.72],[.48,1.52],[1]][col]
  let h=(journey.lootSeed^Math.imul(floor,0x9e3779b1))>>>0
  h=Math.imul(h^(h>>>16),0x7feb352d)>>>0
- const offset=(h>>>6)%names.length
  // Hidden encounters and visible room rolls use different parts of the seed.
  const roll=(h>>>8)%100,slot=h%lanes.length
  const room=col===2?'choice':col===5?'clam':roll<14?'clam':roll<26?'find':roll<39?'choice':roll<48?'locked':null
@@ -47,7 +46,8 @@ function floorNodes(floor){
    (draw<18?1:draw<30?9:draw<32?2:draw<34?3:draw<36&&sand&&floor>2?4:
    draw<38&&sand&&floor>3?5:draw<39&&sand&&floor>5?6:draw<40&&sand&&floor>2?13:draw<40?1:0):0
   if(snail)return {floor,lane,mystery,snail,visual:0,k:0,room:null,recover:mystery?event===5:col>0&&j===((h>>>4)%lanes.length)}
-  return {floor,lane,mystery,visual:rollSpecies(h^Math.imul(j+1,0x7f4a7c15),true),k:(offset+j*5)%names.length,room:kind,clam:kind==='clam',price:kind==='locked'?[4,7,10,15,20][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
+  const visual=rollSpecies(h^Math.imul(j+1,0x7f4a7c15),true)
+  return {floor,lane,mystery,visual,k:visual<names.length?visual:0,room:kind,clam:kind==='clam',price:kind==='locked'?[8,12,16,20,25][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
  })
 }
 function linked(a,b){
@@ -113,7 +113,7 @@ function sandBoard(nodes,start,visited){
   for(const dest of nodes.filter(v=>linked(n,v)))lines+=line([x,y],at(dest),visited(n)&&visited(dest)?'#13525d':'#fffbe4')
   const st=foeStats(n.k,n.floor,n),ready=availableNode(n),done=visited(n)
   if(done)continue
-  const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +'+(pair[0].species===6?31:25)+' HP on victory':'')
+  const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +'+(healingPower(pair[0],25))+' HP on victory':'')
   tiles+='<button class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
  }
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'

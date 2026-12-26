@@ -189,3 +189,34 @@ for(let j=0;j<6;j++){
  assert.equal(b.stun,j===5?10:0)
 }
 console.log('Eel triggers once on the sixth alternating claw hit')
+
+;[a,b]=start()
+Object.assign(b,{stun:0,cold:0,silence:0,silentTime:0,bleed:0,caffeine:0,moonUntil:t+10})
+assert.equal(game.hurt(1,40),0)
+game.applyPower(0,{Effect:'Slow',Power:25,Seconds:2})
+assert.equal(b.timed.Slow[0].power,25)
+game.applyPower(0,{Effect:'Poison',Power:3,Seconds:3})
+game.applyPower(1,game.definitions.star_pearl)
+assert.equal(b.invincibleUntil,t+30)
+for(const Effect of ['Slow','Blind','Armor Break','Weakness','Poison','Burn','Silence','Stun','Freeze','Bleed'])game.applyPower(0,{Effect,Power:2,Seconds:2})
+assert.equal(b.stun+b.cold+b.bleed+b.silence+b.poison.length+b.burn.length+Object.keys(b.timed).length,0)
+t+=29;assert.equal(game.hurt(1,40),0)
+t++;assert.equal(game.hurt(1,40),40)
+console.log('Silver protection, gold cleanse, debuff immunity and expiration passed')
+
+{
+ const definitions=game.definitions,journey={floor:1,bag:[],mutations:[]}
+ const equipTargets=()=>[3],isOcto=()=>false,runStats={},victoryPay=()=>({})
+ const offer=eval(section('const rarityOrder=', 'const statText=')+section('function floorOffer(', 'function rewardValues')+'\nfloorOffer')
+ assert.equal(definitions.star_pearl.Rarity,'Mythic')
+ for(const floor of [1,11,21,31,41]){
+  journey.floor=floor
+  let found=false
+  for(let seed=0;seed<2000&&!found;seed++){
+   journey.lootSeed=seed
+   found=offer().supply==='star_pearl'
+  }
+  assert.ok(found,'Star Pearl available on floor '+floor)
+ }
+ console.log('Star Pearl found in all five zone reward pools')
+}

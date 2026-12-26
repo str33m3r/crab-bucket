@@ -34,7 +34,7 @@ function runLook(run,rival=false){
  if(node?.playerCrab&&node.guest&&node.floor===run.floor)return {index:node.visual,key:node.guest.key,giant:node.guest.giant,stage:min(4,Math.floor((run.floor-1)/10))}
  return bodies[node?.visual]&&node.floor===run.floor?{key,index:node.visual,elite:node.elite,stage:min(4,Math.floor((run.floor-1)/10))}:key
 }
-function build(k,gear=k===4?["hat",null,null,"glove"]:k===5?[null,null,null,"spoon"]:[],isolated=null,look=null){
+function build(k,gear=[],isolated=null,look=null){
  const ids=gear
  gear=gear.map((id,i)=>specialGear.has(id)?null:skin(id))
  function pincer(s,held,a,point){
@@ -93,7 +93,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   }
   if(flip)mirror(n)
  }
- const index=look?.index??(k===5?0:k%4),key=look?.key??look,stage=look?.stage??0
+ const index=look?.index??(k%4),key=look?.key??look,stage=look?.stage??0
  const white='ffffff'
   let nodes=[],n
  function joint(name,parent,p){n={name,parent,p,faces:[]};nodes.push(n);return nodes.length-1}
@@ -362,7 +362,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   }
   return nodes
  }
- const a=anatomy(index,key,stage,{standard:look?.standard,headgear:!!ids[0],giant:look?.giant,elite:look?.elite,merchant:look?.merchant,gold:k===5&&look?.index==null,joint,body,rod,sweep})
+ const a=anatomy(index,key,stage,{standard:look?.standard,headgear:!!ids[0],giant:look?.giant,elite:look?.elite,merchant:look?.merchant,joint,body,rod,sweep})
  const W=a.width,main=a.main
  const charm=j=>{
   const side=j===5?-1:1

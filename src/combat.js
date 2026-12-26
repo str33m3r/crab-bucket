@@ -1,5 +1,5 @@
 function hurt(i,value,color,periodic=false,burst=false,reflected=false){
- if(pair[i].moonUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
+ if(pair[i].moonUntil>t||pair[i].invincibleUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
  const tucked=a.snail&&t<a.hideEnd
@@ -77,6 +77,17 @@ function drinkCoffee(a,r,chain){
 }
 function applyPower(i,p,chain=new Set()){
  const a=pair[i],b=pair[1-i],q=p.Power+(p.Effect==='Poison'?(a.venomBonus||0):0),d=p.Seconds*10
+ if(p.Effect==='Invincible'){
+  const prior=speedFactor(a)
+  a.invincibleUntil=Math.max(a.invincibleUntil||0,t+d)
+  a.stun=a.cold=a.silence=a.silentTime=a.bleed=a.chill=0
+  a.poison=[];a.burn=[]
+  for(const key of ['Slow','Weakness','Armor Break','Blind'])delete a.timed[key]
+  scaleTimers(a,prior/speedFactor(a))
+  pop(i,'INVINCIBLE','#ffcf23')
+  return
+ }
+ if(b.invincibleUntil>t&&['Stun','Freeze','Silence','Bleed','Poison','Burn','Slow','Weakness','Armor Break','Blind'].includes(p.Effect))return
  if(p.Effect==='Blind'&&b.gear?.[0]==='diving_goggles'){pop(1-i,'IMMUNE','#7afaff');return}
  if(p.Effect==='Haste')return giveTimed(a,p)
  if(timedTypes.includes(p.Effect))cue(p.Effect)
@@ -147,7 +158,7 @@ function healCrab(crab,amount,chain=new Set()){
  }
  return gain
 }
-for(let i of [0,1]){$('s'+i).innerHTML=names.map(n=>'<option>'+n+'</option>').join('');$('s'+i).selectedIndex=4+i}
+for(let i of [0,1]){$('s'+i).innerHTML=names.map(n=>'<option>'+n+'</option>').join('');$('s'+i).selectedIndex=i}
 let clock=0,endAge=0,shake=0,cam=1
 let pair,t,state,rng,rate=1,fx,used,ctx,muted=false,elapsed=0
 function startAudio(){
@@ -299,6 +310,7 @@ function speciesHit(i,crit,chain=new Set()){
   changeRamp(a,Math.min(i?(hasTrait(a,'starter_frenzy')?50:25):Infinity,(a.ramp||0)+1))
   break
  case 'starter_chill':{
+  if(b.invincibleUntil>t)break
   const slow=(b.chill||0)+5
   const prior=speedFactor(b)
   b.chill=slow>=25?0:slow
@@ -348,7 +360,7 @@ function tick(){
  const chain=new Set()
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  const weapon=a.gear?.[tentacles[j]]
@@ -371,7 +383,7 @@ function tick(){
   const gain=healCrab(a,Math.round(Math.min(actual,Math.max(0,priorHP))*.15),chain)
   if(gain){pop(i,'+'+gain,'#66ffbb');trigger(i,'Heal',chain)}
  }
- if(weapon==='crab_cracker'&&b.def>0&&(b.shatters||0)<5){
+ if(weapon==='crab_cracker'&&!(b.invincibleUntil>t)&&b.def>0&&(b.shatters||0)<5){
   b.initialDefense??=b.def
   b.shatters=(b.shatters||0)+1
   b.def=b.initialDefense*(10-b.shatters)/10

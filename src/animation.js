@@ -124,10 +124,9 @@ if(names.includes(name)&&dance)return [[.28*sin(t*3),0,0],[0,0,0]]
  if(name.startsWith('Antenna'))return [[0,0,0],[0,.12*beat,s*.08*sin(t*4+s)]]
  if(name.startsWith('Arm_Grip_')&&move===1&&(actor.shared?.[0]||actor.shared?.[1]))return [[0,.11*strike,.44*strike],[0,0,0]]
  if(name.startsWith('Arm_Grip_'))return [[0,0,0],[-.46*strike,-s*.47*strike,s*(.35*strike+.035*beat+(dance?.60+.29*s*sin(t*6):0))]]
- if(name.startsWith('Arm'))return [[0,0,0],[-strike*.42, -s*strike*(s===1?.26:2.14),s*((actor.k===5?.66:0)*strike+.06*beat+(dance?.55+.48*s*sin(t*6):0))]]
+ if(name.startsWith('Arm'))return [[0,0,0],[-strike*.42, -s*strike*(s===1?.26:2.14),s*(.06*beat+(dance?.55+.48*s*sin(t*6):0))]]
  if(name.startsWith('Pincer'))return [[0,0,0],[0,0,s*(.055+.115*sin(t*4+s)-.46*strike)]]
  if(name.startsWith('Eye'))return [[0,0,0],[.05*beat,0,-s*.17+.025*sin(t*3+s)+strike*.17*s]]
  if(name.startsWith('Leg')&&dance)return [[0,0,0],[0,.1*sin(t*5+Number(name.slice(-1))),s*.13*max(0,s*sin(t*5))]]
  return [[0,0,0],[0,0,0]]
 }
-

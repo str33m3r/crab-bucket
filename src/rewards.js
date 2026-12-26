@@ -106,6 +106,15 @@ function checkpoint(){
 function resumeJourney(){
  let saved
  try{saved=JSON.parse(parkedRun||localStorage.getItem(runKey)||'null')}catch{return}
+ // Map retired test slots in older saves without touching gear or species.
+ if(saved){
+  for(const field of ['k','rival','originalPlayer','originalRival']){
+   if([4,5].includes(saved[field]))saved[field]=0
+  }
+  if(Array.isArray(saved.path))for(const node of saved.path){
+   if([4,5].includes(node?.k))node.k=names[node.visual]?node.visual:0
+  }
+ }
  if(!saved||!names[saved.k]||!names[saved.rival]||!Array.isArray(saved.bag)||saved.bag.length!==(isOcto(saved)?28:22)||
   saved.bag.some((id,j)=>id!==null&&(!Object.hasOwn(catalog,id)||!accepts(id,j,saved)))||!Number.isInteger(saved.floor)||saved.floor<1||saved.floor>master.Zones.length*10)return
  if(!Array.isArray(saved.mutations)||!Number.isSafeInteger(saved.hp)||saved.hp<1||!Number.isSafeInteger(saved.cash)||!saved.stats||!Number.isInteger(saved.k)||!Number.isInteger(saved.rival))return
@@ -114,7 +123,7 @@ function resumeJourney(){
  grantStarter(journey)
 
  if(journey.offer&&!journey.chest)journey.offer=floorOffer()
- if(journey.chest&&journey.offer&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
+ if(journey.chest&&journey.offer?.gear&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
 
  seed=saved.seed;$('seed').textContent='Seed '+seed
  prepareFloor()
@@ -172,13 +181,13 @@ function victoryPay(base,bag,random){
  const total=base+Math.ceil(base*(coins*10+piratePayBonus(bag))/100)
  return {pay:total*(lucky?2:1),lucky}
 }
-function floorOffer(){
+function floorOffer(locked=false){
  let n=(journey.lootSeed^Math.imul(journey.floor,2654435761))>>>0
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
  const pick=arr=>arr[Math.floor(random()*arr.length)]
  const zone=currentZone()
- function item(gear){
-  const pool=Object.values(definitions).filter(r=>!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
+ function item(gear,exclude){
+  const pool=Object.values(definitions).filter(r=>r.ID!==exclude&&!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
   const tiers=rarityOrder.filter(k=>pool.some(r=>r.Rarity===k))
   let roll=random()*tiers.reduce((sum,k)=>sum+zone[k],0)
   const tier=tiers.find(k=>(roll-=zone[k])<0)||tiers[0]
@@ -186,6 +195,11 @@ function floorOffer(){
  }
  const base=[5,8,12,18,25][zoneIndex()]??25,spread=Math.max(1,Math.round(base*.2))
  const gear=item(true),supply=item(false)
+ if(locked){
+  const extraGear=random()<.5
+  const bonus=random()<1/3?item(extraGear,extraGear?gear:supply):null
+  return {gear,supply,bonus}
+ }
  const valid=Object.keys(runStats).filter(key=>{
   const [before,after]=rewardValues(key,zone[key])
   return before!==after
@@ -215,6 +229,12 @@ function restockSlots(bag){
   bag[slot]=bag[from];bag[from]=null
  }
 }
+function awardHeart(){
+ const player=pair[0]
+ if(!journey||journey.offer||player.h<=0||pair[1].h>0||player.heartHeal!=null||!journey.path.at(-1)?.recover)return
+ player.heartHeal=healingAmount(player,25)
+ player.h+=player.heartHeal
+}
 function finishFloor(){
  qualifyNextRun()
  if(pair[0].h<=0)return summary(false)
@@ -222,8 +242,9 @@ function finishFloor(){
   for(let j=0;j<3;j++)if(used[j])journey.bag[19+j]=null
   restockSlots(journey.bag)
   spentBag.length=0
-  journey.healed=journey.path.at(-1)?.recover?Math.min(healingPower(pair[0],25),pair[0].maxHP-pair[0].h):0
-  journey.hp=pair[0].h+journey.healed
+  awardHeart()
+  journey.healed=pair[0].heartHeal||0
+  journey.hp=pair[0].h
   delete journey.preFight
   journey.offer=floorOffer()
   checkpoint()
@@ -314,10 +335,10 @@ function pickupSlot(bag,id){
 }
 function claim(key,position){
  const o=journey?.offer
- if(!o||!['gear','supply','stat','skip'].includes(key))return
+ if(!o||!['gear','supply','stat','skip'].includes(key)&&!(key==='bonus'&&journey.chest?.kind==='locked'))return
  if(journey.chest&&key!=='skip'&&!journey.chest.keys.includes(key))return
  let name=''
- if(key==='gear'||key==='supply'){
+ if(key==='gear'||key==='supply'||key==='bonus'){
   const j=position??pickupSlot(journey.bag,o[key])
   if(j===-1)return chooseDiscard(key)
   if(!Number.isInteger(j)||!canPlace(journey.bag,o[key],j)||(position!==undefined&&(j<7||j>=19)))return
@@ -337,6 +358,11 @@ function claim(key,position){
    if(o.extra==='HP')journey.hp++
    name+=' + '+statText(o.extra,1)
   }
+ }
+ if(journey.chest?.kind==='locked'&&key!=='skip'){
+  journey.chest.keys=journey.chest.keys.filter(k=>k!==key)
+  delete o[key]
+  if(journey.chest.keys.length){checkpoint();showOffers();return}
  }
  if(journey.chest)return finishTreasure()
  const cash=key==='skip'?o.pay*2:o.pay

@@ -3,6 +3,7 @@ const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameS
 const random=()=>crypto.randomUUID()+crypto.randomUUID()
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
 const stats=(db,owner)=>db.prepare('SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons FROM runs WHERE owner=?').bind(owner).first()
+const ensureCards=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_cards (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, data TEXT NOT NULL)').bind().run()
 const ensureNames=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_names (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, username TEXT NOT NULL UNIQUE COLLATE NOCASE)').bind().run()
 export function accountServer(verify){
  return {async fetch(req,env){
@@ -21,7 +22,9 @@ export function accountServer(verify){
   if(owner){
    await ensureNames(db)
    const name=await db.prepare('SELECT username FROM player_names WHERE owner=?').bind(owner).first()
-   return reply({player:{id:owner,username:name?.username??null,stats:await stats(db,owner)}})
+   await ensureCards(db)
+   const card=await db.prepare('SELECT data FROM player_cards WHERE owner=?').bind(owner).first()
+   return reply({player:{id:owner,card:card?JSON.parse(card.data):null,username:name?.username??null,stats:await stats(db,owner)}})
   }
   if(!clientId)return reply({player:null})
   const old=get(challenge),nonce=/^[a-f0-9-]{72}$/.test(old||'')?old:random()
@@ -29,7 +32,7 @@ export function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -61,6 +64,13 @@ export function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ if(path==='/api/card'){
+  const {species,gear,bg,skin}=body.card||{}
+  if(!Number.isInteger(species)||species<0||species>=16||![0,1,2].includes(bg)||![0,1].includes(skin)||!Array.isArray(gear)||gear.length!==7||gear.some(id=>id!==null&&(typeof id!=='string'||!/^[a-z0-9_]{1,60}$/.test(id))))return fail(400)
+  await ensureCards(db)
+  await db.prepare('INSERT INTO player_cards(owner,data) VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET data=excluded.data').bind(owner,JSON.stringify({species,gear,bg,skin})).run()
+  return reply({ok:true})
+ }
  if(path==='/api/username'){
   const {username}=body
   if(typeof username!=='string'||!/^[A-Za-z0-9_]{1,20}$/.test(username))return fail(400,'invalid')

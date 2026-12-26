@@ -6,6 +6,8 @@ const v=read('VERSION').trim()
 if(!/^\d+\.\d+\.\d+$/.test(v))throw Error('Invalid version')
 const {readBooks,compile}=require('./content.cjs')
 const data=compile(readBooks())
+// Keep only base species from the legacy combat workbook.
+data.Fighters=data.Fighters.filter(f=>['crab','fiddler','ghost','blue'].includes(f.ID))
 // Preserve the workbook revision used by the v0.33.31 playtest.
 const extra=JSON.parse(read('data/extra-items.json'))
 for(const tab of ['Equipment','Sets']){

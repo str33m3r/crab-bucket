@@ -80,23 +80,33 @@ function statusList(a){
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
  const permanent=a.inflated||a.snail===9||a.snail===13||a.snail===5
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
- return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Moonwalk',seconds((a.moonUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
+ return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
   ['Haste',seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))||a.ramp||a.frenzyCount],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
 function hud(){
+ const logo=document.querySelector('main header h1')
+ if(logo&&(logo.style.visibility==='hidden')!==screening)logo.style.visibility=screening?'hidden':''
  pair.forEach(panel)
  if(journey){box(619,134,202,44,14,navy,cream,3);label('FLOOR '+journey.floor,720,157,27,cream,'#00091f',4)}
 
  if(state==='paused'||state==='done'&&endAge>1.35||screening){
  let msg=state==='paused'?'PAUSED':state==='live'?'CRAB CAM':pair.every(a=>a.h<=0)?'TWO CRABS, ONE GRAVE':pair[0].h>0?'VICTORY!':'DEFEAT'
  if(state==='done'&&!screening&&!replay){
+  const heal=pair[0].heartHeal
+  if(heal!=null&&endAge>=2.05){
+   const lift=ease((endAge-2.05)/.48)
+   g.save()
+   g.translate(300,288-22*lift)
+   punchText(heal?'+'+heal+' HP':'FULL HP',54,'green')
+   g.restore()
+  }
   const u=min(1,(endAge-1.35)*4)
   g.save();g.translate(720,392);g.scale(1+.23*(1-u),1+.23*(1-u));g.rotate(-.045)
   punchText(msg,msg.length>14?85:174,pair[0].h>0?'green':'red')
   g.restore();return
  }
- if(msg==='CRAB CAM'){g.save();g.translate(720,220);punchText(msg,44,'crab');g.restore();return}
+ if(msg==='CRAB CAM')return drawCamTitle()
  let w=282
  box(720-w/2,190,w,59,20,navy,cream,3);label(msg,720,222,36,gold)
  }

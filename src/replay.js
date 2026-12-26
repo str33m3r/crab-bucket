@@ -47,8 +47,8 @@ function playReplay(dt){
   g.translate(-720-r.dir*165*hit,-416-45*hit)
   g.drawImage(bg,0,0);pair.forEach(fighter);impact();g.restore()
   hud()
-  box(583,265,274,7,3,navy)
-  if(u>0)box(583,265,274*u,7,Math.min(3,137*u),gold)
+  box(546,104,348,7,3,navy)
+  if(u>0)box(546,104,348*u,7,Math.min(3,174*u),gold)
  }finally{
   ;({pair,t,state,sim,fx,clock,actor,fall,spooky}=live)
   screening=false

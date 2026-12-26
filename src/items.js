@@ -32,6 +32,9 @@ for(const p of master.MutationEffects)if(p['Mutation ID']==='toxic_touch'&&p.Tri
 const toxicRow=master.Mutations.find(m=>m.ID==='toxic_touch')
 if(toxicRow)toxicRow.Description='Hits have a 50% chance to poison for 2 damage per second for 3s.'
 const starters=master.items
+const pearlPower=['star_pearl','Star Pearl','Mythic','Invincible','0','3','','','Three seconds of shell supremacy.']
+if(!starters.Consumables[1].some(r=>r[0]==='star_pearl'))starters.Consumables[1].push(pearlPower)
+if(!starters.Consumables[2].D.split(',').includes('Invincible'))starters.Consumables[2].D+=',Invincible'
 const starterRows=()=>({Mutations:master.Mutations.map(m=>({...m})),...Object.fromEntries(Object.entries(starters).map(([tab,[headers,rows]])=>[tab,rows.map((r,i)=>({...Object.fromEntries(headers.map((key,j)=>[key,String(r[j]??'')])),row:i+3}))]))})
 let definitions,book,catalog,supplies
 const slots=['Head','Shell','Legs','L Claw','R Claw','Acc 1','Acc 2']
@@ -58,6 +61,7 @@ function piratePayBonus(bag){
 function importRows(data){
  // Existing saved workbooks may lack newer equipment.
  for(const row of starterRows().Equipment)if((mythicGear.has(row.ID)||footwearIDs.has(row.ID)||newShellIDs.has(row.ID)||hatIDs.has(row.ID)||accessoryIDs.has(row.ID))&&!data.Equipment.some(r=>r.ID===row.ID))data.Equipment.push(row)
+ if(!data.Consumables.some(r=>r.ID==='star_pearl'))data.Consumables.push(starterRows().Consumables.find(r=>r.ID==='star_pearl'))
  for(const weapon of heavyGear)if(!data.Equipment.some(r=>r.ID===weapon.ID)){
   const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
   data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
@@ -103,8 +107,8 @@ function importRows(data){
    }else if(row.Item&&!defs[row.Item]?.Slot)fail('Unknown equipment ID '+row.Item)
    if(row.Effect){
     if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(row.Effect)&&(!Number.isInteger(row.Power)||row.Power>({Slow:90,Blind:100,Weakness:100,'Armor Break':100}[row.Effect]||10000)))fail('Invalid Power for '+row.Effect)
-    if(['Freeze','Stun','Silence','Poison','Burn','Coffee','Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(row.Effect)&&(!Number.isInteger(row.Seconds)||row.Seconds<1))fail('Enter whole seconds for timed effects')
-    if(!['Freeze','Stun','Silence'].includes(row.Effect)&&!(row.Power>0))fail('Enter positive Power')
+    if(['Invincible','Freeze','Stun','Silence','Poison','Burn','Coffee','Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(row.Effect)&&(!Number.isInteger(row.Seconds)||row.Seconds<1))fail('Enter whole seconds for timed effects')
+    if(!['Invincible','Freeze','Stun','Silence'].includes(row.Effect)&&!(row.Power>0))fail('Enter positive Power')
    }
    if(tab==='Modifiers'&&(!Number.isInteger(row.Min)||!Number.isInteger(row.Max)||row.Min>row.Max))fail('Check Min and Max')
    if(tab==='Sets'&&(!Number.isInteger(row.Pieces)||row.Pieces<1||row.Pieces>7))fail('Pieces must be 1–7')
@@ -145,7 +149,9 @@ function statLabel(r){
  }
  return grip+(labels.join(' · ')||'No base bonuses')
 }
-function effectLabel(r){if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
+function effectLabel(r){
+ if(r.Effect==='Invincible')return 'Cleanse debuffs · Immune to damage and debuffs for '+r.Seconds+'s'
+ if(['Slow','Weakness','Armor Break','Blind','Regen','Thorns'].includes(r.Effect))return timedLabel(r)
  if(r.Effect==='Coffee')return 'Heal '+r.Power+' HP · Thaw · +25% Speed for '+r.Seconds+'s'
  return r.Effect+(r.Power?' '+r.Power+(r.Effect==='Burn'?'%':''):'')+(r.Seconds?' · '+r.Seconds+'s':'')}
 function skin(id){return definitions[id]?.Model||powers[definitions[id]?.Effect]||id}
@@ -187,8 +193,6 @@ function bagFor(k){
 
  if(!bags[k]){
  let b=Array(22).fill(null)
- if(k===4){b[0]='hat';b[3]='glove'}
- if(k===5)b[3]='spoon'
  let list=['heal','spoon','ink','ice','shell','boot','fork','pearl','hat','glove'].filter(id=>!b.includes(id))
  list.forEach((id,i)=>b[i+7]=id);bags[k]=b
  }
