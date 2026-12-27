@@ -14,9 +14,18 @@ const {floorNodes,linked,floorOffer,awardHeart}=eval([
 let bonus=0
 for(let seed=0;seed<200;seed++){
  journey.lootSeed=seed
+ assert.deepEqual([10,20,30,40,50].map(f=>floorNodes(f)[0].snail).sort((a,b)=>a-b),[7,10,11,12,14])
  for(let z=0;z<5;z++){
   journey.floor=z*10+1
   const rows=Array.from({length:10},(_,i)=>floorNodes(journey.floor+i))
+  const elites=rows.flat().filter(n=>n.elite)
+  assert.deepEqual(elites.map(n=>n.floor),[journey.floor+4,journey.floor+8])
+  assert.equal(new Set(elites.map(n=>n.elite)).size,2)
+  assert(rows[9][0].baron)
+  journey.guest={floor:journey.floor+8,visual:1}
+  const guestRow=floorNodes(journey.guest.floor)
+  assert(guestRow[0].playerCrab&&guestRow[1].elite)
+  journey.guest=null
   const shops=rows.flat().filter(n=>n.room==='shop')
   assert.equal(shops.length,1)
   let reachable=rows[0]

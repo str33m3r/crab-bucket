@@ -33,6 +33,10 @@ function pose(name,t,move){
   const j=Number(name.slice(7)),strike=move===1&&actor?.snail===11?swing(actor,j):0
   return [[0,0,0],[.084*sin(t*3+j)-1.12*strike,0,.058*cos(t*3+j*.64)],1+.14*strike]
  }
+ if(name==='Codfather'){
+  const lunge=move===1&&actor?.snail===14?swing(actor,0):0
+  return [[0,.08*sin(t*3),.34*lunge],[-.12*lunge,.075*sin(t*3),0],1.28]
+ }
  if(name==='Hammer')return [[0,.07*sin(3*t),0],[0,.09*sin(t*3),0],1.68]
 
  if(move===1&&actor?.drop!=null){

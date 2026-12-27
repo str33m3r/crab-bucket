@@ -333,6 +333,9 @@ function restoreFossil(a,i){
  pop(i,'REVIVED!','#84ff71')
 }
 function oceanPulse(a,i){
+ if(a.snail===14&&a.h>0&&!a.silence&&t>0&&t%80===0){
+  applyPower(i,{Effect:'Barrier',Power:Math.round(a.maxHP*.15)})
+ }
  if(!t||t%30||a.h<=0||a.h>=a.maxHP)return
  const count=Number(a.gear?.[5]==='ocean_heart')+Number(a.gear?.[6]==='ocean_heart')
  if(!count)return
@@ -367,7 +370,7 @@ function tick(){
  const counts=a.weaponHits??=[]
  const hits=counts[j]=(counts[j]||0)+1
  const pierce=weapon==='mantis_gauntlet'&&hits%5===0
- const power=a.atk[j]*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
+ const power=a.atk[j]*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
  const guard=1+b.def*(1-strength(b,'Armor Break')/100)/100
  let damage=Math.round(Math.max(0,power*(crit?2:1)*(pierce?2:1)-blocked)/(pierce?1:guard))
  const priorHP=b.h

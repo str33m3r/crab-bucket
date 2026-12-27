@@ -11,7 +11,7 @@ function floorNodes(floor){
   const mystery=col===0?j===1:[3,6].includes(col)&&j===(slot+1)%lanes.length
   const event=(Math.imul(h^0x531eb,0x9e3779b1)>>>0)%7
   let kind=mystery?['clam','find','choice','locked',null,null,null][event]:col>0&&col<8&&j===slot?room:null
-  // One shop per zone, on an optional branch before the miniboss.
+  // One shop per zone, on an optional branch between the minibosses.
   if(col===5&&j===(slot+2)%lanes.length)kind='shop'
   if(floor===1&&kind==='locked')kind='choice'
   if(kind==='clam'&&floor>=journey.floor){
@@ -34,15 +34,19 @@ function floorNodes(floor){
     const k=appearanceMix(journey.lootSeed^Math.imul(slot,0x76421))%(slot+1)
     ;[order[k],order[slot]]=[order[slot],order[k]]
    }
-   const snail=order[(floor/10-1)%4]
+   order.splice(appearanceMix(journey.lootSeed^0x455ac)%5,0,14)
+   const snail=order[floor/10-1]
    return {floor,lane,snail,baron:true,visual:0,k:0,room:null}
   }
-  if(sand&&!kind&&(col===8||col===6&&!mystery)){
-   const mantis=((j+(h>>>5))&1)===0
+  // Keep the midpoint room and any pre-Baron guest on the other branch.
+  const eliteLane=col===4?1-slot:col===8?(guest&&Math.floor((guest.floor-1)/10)===Math.floor((floor-1)/10)?1:slot):-1
+  if(sand&&!kind&&j===eliteLane){
+   const first=appearanceMix(journey.lootSeed^Math.floor((floor-1)/10)^0x82756)&1
+   const mantis=(col===4)===(first===0)
    return {floor,lane,k:0,visual:mantis?11:12,elite:mantis?'Haymaker':'Red Snapper',room:null}
   }
   // Regular fights only. Retain the seeded room, guest and boss schedule.
-  const snail=!kind&&col<8&&col!==6&&journey.speciesRun?
+  const snail=!kind&&col<8&&journey.speciesRun?
    (draw<18?1:draw<30?9:draw<32?2:draw<34?3:draw<36&&sand&&floor>2?4:
    draw<38&&sand&&floor>3?5:draw<39&&sand&&floor>5?6:draw<40&&sand&&floor>2?13:draw<40?1:0):0
   if(snail)return {floor,lane,mystery,snail,visual:0,k:0,room:null,recover:mystery?event===5:col>0&&j===((h>>>4)%lanes.length)}
@@ -74,8 +78,8 @@ function baseFoeStats(k,floor,node,run){
  const look=run.speciesRun&&node?.floor===floor?runLook({...run,floor,path:[node]},true):null
  const base=stats(k,enemyBag(k,node,run),false,null,look)
  if(node?.snail){
-  const [hp,power,period,def]=[null,[44,5,39,4],[32,2,7,1],[36,4,26,0],[44,5,31,3],[40,5,32,7],[41,5,29,3],[67,10,24,9],[67,10,24,9],[29,3,36,2],[73,9,27,8],[63,8,23,6],[70,12,34,10],[30,3,38,2]][node.snail]
-  const level=floor-1,fast=node.snail===2,boss=node.snail===7||node.snail===8||(node.snail>=10&&node.snail<=12)
+  const [hp,power,period,def]=[null,[44,5,39,4],[32,2,7,1],[36,4,26,0],[44,5,31,3],[40,5,32,7],[41,5,29,3],[67,10,24,9],[67,10,24,9],[29,3,36,2],[73,9,27,8],[63,8,23,6],[70,12,34,10],[30,3,38,2],[62,9,26,7]][node.snail]
+  const level=floor-1,fast=node.snail===2,boss=node.snail===14||node.snail===7||node.snail===8||(node.snail>=10&&node.snail<=12)
   if(node.snail===11){
    const times=[32,32,64,32,32]
    return {...base,charge:0,snail:11,singleAttack:false,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,
@@ -101,7 +105,7 @@ function sandBackdrop(){
 }
 function trailArt(n){
  if(n.room==='shop')return miniature('mapShop')
- return miniature(n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.floor%10===9||n.floor%10===7?'mapSkull':'mapBlade')
+ return miniature(n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade')
 }
 function sandBoard(nodes,start,visited){
  let lines='',tiles='',rail=''

@@ -1,5 +1,7 @@
 // Shared logbook. Enemy stats come from the encounter calculator at level one.
 const fieldTraits={
+ protection:['Protection Money','Gain a Barrier equal to 15% of max HP every 8 seconds.'],
+ fishes:['Sleeping with the Fishes','Attacks deal 25% more damage to targets below 30% HP.'],
  shell:['Shell Up','After 4 direct hits, hide for 1.5s. Attacks pause and incoming damage is halved, rounded up.'],
  turbo:['Roll Out','Quick, light attacks every 0.7s.'],
  island:['Coconut Water','Heal 3 HP when hiding.'],
@@ -17,18 +19,18 @@ const fieldTraits={
 const fieldEnemies=[
  [1,1,'shell'],[2,1,'turbo','shell'],[3,1,'poison'],[4,3,'island','shell'],[6,6,'frost','shell'],[5,4,'shell','spikes','rider'],[9,1,'spikes'],[13,3,'venom','spikes'],
  [0,7,'starter_knockout','elite'],[0,7,'starter_lacerate','elite'],
- [7,10,'shell','skull'],[10,10,'puff'],[11,10,'poison','stun'],[12,10,'slam']
+ [7,10,'shell','skull'],[10,10,'puff'],[11,10,'poison','stun'],[12,10,'slam'],[14,10,'protection','fishes']
 ].map(([snail,floor,...traits],i)=>({snail,floor,traits,visual:i===8?11:i===9?12:0,elite:i===8?'Haymaker':i===9?'Red Snapper':null}))
 function fieldTrait(id){
  if(fieldTraits[id])return fieldTraits[id]
  const i=startingIds.indexOf(id.slice(8))
  return [master.Combat[i].Passive,passiveDescription(i)]
 }
-const enemyTiers={shell:'Common',turbo:'Rare',island:'Rare',frost:'Epic',spikes:'Rare',rider:'Epic',venom:'Epic',skull:'Legendary',puff:'Legendary',poison:'Rare',stun:'Legendary',slam:'Legendary',elite:'Epic'}
+const enemyTiers={shell:'Common',turbo:'Rare',island:'Rare',frost:'Epic',spikes:'Rare',rider:'Epic',venom:'Epic',skull:'Legendary',puff:'Legendary',poison:'Rare',stun:'Legendary',slam:'Legendary',protection:'Legendary',fishes:'Legendary',elite:'Epic'}
 function fieldTile(id){
  const rarity=enemyTiers[id]||starterTier(startingIds.indexOf(id.slice(8)))
  const [name,desc]=fieldTrait(id)
- return '<article>'+(fieldTraits[id]?miniature(id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
+ return '<article>'+(fieldTraits[id]?miniature(id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
 }
 function fieldNumbers(data){
  return data.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')

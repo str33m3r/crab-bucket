@@ -116,7 +116,7 @@ function enemyBag(k,node=journey?.path.at(-1),run=journey){
 function attackStarts(d,shared){if(d.length===5)return [0,8,52,16,24];return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
  if(node?.elite)return node.elite
- if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin'][node.snail]
+ if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin','The Codfather'][node.snail]
  if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }

@@ -56,6 +56,7 @@ function panel(a,i){
  }
  if(a.snail===9||a.snail===13||a.snail===10&&a.inflated)meter(2,'THORNS',1,'')
  else if(a.snail===10)meter(2,'PUFF',min(1,2*(1-a.h/a.maxHP)),'@ 50% HP')
+ else if(a.snail===14)meter(2,'BARRIER',(t%80)/80,((80-t%80)/10).toFixed(1)+'S')
  else if(a.snail===12)meter(2,'SLAM',a.charge/3,a.charge===2?'NEXT HIT':a.charge+'/3')
 
  else if(a.snail&&a.snail!==3&&a.snail<9){
