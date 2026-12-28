@@ -73,6 +73,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   }
   panel([x,y-.72*u,z+.04],.46*u,.126*u,.12*u,'e37ad5')
  }
+ if(id==='heavyweight')id='field_elite'
  if(id.startsWith('field_')){
   const k=id.slice(6)
   if(k==='turbo'){

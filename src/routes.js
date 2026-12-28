@@ -68,14 +68,17 @@ function availableNode(n){
  const last=journey.path.at(-1)
  return !journey.routePicked&&n.floor===journey.floor&&(!last||linked(last,n))
 }
+const baronsMight={hp:30,attack:10}
+function applyBaronsMight(foe){
+ if(foe.mutations.includes('elite'))return
+ foe.mutations.push('elite')
+ foe.maxHP=Math.round(foe.maxHP*(100+baronsMight.hp)/100)
+ foe.atk=foe.atk.map(n=>Math.round(n*(100+baronsMight.attack)/100))
+}
 function foeStats(k,floor,node=journey.path.at(-1),run=journey){
  const foe=baseFoeStats(k,floor,node,run)
  foe.maxHP=Math.max(1,Math.round(foe.maxHP*.9))
- if(node?.baron){
-  foe.maxHP=Math.round(foe.maxHP*1.3*1.16)
-  foe.crit+=.04
-  foe.atk=foe.atk.map(n=>n>0?Math.max(n+1,Math.round(n*1.15)):0)
- }
+ if(node?.baron)applyBaronsMight(foe)
  return foe
 }
 function baseFoeStats(k,floor,node,run){
@@ -152,7 +155,7 @@ function showRoute(){
   const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
   const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)
   const traits=entry?entry.traits.map(id=>fieldTrait(id)[0]):[master.Combat[n.visual]?.Passive].filter(Boolean)
-  if(n.baron)traits.push(fieldTrait('elite')[0])
+  if(s.mutations.includes('elite'))traits.push(fieldTrait('elite')[0])
   scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()

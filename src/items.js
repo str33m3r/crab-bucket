@@ -27,6 +27,7 @@ const heavyGear=[
  {ID:'dock_mallet',Name:'Dock Mallet',Grip:'Two',Attack:32,Interval:4.5,Rarity:'Rare',Flavor:'Both claws or one oversized claw.'},
  {ID:'ship_anchor',Name:'Ship Anchor',Grip:'Colossal',Attack:64,Interval:5,Rarity:'Legendary',Flavor:'Requires one colossal claw.'}
 ]
+if(!master.Mutations.some(m=>m.ID==='heavyweight'))master.Mutations.push({ID:'heavyweight',Name:'Heavyweight',Rarity:'Epic',Status:'Approved',Description:'+10% max HP and +10% ATK.'})
 if(!master.Mutations.some(m=>m.ID==='gigantism'))master.Mutations.push({ID:'gigantism',Name:'Gigantism',Rarity:'Legendary',Status:'Approved',Description:'Grow each grip one size. Unlock heavier weapons without changing stats.'})
 for(const p of master.MutationEffects)if(p['Mutation ID']==='toxic_touch'&&p.Trigger==='Hit')p.Chance=50
 const toxicRow=master.Mutations.find(m=>m.ID==='toxic_touch')
@@ -253,7 +254,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  const species=look?.index
  const mutations=player&&journey?.speciesRun&&species===journey.visual
   ?traits.slice():species==null?[]:[starterId(species)]
- if(player)for(const id of (journey?.k===k?traits:chosenMutations[k]))if(id.startsWith('starter_')&&!mutations.includes(id))mutations.push(id)
+ if(player)for(const id of (journey?.k===k?traits:chosenMutations[k]))if((id.startsWith('starter_')||id==='heavyweight')&&!mutations.includes(id))mutations.push(id)
  const starter=mutations.find(id=>id.startsWith('starter_'))
  const f=species==null?master.Fighters[k]:speciesBase(look)
  let d=[Math.round(f['Left Sec']*10),Math.round(f['Right Sec']*10)]
@@ -296,11 +297,12 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  if(bonus.Block)blocks.push({chance:bonus.Block,amount:0})
  for(let block of blocks)block.amount+=bonus.Amount||0
  d=d.map(n=>Math.max(2,n/Math.max(.1,1+(bonus.Speed||0)/100)))
+ const weight=player&&mutations.includes('heavyweight')?1.1:1
  const treasury=b[0]==='king_crown'&&player?Math.min(30,Math.floor((cash||0)/5)):0
- atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0))*(100+treasury)/100)
+ atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0))*(100+treasury)/100*weight)
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  support.forEach((v,i)=>{if(v)atk[i]=0})
- return {support,shared,species,starter,mutations,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,f.HP+(bonus.HP||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ return {support,shared,species,starter,mutations,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,Math.round((f.HP+(bonus.HP||0))*weight)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){

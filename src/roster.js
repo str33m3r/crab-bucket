@@ -19,7 +19,7 @@ const fieldTraits={
  stun:['Sting','The center tentacle stuns for 1s every 6.4s on damage. Only the four outer tentacles roll Poison Touch.'],
  slam:['Hammer Time','Every third landed attack deals double damage. If it hurts you, it also stuns for 1s.'],
  scorch:['Searing Scales','Every third damaging hit burns for 1% of max HP per second for 3 seconds.'],
- elite:['Heavyweight','Baron-only bonus of 16% more HP and 4 extra percentage points of crit chance.']
+ elite:["Raid Boss",'Barons only. +'+baronsMight.hp+'% HP and +'+baronsMight.attack+'% ATK, rounded to whole numbers.']
 }
 const fieldEnemies=[
  [1,1,'shell'],[2,1,'turbo','shell'],[3,1,'poison'],[4,3,'island','shell'],[6,6,'frost','shell'],[5,4,'shell','spikes','rider'],[9,1,'spikes'],[13,3,'venom','spikes'],
@@ -39,7 +39,7 @@ const enemyTiers={scorch:'Epic',interest:'Epic',inkCloud:'Epic',crumble:'Epic',l
 function fieldTile(id){
  const rarity=enemyTiers[id]||starterTier(startingIds.indexOf(id.slice(8)))
  const [name,desc]=fieldTrait(id)
- return '<article>'+(fieldTraits[id]?miniature(id==='scorch'?'hot_pepper':id==='interest'?'gold_doubloon':id==='inkCloud'?'statAttack':id==='crumble'?'statDefense':id==='laser'?'statAttack':id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
+ return '<article>'+(fieldTraits[id]?miniature(id==='elite'?'mapBaron':id==='scorch'?'hot_pepper':id==='interest'?'gold_doubloon':id==='inkCloud'?'statAttack':id==='crumble'?'statDefense':id==='laser'?'statAttack':id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
 }
 function fieldNumbers(data){
  return data.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')
@@ -79,7 +79,7 @@ function wildStats(e){
   panel.querySelectorAll('[data-form]').forEach((b,j)=>b.setAttribute('aria-pressed',j===selected))
   $('fieldType').textContent=e?(e.elite||e.floor===10?'Mini-boss / Baron':'Enemy')+' · Lv 1 base stats':master.Spawn[current].Rarity+' · Base stats · '+master.Spawn[current]['Player %']+'% roll'
   $('fieldStats').innerHTML=fieldNumbers(e?wildStats(e):speciesStats(current,stage))
-  $('fieldPowers').innerHTML=(e?e.traits:[starterId(current)]).map(fieldTile).join('')
+  $('fieldPowers').innerHTML=(e?(e.elite||e.floor===10?[...e.traits,'elite']:e.traits):[starterId(current)]).map(fieldTile).join('')
   $('fieldPowers').scrollTop=0
  }
  function drawModel(t){
