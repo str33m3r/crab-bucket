@@ -1406,7 +1406,8 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 #profileNumbers strong{display:block;color:#83ff9a;font-size:2.15em}
 #playerProfile #profileNote{font:750 .92em/1.3 system-ui;min-height:2.6em;display:grid;align-items:center;margin:.65em 0 .3em;text-transform:none}
 #profileActions{min-height:2.6em}
-#googleSlot{display:flex;justify-content:center;max-width:100%}
+#googleSlot{width:min(240px,100%);height:32px;flex:none;position:relative;font:400 14px/normal Arial,sans-serif;text-transform:none}
+#googleSlot[data-pending]{opacity:0;pointer-events:none}
 @media(max-height:360px){#playerProfile{padding:.65em 1em}#profileNumbers div{padding:.4em 0}#playerProfile #profileNote{margin:.2em 0}}
 
 #pack #flap strong,#loot .clamazon #lootTitle{transform:none!important}

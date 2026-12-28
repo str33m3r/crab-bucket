@@ -42,7 +42,7 @@ const playerProfile=(()=>{
   $('profileNote').textContent=volatile?'Storage unavailable. Results last for this session only.':loading?'Checking account…':status||(pending?'Results waiting to sync.':account?'Completed runs sync here. Continue stays on this device.':'Only completed runs count. Abandoned runs are excluded.')
   $('logoutPlayer').hidden=!account||loading
   $('profileRetry').hidden=!hosted||loading||!(pending||status&&status!=='Username saved.'&&status!=='Username taken. Try another.')
-  $('googleSlot').hidden=!!account||loading||!setup?.clientId
+  $('googleSlot').hidden=!!account||!setup?.clientId
  }
  async function refresh(){
   if(!hosted||loading)return
@@ -64,17 +64,32 @@ const playerProfile=(()=>{
  let initialized
  async function offerLogin(){
   if(!setup?.clientId||account||loading||!modal.open)return
-  const slot=$('googleSlot');slot.replaceChildren()
+  const slot=$('googleSlot')
   if(!window.google?.accounts?.id){
    if($('googleSdk'))return
    const js=document.createElement('script');js.id='googleSdk';js.src='https://accounts.google.com/gsi/client'
    js.onload=offerLogin;js.onerror=()=>{js.remove();status='Google sign-in unavailable. You can still play as a guest.';draw()}
    document.head.appendChild(js);return
   }
+  if(initialized===setup.nonce&&slot.childElementCount)return
+  slot.replaceChildren()
   if(initialized!==setup.nonce){initialized=setup.nonce;google.accounts.id.initialize({client_id:setup.clientId,nonce:setup.nonce,auto_select:false,callback:async({credential})=>{
    try{await api('login',{credential});await refresh()}catch(e){status='Sign-in failed ('+(e.reason||'connection')+'). Please retry.';draw()}
   }})}
-  google.accounts.id.renderButton(slot,{type:'standard',theme:'outline',size:'medium',shape:'pill'})
+  // Google swaps a temporary button for an iframe. Wait for that swap before revealing it.
+  slot.dataset.pending=''
+  const nonce=setup.nonce,deadline=performance.now()+2500
+  function reveal(){
+   if(initialized!==nonce)return
+   const frame=slot.querySelector('iframe')?.getBoundingClientRect()
+   const box=slot.getBoundingClientRect()
+   const centered=frame?.width&&Math.abs(frame.top+frame.height/2-box.top-box.height/2)<1
+   // Keep Google's fallback usable if the frame never loads.
+   if(centered||performance.now()>=deadline)delete slot.dataset.pending
+   else requestAnimationFrame(reveal)
+  }
+  requestAnimationFrame(reveal)
+  google.accounts.id.renderButton(slot,{type:'standard',theme:'outline',size:'medium',shape:'pill',width:slot.clientWidth})
  }
  function updateSave(){
   const value=$('playerName').value
