@@ -28,22 +28,21 @@ function floorNodes(floor){
   }
   const draw=(appearanceMix(h^Math.imul(j+1,0x38a4159))>>>0)%100
   const sand=journey.speciesRun&&(!journey.biome||journey.biome==='shore')
-  if(sand&&!kind&&col===9){
-   const order=[7,10,11,12]
-   for(let slot=3;slot>0;slot--){
-    const k=appearanceMix(journey.lootSeed^Math.imul(slot,0x76421))%(slot+1)
-    ;[order[k],order[slot]]=[order[slot],order[k]]
-   }
-   order.splice(appearanceMix(journey.lootSeed^0x455ac)%5,0,14)
-   const snail=order[floor/10-1]
-   return {floor,lane,snail,baron:true,visual:0,k:0,room:null}
-  }
-  // Keep the midpoint room and any pre-Baron guest on the other branch.
+  // Preserve already chosen fights when reopening a run from an older version.
+  const visited=journey.path.find(p=>p.floor===floor&&p.lane===lane)
+  if(visited&&(visited.elite||visited.baron))return {...visited}
   const eliteLane=col===4?1-slot:col===8?(guest&&Math.floor((guest.floor-1)/10)===Math.floor((floor-1)/10)?1:slot):-1
-  if(sand&&!kind&&j===eliteLane){
-   const first=appearanceMix(journey.lootSeed^Math.floor((floor-1)/10)^0x82756)&1
-   const mantis=(col===4)===(first===0)
-   return {floor,lane,k:0,visual:mantis?11:12,elite:mantis?'Haymaker':'Red Snapper',room:null}
+  if(sand&&!kind&&(col===9||j===eliteLane)){
+   const deck=[{elite:'Haymaker',visual:11},{elite:'Red Snapper',visual:0,snail:19},
+    ...[7,10,11,12,14,15,16,17,18].map(snail=>({snail,visual:0,elite:encounterName({snail})}))]
+   for(let m=deck.length-1;m>0;m--){
+    const k=appearanceMix(journey.lootSeed^Math.imul(m,0x82756))%(m+1)
+    ;[deck[k],deck[m]]=[deck[m],deck[k]]
+   }
+   // Use everyone once, then return four in the opposite role.
+   const pos=Math.floor((floor-1)/10)*3+(col===4?0:col===8?1:2)
+   const index=pos<deck.length?pos:[0,2,5,1][pos-deck.length]
+   return {floor,lane,k:0,room:null,...deck[index],baron:col===9}
   }
   // Regular fights only. Retain the seeded room, guest and boss schedule.
   const snail=!kind&&col<8&&journey.speciesRun?
@@ -72,21 +71,33 @@ function availableNode(n){
 function foeStats(k,floor,node=journey.path.at(-1),run=journey){
  const foe=baseFoeStats(k,floor,node,run)
  foe.maxHP=Math.max(1,Math.round(foe.maxHP*.9))
+ if(node?.baron){
+  foe.maxHP=Math.round(foe.maxHP*1.3*1.16)
+  foe.crit+=.04
+  foe.atk=foe.atk.map(n=>n>0?Math.max(n+1,Math.round(n*1.15)):0)
+ }
  return foe
 }
 function baseFoeStats(k,floor,node,run){
  const look=run.speciesRun&&node?.floor===floor?runLook({...run,floor,path:[node]},true):null
  const base=stats(k,enemyBag(k,node,run),false,null,look)
  if(node?.snail){
+  if(node.snail>=15&&node.snail<=19){
+   const [hp,attack,period,def]=[[53,8,25,6],[51,6,23,4],[55,10,34,80],[46,6,24,3],[65,7,22,10]][node.snail-15]
+   const level=floor-1,bonus=node.snail===15?Math.min(30,Math.floor((run.cash||0)/5)*5):0
+   return {...base,snail:node.snail,singleAttack:true,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,bonus,
+    maxHP:Math.round((hp+level*1.9+level*level*.05)),atk:[Math.round((attack+level*.44)*(100+bonus)/100),0],
+    d:[period,period],shared:[true,false],support:[false,true],shields:[false,false]}
+  }
   const [hp,power,period,def]=[null,[44,5,39,4],[32,2,7,1],[36,4,26,0],[44,5,31,3],[40,5,32,7],[41,5,29,3],[67,10,24,9],[67,10,24,9],[29,3,36,2],[73,9,27,8],[63,8,23,6],[70,12,34,10],[30,3,38,2],[62,9,26,7]][node.snail]
-  const level=floor-1,fast=node.snail===2,boss=node.snail===14||node.snail===7||node.snail===8||(node.snail>=10&&node.snail<=12)
+  const level=floor-1,fast=node.snail===2,bossFamily=[7,8,10,11,12,14].includes(node.snail)
   if(node.snail===11){
    const times=[32,32,64,32,32]
    return {...base,charge:0,snail:11,singleAttack:false,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,
-    maxHP:Math.round((hp+level*2.5+level*level*.085)*1.25),atk:times.map(()=>Math.round((1+level*.117)*1.15)),d:times,shared:times.map(()=>false),support:times.map(()=>false),shields:times.map(()=>false)}
+    maxHP:Math.round((hp+level*1.9+level*level*.05)),atk:times.map(()=>Math.round(1+level*.117)),d:times,shared:times.map(()=>false),support:times.map(()=>false),shields:times.map(()=>false)}
   }
   return {...base,charge:0,iceHits:0,snail:node.snail,singleAttack:true,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,
-   maxHP:Math.round((hp+level*(boss?2.5:1.9)+level*level*(boss?.085:.05))*(boss?1.25:node.snail===9||node.snail===13?.8:1)),atk:[Math.round((power+level*(fast?.11:boss?.59:node.snail===9||node.snail===13?.15:.31))*(boss?1.15:1)),0],
+   maxHP:Math.round((hp+level*1.9+level*level*.05)*(node.snail===9||node.snail===13?.8:1)),atk:[Math.round((power+level*(fast?.11:bossFamily?.48:node.snail===9||node.snail===13?.15:.31))),0],
    d:[period,period],shared:[true,false],support:[false,true]}
  }
  if(!run.fresh)return base
@@ -94,8 +105,7 @@ function baseFoeStats(k,floor,node,run){
  const late=Math.max(0,floor-10)
  const hp=.39+.024*floor+.013*late+.00044*late*late
  const attack=.37+.023*floor+.009*late+.00018*late*late
- base.maxHP=Math.round(base.maxHP*hp*(node?.elite?1.16:1))
- if(node?.elite)base.crit+=.04
+ base.maxHP=Math.round(base.maxHP*hp)
  base.atk=base.atk.map((n,j)=>base.support[j]||base.shields[j]?0:Math.max(1,Math.round(n*attack)))
  return base
 }
@@ -140,8 +150,9 @@ function showRoute(){
   if(n.room){scout.innerHTML='<div class="roomSummary">'+roomInfo(n)+'</div>';return}
   const s=foeStats(n.k,n.floor,n)
   const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
-  const entry=fieldEnemies.find(e=>n.elite?e.elite===n.elite:n.snail&&e.snail===n.snail)
+  const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)
   const traits=entry?entry.traits.map(id=>fieldTrait(id)[0]):[master.Combat[n.visual]?.Passive].filter(Boolean)
+  if(n.baron)traits.push(fieldTrait('elite')[0])
   scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()

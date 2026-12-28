@@ -188,7 +188,8 @@ function floorOffer(locked=false){
  const zone=currentZone()
  function item(gear,exclude){
   const pool=Object.values(definitions).filter(r=>r.ID!==exclude&&!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
-  const tiers=rarityOrder.filter(k=>pool.some(r=>r.Rarity===k))
+  const elite=gear&&!locked&&journey.path?.at(-1)?.elite
+  const tiers=rarityOrder.filter(k=>(!elite||k!=='Common')&&pool.some(r=>r.Rarity===k))
   let roll=random()*tiers.reduce((sum,k)=>sum+zone[k],0)
   const tier=tiers.find(k=>(roll-=zone[k])<0)||tiers[0]
   return pick(pool.filter(r=>r.Rarity===tier)).ID

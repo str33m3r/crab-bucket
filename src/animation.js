@@ -27,6 +27,11 @@ function legKick(time){
  return recoil(time-1.21,.055,.17)+.72*recoil(time-1.51,.05,.16)
 }
 function pose(name,t,move){
+ if(name.startsWith('Rival_')){
+  const hit=move===1&&actor?swing(actor,0):0,rock=name==='Rival_17'
+  return [[0,rock?0:.085*sin(t*3),hit*.5],[-hit*.21,.06*sin(t*3),name==='Rival_18'?.18*sin(t*3):0],name==='Rival_19'?1.25:name==='Rival_18'?1.22:name==='Rival_15'?1.15:1]
+ }
+ if(name.startsWith('InkArm'))return [[0,0,0],[.22*cos(t*4+Number(name.slice(6))),0,.19*sin(t*4+Number(name.slice(6)))]]
  if(name==='Puffer')return [[0,.095*sin(t*2.6),0],[0,0,0],move===1&&actor?.inflated?.72+.67*ease((sim-actor.inflateAt)/4):.72]
  if(name==='Jelly')return [[0,.082*sin(t*3),0],[0,0,.05*sin(t*3)]]
  if(name.startsWith('Tendril')){

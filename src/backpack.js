@@ -76,6 +76,11 @@ function pick(i){
  else {repaint('Choose an item first');return}
  repaint()
 }
+// Some mobile browsers synthesize a mouse click after touchend.
+let tappedSlot=null
+$('cols').addEventListener('pointerdown',e=>{
+ tappedSlot=e.pointerType==='touch'?e.target.closest('[data-idx]'):null
+})
 $('cols').onclick=e=>{
  const el=e.target.closest('[data-idx]')
  if(!el)return
@@ -83,8 +88,8 @@ $('cols').onclick=e=>{
  if(choice<0&&supplies.includes(currentBag()[index])){
   const r=el.getBoundingClientRect()
   openQuick(index,e.clientX||r.left,e.clientY||r.top)
- }else if(!e.detail||e.pointerType==='touch')pick(index)
- // Equipment stays drag or right-click only.
+ }else if(!e.detail||el===tappedSlot||e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents)pick(index)
+ tappedSlot=null
 }
 $('equipNow').onclick=()=>{
  let b=currentBag(),id=b[choice];if(!id)return

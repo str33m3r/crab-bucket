@@ -1,5 +1,17 @@
 const nameTints=['#ffffff','#ffba61','#e4daff','#76c6ff','#ffc689','#bef5ff','#efaafa','#e1bb93','#ff7084','#ebd4ae','#ff9dcf','#86ef97','#ff867f','#88aaff','#c3eb72','#cc9eff']
-function rivalTint(index,form,elite){if(elite)return index===11?"#ffbc44":"#ff5166";return [null,'#ffffff','#ffab49','#bc91ff','#ffe36a','#62ffdb','#90eaff','#ff6575','#ff6575','#c89aff','#ffda49','#e7beff','#83ceef','#b9ff54'][form]||nameTints[index]||cream}
+// Keep character colors consistent in both boss roles and in the field guide.
+const encounterTints=[null,'#ffffff','#ffab49','#bc91ff','#ffe36a','#62ffdb','#90eaff','#ff6575','#ff6575','#c89aff','#ffda49','#e7beff','#83ceef','#b9ff54',
+ '#efbd80', // The Codfather
+ '#83bbee', // Loan Shark
+ '#ff81c5', // Squid Vicious
+ '#dba075', // Rock Bottom
+ '#a79aff', // Cyclops
+ '#ff6166'] // Red Snapper
+function rivalTint(index,form,elite){
+ if(encounterTints[form])return encounterTints[form]
+ if(elite)return index===11?'#29e3d6':'#ff5166'
+ return nameTints[index]||cream
+}
 function panel(a,i){
  let x=i?980.95:31.05
  box(x,16,428,216,32,navy,cream,4.5)
@@ -56,6 +68,14 @@ function panel(a,i){
  }
  if(a.snail===9||a.snail===13||a.snail===10&&a.inflated)meter(2,'THORNS',1,'')
  else if(a.snail===10)meter(2,'PUFF',min(1,2*(1-a.h/a.maxHP)),'@ 50% HP')
+ else if(a.snail===15)meter(2,'INTEREST',a.bonus/30,'+'+a.bonus+'% ATK')
+ else if(a.snail===16)meter(2,'INK',(t%70)/70,((70-t%70)/10).toFixed(1)+'S')
+ else if(a.snail===17)meter(2,'ARMOR',a.def/80,Math.round(a.def)+' DEF')
+ else if(a.snail===19)meter(2,'BURN',(a.scorchHits||0)/3,(a.scorchHits||0)+'/3')
+ else if(a.snail===18){
+  const charge=(a.beamCount||0)%3
+  meter(2,'LASER',charge/3,charge===2?'NEXT HIT':charge+'/3')
+ }
  else if(a.snail===14)meter(2,'BARRIER',(t%80)/80,((80-t%80)/10).toFixed(1)+'S')
  else if(a.snail===12)meter(2,'SLAM',a.charge/3,a.charge===2?'NEXT HIT':a.charge+'/3')
 

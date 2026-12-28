@@ -16,7 +16,7 @@ function recordEscape(){
 let gazePoint=null
 $('home').onpointermove=e=>{gazePoint=[e.clientX,e.clientY]}
 $('home').onpointerleave=()=>gazePoint=null
-let climber,rimSeed=0
+let climber,rimSeed=0,shoreTime=0,staticBeach=false
 function climb(t){
  const c=$('walkers'),ctx=c.getContext('2d')
  if(!climber){
@@ -79,20 +79,23 @@ function qualifyNextRun(){
 function openBeach(){
  $('rosterOpen').textContent='Species'
  rimSeed=rimTicket();chosenBody=rollSpecies(rimSeed);climber=null
- walkers=[];beachTime=-1
+ walkers=[];beachTime=-1;staticBeach=false;gazePoint=null
  const label=$('clearedCount')
  label.textContent=escapees.length?escapees.length+(escapees.length===1?' escapee':' escapees'):''
  walkBeach(performance.now())
 }
 function walkBeach(ms){
- if(ms-beachTime<8&&beachTime>=0)return
- const still=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
- if(still&&beachTime>=0){climb(0);return}
- beachTime=ms
- const ctx=$('walkers').getContext('2d'),t=still?0:ms/1000
- ctx.clearRect(0,0,1440,810)
-
+ const still=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ if(still&&staticBeach)return
+ if(!still&&beachTime>=0&&ms-beachTime<15)return
+ const c=$('walkers')
+ if(!c.clientWidth||!c.clientHeight)return
+ if(!still&&beachTime>=0)shoreTime+=Math.min(50,Math.max(0,ms-beachTime))/1000
+ const t=shoreTime,ctx=c.getContext('2d')
+ if(beachTime<0||still!==staticBeach)lastOcean=-1
+ staticBeach=still;beachTime=ms
  titleWater(t)
+ ctx.clearRect(0,0,1440,810)
  climb(t)
  if(!guest){
   const layerCrab=layer(300,226),pen=layerCrab.getContext('2d')

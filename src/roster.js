@@ -1,5 +1,9 @@
 // Shared logbook. Enemy stats come from the encounter calculator at level one.
 const fieldTraits={
+ interest:['Compound Interest','Gain 5% Attack per 5 coins you carry when the fight starts, up to 30%.'],
+ inkCloud:['Ink Cloud','Every 7 seconds, inflict 20% Blind and 20% Weakness for 2 seconds.'],
+ crumble:['Crumbling Armor','Start with 80 Defense. Lose 10 Defense every 2 seconds.'],
+ laser:['Laser Beam','Every third attack fires a laser for triple damage. Silence delays the charge.'],
  protection:['Protection Money','Gain a Barrier equal to 15% of max HP every 8 seconds.'],
  fishes:['Sleeping with the Fishes','Attacks deal 25% more damage to targets below 30% HP.'],
  shell:['Shell Up','After 4 direct hits, hide for 1.5s. Attacks pause and incoming damage is halved, rounded up.'],
@@ -14,23 +18,28 @@ const fieldTraits={
  poison:['Poison Touch','Auto attacks have a 25% chance to poison for 2 damage per second for 3s.'],
  stun:['Sting','The center tentacle stuns for 1s every 6.4s on damage. Only the four outer tentacles roll Poison Touch.'],
  slam:['Hammer Time','Every third landed attack deals double damage. If it hurts you, it also stuns for 1s.'],
- elite:['Heavyweight','Mini-boss bonus of 16% more HP and 4 extra percentage points of crit chance.']
+ scorch:['Searing Scales','Every third damaging hit burns for 1% of max HP per second for 3 seconds.'],
+ elite:['Heavyweight','Baron-only bonus of 16% more HP and 4 extra percentage points of crit chance.']
 }
 const fieldEnemies=[
  [1,1,'shell'],[2,1,'turbo','shell'],[3,1,'poison'],[4,3,'island','shell'],[6,6,'frost','shell'],[5,4,'shell','spikes','rider'],[9,1,'spikes'],[13,3,'venom','spikes'],
- [0,7,'starter_knockout','elite'],[0,7,'starter_lacerate','elite'],
+ [0,7,'starter_knockout'],[19,7,'scorch'],
  [7,10,'shell','skull'],[10,10,'puff'],[11,10,'poison','stun'],[12,10,'slam'],[14,10,'protection','fishes']
-].map(([snail,floor,...traits],i)=>({snail,floor,traits,visual:i===8?11:i===9?12:0,elite:i===8?'Haymaker':i===9?'Red Snapper':null}))
+].map(([snail,floor,...traits],i)=>({snail,floor,traits,visual:i===8?11:0,elite:i===8?'Haymaker':i===9?'Red Snapper':null}))
+for(const [i,trait] of ['interest','inkCloud','crumble','laser'].entries()){
+ const snail=15+i
+ fieldEnemies.push({snail,floor:5,visual:0,elite:encounterName({snail}),traits:[trait]})
+}
 function fieldTrait(id){
  if(fieldTraits[id])return fieldTraits[id]
  const i=startingIds.indexOf(id.slice(8))
  return [master.Combat[i].Passive,passiveDescription(i)]
 }
-const enemyTiers={shell:'Common',turbo:'Rare',island:'Rare',frost:'Epic',spikes:'Rare',rider:'Epic',venom:'Epic',skull:'Legendary',puff:'Legendary',poison:'Rare',stun:'Legendary',slam:'Legendary',protection:'Legendary',fishes:'Legendary',elite:'Epic'}
+const enemyTiers={scorch:'Epic',interest:'Epic',inkCloud:'Epic',crumble:'Epic',laser:'Epic',shell:'Common',turbo:'Rare',island:'Rare',frost:'Epic',spikes:'Rare',rider:'Epic',venom:'Epic',skull:'Legendary',puff:'Legendary',poison:'Rare',stun:'Legendary',slam:'Legendary',protection:'Legendary',fishes:'Legendary',elite:'Epic'}
 function fieldTile(id){
  const rarity=enemyTiers[id]||starterTier(startingIds.indexOf(id.slice(8)))
  const [name,desc]=fieldTrait(id)
- return '<article>'+(fieldTraits[id]?miniature(id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
+ return '<article>'+(fieldTraits[id]?miniature(id==='scorch'?'hot_pepper':id==='interest'?'gold_doubloon':id==='inkCloud'?'statAttack':id==='crumble'?'statDefense':id==='laser'?'statAttack':id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
 }
 function fieldNumbers(data){
  return data.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')
@@ -41,7 +50,7 @@ function speciesStats(j,stage){
 }
 function wildStats(e){
  const a=foeStats(0,1,{...e,floor:1},{speciesRun:true,fresh:true,lootSeed:917})
- return [['HP',a.maxHP],['ATK',e.snail===11?'5 × '+a.atk[0]:e.elite?'2 × '+a.atk[0]:a.atk[0]],['DEF',a.def],['Time',e.snail===11?'3.2 / 6.4s':a.d[0]/10+'s'],['Crit',Math.round(a.crit*100)+'%'],['Dodge',Math.round(a.dodge*100)+'%']]
+ return [['HP',a.maxHP],['ATK',e.snail===11?'5 × '+a.atk[0]:e.elite&&!e.snail?'2 × '+a.atk[0]:a.atk[0]],['DEF',a.def],['Time',e.snail===11?'3.2 / 6.4s':a.d[0]/10+'s'],['Crit',Math.round(a.crit*100)+'%'],['Dodge',Math.round(a.dodge*100)+'%']]
 }
 
 
@@ -68,7 +77,7 @@ function wildStats(e){
   $('modelKit').hidden=!!tab
   $('modelKit').textContent=['No gear','Cutlery','Glove + tray','Full kit','Pick + fork','Dock Mallet','Gigantism','Ship Anchor'][kit]
   panel.querySelectorAll('[data-form]').forEach((b,j)=>b.setAttribute('aria-pressed',j===selected))
-  $('fieldType').textContent=e?(e.elite?'Mini-boss':e.floor===10?'Baron':'Enemy')+' · Lv 1 base stats':master.Spawn[current].Rarity+' · Base stats · '+master.Spawn[current]['Player %']+'% roll'
+  $('fieldType').textContent=e?(e.elite||e.floor===10?'Mini-boss / Baron':'Enemy')+' · Lv 1 base stats':master.Spawn[current].Rarity+' · Base stats · '+master.Spawn[current]['Player %']+'% roll'
   $('fieldStats').innerHTML=fieldNumbers(e?wildStats(e):speciesStats(current,stage))
   $('fieldPowers').innerHTML=(e?e.traits:[starterId(current)]).map(fieldTile).join('')
   $('fieldPowers').scrollTop=0

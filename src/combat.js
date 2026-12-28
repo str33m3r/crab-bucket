@@ -333,6 +333,17 @@ function restoreFossil(a,i){
  pop(i,'REVIVED!','#84ff71')
 }
 function oceanPulse(a,i){
+ if(t>0&&a.h>0){
+  if(a.snail===16&&!a.silence&&!a.cold&&!a.stun&&t%70===0){
+   pop(i,'INK CLOUD','#cc95ff')
+   for(const Effect of ['Blind','Weakness'])applyPower(i,{Effect,Power:20,Seconds:2})
+  }
+  if(a.snail===17&&t%20===0&&a.def>0){
+   a.def=Math.max(0,a.def-10)
+   if(a.initialDefense!=null)a.initialDefense=Math.max(0,a.initialDefense-10)
+  }
+
+ }
  if(a.snail===14&&a.h>0&&!a.silence&&t>0&&t%80===0){
   applyPower(i,{Effect:'Barrier',Power:Math.round(a.maxHP*.15)})
  }
@@ -361,6 +372,8 @@ function tick(){
  // Carry sub-tick progress across attacks so small bonuses accumulate.
  a.next[j]=Math.max(t-1,x)+a.period[j]
  const chain=new Set()
+ const laser=a.snail===18&&!a.silence&&((a.beamCount=(a.beamCount||0)+1)%3===0)
+ if(laser)a.laserAt=t
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
  if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
@@ -370,7 +383,7 @@ function tick(){
  const counts=a.weaponHits??=[]
  const hits=counts[j]=(counts[j]||0)+1
  const pierce=weapon==='mantis_gauntlet'&&hits%5===0
- const power=a.atk[j]*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
+ const power=a.atk[j]*(laser?3:1)*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
  const guard=1+b.def*(1-strength(b,'Armor Break')/100)/100
  let damage=Math.round(Math.max(0,power*(crit?2:1)*(pierce?2:1)-blocked)/(pierce?1:guard))
  const priorHP=b.h
@@ -381,6 +394,10 @@ function tick(){
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
  if(slam&&actual&&b.h>0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
+ if(a.snail===19&&actual>0&&b.h>0&&!a.silence){
+  a.scorchHits=((a.scorchHits||0)+1)%3
+  if(!a.scorchHits)applyPower(i,{Effect:'Burn',Power:1,Seconds:3},chain)
+ }
  if(pierce)pop(i,'CAVITATION','#81eeff')
  if(weapon==='pirate_hook'&&crit&&actual&&a.h>0){
   const gain=healCrab(a,Math.round(Math.min(actual,Math.max(0,priorHP))*.15),chain)

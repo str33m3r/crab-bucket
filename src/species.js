@@ -77,9 +77,8 @@ function royalGear(seed){
  return bag
 }
 function enemyBag(k,node=journey?.path.at(-1),run=journey){
- if(node?.snail)return Array(7).fill(null)
+ if(node?.snail||node?.elite||node?.baron)return Array(7).fill(null)
  if(node?.playerCrab&&node.guest)return node.guest.gear.slice()
- if(node?.elite==='Haymaker')return [null,null,null,'glove','glove',null,null]
  if(run?.speciesRun&&node?.floor&&!node.room){
   const floor=node.floor,oct=node.visual===15
   const bag=Array(oct?28:7).fill(null)
@@ -115,8 +114,9 @@ function enemyBag(k,node=journey?.path.at(-1),run=journey){
 }
 function attackStarts(d,shared){if(d.length===5)return [0,8,52,16,24];return d.map((v,j)=>v*(shared?.[j]?j-j%2:j)/d.length)}
 function encounterName(node){
+ if(node?.snail===15&&node.elite==="The Loan Shark")return "Loan Shark"
  if(node?.elite)return node.elite
- if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin','The Codfather'][node.snail]
+ if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin',"The Codfather","Loan Shark","Squid Vicious","Rock Bottom","Cyclops","Red Snapper"][node.snail]
  if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
  return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
 }
@@ -128,7 +128,7 @@ function anatomy(index,key,stage,tools){
  const oct=index===15,turtle=index===14,shrimp=index===10,mantis=index===11,lob=index===12||index===13
  const tail=lob||shrimp||mantis,snow=index===5,horseshoe=index===9,hermit=index===4
  const [,palette,scale]=bodies[index]
- const [shell,claw,leg,bely,tip]=(tools.elite?(mantis?'ffb218 ff642b 6830ad fff199 ffda48':'b50b31 ff1734 740d32 ff996e ff4923'):tools.merchant?'fbb964 ffd28c b76534 ffe4a3 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[tools.standard?0:pick]:palette).split(' ')
+ const [shell,claw,leg,bely,tip]=(tools.elite?(mantis?'05c7bf 0889af 193661 fff199 ffda48':'b50b31 ff1734 740d32 ff996e ff4923'):tools.merchant?'fbb964 ffd28c b76534 ffe4a3 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[tools.standard?0:pick]:palette).split(' ')
  const tint=(col,v)=>col.match(/../g).map(a=>max(0,min(255,parseInt(a,16)+v)).toString(16).padStart(2,'0')).join('')
  const main=tint(tools.gold?"ffc401":shell,tools.standard||key==null?0:(h%19)-9)
  const shape=crabAppearance(index,key)
@@ -227,7 +227,7 @@ function anatomy(index,key,stage,tools){
   for(let s of [-1,1]){
    joint('Antenna_'+(s>0?'L':'R'),body,[s*.15,.46,.49])
    const reach=1.44+(h%8)*.05
-   chain([[0,0,0],[s*.22,.82,0],[s*.62,1.45,-.17],[s*1.1,reach,-.42],[s*1.55,reach-.18,-.7]],[.05,.038,.033,.021,.005],mantis?'ff9620':main)
+   chain([[0,0,0],[s*.22,.82,0],[s*.62,1.45,-.17],[s*1.1,reach,-.42],[s*1.55,reach-.18,-.7]],[.05,.038,.033,.021,.005],mantis?(tools.elite?'46e7dd':'ff9620'):main)
   }
  }
  const eye=(s,side,hat)=>{

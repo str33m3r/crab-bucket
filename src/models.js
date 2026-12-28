@@ -35,6 +35,11 @@ function runLook(run,rival=false){
  return bodies[node?.visual]&&node.floor===run.floor?{key,index:node.visual,elite:node.elite,stage:min(4,Math.floor((run.floor-1)/10))}:key
 }
 function build(k,gear=[],isolated=null,look=null){
+ // Boss silhouettes are identical in battle, portraits and the field guide.
+ if(!isolated&&(look?.elite||[7,8,10,11,12,14,15,16,17,18,19].includes(look?.snail))){
+  look={...look,key:82,standard:true,stage:0}
+  gear=[]
+ }
  const ids=gear
  gear=gear.map((id,i)=>specialGear.has(id)?null:skin(id))
  function pincer(s,held,a,point){
@@ -161,6 +166,126 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    }
 
   }
+  if(form>=15&&form<=19){
+   nodes[body].p=[0,form===17?1.13:form===18?1.98:form===15?1.88:1.75,0]
+   const core=joint('Rival_'+form,body,[0,0,0])
+   const eyes=(x,y,z,r)=>{
+    for(const d of [-1,1]){
+     joint(d<0?'Eye_L':'Eye_R',core,[d*x,y,z])
+     crabEyes(sweep,[0,0,0],r)
+    }
+   }
+   if(form===19){
+    const main='f43d43',fin='ba1434',tip='ffac82'
+    sweep([0,0,-1.54],[0,.04,1.48],[[0,.17,.22],[.31,.49,.6912],[.61,.77,.96],[.82,.74,.8448],[.91,.57,.67],[.96,.42,.46],[.99,.23,.25],[1,.015,.015]],16,main)
+    oval([0,-.4512,.27],.63,.4896,1.04,tip)
+    const blade=(a,b,w,c)=>sweep(a,b,[[0,w*.69],[.41,w],[1,.012]],6,c)
+    for(const d of [-1,1]){
+     blade([0,0,-1.35],[0,d*.74,-2.17],.31,fin)
+     blade([d*.55,0,.41],[d*1.48,.24,-.58],.32,fin)
+     for(let j=0;j<3;j++)blade([d*.44,.42,.65-j*.32],[d*.83,.96,.17-j*.32],.15,tip)
+    }
+    for(let j=0;j<7;j++)blade([0,.48,.56-j*.22],[0,1.28-j*.09,.16-j*.22],.19,fin)
+    oval([0,-.12,1.455],.355,.197,.166,'ff7753')
+    oval([0,-.12,1.586],.251,.116,.067,'552539')
+    eyes(.56,.24,1.045,.292)
+    return nodes
+   }
+   if(form===15){
+    // Loan Shark: slate back, cream belly, necktie and brass-latched briefcase.
+    const slate='4977a0'
+    sweep([0,0,-2.19],[0,.015,2.06],[[0,.106,.126],[.13,.23,.205],[.39,.54,.51],[.59,.66,.59],[.76,.59,.5],[.9,.39,.265],[1,.063,.055]],14,slate)
+    for(const face of n.faces)if(face[0][1]+face[1][1]+face[2][1]<-.38)face[3]='f3e9cc'
+    for(const sign of [-1,1]){
+     sweep([0,0,-2.01],[0,sign>0?1.02:-.66,sign>0?-2.68:-2.5],[[0,.135,.21],[.24,.107,.22],[.6,.076,.16],[1,.022,.03]],8,slate)
+    }
+    sweep([0,.26,-.02],[0,1.39,-.74],[[0,.32,.7],[.23,.22,.54],[.39,.145,.398],[.68,.088,.211],[1,.018,.034]],10,slate)
+    for(const d of [-1,1]){
+     sweep([d*.35,-.02,.31],[d*1.54,-.32,-.57],[[0,.49,.28],[.2,.444,.198],[.41,.32,.113],[.76,.14,.068],[1,.034,.028]],10,slate)
+     for(let j=0;j<3;j++)rod([d*.626,.17,.28-.148*j],[d*.657,-.13,.38-.148*j],.029,.015,'1e385c')
+    }
+    // The right fin holds the handle above the case.
+    const leather='773815',trim='391e19'
+    box([1.57,-.86,-.44],.18,.365,.608,trim)
+    box([1.57,-.86,-.44],.197,.326,.565,leather)
+    box([1.57,-.706,-.44],.21,.15,.58,'9e5125')
+    for(const z of [-.76,-.12]){
+     box([1.57,-.82,z],.219,.084,.055,'ffbf25')
+     box([1.57,-.94,z],.202,.162,.043,trim)
+    }
+    for(const z of [-.65,-.23])box([1.52,-.39,z],.045,.137,.049,trim)
+    box([1.52,-.28,-.44],.056,.047,.26,trim)
+    sweep([0,-.33,1.09],[0,-1.06,1.01],[[0,.19],[.3,.105],[.82,.21],[1,.025]],5,'df2035')
+    eyes(.494,.247,1.075,.26)
+    for(const eye of nodes.slice(-2)){
+     const outward=rotation([0,Math.sign(eye.p[0])*.57,0])
+     for(const point of new Set(eye.faces.flatMap(face=>face.slice(0,3))))point.splice(0,3,...outward(point))
+    }
+   }else if(form===16){
+    const skin='6630ae',arm='341663',accent='ff2689',light='ff81c5',ink='171126'
+    const w=.94,h=1.74
+    const cone=(a,b,r,col)=>sweep(a,b,[[0,r*.68],[.36,r],[1,.007]],7,col)
+    const dome=[[0,.64],[.24,1],[.5,.89],[.88,.35],[1,.035]]
+    sweep([0,-.34,0],[0,h,-.22],dome.map(([t,r])=>[t,r*w,r*.86]),12,skin)
+    for(const d of [-1,1]){
+     sweep([d*.18,1,-.12],[d*1.42,.55,-.64],[[0,.42,.62],[.55,.25,.46],[1,.02]],6,skin)
+     cone([d*.33,1.1,-.23],[d*.76,1.57,-.45],.24,accent)
+     oval([d*.74,-.02,.47],.125,.125,.125,'ffc440')
+    }
+    for(let j=0;j<5;j++)cone([0,1.01,.36-.22*j],[0,1.72+.51*sin(j*.78),.42-j*.36],.235,accent)
+    cone([0,.051,.783],[0,-.256,1.092],.168,'ffcf24')
+    eyes(w*.445,.285,.71,.315)
+    for(let j=0;j<8;j++){
+     const a=(j+.5)*PI/4,x=sin(a),z=cos(a),d=Math.sign(x),outer=abs(x)>.8
+     joint('InkArm'+j,core,[x*w*.55,-.174,z*.46])
+     let path=[[0,0,0],[x*.31,-.33,z*.2],[x*.47,-.78,z*.4],[x*.62,-1.12,z*.48+.17],[x*.73,-1.03,z*.51+.42]]
+     if(outer){
+      const u=(X,y,Z)=>[X*d,y,Z+z*.73]
+      path=[[0,0,0],u(.48,-.24,.03),u(.94,.06,.14),u(1.05,.67,.29),u(.86,.87,.45)]
+     }else path=path.map(([x,y,z])=>[x,y*.77,z])
+     for(let k=1;k<path.length;k++){
+      const r=(outer?.245:.196)*(1-.145*(k-1)),end=k===4?.033:r-.03
+      sweep(path[k-1],path[k],[[0,r],[.34,r*.98],[.68,r*.92,r*.92,ink],[1,end]],9,k===4?accent:arm)
+      if(k<4)oval(path[k],end,end,end,arm)
+      if(outer&&z>0&&k<4)oval(add(path[k],[0,0,end]),.069,.069,.05,light)
+     }
+    }
+   }else if(form===17){
+    const dark='724731',brown='956042',clay='a16d49',rust='ab6037'
+    function stone(x,y,z,w,b,h,c,N=7){
+     sweep([x,y-h,z],[x,y+h,z],[[0,w*.64,b*.7],[.26,w,b],[.72,w*.9,b*.96],[1,w*.57,b*.63]],N,c)
+    }
+    stone(0,.14,0,1.2,.93,.66,'865337')
+    for(let j=-1;j<=1;j++)stone(j*.615,.49,-.18,.66,.87,j?.59:.88,j?brown:clay,7)
+    for(const d of [-1,1]){
+     for(let j=0;j<4;j++){
+      const x=d*(1.45-.062*j),z=.52-j*.4
+      rod([d*.61,-.2,z],[x,-.05,z],.164,.125,rust)
+      rod([x,-.05,z],[x*1.16,-.94,z+.18],.168,.043,dark)
+     }
+     rod([d*.3,.13,.75],[d*.41,1.09,1.06],.113,.087,'df8a4b')
+     const x=d*1.34,y=d===1?.32:.06,m=d===1?1.37:.77
+     rod([d*.66,-.18,.5],[x,y,.96],.21,.17,rust)
+     stone(x,y,1,.51*m,.45*m,.48*m,clay)
+     for(const a of [-1,1]){
+      const p=x+m*a*.228
+      sweep([p,y+.11*m,1.13],[x+m*a*.083,y+.82*m,1.31],[[0,.205*m],[.47,.206*m],[1,.037*m,.045*m,'efbe80']],6,brown)
+     }
+    }
+    eyes(.41,1.09,1.06,.305)
+   }else{
+    // Five tapered arms share a thick, warm orange center.
+    for(let j=0;j<5;j++){
+     const x=sin(j*PI*.4),y=cos(j*PI*.4)
+     sweep([x*.22,y*.22,0],[x*1.65,y*1.65,.04],[[0,.53,.55],[.3,.49,.42],[.8,.21,.19],[1,.08,.08]],10,'343256')
+     for(const r of [.84,1.12,1.36])oval([r*x,r*y,.72-.36*r],.074,.074,.065,'ff3758')
+    }
+    oval([0,0,.13],.79,.76,.49,'58499b')
+    joint('Eye_Cyclops',core,[0,0,.57])
+    crabEyes(sweep,[0,0,0],.516)
+   }
+   return nodes
+  }
   if(form===14){
    nodes[body].p=[0,1.86,0]
    joint('Codfather',body,[0,0,0])
@@ -184,7 +309,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    oval([0,-.794,1.303],.185,.188,.053,'ffdd38')
   
    const start=n.faces.length
-   const hat='efdfb9',band='d42124'
+   const hat='20212b',band='d42124'
    sweep([0,0,0],[0,.125,0],[[0,1.02,1.04],[.4,1.13,1.14],[1,1.08,1.1]],18,hat)
    sweep([0,.1,0],[0,.83,0],[[0,.8],[.06,.81],[.33,.77,.77,band],[.85,.68],[1,.57]],12,hat)
    for(const p of new Set(n.faces.slice(start).flatMap(f=>f.slice(0,3)))){
@@ -280,7 +405,11 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
      const a=corner(-.135,-.027),b=corner(.135,-.027),c=corner(.135,.027),d=corner(-.135,.027)
      tri(a,b,c,'25384f');tri(a,c,d,'25384f')
     }
-    eyes(1.45,.12,1.385,.29)
+    eyes(1.705,.09,1.14,.29)
+    for(const eye of nodes.slice(-2)){
+     const outward=rotation([0,Math.sign(eye.p[0])*1.1,0])
+     for(const point of new Set(eye.faces.flatMap(face=>face.slice(0,3))))point.splice(0,3,...outward(point))
+    }
    }
    return nodes
   }
@@ -494,9 +623,11 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  const big=s===a.major
  const natural=index===1?(big?1.59:.65):index===7||a.lob?(big?1.24:.93):(a.shrimp||a.mantis)?.69:a.snow?.84:index===2?.82:1
  const size=look?.giant?(index===1&&big?2.25:Math.max(1.36,natural*1.42)):natural
- const slot=s===1?3:4,item=gear[slot],gloved=item==='glove'
+ const slot=s===1?3:4,item=gear[slot],replacement=ids[slot]==='mantis_gauntlet'||ids[slot]==='pirate_hook',gloved=replacement||look?.elite==='Haymaker'||item==='glove'
  const arm=joint('Arm_Grip_'+side,body,a.turtle?a.socket(s,true):a.oct?[s*W*.54,-.24,.28]:[s*W*.73,-.05,.27])
  const hand=ids[slot]==="lunch_tray"?[s*.39,a.oct?-.30:-.21,1.19]:a.oct&&gloved?[s*.38,-.42,1.48]:a.oct?[s*.21,(item||specialGear.has(ids[slot]))?-.20:-.74,1.23]:[s*((index===1&&big?1.21:a.lob?1.17:a.turtle?1.11:.97)-W*.73),a.turtle?(item||specialGear.has(ids[slot])?-.32:-.99):-.24,a.lob?1.21:a.turtle?1.19:.96]
+ if(ids[slot]==='pirate_hook'){hand[0]+=s*.24;hand[1]-=.06}
+ if(look?.elite==='Haymaker')hand.splice(0,3,s*.54,.04,.96)
  if(paired){
   hand[0]=s*.54-nodes[arm].p[0]
   hand[1]=(a.turtle?-.54:-.12)-nodes[arm].p[1]
@@ -532,6 +663,9 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
    }
   }
  }
+ const hookForward=ids[slot]==='pirate_hook'?unit(a.oct?[0,0,1]:a.turtle?hand:sub(hand,elbow)):null
+ const hookUp=hookForward&&cross(hookForward,unit(cross([0,1,0],hookForward)))
+ const hookAxis=hookForward&&add(mul(hookUp,.906),mul(hookForward,.423))
  joint('Forearm',arm,[0,0,0])
  if(a.oct){
   if(ids[slot]==='lunch_tray')a.curl([[0,0,0],[s*.29,-.32,.34],hand],[.235,.19,.145],a.claw)
@@ -573,7 +707,13 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
   }else sweep([0,0,0],hand,[[0,.15*Math.sqrt(fin)],[.45,.34*fin,.18*fin],[.78,.25*fin,.145*fin],[1,.08*fin,.075*fin]],9,a.claw)
  }else{
   a.tube([0,0,0],elbow,.138,.151,main)
-  a.tube(elbow,hand,.156,.14,a.claw)
+  if(ids[slot]==='pirate_hook'){
+   // Bend the wrist into the cuff along its local axis.
+   const wrist=sub(hand,mul(hookAxis,.51))
+   a.tube(elbow,wrist,.156,.145,a.claw)
+   a.dot3(wrist,.146,a.claw)
+   a.tube(wrist,hand,.145,.155,a.claw)
+  }else a.tube(elbow,hand,.156,.14,a.claw)
  }
  const claw=joint('Claw_'+side,arm,hand)
  const held=paired||!!item||specialGear.has(ids[slot])
@@ -611,6 +751,20 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
   for(const y of [-.34,.34])sweep(pointOnTray(reach,y,0),pointOnTray(reach,y,gap+.05),[[0,.055],[1,.08]],7,'808fa9')
   sweep(pointOnTray(reach,-.35,0),pointOnTray(reach,.35,0),[[0,.067],[1,.067]],8,'59432c')
  }
+ if(replacement){
+  const hook=ids[slot]==='pirate_hook'
+  prop(ids[slot],slot,gearParent,[0,0,0],hook?s>0:s<0)
+  const cuffOffset=(a.oct||a.turtle) ? .38 : .12
+  const forward=hookForward||unit(a.oct?[0,0,1]:a.turtle?hand:sub(hand,elbow))
+  const right=unit(cross([0,1,0],forward)),up=cross(forward,right)
+  for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+   const [x,y,z]=p
+   const rise=hook?.906*(y+cuffOffset)-.423*z:-z
+   const depth=hook?.423*(y+cuffOffset)+.906*z:y
+   for(let i=0;i<3;i++)p[i]=(x*right[i]+rise*up[i]+depth*forward[i])*(hook?1.17:1)
+  }
+  continue
+ }
  if(specialGear.has(ids[slot])){
   prop(ids[slot],slot,gearParent,[0,0,0],s<0)
   if(tray){
@@ -627,7 +781,7 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  }
  continue
 }
-if(item==='glove'){
+if(gloved){
 joint('Boxing glove',gearParent,[0,0,0])
 // Orient the cuff bore on the terminal forearm axis.
 const axis=unit(a.oct?[0,0,1]:a.turtle?hand:sub(hand,elbow))
