@@ -82,8 +82,8 @@ function scallop(open,parcel=false){
    const height=(parcel?.85:1.1)*Math.min(1,3*cos(t)**2)
    const row=[[0,0],[.32,.32],[.67,.36],[.87,.17],[.938,.062],[.976,.012],[1,.04],[.976,.19],[.88,.38],[.62,.63],[.28,.46],[0,0]]
     .map(([r,h])=>point(r,height*(h+ridge*r*(1-r)*(parcel?.94:.35))))
-   const colors=parcel?['21b8ab','2bceb7','63e5cc','80f3d8','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']:['22b8aa','37cabb','56dacc','7ceacf','ff9baf','ffc3c9','ff788a','ed4265','e93561','cf3253','bc3455']
-   if(prev)for(let j=1;j<row.length;j++)strip(prev[j-1],prev[j],row[j],row[j-1],j>=8&&Math.abs(t)>1.03?colors[2]:colors[j-1])
+   const colors=['ff99b9','ffb3ce','ffc9df','ffe1ef','85ceff','c4edff','79caff','51aff5','348fe1','2469ba','235598']
+   if(prev)for(let j=1;j<row.length;j++)strip(prev[j-1],prev[j],row[j],row[j-1],colors[j-1])
    prev=row
   }
  }
@@ -94,10 +94,16 @@ function shopKeeper(canvas){
  const crab=build(0,[],null,{index:0,key:21,merchant:true})
  const {node,face,strip,box}=shopMesh()
  node.parent=crab.findIndex(n=>n.name==='Carapace')
- // Shirt collar and navy tie.
+ // Navy jacket, lapels and shirt.
+ for(const d of [-1,1]){
+  strip([0,-.41,.93],[d*.81,-.41,.58],[d*.81,.055,.59],[0,.055,.93],'182f56')
+  face([d*.58,.09,.79],[d*.28,.09,.96],[d*.10,-.39,.97],'34558b')
+  face([0,.08,.97],[d*.26,.08,.97],[0,-.38,.97],'fffbed')
+ }
+ // Shirt collar and red tie.
  for(const s of [-1,1])face([0,.08,.97],[s*.38,.08,.97],[s*.18,-.12,.97],'fff7e8')
- strip([-.11,.1,1],[.11,.1,1],[.069,-.05,1],[-.069,-.05,1],'234570')
- strip([0,.01,1.01],[.123,-.24,1.01],[0,-.35,1.01],[-.123,-.24,1.01],'13294c')
+ strip([-.11,.1,1],[.11,.1,1],[.069,-.05,1],[-.069,-.05,1],'f43246')
+ strip([0,.01,1.01],[.123,-.24,1.01],[0,-.35,1.01],[-.123,-.24,1.01],'f43246')
  box(0,-.93,1.52,1.69,.48,.36,'994923')
  for(let i=-3;i<=3;i++)box(i*.47,-.93,1.91,.227,.43,.039,i%2?'ba6a38':'ac5b2b')
  box(0,-.45,1.56,1.84,.09,.57,'f7ac53')
@@ -108,9 +114,17 @@ function shopKeeper(canvas){
  const pt=(x,y,z=0)=>[.99+x,-.31+y,1.88+y*.24+z]
  strip(pt(-.56,0),pt(.56,0),pt(.56,.87),pt(-.56,.87),'52627f')
  strip(pt(-.525,.03,.01),pt(.525,.03,.01),pt(.525,.84,.01),pt(-.525,.84,.01),'8594ad')
+ // Match the wallet token, including its five narrow petal cutouts.
+ function emblem(cx,cy,rx,ry,a,z,col){
+  const point=(x,y)=>pt(cx+x*cos(a)+y*sin(a),cy+y*cos(a)-x*sin(a),z)
+  const edge=j=>point(rx*cos(j*PI/12),ry*sin(j*PI/12))
+  for(let j=0;j<24;j++)face(point(0,0),edge(j),edge(j+1),col)
+ }
+ emblem(0,.44,.258,.258,0,.032,'fff3cd')
+ emblem(0,.44,.234,.234,0,.044,'ffdca3')
  for(let j=0;j<5;j++){
   const a=j*2*PI/5
-  face(pt(0,.44,.04),pt(.19*sin(a-.39),.44+.19*cos(a-.39),.04),pt(.19*sin(a+.39),.44+.19*cos(a+.39),.04),'fff1ab')
+  emblem(.123*sin(a),.44+.123*cos(a),.028,.077,a,.056,'794321')
  }
  crab.push(node)
  const pupils=[]

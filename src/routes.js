@@ -121,8 +121,8 @@ function sandBackdrop(){
 const shellStrips=new Map()
 function shellStrip(id){
  if(shellStrips.has(id))return shellStrips.get(id)
- const shop=id==='mapShop',base=shop?'f75268':'0697af',lining=shop?'ffb99f':'77f5dd'
- const lid=new Set(shop?['f75369','ffb99e']:['0698b0','77f5dc'])
+ const shop=id==='mapShop',base=shop?'51aff5':'39b64c',lining='ffc9de'
+ const lid=new Set([shop?'52b0f6':'3ab74d','ffc9df'])
  const model=build(0,[],id),faces=model[0].faces
  const basePoints=faces.filter(f=>f[3]===base).flatMap(f=>f.slice(0,3))
  const y=max(...basePoints.map(p=>p[1])),z=min(...basePoints.map(p=>p[2]))-.104

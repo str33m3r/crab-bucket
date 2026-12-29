@@ -652,7 +652,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   break}
  case 'mapShop':
  case 'mapClam':{
-  const shop=id==='mapShop',outer=shop?'f75268':'0697af',inner=shop?'ffb99e':'77f5dc'
+  const shop=id==='mapShop',outer=shop?'51aff5':'39b64c',inner='ffc9df'
   // Both valves share a rounded profile, mirrored about the rear hinge.
   const profile=[[0,.38,.27],[.24,.71,.51],[.62,.98,.71],[1,1.07,.78]]
 
@@ -676,8 +676,8 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    }
   }
   for(const upper of [false,true]){
-   valve(upper,.45,0,profile,upper?(shop?'f75369':'0698b0'):outer)
-   valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:(shop?'ffb99f':'77f5dd'),true)
+   valve(upper,.45,0,profile,upper?(shop?'52b0f6':'3ab74d'):outer)
+   valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:'ffc9de',true)
   }
   if(shop){
    sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)

@@ -128,7 +128,7 @@ function anatomy(index,key,stage,tools){
  const oct=index===15,turtle=index===14,shrimp=index===10,mantis=index===11,lob=index===12||index===13
  const tail=lob||shrimp||mantis,snow=index===5,horseshoe=index===9,hermit=index===4
  const [,palette,scale]=bodies[index]
- const [shell,claw,leg,bely,tip]=(tools.elite?(mantis?'05c7bf 0889af 193661 fff199 ffda48':'b50b31 ff1734 740d32 ff996e ff4923'):tools.merchant?'fbb964 ffd28c b76534 ffe4a3 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[tools.standard?0:pick]:palette).split(' ')
+ const [shell,claw,leg,bely,tip]=(tools.elite?(mantis?'05c7bf 0889af 193661 fff199 ffda48':'b50b31 ff1734 740d32 ff996e ff4923'):tools.merchant?'fbb964 ffd28c b76534 182f56 fff1c4':tools.gold?'ffca12 ffd826 ac6114 ffe49b ffff99':oct?octoColors[tools.standard?0:pick]:palette).split(' ')
  const tint=(col,v)=>col.match(/../g).map(a=>max(0,min(255,parseInt(a,16)+v)).toString(16).padStart(2,'0')).join('')
  const main=tint(tools.gold?"ffc401":shell,tools.standard||key==null?0:(h%19)-9)
  const shape=crabAppearance(index,key)
