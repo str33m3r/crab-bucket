@@ -28,28 +28,31 @@ const playerProfile=(()=>{
   write(state)
   if(hosted&&run.profileOwner)refresh()
  }
+ let disposeCard,cardKey,signingOut=false,loginRequested=false
  function draw(){
-  const s=read(),numbers=account?.stats||s.guest||empty()
-  const pending=(s.jobs||[]).filter(j=>j.owner===account?.id).length
-  $('openCrabCard').disabled=loading||!!(account&&!account.username)
-  button.textContent='PROFILE'
-  $('profileUsernameForm').hidden=!account
-  $('playerName').readOnly=loading
-  updateSave()
-  $('profileTitle').textContent=account?'PROFILE':'GUEST STATS'
-  $('profileScope').textContent=account?'GOOGLE ACCOUNT · PERSONAL RECORD':'ON THIS DEVICE'
-  $('profileNumbers').innerHTML=[['RUNS',numbers.runs],['ESCAPES',numbers.escapes],['BEST FLOOR',numbers.best],['FIGHTS WON',numbers.wins],['BARONS BEATEN',numbers.barons],['ESCAPE RATE',(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%']].map(([label,value])=>'<div><strong>'+Number.parseInt(value||0,10)+(label==='ESCAPE RATE'?'%':'')+'</strong>'+label+'</div>').join('')
-  $('profileNote').textContent=volatile?'Storage unavailable. Results last for this session only.':loading?'Checking account…':status||(pending?'Results waiting to sync.':account?'Completed runs sync here. Continue stays on this device.':'Only completed runs count. Abandoned runs are excluded.')
-  $('logoutPlayer').hidden=!account||loading
-  $('profileRetry').hidden=!hosted||loading||!(pending||status&&status!=='Username saved.'&&status!=='Username taken. Try another.')
-  $('googleSlot').hidden=!!account||!setup?.clientId
+  if(!modal.open)return
+  const state=read(),pending=state.jobs?.some(j=>j.owner===account?.id)
+  const note=$('profileNote')
+  note.textContent=status||(volatile?'Storage unavailable. Results last for this session only.':pending?'Results waiting to sync.':loading&&!setup?'Checking account…':'')
+  $('logoutPlayer').hidden=!account
+  $('logoutPlayer').disabled=loading||signingOut
+  $('profileRetry').hidden=!hosted||loading||signingOut||!(pending||status)
+  if(account)loginRequested=false
+  $('googleSlot').hidden=!loginRequested||!setup?.clientId||loading||signingOut
+  $('loginPlayer').hidden=!!account||!$('googleSlot').hidden
+  $('loginPlayer').disabled=loading||signingOut
+  const next=JSON.stringify([account?.id,account?.username,account?.stats])
+  if(next!==cardKey){
+   disposeCard?.()
+   cardKey=next
+   renderCard()
+  }
  }
  async function refresh(){
   if(!hosted||loading)return
   loading=true;status='';draw()
   try{
    setup=await api('profile')
-   if(account?.id!==setup.player?.id||$('playerName').value===(account?.username||''))$('playerName').value=setup.player?.username||''
    account=setup.player
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
@@ -63,7 +66,7 @@ const playerProfile=(()=>{
  }
  let initialized
  async function offerLogin(){
-  if(!setup?.clientId||account||loading||!modal.open)return
+  if(!loginRequested||!setup?.clientId||account||loading||!modal.open)return
   const slot=$('googleSlot')
   if(!window.google?.accounts?.id){
    if($('googleSdk'))return
@@ -91,35 +94,33 @@ const playerProfile=(()=>{
   requestAnimationFrame(reveal)
   google.accounts.id.renderButton(slot,{type:'standard',theme:'outline',size:'medium',shape:'pill',width:slot.clientWidth})
  }
- function updateSave(){
-  const value=$('playerName').value
-  $('saveName').disabled=loading||!account||!value||value===account.username
+ button.onclick=()=>{
+  loginRequested=false
+  modal.showModal()
+  draw()
+  if(hosted)refresh()
  }
- $('playerName').oninput=updateSave
- $('profileUsernameForm').onsubmit=async e=>{
-  e.preventDefault()
-  if(!account||loading)return
-  const username=$('playerName').value
-  loading=true;draw()
-  try{
-   const saved=await api('username',{owner:account.id,username})
-   account.username=saved.username
-   $('playerName').value=saved.username
-   status='Username saved.'
-  }catch(err){
-   status=err.reason==='409 taken'?'Username taken. Try another.':'Could not save. Check your connection and sign-in.'
-  }finally{loading=false;draw()}
+ modal.onkeydown=e=>e.stopPropagation()
+ modal.onclose=()=>{
+  disposeCard?.();disposeCard=null;cardKey=null
+  $('cardHost').replaceChildren()
+  modal.classList.remove('editing')
  }
- button.onclick=()=>{$('playerName').value=account?.username||'';draw();modal.showModal();if(hosted)refresh()}
- $('profileClose').onclick=()=>modal.close()
  $('profileRetry').onclick=refresh
- $('logoutPlayer').onclick=async()=>{
-  try{await api('logout',{});account=null;setup=null;window.google?.accounts?.id?.disableAutoSelect();await refresh()}
-  catch{status='Could not sign out. Please retry.';draw()}
+ $('loginPlayer').onclick=()=>{
+  if(!hosted){status='Log in at crabbucket.gg to sync your runs.';draw();return}
+  loginRequested=true
+  if(!setup?.clientId)return refresh()
+  draw();offerLogin()
  }
- $('openCrabCard').onclick=()=>{
-  if(loading||account&&!account.username)return
-  const owner=account?.id,displayName=account?.username||'Guest'
+ $('logoutPlayer').onclick=async()=>{
+  if(loading||signingOut)return
+  signingOut=true;draw()
+  try{await api('logout',{});account=null;setup=null;signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
+  catch{signingOut=false;status='Could not log out. Please retry.';draw()}
+ }
+ function renderCard(){
+  const owner=account?.id,displayName=account?(account.username||'Choose name'):'Guest'
   const current=account?.card||(!owner&&read().guestCard)||{}
   const numbers=account?.stats||read().guest||empty()
   const badges=[]
@@ -133,7 +134,7 @@ const playerProfile=(()=>{
    if(account?.id!==owner)throw Error('Account changed')
    if(name!==account.username){
     const result=await api('username',{owner,username:name})
-    account.username=result.username;$('playerName').value=result.username
+    account.username=result.username
    }
    await api('card',{owner,card})
    account.card=card
@@ -141,14 +142,10 @@ const playerProfile=(()=>{
   showCard()
   function showCard(){
    const host=document.createElement('div')
-   const dialog=document.createElement('dialog')
-   dialog.setAttribute('aria-label','Crab Card')
-   dialog.style='position:fixed;inset:0;margin:0;padding:0;border:none;max-width:none;max-height:none;width:100vw;height:100dvh;background:transparent;overflow:hidden'
-   document.body.append(dialog);dialog.append(host)
-   dialog.onclose=()=>{window.removeEventListener('resize',fitCard);dialog.remove()}
-   dialog.onkeydown=e=>e.stopPropagation()
-   dialog.showModal()
-   host.style='position:fixed;inset:0;z-index:999999;background:#061636b8;display:grid;grid-template:100% / 100%;place-items:center'
+   const dialog=modal
+   $('cardHost').replaceChildren(host)
+   modal.classList.remove('editing')
+   host.style='display:grid;place-items:center'
    const root=host.attachShadow({mode:'open'})
    root.innerHTML=`<style>
    *{box-sizing:border-box}article{text-transform:uppercase;width:730px;background:#fff1c7;border:5px solid #08173a;box-shadow:0 0 0 4px ivory,0 10px 0 4px #071636;border-radius:28px;overflow:hidden;color:#08173a;font:900 16px system-ui;text-align:left}
@@ -250,7 +247,9 @@ const playerProfile=(()=>{
    menu.insertAdjacentHTML('afterbegin','<label>Username<input maxlength="20" pattern="[A-Za-z0-9_]{1,20}" required autocomplete="off"></label><label>Card skin<select><option>Basic</option><option>Wintertide</option></select></label>')
    menu.insertAdjacentHTML('beforeend','<address><button>Cancel</button><button>Save</button></address>')
    const username=menu.querySelector('input'),skin=menu.querySelector('select'),fields=[...menu.querySelectorAll('select')],output=root.querySelector('output')
-   username.value=displayName
+   username.value=owner?account.username||'':displayName
+   username.placeholder='Choose a username'
+   username.title='1–20 letters, numbers or underscores'
    username.readOnly=!owner
    skin.selectedIndex=current.skin||0
    skin.onchange=()=>article.classList.toggle('winter',skin.selectedIndex===1)
@@ -261,10 +260,11 @@ const playerProfile=(()=>{
    skin.onchange=()=>article.classList.toggle('winter',skin.selectedIndex===1)
    function editCard(active){
     if(active)saved=[username.value,...fields.map(f=>f.selectedIndex)]
-    menu.hidden=!active;article.classList.toggle('editing',active)
+    modal.classList.toggle('editing',active);menu.hidden=!active;article.classList.toggle('editing',active)
    }
    const [cancel,save]=menu.querySelectorAll('button')
    cancel.onclick=()=>{
+    if(owner&&!account.username){dialog.close();return}
     username.value=saved[0];updateTitle()
     fields.forEach((f,i)=>{f.selectedIndex=saved[i+1];if(i)vals[i-1]=f.selectedIndex})
     skin.onchange();draw();editCard(false)
@@ -290,10 +290,19 @@ const playerProfile=(()=>{
    dialog.oncancel=e=>{if(saving)e.preventDefault()}
    buttons[0].onclick=()=>menu.hidden?editCard(true):cancel.click()
    buttons[1].onclick=()=>dialog.close()
-   function fitCard(){article.style.transform='scale('+Math.min(1,(innerWidth-24)/730,(innerHeight-32)/article.offsetHeight)+')'}
+   function fitCard(){
+    const scale=Math.min(1,(modal.clientWidth-24)/730,(modal.clientHeight-100)/article.offsetHeight)
+    article.style.transform='scale('+scale+')'
+    modal.style.setProperty('--cardHeight',article.offsetHeight*scale+'px')
+   }
    window.addEventListener('resize',fitCard)
+   disposeCard=()=>{
+    window.removeEventListener('resize',fitCard)
+    cancelAnimationFrame(returnFrame);cancelAnimationFrame(frame)
+   }
    fitCard()
    draw()
+   if(owner&&!account.username){editCard(true);username.focus()}
    
   }
  }
