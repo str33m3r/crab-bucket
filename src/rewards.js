@@ -497,11 +497,18 @@ function attachStats(modal){
  frame.appendChild(bar)
  const {k,bag,mutations,offer:o}=journey,base=stats(k,bag)
  function cells(st){
-  const hand=j=>st.support[j]?['2H',0]:[st.atk[j]+' / '+Number((st.d[j]/10).toFixed(2))+'s',st.atk[j]/st.d[j]]
+  const hand=j=>st.support[j]?['2H',0]:[statDisplay(st.atk[j])+' / '+statDisplay(st.d[j]/10)+'s',st.atk[j]/st.d[j]]
   return [['HP',Math.max(1,journey.hp+st.maxHP-base.maxHP)+' / '+st.maxHP,st.maxHP],['DPS',damageRate(st).toFixed(1),damageRate(st)],['Defense',st.def,st.def],['L · Atk / Time',...hand(0)],['R · Atk / Time',...hand(1)],['Crit',Math.round(100*st.crit)+'%',st.crit],['Dodge',Math.round(100*st.dodge)+'%',st.dodge],['Block',blockPercent(st)+'%',blockPercent(st)]]
  }
  const initial=cells(base)
- function draw(btn,trade){
+ const starter=frame.querySelector('[data-claim="gear"]')
+ const canCompare=starter&&definitions[o?.gear]?.Slot&&previewFits(o.gear).length>1
+ function draw(btn,trade,offset=0){
+  let options=trade?.options||[]
+  function fitFor(id,cash){
+   options=previewFits(id,cash).sort((a,b)=>damageRate(b.after)-damageRate(a.after))
+   return options[(offset+Number(alternateFit))%options.length]
+  }
   const {claim,evolve}=btn?.dataset||{}
   let after=base,note='Current stats'
   if(trade?.after){after=trade.after;note=trade.note}else if(trade){
@@ -510,7 +517,7 @@ function attachStats(modal){
    if(selling)items[index]=null
    after=stats(k,items,true,journey.stats,undefined,Math.max(0,cash))
    if(!selling&&definitions[id].Slot){
-    const fit=previewFits(id,Math.max(0,cash)).sort((a,b)=>damageRate(b.after)-damageRate(a.after))[0]
+    const fit=fitFor(id,Math.max(0,cash))
     if(fit)after=fit.after
    }
   }else if(evolve){
@@ -527,15 +534,40 @@ function attachStats(modal){
    after=stats(k,bag,true,bonus,undefined,cash)
    note='After reward'
    if(definitions[o[claim]]?.Slot){
-    const fit=previewFits(o[claim],cash).sort((a,b)=>damageRate(b.after)-damageRate(a.after))[0]
+    const fit=fitFor(o[claim],cash)
     if(fit){after=fit.after;note='Preview · '+fit.slots.map(slotLabel).join(' + ')}
     else note='No compatible slot'
    }
   }
-  bar.innerHTML='<strong>'+note+'</strong>'+cells(after).map(([name,value,n],j)=>{
+  bar.innerHTML='<strong></strong>'+cells(after).map(([name,value,n],j)=>{
    const diff=n-initial[j][2]
    return '<div><small>'+name+'</small><b class="'+(diff>0?'better':diff<0?'worse':'')+'">'+(diff>0?'▲ ':diff<0?'▼ ':'')+value+'</b></div>'
   }).join('')
+  const header=bar.querySelector('strong')
+  header.textContent=note
+  if(options.length>1){
+   header.textContent=''
+   fitControl(bar,header,options,offset,n=>{
+    const next=trade?.options?{...options[(n+Number(alternateFit))%options.length],options}:trade
+    draw(btn,next,n)
+   })
+   if(starter&&btn===starter){
+    const reset=document.createElement('button')
+    reset.type='button';reset.className='cycleFit resetFit';reset.textContent='Current stats'
+    reset.onclick=e=>{e.stopPropagation();draw(null)}
+    reset.onkeydown=e=>{if(e.key===' ')e.stopPropagation()}
+    header.append(reset)
+   }
+  }else{
+   bar.switchFit=null
+   if(!btn&&!trade&&canCompare){
+    const compare=document.createElement('button')
+    compare.type='button';compare.className='cycleFit';compare.textContent='↔ Compare '+definitions[o.gear].Name
+    compare.onkeydown=e=>{if(e.key===' ')e.stopPropagation()}
+    compare.onclick=e=>{e.stopPropagation();draw(starter)}
+    header.append('  ',compare)
+   }
+  }
  }
  frame.querySelectorAll('[data-inspect]').forEach(btn=>{
   const hover=()=>{

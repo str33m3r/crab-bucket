@@ -1418,7 +1418,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #home .buildLabel{position:absolute;left:2.25%;bottom:3.4%;z-index:2;pointer-events:none;color:#fff8db;font:900 1.55cqw/1.2 system-ui;text-transform:none!important;letter-spacing:.035em;-webkit-text-stroke:.35cqw #091632;paint-order:stroke fill;text-shadow:0 .17cqw #091632}
 #pack #cols :is(#hands,#armor) label{min-width:0;width:100%}
 #pack #tray #hint .prepStatus{position:static;display:inline-block;vertical-align:middle;width:3.45cqw;height:3.14cqw;background:none;border:0;box-shadow:none;margin:0 .14cqw}
-#loot .fitContents.choicePage{box-sizing:border-box;min-height:54cqw;display:flex;flex-direction:column;justify-content:center;padding:6cqw 2cqw 7.8cqw}
+#loot .fitContents.choicePage{box-sizing:border-box;min-height:54cqw;display:flex;flex-direction:column;justify-content:center;padding:6cqw 2cqw 10cqw}
 #loot .fitContents.choicePage :is(.rewardMenu,.cornerSkip){top:1.9cqw}
 #loot .choicePage>.previewNumbers{position:absolute;bottom:2cqw;left:2%;width:96%;margin:0}
 #notice svg.crabFont{display:inline-block;height:1.65em;width:auto;vertical-align:middle}
@@ -1433,4 +1433,37 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  .eelArc{animation:eelSpark 2.3s steps(1) infinite}
  .eelArc.late{animation-delay:-1.2s}
  @keyframes eelSpark{0%,14%,100%{opacity:0}5%,11%{opacity:1}8%{opacity:.22}}
+}
+#pack #hint .cycleFit,#loot .previewNumbers .cycleFit{display:inline-block;width:auto;height:auto;min-height:0;margin:0 .45em 0 0;padding:.18em .68em;border:1px solid #80e5ff;border-radius:.5em;background:#10365b;color:#9beaff;font:900 1.12cqw/1.15 system-ui;white-space:nowrap;box-shadow:none;vertical-align:middle;cursor:pointer}
+#loot .previewNumbers strong{min-height:2.05cqw;line-height:2.05cqw}
+#loot .clamazon .previewNumbers strong:has(.cycleFit){position:absolute;display:block;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#pack #hint .cycleFit:hover,#loot .previewNumbers .cycleFit:hover{color:white;border-color:white}
+/* Animate only the art, leaving route geometry and price labels fixed. */
+@media (prefers-reduced-motion:no-preference){
+ #route[open] .sandBoard .node>svg{animation:var(--drift) var(--cycle,5.4s) ease-in-out var(--phase) infinite}
+ #route .node[data-motion="tilt"]{--drift:mapTilt}
+ #route .node[data-motion="hop"]{--drift:mapHop;--cycle:6.2s}
+ #route .node[data-motion="float"]{--drift:mapFloat;--cycle:4.2s}
+ #route .node[data-motion="beat"]{--drift:mapBeat;--cycle:3.6s}
+ #route .node.available{--cycle:2.8s;--lift:-7%}
+ #route[open] .sandBoard .node:is(:hover,:focus-visible,:active,.keyPick)>svg{animation-play-state:paused}
+}
+@keyframes mapTilt{
+ 0%,60%,100%{transform:none}
+ 74%{transform:translateY(var(--lift,-4%)) rotate(-5deg)}
+ 88%{transform:rotate(3deg)}
+}
+@keyframes mapHop{
+ 0%,76%,100%{transform:none}
+ 85%{transform:translateY(var(--lift,-5%))}
+ 93%{transform:scale(1.025,.97)}
+}
+@keyframes mapFloat{
+ 0%,100%{transform:none}
+ 50%{transform:translateY(var(--lift,-4%)) rotate(2deg)}
+}
+@keyframes mapBeat{
+ 0%,54%,69%,85%,100%{transform:none}
+ 62%{transform:scale(1.09)}
+ 77%{transform:scale(1.055)}
 }

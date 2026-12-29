@@ -86,7 +86,7 @@ function baseFoeStats(k,floor,node,run){
  const base=stats(k,enemyBag(k,node,run),false,null,look)
  if(node?.snail){
   if(node.snail>=15&&node.snail<=19){
-   const [hp,attack,period,def]=[[53,8,25,6],[51,6,23,4],[55,10,34,80],[46,6,24,3],[65,7,22,10]][node.snail-15]
+   const [hp,attack,period,def]=[[53,8,25,6],[51,6,23,4],[55,10,34,80],[46,6,24,3],[65,7,19,10]][node.snail-15]
    const level=floor-1,bonus=node.snail===15?Math.min(30,Math.floor((run.cash||0)/5)*5):0
    return {...base,snail:node.snail,singleAttack:true,starter:null,mutations:[],abilities:[],blocks:[],def,crit:0,dodge:0,bonus,
     maxHP:Math.round((hp+level*1.9+level*level*.05)),atk:[Math.round((attack+level*.44)*(100+bonus)/100),0],
@@ -131,7 +131,8 @@ function sandBoard(nodes,start,visited){
   const st=foeStats(n.k,n.floor,n),ready=availableNode(n),done=visited(n)
   if(done)continue
   const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +'+(healingPower(pair[0],25))+' HP on victory':'')
-  tiles+='<button class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
+  const motion=n.mystery?'tilt':n.floor%10===0?'float':n.room||n.clam?'hop':n.recover?'beat':n.elite?'float':'tilt'
+  tiles+='<button data-motion="'+motion+'" class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%;--phase:-'+(j*1379%4900)+'ms" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
  }
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'
  const pos=journey.path.filter(n=>n.floor>=start).at(-1)

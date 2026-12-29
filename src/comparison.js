@@ -17,6 +17,7 @@ const rarityColors={Common:'#fff5db',Rare:'#67d7ff',Epic:'#ce85ff',Legendary:'#f
 function blockPercent(st){
  return Math.round(100*(1-st.blocks.reduce((miss,b)=>miss*(1-Math.min(100,Math.max(0,b.chance))/100),1)))
 }
+function statDisplay(value){return Math.round(value*10)/10}
 function damageRate(s){
  return s.atk.reduce((total,atk,i)=>total+atk*10/s.d[i],0)*(1+s.crit)
 }
@@ -37,7 +38,7 @@ function compareStats(before,after){
   rows.push({name,old:a+unit,next:z+unit,better:reverse?+z<+a:+z>+a})
  }
  for(let hand=0;hand<before.atk.length;hand++){
-  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK',before.atk[hand],after.atk[hand])
+  addStat((before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK',statDisplay(before.atk[hand]),statDisplay(after.atk[hand]))
   const label=(before.atk.length===8?'ARM '+(hand+1):hand?'R':'L')+' ATK SPEED'
   const off=s=>s.support[hand]||s.shields[hand]
   if(!!off(before)!==!!off(after))rows.push({name:label,old:off(before)?'OFF':'ON',next:off(after)?'OFF':'ON',better:!off(after)})
@@ -140,7 +141,38 @@ function hoverStats(index){
  }).join('')
 }
 
-function gearForecast(k,b,index,dest){
+// Each visible stat bar owns its preview. Never write preview choices to the bag.
+let alternateFit=false
+function changeFitKey(e){
+ if(e.type!=='blur'&&!['Alt','Control'].includes(e.key))return
+ const held=e.type!=='blur'&&(e.altKey||e.ctrlKey)
+ if(held===alternateFit)return
+ alternateFit=held
+ const bar=$('loot').open?$('loot').querySelector('.previewNumbers'):bagOpen?$('numbers'):null
+ if(bar?.switchFit&&bar.getClientRects().length){
+  if(e.key==='Alt')e.preventDefault()
+  bar.switchFit(false)
+ }
+}
+for(const type of ['keydown','keyup','blur'])window.addEventListener(type,changeFitKey)
+function fitControl(bar,host,options,offset,redraw){
+ bar.switchFit=null
+ let btn=host.querySelector('.cycleFit')
+ if(options.length<2){btn?.remove();return}
+ if(!btn){
+  btn=document.createElement('button');btn.type='button';btn.className='cycleFit'
+  btn.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault()}
+  btn.onkeydown=e=>{if(e.key===' ')e.stopPropagation()}
+  btn.onclick=e=>{e.stopPropagation();bar.switchFit?.(true)}
+  host.prepend(btn)
+ }
+ const current=options[(offset+Number(alternateFit))%options.length]
+ const label=current.slots.map(slotLabel).join(' + ')
+ btn.textContent='↔ '+label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
+ btn.title='Previewing '+label+'. Switch comparison slot without equipping.'
+ bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
+}
+function gearForecast(k,b,index,dest,offset=0){
  if(!definitions[b[index]]?.Slot)return null
  if(dest==null&&equipped(index)){
   const off=b.slice();off[index]=null
@@ -149,16 +181,18 @@ function gearForecast(k,b,index,dest){
  const slots=dest==null?movesFor(b,index).filter(equipped):[dest]
  const changes=slots.flatMap(j=>{
   const copy=b.slice()
-  return swap(copy,index,j)?[{after:stats(k,copy),note:equipped(j)?'Equip · '+slotLabel(j):'Unequip · '+slotLabel(index)}]:[]
+  return swap(copy,index,j)?[{slots:[j],after:stats(k,copy),note:equipped(j)?'Equip · '+slotLabel(j):'Unequip · '+slotLabel(index)}]:[]
  })
- return changes.sort((a,b)=>damageRate(b.after)-damageRate(a.after))[0]||null
+ changes.sort((a,b)=>damageRate(b.after)-damageRate(a.after))
+ return changes.length?{...changes[(offset+Number(alternateFit))%changes.length],options:changes}:null
 }
-function previewSack(index,dest){
+function previewSack(index,dest,offset=0){
  const bar=$('numbers')
  if(!bagOpen)return
  const bag=currentBag(),k=$('s0').selectedIndex
  if(!bar.classList.contains('forecast')){bar.original=bar.innerHTML;bar.tip=bar.title}
- const preview=gearForecast(k,bag,index,dest)
+ const preview=gearForecast(k,bag,index,dest,offset)
+ fitControl(bar,$('hint'),preview?.options||[],offset,n=>previewSack(index,dest,n))
  if(!preview){bar.classList.remove('forecast');bar.innerHTML=bar.original;bar.title=bar.tip;return}
  const base=stats(k,bag),next=preview.after
  bar.classList.add('forecast');bar.title=preview.note
@@ -171,7 +205,7 @@ function previewSack(index,dest){
  cells[1].innerHTML=color(damageRate(next).toFixed(1),damageRate(next)-damageRate(base))
  cells[2].innerHTML=color(next.def,next.def-base.def)
  for(let j=0;j<2;j++){
-  cells[3+j].innerHTML=next.support[j]?color('2H',base.support[j]?0:-1):color(next.atk[j],next.atk[j]-base.atk[j])+' / '+color(Number((next.d[j]/10).toFixed(2))+'s',base.support[j]?1:base.d[j]-next.d[j])
+  cells[3+j].innerHTML=next.support[j]?color('2H',base.support[j]?0:-1):color(statDisplay(next.atk[j]),next.atk[j]-base.atk[j])+' / '+color(statDisplay(next.d[j]/10)+'s',base.support[j]?1:base.d[j]-next.d[j])
  }
  for(const [j,key] of ['crit','dodge'].entries())cells[5+j].innerHTML=color(Math.round(100*next[key])+'%',next[key]-base[key])
  cells[7].innerHTML=color(blockPercent(next)+'%',blockPercent(next)-blockPercent(base))
