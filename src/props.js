@@ -650,24 +650,43 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    tri(a,b,[0,0,-.26],'971435')
   }
   break}
- case 'mapShop':{
-  // A teal and coral storefront clam with a five-petal sand dollar.
-  sweep([0,-.70,0],[0,-.29,0],[[0,.55,.40],[.63,1,.67],[1,1.07,.72]],10,'fa536a')
-  for(let j=-3;j<=3;j++){
-   const end=[.30*j,.96-.064*j*j,-.52]
-   rod([0,-.4,-.26],end,.13,.23,'ff8396')
-   rod([0,-.4,-.14],add(end,[0,-.08,.11]),.12,.195,j%2?'17aaae':'38e4ce')
+ case 'mapShop':
+ case 'mapClam':{
+  const shop=id==='mapShop',outer=shop?'f75268':'0697af',inner=shop?'ffb99e':'77f5dc'
+  // Both valves share a rounded profile, mirrored about the rear hinge.
+  const profile=[[0,.38,.27],[.24,.71,.51],[.62,.98,.71],[1,1.07,.78]]
+
+  const angle=1.48,hinge=(x,y,z)=>[x,-.29+y*cos(angle)+(z+.78)*sin(angle),-.78-y*sin(angle)+(z+.78)*cos(angle)]
+  const valve=(upper,lo,hi,sections,c,lining=false)=>{
+   const point=upper?hinge:(x,y,z)=>[x,-.29-y,z]
+   let prev
+   for(const [t,r,d] of sections){
+    const ring=Array.from({length:32},(_,j)=>{
+     const a=(upper?1:-1)*j*PI/16
+     const ridge=j%2?1:lining?.935:1-.09*t
+     return point(r*ridge*cos(a),lo+(hi-lo)*t+(lining&&j%2?-.027*t:0),d*ridge*sin(a))
+    })
+    for(let j=0;j<32;j++){
+     const k=(j+1)%32
+     if(prev){tri(prev[j],prev[k],ring[j],c);tri(prev[k],ring[k],ring[j],c)}
+     else tri(point(0,lo,0),ring[k],ring[j],c)
+     if(t===1)tri(point(0,hi,0),ring[j],ring[k],c)
+    }
+    prev=ring
+   }
   }
-  sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)
-  for(let i=0;i<5;i++){
-   const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
-   sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
+  for(const upper of [false,true]){
+   valve(upper,.45,0,profile,upper?(shop?'f75369':'0698b0'):outer)
+   valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:(shop?'ffb99f':'77f5dd'),true)
   }
+  if(shop){
+   sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)
+   for(let i=0;i<5;i++){
+    const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
+    sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
+   }
+  }else sweep([0,-.34,.25],[0,.52,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.43*max(.005,sin(j*PI/12))]),16,'fffbe1')
   break}
- case 'mapClam':
-  sweep([0,-.55,0],[0,-.18,0],[[0,.43],[1,1,.79]],9,'aa47df')
-  for(let j=-3;j<=3;j++)rod([0,-.22,-.4],[.29*j,.93-.065*j*j,-.55],.15,.21,j%2?'b557fc':'ed99ff')
-  sweep([0,-.34,.25],[0,.46,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.4*max(.005,sin(j*PI/12))]),16,'fffbe1');break
  case 'mapBaron':
  case 'mapSkull':{
      const bone='fff0c9',jaw='ffdfaa',ink='341f22'
