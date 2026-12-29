@@ -4,10 +4,10 @@ function hideQuick(){
  menuIndex=-1
  $('quick').hidden=true
 }
-function quickMove(index){
+function quickMove(index,slot){
  const b=currentBag(),id=b[index]
  if(!id)return
- const dest=movesFor(b,index),to=dest.find(j=>!b[j])??dest[0]
+ const dest=movesFor(b,index),to=slot??dest.find(j=>!b[j])??dest[0]
  choice=-1;hideQuick()
  if(to===undefined||!swap(b,index,to)){repaint('No compatible slot');return}
  const location=equipped(to)?slotLabel(to):to>=19?'Combat slot '+(to-18):'SACK'
@@ -61,6 +61,19 @@ function openQuick(index,x,y){
  menu.style.top=max(6,min(y,window.innerHeight-menu.offsetHeight-8))+'px'
 }
 // Some hosts intercept the native menu before the contextmenu event.
+function secondaryAction(tile,e){
+ const index=Number(tile.dataset.idx),bag=currentBag(),bar=$('numbers')
+ if((e.altKey||e.ctrlKey)&&!equipped(index)&&definitions[bag[index]]?.Slot&&!supplies.includes(bag[index])){
+  if(dragging?.ghost||!bagOpen)return
+  const current=bar.classList.contains('forecast')&&bar.sackFit?.index===index
+  const slot=current?bar.sackFit.slot:gearForecast($('s0').selectedIndex,bag,index)?.slots[0]
+  if(slot==null||!equipped(slot))return
+  $('tip').hidden=true
+  quickMove(index,slot)
+  return
+ }
+ openQuick(index,e.clientX,e.clientY)
+}
 let secondaryAt=-Infinity
 $('cols').onpointerdown=e=>{
  if(e.button!==2||!bagOpen)return
@@ -68,7 +81,7 @@ $('cols').onpointerdown=e=>{
  if(!tile)return
  e.preventDefault()
  secondaryAt=e.timeStamp
- openQuick(Number(tile.dataset.idx),e.clientX,e.clientY)
+ secondaryAction(tile,e)
 }
 document.addEventListener('contextmenu',e=>{
  if(!e.target.closest?.('.clamazon')&&bagOpen&&e.timeStamp-secondaryAt<900){e.preventDefault();e.stopPropagation()}
@@ -77,7 +90,7 @@ $('cols').oncontextmenu=e=>{
  const tile=e.target.closest('[data-idx]')
  if(!tile)return
  e.preventDefault()
- openQuick(Number(tile.dataset.idx),e.clientX,e.clientY)
+ secondaryAction(tile,e)
 }
 $('quickUse').onclick=()=>useFromBag(menuIndex)
 $('quickEquip').onclick=()=>quickMove(menuIndex)

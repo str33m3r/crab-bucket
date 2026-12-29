@@ -91,7 +91,7 @@ function panel(a,i){
  const columns=Math.max(8,Math.ceil(statuses.length/2)),step=(i?-1:1)*Math.min(55,376/Math.max(1,Math.min(columns,statuses.length)-1))
  statuses.forEach(([type,value],j)=>{
   g.save();g.translate(0,j>=columns?69:16)
-  drawStatus(x+(i?400:26)+step*(j%columns),type,value);g.restore()
+  drawStatus(x+(i?400:26)+step*(j%columns),type,value,undefined,type==='Haste'&&!!(a.ramp||a.frenzyCount));g.restore()
  })
  }
 }
@@ -103,7 +103,7 @@ function statusList(a){
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
  return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
-  ['Haste',seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))||a.ramp||a.frenzyCount],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
+  ['Haste',a.ramp||a.frenzyCount?hasteBonus(a):seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
 function hud(){
  const logo=document.querySelector('main header h1')

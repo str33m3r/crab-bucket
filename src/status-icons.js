@@ -148,16 +148,16 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
  }
  g.restore()
 }
-function drawStatus(x,type,value,g=screenCanvas.getContext("2d")){
+function drawStatus(x,type,value,g=screenCanvas.getContext("2d"),percent=false){
  g.save();g.translate(x,252);statusArt(type,g);g.restore()
  if(type==='Living Fossil')return
- const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'?'%':'')
+ const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'||percent?'%':'')
  g.save()
  g.translate(x+13,270)
  g.font='1000 21px "Arial Black",Impact,system-ui,sans-serif'
  g.textBaseline='alphabetic';g.textAlign='center'
  const metrics=g.measureText(text),height=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent
- const factor=value===Infinity?Math.min(1.72,16/(height||10)):1
+ const factor=value===Infinity?Math.min(1.72,16/(height||10)):percent?Math.min(1,43/metrics.width):1
  g.scale(factor,factor)
  g.lineJoin='round';g.lineWidth=5/factor;g.strokeStyle='#030a19';g.fillStyle=cream
  const center=((metrics.actualBoundingBoxAscent||0)-(metrics.actualBoundingBoxDescent||0))/2

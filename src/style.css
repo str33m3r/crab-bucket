@@ -1434,10 +1434,10 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  .eelArc.late{animation-delay:-1.2s}
  @keyframes eelSpark{0%,14%,100%{opacity:0}5%,11%{opacity:1}8%{opacity:.22}}
 }
-#pack #hint .cycleFit,#loot .previewNumbers .cycleFit{display:inline-block;width:auto;height:auto;min-height:0;margin:0 .45em 0 0;padding:.18em .68em;border:1px solid #80e5ff;border-radius:.5em;background:#10365b;color:#9beaff;font:900 1.12cqw/1.15 system-ui;white-space:nowrap;box-shadow:none;vertical-align:middle;cursor:pointer}
+#pack #hint .cycleFit,#loot .previewNumbers .cycleFit{display:inline-block;width:auto;height:auto;min-height:0;margin:0 .45em 0 0;padding:.18em .68em;border:2px solid #fff8de;border-radius:.5em;background:#ffdf08;color:#081637;font:900 1.12cqw/1.15 system-ui;white-space:nowrap;box-shadow:none;vertical-align:middle;cursor:pointer}
 #loot .previewNumbers strong{min-height:2.05cqw;line-height:2.05cqw}
 #loot .clamazon .previewNumbers strong:has(.cycleFit){position:absolute;display:block;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap}
-#pack #hint .cycleFit:hover,#loot .previewNumbers .cycleFit:hover{color:white;border-color:white}
+#pack #hint .cycleFit:hover,#loot .previewNumbers .cycleFit:hover{background:#081637;color:#ffdf08;border-color:#ffdf08}
 /* All node motion stays inside the fixed route buttons. */
 #route .shellFlash,#route .crownFlash,#route .bladeFlash,#route .bossEyes{opacity:0}
 #route .bossEyes{filter:drop-shadow(0 0 7px #f00)}
@@ -1447,7 +1447,8 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
   animation:var(--drift,none) var(--cycle,5.4s) ease-in-out var(--phase) infinite
  }
  #route .node[data-motion="tilt"]{--drift:mapTilt}
- #route .node[data-motion="hop"]{--drift:mapHop;--cycle:5s}
+ #route .node[data-motion="hop"]{--drift:mapHop;--cycle:5.6s}
+ #route .node[data-motion="hop"]>svg{transform-origin:50% 86%}
  #route .node[data-motion="beat"]{--drift:mapBeat;--cycle:2.8s}
  #route .node.available{--cycle:3s;--lift:-7%}
  #route .shellFlash{--drift:mapPearl;--cycle:6s}
@@ -1455,6 +1456,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  #route .bladeFlash{--drift:mapFlash}
  #route .bossEyes{--drift:mapGlare;--cycle:4.6s}
  #route[open] .node .shellStrip{--drift:mapShell;--cycle:6s;animation-timing-function:steps(8,end)}
+ #route[open] .node .dnaStrip{--drift:mapDNA}
  #route[open] .sandBoard .node:is(:hover,:focus-visible,:active,.keyPick)>svg,
  #route[open] .sandBoard .node:is(:hover,:focus-visible,:active,.keyPick)>svg *{animation-play-state:paused}
 }
@@ -1464,11 +1466,16 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  88%{transform:rotate(3deg)}
 }
 @keyframes mapHop{
- 0%,67%,100%{transform:none}
- 72%{transform:scale(1.05,.94)}
- 80%{transform:translateY(-12%)}
- 87%{transform:scale(1.05,.94)}
- 93%{transform:translateY(-3%)}
+ 0%,63%,73%,96%,100%{transform:none}
+ 65%,70%{transform:rotate(-5deg)}
+ 67.5%,71.5%{transform:rotate(4deg)}
+ 76%{transform:scale(1.045,.94)}
+ 80%{transform:translate(2%,-15%) rotate(8deg)}
+ 84%{transform:scale(1.05,.93) rotate(-3deg)}
+ 87%{transform:translate(-1%,-6%) rotate(-6deg)}
+ 90%{transform:scale(1.025,.97)}
+ 92%{transform:rotate(3deg)}
+ 94%{transform:rotate(-2deg)}
 }
 @keyframes mapBeat{
  0%,54%,69%,85%,100%{transform:none}
@@ -1493,4 +1500,18 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  0%,24%,46%,100%{opacity:0;transform:translate(-16px,8px) scale(.1)}
  33%{opacity:1;transform:translate(0,0) scale(1)}
  40%{opacity:.8;transform:translate(7px,-4px) scale(.52)}
+}
+#quick #quickClose{--xs:clamp(25px,2.4vw,32px);margin-left:6px}
+#pack #compare,#pack #tip{background:#081637;border-color:#fff8de}
+#pack #compare .moves button{background:#133457;border-color:#fff8de;color:#fff8de}
+#pack #compare .moves button:is(:hover,:focus-visible){border-color:#ffdf08}
+#route #scout .roomSummary{grid-template-columns:26% 1fr;align-items:center;gap:10px;text-align:left;padding:10px;background:#133457;font:700 13px/1.32 system-ui}
+#route #scout .roomSummary b{display:block;color:#ffdf08;font:1000 18px/1.15 system-ui;text-transform:uppercase;margin:3px 0}
+#route #scout .roomSummary small{color:#fff8de;font-weight:900;letter-spacing:.08em}
+#route .roomArt{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(#32648b,#081637);border:2px solid #ffdf08}
+#route .roomArt svg{display:block;width:84%;height:auto}
+@keyframes mapDNA{
+ 0%{transform:translateX(0)}
+ 69%,94%,100%{transform:translateX(-1536px)}
+ 78%,85%{transform:translateX(-3072px)}
 }

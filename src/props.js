@@ -1,10 +1,17 @@
-const namedMeshes=new Set(['peg_legs','fish_hook','shark_tooth','four_leaf_kelp','electric_eel','gold_doubloon','traffic_cone','pirate_hat','chef_hat','diving_goggles','coconut_husk','iron_skillet','puffer_shell','submarine_hull','swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
+const namedMeshes=new Set(['star_pearl','peg_legs','fish_hook','shark_tooth','four_leaf_kelp','electric_eel','gold_doubloon','traffic_cone','pirate_hat','chef_hat','diving_goggles','coconut_husk','iron_skillet','puffer_shell','submarine_hull','swim_fins','roller_skates','steel_toes','hermit_slippers','moon_boots','poseidon_trident','mantis_gauntlet','crab_cracker','pirate_hook','nautilus_shell','king_crown','ocean_heart',"brass_dome", "ballast", "depth_gauge", "rescue_ring", "star_shard", "reef_rake", "wreck_axe",'dock_mallet','ship_anchor','gigantism',"hat","glove","spoon","fork","shell","boot","pearl","pot_lid","bottle_cap","rubber_bands","sea_glass","cork_float","cocktail_pick","soup_ladle","rusty_fork","lunch_tray","tin_can","sardine_tin","pull_tab","hot_pepper","golden_slipper","heal","ice","ink","bubble_wrap","old_sardine","hot_sauce","jawbreaker","lobster_roll","royal_jelly","sticky_taffy","sour_lemon","vinegar","pocket_sand","kelp_juice","sea_urchin"])
 const specialGear=new Set('peg_legs fish_hook shark_tooth four_leaf_kelp electric_eel gold_doubloon traffic_cone pirate_hat chef_hat diving_goggles coconut_husk iron_skillet puffer_shell submarine_hull swim_fins roller_skates steel_toes hermit_slippers moon_boots poseidon_trident mantis_gauntlet crab_cracker pirate_hook nautilus_shell king_crown ocean_heart brass_dome ballast depth_gauge rescue_ring star_shard reef_rake wreck_axe dock_mallet ship_anchor bottle_cap tin_can sardine_tin pot_lid golden_slipper rubber_bands hot_pepper sea_glass cork_float pull_tab lunch_tray cocktail_pick rusty_fork soup_ladle'.split(' '))
 function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
 }
 function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
+ function helix(scale=1,y=0,z=0){
+  const p=(s,i)=>[scale*s*.56*cos(i*.34),y+scale*(i*.145-1),z+scale*s*.32*sin(i*.34)]
+  for(let j=0;j<14;j++){
+   for(const s of [-1,1])rod(p(s,j),p(s,j+1),scale*.128,scale*.128,s<0?'35eca1':'178cd9')
+   if(j%3===0)rod(p(-1,j),p(1,j),scale*.065,scale*.065,rim)
+  }
+ }
  const healing=healingPalette()[2].slice(1)
  const steel='b5cede',rim='f9ffff',gold='ffbf12',red='ef2935',navy='233952',green='50c532'
  const round=!id.startsWith('map')&&!['ice','sea_glass'].includes(id)
@@ -229,12 +236,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    const x=j*.53,y=j*.08,h=j?.76:1
    sweep([x-.44,y-h,0],[x+.48,y+h,0],[[0,.008],[.19,.12],[.49,.16],[.77,.09],[1,.006]],5,'e4162e')
   }break
- case 'starter_adaptive_evolution':
-  for(let j=0;j<14;j++){
-   const p=(s,i)=>[s*.56*cos(i*.34),i*.145-1,s*.32*sin(i*.34)]
-   for(let s of [-1,1])rod(p(s,j),p(s,j+1),.128,.128,s<0?'35eca1':'178cd9')
-   if(j%3===0)rod(p(-1,j),p(1,j),.065,.065,rim)
-  }break
+ case 'starter_adaptive_evolution':helix();break
  case 'statAttack':
   gearShape('mapBlade',{box,sweep,rod,pincer,tri});break
  case 'statDefense':
@@ -570,6 +572,21 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
   }else gem(0,-.26,r+.04,.185,.2,tone)
   break
  }
+ case 'star_pearl':{
+  const spectrum=['9756eb','bb78ff','628aff','37dafa','52efc8','ffdf67','ff9462','ff609f','ffb3dd']
+  sweep([0,-1,0],[0,1,0],Array.from({length:10},(_,i)=>{
+   const a=i*PI/9,r=max(.001,sin(a))
+   return [(1-cos(a))/2,r,r,spectrum[max(0,i-1)]]
+  }),14,spectrum[0])
+  // Raised five-point star with an amber bevel.
+  const point=(i,r,z)=>[sin(i*PI/5)*r,cos(i*PI/5)*r,z]
+  for(let i=0;i<10;i++){
+   const a=point(i,i%2?.32:.72,1),b=point(i+1,i%2?.72:.32,1)
+   const c=point(i,i%2?.37:.79,.91),d=point(i+1,i%2?.79:.37,.91)
+   tri(b,a,[0,0,1.16],i%2?'c7d8f3':'ffffff')
+   tri(b,c,a,'516995');tri(d,c,b,'516995')
+  }
+  break}
  case 'pearl':gem(0,0,0,.76,.76,'bbf0ff');break
  case 'shell':for(let j=-3;j<=3;j++)sweep([0,-.65,0],[.32*j,.72-.067*j*j,0],[[0,.12],[.86,.256],[1,.16]],6,j%2?'fba4e3':'d865bd');break
  case 'hat':{
@@ -615,21 +632,40 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
 
 
  case 'mapMystery':
-  for(const [x,y,w,h] of [[0,.87,.48,.16],[-.45,.65,.17,.23],[.45,.57,.17,.32],[.23,.29,.29,.16],[0,.03,.17,.25],[0,-.65,.18,.18]])box([x,y,0],w,h,.19,'bd68ff')
+  for(const [x,y,w,h] of [[0,.87,.48,.16],[-.45,.65,.17,.23],[.45,.57,.17,.32],[.23,.29,.29,.16],[0,.03,.17,.25],[0,-.65,.18,.18]])box([x,y,0],w,h,.19,'f23d82')
   break
+ case 'mapBarrel':{
+  const hoop=(y,h,r,c)=>sweep([0,y-h,0],[0,y+h,0],[[0,r],[1,r]],12,c)
+  sweep([0,-1,0],[0,1,0],[[0,.71],[.45,.89],[.56,.89],[1,.71]],12,'c87935')
+  for(const s of [-1,1]){
+   hoop(s*.66,.104,.876,'64361f')
+   hoop(s*.94,.065,.79,'794222')
+  }
+  for(let i=0;i<12;i++){
+   const p=(r,y)=>[r*cos(i*PI/6),y,r*sin(i*PI/6)]
+   for(const s of [-1,1])rod(p(.896,0),p(.735,s),.022,.022,'693316')
+  }
+  hoop(1,.026,.65,'50271a')
+  hoop(1.03,.02,.62,'df9147')
+  break}
  case 'mapChest':
  case 'mapLock':{
-  const wood='964217'
+  const wood='964217',trim=id==='mapLock'?gold:steel
   box([0,-.16,0],1,.5,.64,wood)
   sweep([-1,.31,0],[1,.31,0],[[0,.64],[1,.64]],10,wood)
   for(const x of [-.79,.79]){
-   box([x,-.15,0],.09,.5,.69,steel)
-   sweep([x-.1,.31,0],[x+.1,.31,0],[[0,.7],[1,.7]],10,steel)
+   box([x,-.15,0],.09,.5,.69,trim)
+   sweep([x-.1,.31,0],[x+.1,.31,0],[[0,.7],[1,.7]],10,trim)
   }
-  box([0,.25,.65],1,.07,.06,steel)
-  if(id==='mapLock'){box([0,-.06,.87],.35,.33,.15,gold);box([0,-.03,1.03],.07,.15,.02,navy)}
-   if(id==='mapLock')ring(0,.36,.76,.18,.26,.064,rim)
-  box([0,.1,.76],.26,.24,.09,rim);box([0,.1,.86],.055,.11,.02,navy)
+  box([0,.25,.65],1,.07,.06,trim)
+  if(id==='mapLock'){
+   ring(0,.36,.76,.18,.26,.064,gold)
+   box([0,-.06,.87],.35,.33,.15,gold)
+   box([0,-.03,1.03],.07,.15,.02,navy)
+  }else{
+   box([0,.1,.76],.26,.24,.09,rim)
+   box([0,.1,.86],.055,.11,.02,navy)
+  }
   break
  }
  case 'mapBlade':
@@ -652,7 +688,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   break}
  case 'mapShop':
  case 'mapClam':{
-  const shop=id==='mapShop',outer=shop?'51aff5':'39b64c',inner='ffc9df'
+  const shop=id==='mapShop',outer=shop?'51aff5':'9856ed',inner='ffc9df'
   // Both valves share a rounded profile, mirrored about the rear hinge.
   const profile=[[0,.38,.27],[.24,.71,.51],[.62,.98,.71],[1,1.07,.78]]
 
@@ -676,7 +712,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    }
   }
   for(const upper of [false,true]){
-   valve(upper,.45,0,profile,upper?(shop?'52b0f6':'3ab74d'):outer)
+   valve(upper,.45,0,profile,upper?(shop?'52b0f6':'9957ee'):outer)
    valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:'ffc9de',true)
   }
   if(shop){
@@ -685,7 +721,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
     const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
     sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
    }
-  }else sweep([0,-.34,.25],[0,.52,.25],Array.from({length:13},(_,j)=>[(1-cos(j*PI/12))/2,.43*max(.005,sin(j*PI/12))]),16,'fffbe1')
+  }else helix(.49,.23,.34)
   break}
  case 'mapBaron':
  case 'mapSkull':{
@@ -1020,8 +1056,8 @@ function miniature(id,model){
  const mutation=typeof id==='string'&&(mutationMeshes.has(id)||id.startsWith('field_')||id.startsWith('starter_'))
  // All collectible meshes share Fortified's camera. Keep map and character views independent.
  const map=!model&&id.startsWith('map')
- const yaw=model?.31:!map?-.31:id==='mapHeart'?-.16:id==='mapBaron'||id==='mapSkull'?-.24:-.2
- const pitch=model?.29:map&&['mapHeart','mapSkull','mapBaron'].includes(id)?.11:.23
+ const yaw=id==='star_pearl'?-.09:model?.31:!map?-.31:id==='mapHeart'?-.16:id==='mapBaron'||id==='mapSkull'?-.24:-.2
+ const pitch=id==='star_pearl'?.08:model?.29:map&&['mapHeart','mapSkull','mapBaron'].includes(id)?.11:.23
  const octIcon=id==='starter_eight_armed'?build(0,[],null,{index:15,key:0,stage:0,standard:true}):null
  render(octIcon||model||build(0,[],id),192,192,img.data,new Float32Array(192**2),yaw,pitch,octIcon?.69:model?1.13/model[0].modelScale:id.startsWith('map')?.95:mutation||namedMeshes.has(id)?.73:.94,0,3,octIcon?1.6:model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)

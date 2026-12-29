@@ -2,10 +2,12 @@
 const timedTypes=['Slow','Weakness','Armor Break','Blind','Regen','Thorns']
 function strength(a,key){return a.timed[key]?.[0].power||0}
 // d already includes permanent speed. Apply only the change in total rate.
-function speedFactor(a){
- const permanent=100+(a.speedBonus||0)
+function hasteBonus(a){
  const perHit=hasTrait(a,'starter_undercurrent')?2:hasTrait(a,'starter_frenzy')?1:0
- const extra=(a.ramp||0)*perHit+(a.frenzyCount||0)+(a.caffeine?25:0)+strength(a,'Haste')
+ return (a.ramp||0)*perHit+(a.frenzyCount||0)+(a.caffeine?25:0)+strength(a,'Haste')
+}
+function speedFactor(a){
+ const permanent=100+(a.speedBonus||0),extra=hasteBonus(a)
  return Math.max(10,permanent+extra)/Math.max(10,permanent)*Math.max(.01,1-(strength(a,'Slow')+(a.chill||0))/100)
 }
 function giveTimed(a,r){

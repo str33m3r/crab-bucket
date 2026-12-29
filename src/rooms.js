@@ -7,9 +7,12 @@ function mapStatus(){
  const {h,maxHP}=pair[0]
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
-function roomInfo(n){
+function roomDescription(n){
  const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose gear or a supply',locked:'Pay '+n.price+' sand dollars for 2 items • 1 in 3 chance of a third'}
- return 'Floor '+n.floor+' · '+roomNames[n.room]+' · '+desc[n.room]+' · No battle'
+ return desc[n.room]
+}
+function roomInfo(n){
+ return 'Floor '+n.floor+' · '+roomNames[n.room]+' · '+roomDescription(n)+' · No battle'
 }
 function enterTreasure(n){
  if(n.room==='shop'){journey.shop={roll:0,sold:[]};savePrep();return showShop()}

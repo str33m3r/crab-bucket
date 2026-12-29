@@ -121,28 +121,29 @@ function sandBackdrop(){
 const shellStrips=new Map()
 function shellStrip(id){
  if(shellStrips.has(id))return shellStrips.get(id)
- const shop=id==='mapShop',base=shop?'51aff5':'39b64c',lining='ffc9de'
- const lid=new Set([shop?'52b0f6':'3ab74d','ffc9df'])
+ const shop=id==='mapShop',base=shop?'51aff5':'9856ed',lining='ffc9de'
+ const lid=new Set([shop?'52b0f6':'9957ee','ffc9df'])
  const model=build(0,[],id),faces=model[0].faces
  const basePoints=faces.filter(f=>f[3]===base).flatMap(f=>f.slice(0,3))
  const y=max(...basePoints.map(p=>p[1])),z=min(...basePoints.map(p=>p[2]))-.104
- const size=144,strip=layer(9*size,size),pen=strip.getContext('2d')
+ const size=144,hover=shop?0:8,strip=layer((9+hover)*size,size),pen=strip.getContext('2d')
  const img=pen.createImageData(size,size),depth=new Float32Array(size*size)
- for(let j=0;j<=8;j++){
-  const t=j/8,turn=rotation([t*1.48,0,0])
+ for(let j=0;j<=8+hover;j++){
+  const lift=j<hover?.36*sin(PI*j/hover)**2:0
+  const t=max(0,j-hover)/8,turn=rotation([t*1.48,0,0])
   const fold=([x,v,w])=>add([0,y,z],turn([x,v-y,w-z]))
-  const tuck=([x,v,w])=>[x*(1-.5*t),y+(v-y)*(1-t)-.58*t,w*(1-t)]
+  const tuck=([x,v,w])=>[x*(1-.5*t),y+(v-y)*(1-t)-.58*t+lift,w*(1-t)]
   model[0].faces=faces.map(f=>f[3]===base||f[3]===lining?f:f.slice(0,3).map(lid.has(f[3])?fold:tuck).concat(f[3]))
   render(model,size,size,img.data,depth,-.2,.23,.95,0,3)
   pen.putImageData(img,j*size,0)
  }
- const glint='<g transform="translate('+(shop?'104 96':'103 99')+')"><path class="shellFlash" fill="white" stroke="'+(shop?'#ffed89':'#a8ecff')+'" stroke-width="2" d="M0 -21L4 -4 18 0 4 4 0 21 -4 4 -18 0 -4 -4Z"/></g>'
- const svg='<svg class="meshIcon" viewBox="0 0 192 192" overflow="hidden" aria-hidden="true"><image class="shellStrip" width="1728" height="192" href="'+strip.toDataURL()+'"/>'+glint+'</svg>'
+ const glint=!shop?'':'<g transform="translate('+(shop?'104 96':'103 99')+')"><path class="shellFlash" fill="white" stroke="'+(shop?'#ffed89':'#a8ecff')+'" stroke-width="2" d="M0 -21L4 -4 18 0 4 4 0 21 -4 4 -18 0 -4 -4Z"/></g>'
+ const svg='<svg class="meshIcon" viewBox="0 0 192 192" overflow="hidden" aria-hidden="true"><image class="shellStrip'+(shop?'':' dnaStrip')+'" width="'+(9+hover)*192+'" height="192" href="'+strip.toDataURL()+'"/>'+glint+'</svg>'
  shellStrips.set(id,svg)
  return svg
 }
 function trailArt(n){
- const id=n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.room==='shop'?'mapShop':n.clam?'mapClam':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade'
+ const id=n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.room==='shop'?'mapShop':n.clam?'mapClam':n.room==='find'?'mapBarrel':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade'
  if(id==='mapShop'||id==='mapClam')return shellStrip(id)
  let art=miniature(id)
  if(id==='mapBaron'||id==='mapBlade')art=art.replace('</svg>','<path class="'+(id==='mapBaron'?'crownFlash':'bladeFlash')+'" fill="#fff" stroke="#ffe88c" stroke-width="3" d="M0 -30L6 -6 26 0 6 6 0 30 -6 6 -26 0 -6 -6Z"/></svg>')
@@ -182,8 +183,14 @@ function showRoute(){
  function inspectNode(n){
   const scout=$('scout')
   if(!n){scout.textContent='Choose a gold node to see the encounter.';return}
-  if(n.mystery&&!visited(n)){scout.innerHTML='<div class="roomSummary">Floor '+n.floor+' · Mystery event · Choose this path to reveal it</div>';return}
-  if(n.room){scout.innerHTML='<div class="roomSummary">'+roomInfo(n)+'</div>';return}
+  const secret=n.mystery&&!visited(n)
+  if(secret||n.room){
+   const title=secret?'Mystery event':roomNames[n.room]
+   const detail=secret?'Choose this path to reveal the encounter':roomDescription(n)
+   const art=trailArt(secret?n:{...n,mystery:false})
+   scout.innerHTML='<div class="roomSummary"><span class="roomArt">'+art+'</span><div><small>Floor '+n.floor+' · '+(secret?'Unknown':'No battle')+'</small><b>'+title+'</b>'+detail+'</div></div>'
+   return
+  }
   const s=foeStats(n.k,n.floor,n)
   const hand=i=>s.atk[i]+' / '+(s.d[i]/10).toFixed(1)+'s'
   const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)

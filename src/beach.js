@@ -144,7 +144,7 @@ function crabFont(name,theme='crab'){
  const glyph=crabLetters
  const more={J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
  const colors=({gold:['#ffed58','#ffad08','#fff9bc','#b05408'],green:['#baff54','#55ed6b','#12c294','#065558'],red:['#ff9c66','#ff412d','#e51447','#700d33'],sand:['#fffce7','#ffe6a0','#fffae3','#e19439'],crab:['#ff912f','#ff5920','#fff0b9','#97202b']})[theme]||['#ff912f','#ff5920','#fff0b9','#97202b']
- const id='shell'+(++crabFont.count),letters=name.toUpperCase().replace(/[<>&"]/g,'')
+ const id='crab-font-'+(++crabFont.count)+'-fill',letters=name.toUpperCase().replace(/[<>&"]/g,'')
  let x=6,edge='',face=''
  for(const ch of letters){
   if(ch===' '){x+=15;continue}
@@ -155,7 +155,7 @@ function crabFont(name,theme='crab'){
    edge+=label;face+='<g fill="url(#'+id+')">'+label+'</g>';x+=38;continue
   }
   edge+='<path transform="'+tr+'" d="'+d+'"/>'
-  face+='<g transform="'+tr+'"><path d="'+d+'" fill="url(#'+id+')"/><clipPath id="'+id+x+'"><path clip-rule="evenodd" d="'+d+'"/></clipPath><g clip-path="url(#'+id+x+')"><path fill="#fff7af" opacity=".44" d="M0 -9H52V2L9 6L0 14Z M0 0L6 6L3 36L0 41Z"/><path fill="#95221d" opacity=".19" d="M32 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/><path fill="#fff" opacity=".2" d="M0 25L35 12L14 25Z"/></g></g>'
+  face+='<g transform="'+tr+'"><path d="'+d+'" fill="url(#'+id+')"/><clipPath id="'+id+'-clip-'+x+'"><path clip-rule="evenodd" d="'+d+'"/></clipPath><g clip-path="url(#'+id+'-clip-'+x+')"><path fill="#fff7af" opacity=".44" d="M0 -9H52V2L9 6L0 14Z M0 0L6 6L3 36L0 41Z"/><path fill="#95221d" opacity=".19" d="M32 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/><path fill="#fff" opacity=".2" d="M0 25L35 12L14 25Z"/></g></g>'
   x+=ch==='C'?52:ch==='!'?16:ch==='E'?31:36
  }
  return '<svg class="crabFont" aria-label="'+letters+'" role="img" viewBox="0 0 '+(x+3)+' 62" fill-rule="evenodd" stroke-linejoin="round"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset=".4" stop-color="'+colors[1]+'"/><stop offset="1" stop-color="'+colors[2]+'"/></linearGradient></defs>'+[[5,6,'#080913'],[0,6,'#080913'],[4,1,colors[3]]].map(([y,w,c])=>'<g transform="translate(0 '+y+')" fill="'+c+'" stroke="'+c+'" stroke-width="'+w+'">'+edge+'</g>').join('')+face+'</svg>'

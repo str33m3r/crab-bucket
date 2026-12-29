@@ -169,7 +169,7 @@ function fitControl(bar,host,options,offset,redraw){
  const current=options[(offset+Number(alternateFit))%options.length]
  const label=current.slots.map(slotLabel).join(' + ')
  btn.textContent='↔ '+label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
- btn.title='Previewing '+label+'. Switch comparison slot without equipping.'
+ btn.title='Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')
  bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
 }
 function gearForecast(k,b,index,dest,offset=0){
@@ -192,6 +192,7 @@ function previewSack(index,dest,offset=0){
  const bag=currentBag(),k=$('s0').selectedIndex
  if(!bar.classList.contains('forecast')){bar.original=bar.innerHTML;bar.tip=bar.title}
  const preview=gearForecast(k,bag,index,dest,offset)
+ bar.sackFit=preview?{index,slot:preview.slots?.[0]}:null
  fitControl(bar,$('hint'),preview?.options||[],offset,n=>previewSack(index,dest,n))
  if(!preview){bar.classList.remove('forecast');bar.innerHTML=bar.original;bar.title=bar.tip;return}
  const base=stats(k,bag),next=preview.after
