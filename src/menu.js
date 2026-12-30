@@ -1,5 +1,27 @@
-let parkedRun=null
-try{parkedRun=localStorage.getItem(runKey)}catch{}
+let parkedRun=null,guestCheckpoint=null,saveOwner=null
+function selectCheckpoint(owner){
+ loadEscapees(owner)
+ saveOwner=owner
+ parkedRun=owner?null:guestCheckpoint
+ try{
+  if(owner){
+   const key=runKey+'-'+owner
+   parkedRun=localStorage.getItem(key)
+   const legacy=localStorage.getItem(runKey)
+   if(!parkedRun&&legacy&&JSON.parse(legacy).profileOwner===owner){
+    localStorage.setItem(key,legacy)
+    parkedRun=legacy
+    localStorage.removeItem(runKey)
+   }
+  }
+ }catch{runSaved=false}
+ $('continueRun').disabled=!parkedRun
+}
+function clearCheckpoint(){
+ parkedRun=null
+ if(!saveOwner){guestCheckpoint=null;return}
+ try{localStorage.removeItem(runKey+'-'+saveOwner)}catch{runSaved=false}
+}
 function showHome(){
  document.title='Crab Bucket · Tidal Screen'
  if(!$('home').showModal)return
@@ -22,7 +44,26 @@ $('homeButton').onclick=()=>{
  showHome()
 }
 $('newRun').onclick=()=>{
- if(parkedRun&&!confirm(('End the saved run and start over? Its discoveries will unlock in Crabinet.').toUpperCase()))return
+ const offline=playerProfile.unverified()
+ if(!parkedRun&&!offline)return beginFreshRun()
+ const prompt=document.createElement('dialog')
+ prompt.id='replaceRun'
+ prompt.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();(document.activeElement===cancel?start:cancel).focus()}e.stopPropagation()}
+ prompt.setAttribute('aria-labelledby','replaceTitle')
+ prompt.setAttribute('aria-describedby','replaceNote')
+ prompt.innerHTML='<h2 id="replaceTitle">'+crabFont('New Run?')+'</h2><p id="replaceNote">Starting over ends your saved run. Your discoveries will unlock in Crabinet.</p><div><button autofocus>Cancel</button><button>Start Over</button></div>'
+ if(offline&&!parkedRun){
+  prompt.querySelector('p').textContent='Could not check your account. Guest runs won’t save stats or crabs. Retry from Profile or play as a guest.'
+  prompt.querySelector('button:last-child').textContent='Play as guest'
+ }
+ document.body.append(prompt)
+ const [cancel,start]=prompt.querySelectorAll('button')
+ cancel.onclick=()=>prompt.close()
+ start.onclick=()=>{start.disabled=true;prompt.close();beginFreshRun()}
+ prompt.onclose=()=>prompt.remove()
+ prompt.showModal()
+}
+function beginFreshRun(){
  if(parkedRun)bankDiscoveries(JSON.parse(parkedRun))
  $('home').close()
  journey=null;spentBag.length=0
@@ -48,7 +89,7 @@ $('home').onclick=e=>{
  'Settings':'Game audio',
  'Crabinet':'Your discoveries'
  })[name]||'Coming soon'
- if(name==='The Graveyard')showGraves()
+ if(name==='The Graveyard')return showGraves()
  $('titlePanel').showModal()
 }
 function editName(){
@@ -75,6 +116,7 @@ function runMenuView(confirming){
  $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN CRABINET.':'ARROWS MOVE · ENTER SELECTS · F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
  $('runResume').textContent=confirming?'KEEP PLAYING':'RESUME'
  $('sound').hidden=confirming;$('forfeit').hidden=!journey;
+ $('runSave').textContent=journey?.profileOwner?'Save & Exit':'Pause & Exit · This tab only'
  $('runSave').hidden=!journey||confirming||['live','paused'].includes(state)
  $('forfeit').textContent=confirming?'YES, FORFEIT':'FORFEIT RUN'
 }

@@ -110,11 +110,11 @@ $('cols').onpointerout=()=>{$('tip').hidden=true}
 $('cols').onfocusout=()=>{$('tip').hidden=true}
 window.addEventListener('scroll',()=>{$('tip').hidden=true})
 
-function itemLines(id){
+function itemLines(id,gear){
  const r=definitions[id]
  let html=details(id).split(' | ').filter(line=>!r.Set||!line.startsWith(r.Set+' • ')).flatMap(line=>line.split(' · ')).map(line=>'<span class="statLine">'+line+'</span>').join('')
  if(!r.Set)return html
- const count=new Set(wornItems(currentBag()).filter(k=>k&&definitions[k]?.Set===r.Set)).size
+ const count=new Set(wornItems(gear||currentBag()).filter(k=>k&&definitions[k]?.Set===r.Set)).size
  html+='<span class="setTitle">'+r.Set+' · '+count+' equipped</span>'
  for(const bonus of book.Sets.filter(s=>s.Set===r.Set)){
   const active=count>=bonus.Pieces

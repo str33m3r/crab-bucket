@@ -1,4 +1,4 @@
-function hurt(i,value,color,periodic=false,burst=false,reflected=false){
+function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='Attack'){
  if(pair[i].moonUntil>t||pair[i].invincibleUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
@@ -17,6 +17,7 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false){
   a.spineCredit=lost%10
   if(lost>=10)hurt(1-i,Math.floor(lost/10),'#ff9944',false,true,true)
  }
+ if(a.h>0&&n>=a.h)a.deathCause=reflected?'Reflected damage':cause
  a.h-=n
  if(a.snail===10&&!a.inflated&&a.h>0&&a.h<=a.maxHP/2){
   a.inflated=true;a.inflateAt=t
@@ -101,7 +102,7 @@ function applyPower(i,p,chain=new Set()){
   }
  case 'Heal':{let n=healCrab(a,q,chain);pop(i,'+'+n,'#86ff76');if(n)trigger(i,'Heal',chain);break}
  case 'Barrier':a.barrier+=q;pop(i,'+'+q,'#8affff');break
- case 'Damage':if(hurt(1-i,q))trigger(1-i,'Hurt',chain);break
+ case 'Damage':if(hurt(1-i,q,undefined,false,false,false,'Item effect'))trigger(1-i,'Hurt',chain);break
  case 'Poison':case 'Burn':{
   cue(p.Effect)
   const burn=p.Effect==='Burn',queue=burn?b.burn:b.poison
@@ -123,13 +124,13 @@ function applyPower(i,p,chain=new Set()){
    if(p.Effect==='Stun')b.stun+=d;else b.cold+=Math.round(d)
   }break
  case 'Silence':if(!b.quiet)cue('Silence');if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
- case 'Bleed':b.bleed+=q;if(b.bleed>=5){cue('Hemorrhage');const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932',false,true))trigger(1-i,'Hurt',chain)}break
+ case 'Bleed':b.bleed+=q;if(b.bleed>=5){cue('Hemorrhage');const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932',false,true,false,'Bleed'))trigger(1-i,'Hurt',chain)}break
  }
 }
 function locked(i){
  const a=pair[i]
- a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true);return false})
- a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true);return false})
+ a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true,false,false,'Poison');return false})
+ a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true,false,false,'Burn');return false})
  if(a.quiet)a.quiet--
  if(a.silence){a.silentTime++;if(!--a.silence){a.quiet=20;a.silentTime=0}}
  if(a.immune)a.immune--
@@ -293,7 +294,7 @@ function shoreHit(i,chain,hand){
   else if((a.snail===11||a.snail===3)&&roll()<.25)applyPower(i,{Effect:'Poison',Power:2,Seconds:3},chain)
   if(a.snail===6&&++a.iceHits%3===0)applyPower(i,{Effect:'Freeze',Power:0,Seconds:1},chain)
  }
- if((b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true))trigger(i,'Hurt',chain)
+ if((b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
  if(b.snail===13&&a.h>0)applyPower(1-i,{Effect:'Poison',Power:1,Seconds:2},chain)
 }
 function speciesHit(i,crit,chain=new Set()){
@@ -376,7 +377,7 @@ function tick(){
  if(laser)a.laserAt=t
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;if(a.h<=0)a.deathCause='Riposte';pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  const weapon=a.gear?.[tentacles[j]]
@@ -391,7 +392,7 @@ function tick(){
  if(slam){
   a.charge=0;damage*=2;shake=10
  }
- let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
+ let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc',false,false,false,laser?'Laser beam':slam?'Slam':crit?'Critical hit':'Attack')
  if(slam&&actual&&b.h>0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
  if(a.snail===19&&actual>0&&b.h>0&&!a.silence){
@@ -412,7 +413,7 @@ function tick(){
  if(weapon==='poseidon_trident'&&hits%3===0&&b.h>0){
   pop(1-i,'TIDAL SURGE','#50eaff')
   fx.at(-1).tidal=true
-  actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true)
+  actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true,false,'Tidal surge')
   if(b.h>0)applyPower(i,{Effect:'Slow',Power:30,Seconds:2},chain)
  }
  if(b.h>0&&a.h>0&&(a.gear?.[5]==='electric_eel'||a.gear?.[6]==='electric_eel')){
@@ -426,7 +427,7 @@ function tick(){
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
  if(actual&&a.h>0&&(b.h>0||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)
  if(actual)trigger(1-i,'Hurt',chain)
- if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff'))trigger(i,'Hurt',chain)
+ if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff',false,false,false,'Thorns'))trigger(i,'Hurt',chain)
  
  })
  }
@@ -437,7 +438,7 @@ function tick(){
 }
 function finishTick(){
  let [a,b]=pair
- if(t>=1800)a.h=b.h=0
+ if(t>=1800){a.h=b.h=0;a.deathCause='Time limit'}
  if(a.h>0&&b.h<=0&&b.snail===5&&journey){
   b.drop=0;recovery={age:0,rider:true};sim=t;elapsed=0
   $('notice').textContent='SEA URCHIN DROPS IN!'

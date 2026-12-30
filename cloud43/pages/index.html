@@ -1140,7 +1140,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #pack #flap #leave{right:0!important}
 #loot .shelves .saleBag{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;gap:.42cqw;padding:.3cqw;box-sizing:border-box}
 .saleBag::-webkit-scrollbar{display:none}
-#loot .saleRow{flex:none;grid-template-columns:1.23fr repeat(8,minmax(0,1fr));width:100%}
+#loot .saleRow{flex:none;grid-template-columns:1.85fr repeat(8,minmax(0,1fr));width:100%}
 #loot .clamazon .shelves .saleRow :is(button,.vacant){box-sizing:border-box;width:100%;aspect-ratio:1;height:auto;min-height:0;max-height:none;margin:0;min-width:0;align-self:start}
 main:not([hidden])>header nav{left:2%!important;right:2%!important;width:auto!important;margin:0;padding:0;transform:none}
 main #rates,main #go:not([hidden]),main #arenaMenu,main #openPack{box-sizing:border-box;margin:0}
@@ -1507,10 +1507,91 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  69%,94%,100%{transform:translateX(-1536px)}
  78%,85%{transform:translateX(-3072px)}
 }
+#replaceRun{box-sizing:border-box;width:min(450px,92vw);max-height:94dvh;border:3px solid #fff8de;border-radius:22px;background:#071738;color:#fff8de;text-align:center;padding:clamp(14px,3vw,26px);font:850 clamp(14px,2.4vw,17px)/1.4 system-ui}
+#replaceRun::backdrop{background:#031630b8}
+#replaceRun h2{margin:0}
+#replaceRun svg{height:clamp(40px,8vw,60px);max-width:100%}
+#replaceRun p{margin:12px auto 22px;text-transform:none;max-width:34ch}
+#replaceRun div{display:flex;gap:12px}
+#replaceRun button{flex:1;border:2px solid #fff8de;border-radius:11px;background:#102c50;color:#fff8de;font:1000 1em system-ui;text-transform:uppercase;padding:11px 3px;box-shadow:none}
+#replaceRun button:last-child{background:#ffdf08;color:#071738}
+#replaceRun button:hover{filter:brightness(1.15)}
+
+#memorial{width:min(100vw,177.77dvh);height:min(56.25vw,100dvh);max-width:none;max-height:none;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:0;background:#071634;container-type:inline-size;overflow:hidden;color:#fff8dc}
+#memorial::backdrop{background:transparent}
+#memorial *{box-sizing:border-box;text-transform:uppercase;font:900 1.24cqw/1.18 system-ui;letter-spacing:0}
+#memorial button{background:#102950;color:ivory;box-shadow:none;margin:0;padding:.65cqw 1cqw;border:.17cqw solid ivory;border-radius:.9cqw;cursor:pointer}
+#memorial button:not(.spirit):hover{border-color:#ffdf08;filter:brightness(1.1)}
+#memorial :is(.active,[aria-pressed=true]){background:#ffdf08;color:#081737}
+#memorial .scene,#memorial .stones,#memorial .wash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#memorial .heading{position:absolute;top:2.5%;left:28%;width:44%;height:13%}
+#memorial .heading svg{height:100%;max-width:100%}
+#memorial .panel{position:absolute;border:.26cqw solid #fff8df;background:#071737;border-radius:1.65cqw;padding:1cqw;box-shadow:0 .4cqw #06162f4d}
+#memorial .records{left:2.4%;top:20%;width:24%;bottom:6%;display:flex;flex-direction:column}
+#memorial .cap{display:flex;justify-content:space-between;color:#ffdf08;font-size:1.42cqw;padding:.45cqw .4cqw 1cqw}
+#memorial .names{overflow-y:auto;scrollbar-width:none;flex:1}
+#memorial .names::-webkit-scrollbar{display:none}
+#memorial .names button{width:100%;margin-bottom:.45cqw;padding:.1cqw .5cqw;display:flex;align-items:center;gap:.55cqw;border-width:.1cqw;border-color:transparent}
+#memorial .names button svg{width:4.25cqw;height:4.25cqw;flex:none}
+#memorial .names button:not(.older){display:grid;grid-template-columns:4.25cqw minmax(0,1fr) 4.25cqw;gap:.18cqw}
+#memorial .names span{grid-column:2;text-align:center;overflow-wrap:anywhere;font-size:1.13cqw}
+#memorial .info{right:2.4%;top:24%;width:23%}
+#memorial .info h3{font-size:1.85cqw;margin:.4cqw 0;color:#ffdf08;overflow-wrap:anywhere}
+#memorial .spirit{position:absolute;left:34%;width:32%;height:41%;bottom:35%;background:none;border:0;padding:0;touch-action:none;cursor:grab;user-select:none}
+#memorial .spirit canvas{width:100%;height:100%;object-fit:contain;filter:saturate(.42) brightness(1.22) drop-shadow(0 0 .9cqw #74f9ff);opacity:.89;pointer-events:none}
+#memorial .nameplate{position:absolute;left:38%;width:24%;top:72%;text-align:center;color:#263650;font-size:1.8cqw;text-shadow:0 .11cqw #eef4ff}
+#memorial .nameplate small{display:block;font-size:1.15cqw;margin-top:.35cqw}
+#memorial .summary{position:absolute;left:35%;bottom:3%;width:30%;display:flex;justify-content:space-evenly;padding:.8cqw;background:#081738;border:.2cqw solid ivory;border-radius:1.2cqw}
+#memorial .summary span{font-size:1.1cqw}
+#memorial .summary b{color:#ffdf08}
+#memorial .info{text-align:center}
+@media(prefers-reduced-motion:no-preference){#memorial .spirit canvas{animation:riseGhost .45s ease-out,driftGhost 3s .45s ease-in-out infinite}}
+@keyframes riseGhost{from{transform:translateY(62%) scale(.45);opacity:0}}
+@keyframes driftGhost{50%{transform:translateY(-4%)}}
+#memorial .graveBack{position:absolute;top:4%}
+#memorial .graveBack{left:2.5%}
+#memorial .panel.info{top:20%;width:24%;max-height:74%;display:flex;flex-direction:column;align-items:stretch;gap:.65cqw}
+#memorial .info h3{font-size:1.54cqw}
+#memorial .graveDetails button span{grid-column:2;text-align:center;overflow-wrap:anywhere;font:inherit}
+#memorial .graveTabs{display:grid;grid-template-columns:1fr 1.65fr 1.65fr;gap:.3cqw}
+#memorial .graveTabs button{flex:1;padding:.6cqw .15cqw;font-size:.98cqw;border-width:.1cqw}
+#memorial .graveDetails{overflow:auto;scrollbar-width:thin;min-height:0}
+#memorial .graveDetails div{display:flex;align-items:center;gap:.6cqw;padding:.6cqw;border-bottom:.1cqw solid #324970;text-align:left;min-height:2.9cqw;font-size:1.04cqw}
+#memorial .graveDetails b{color:#ffdf08;text-align:right;flex:1;overflow-wrap:anywhere;font-size:1.1cqw}
+#memorial .graveDetails svg{width:3cqw;height:3cqw;flex:none}
+#memorial .records .cap{color:#ffdf08;border:0;background:none;justify-content:center}
+#memorial .nameplate{top:74%;left:40%;width:20%}
+#memorial .nameplate strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#memorial .nameplate small{color:#263650}
+#memorial [hidden]{display:none!important}
+#memorial .summary{bottom:2.3%}
+#memorial .names,#memorial .graveDetails{touch-action:pan-y;overscroll-behavior:contain}
+#memorial:has(.records[hidden]) .info{right:auto;left:3%;top:30%}
+#memorial:has(.records[hidden]) .info button{background:#ffdf08;color:#081737}
+#memorial .names .older{justify-content:center;color:#ffdf08}
+#memorial .spirit:focus-visible{outline:2px solid #ffdf08}
+#memorial .spirit:active{cursor:grabbing}
+#memorial .info h3{font-size:1.35cqw}
+#memorial .graveDetails button{display:grid;grid-template-columns:3cqw minmax(0,1fr) 3cqw;align-items:center;gap:.3cqw;text-align:center;width:100%;padding:.35cqw;font-size:1.05cqw;border:.14cqw solid transparent;margin:.16cqw 0}
+#memorial .graveDetails button:is(:hover,:focus-visible){border-color:#ffdf08;color:#ffdf08}
+#memorial .graveTip{left:30%;width:40%;bottom:9.5%;z-index:5;pointer-events:none;text-align:left;border-color:#ffdf08}
+#memorial .graveTip strong{display:block;color:#ffdf08;margin-bottom:.5cqw;font-size:1.38cqw}
+#memorial .graveTip :is(div,span:not(.ownedTick)){display:block;font-size:1.14cqw;line-height:1.32;text-transform:none}
+#memorial .graveTip .ownedTick{display:inline-block;width:1.1em;height:1.1em;vertical-align:middle}
+#memorial.panning{background:transparent;box-shadow:none}
+#memorial.panning>:not(.shorePan){opacity:var(--arrival);pointer-events:none}
+#memorial.panning :is(.scene,.stones){visibility:hidden}
+#memorial.panning .spirit canvas{animation-play-state:paused}
+#memorial .shorePan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+
+
+
+
 
 
 </style>
-<main><header><h1><svg viewBox="101 32 268 75" aria-label="CRAB BUCKET"><g  transform="translate(0 -7) scale(.734375 .7361111)"><defs><linearGradient id="arenaInk" x1=".36" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ff8c28"/><stop offset="0.27" stop-color="#ff581e"/><stop offset="0.43" stop-color="#ff7231"/><stop offset="0.62" stop-color="#ffac60"/><stop offset="0.82" stop-color="#ffda94"/><stop offset="1" stop-color="#fff1c2"/></linearGradient><clipPath id="arenaFacet0"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet1"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></clipPath><clipPath id="arenaFacet2"><path clip-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></clipPath><clipPath id="arenaFacet3"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet4"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet5"><path clip-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></clipPath><clipPath id="arenaFacet6"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet7"><path clip-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></clipPath><clipPath id="arenaFacet8"><path clip-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></clipPath><clipPath id="arenaFacet9"><path clip-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/></clipPath></defs><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#82132a" stroke-width="0" fill="#82132a"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 5)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ad1920" stroke-width="0" fill="#ad1920"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#cb311b" stroke-width="0" fill="#cb311b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 1)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ea481b" stroke-width="0" fill="#ea481b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet0)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(191.6 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/><g clip-path="url(#arenaFacet1)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(220.72 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/><g clip-path="url(#arenaFacet2)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(251.66 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet3)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(290.79 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet4)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(320.82 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/><g clip-path="url(#arenaFacet5)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(350.85 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet6)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(393.62 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/><g clip-path="url(#arenaFacet7)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(423.65 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/><g clip-path="url(#arenaFacet8)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/><g clip-path="url(#arenaFacet9)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g></g></svg></h1><small>ALPHA <span id="gameVersion">0.33.62</span> &nbsp; / &nbsp; COMBAT ARENA</small><nav><button id="arenaMenu" data-run-menu hidden>MENU</button><button id=openPack>SACK</button><button id=reset>Reset</button></nav></header>
+<main><header><h1><svg viewBox="101 32 268 75" aria-label="CRAB BUCKET"><g  transform="translate(0 -7) scale(.734375 .7361111)"><defs><linearGradient id="arenaInk" x1=".36" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ff8c28"/><stop offset="0.27" stop-color="#ff581e"/><stop offset="0.43" stop-color="#ff7231"/><stop offset="0.62" stop-color="#ffac60"/><stop offset="0.82" stop-color="#ffda94"/><stop offset="1" stop-color="#fff1c2"/></linearGradient><clipPath id="arenaFacet0"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet1"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></clipPath><clipPath id="arenaFacet2"><path clip-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></clipPath><clipPath id="arenaFacet3"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet4"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet5"><path clip-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></clipPath><clipPath id="arenaFacet6"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet7"><path clip-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></clipPath><clipPath id="arenaFacet8"><path clip-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></clipPath><clipPath id="arenaFacet9"><path clip-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/></clipPath></defs><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#82132a" stroke-width="0" fill="#82132a"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 5)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ad1920" stroke-width="0" fill="#ad1920"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#cb311b" stroke-width="0" fill="#cb311b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 1)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ea481b" stroke-width="0" fill="#ea481b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet0)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(191.6 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/><g clip-path="url(#arenaFacet1)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(220.72 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/><g clip-path="url(#arenaFacet2)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(251.66 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet3)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(290.79 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet4)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(320.82 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/><g clip-path="url(#arenaFacet5)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(350.85 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet6)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(393.62 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/><g clip-path="url(#arenaFacet7)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(423.65 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/><g clip-path="url(#arenaFacet8)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/><g clip-path="url(#arenaFacet9)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g></g></svg></h1><small>ALPHA <span id="gameVersion">0.33.63</span> &nbsp; / &nbsp; COMBAT ARENA</small><nav><button id="arenaMenu" data-run-menu hidden>MENU</button><button id=openPack>SACK</button><button id=reset>Reset</button></nav></header>
 <section><canvas width=1440 height=810 aria-label="Crab Bucket"></canvas>
 <button id=go>Fight</button>
 <div id=items><button id=blank0 style="order:0" title="CHOOSE SUPPLIES"><i>1</i><span style="font-size:2.6cqw">+</span></button><button id=blank1 style="order:1" title="CHOOSE SUPPLIES"><i>2</i><span style="font-size:2.6cqw">+</span></button><button id=blank2 style="order:2" title="CHOOSE SUPPLIES"><i>3</i><span style="font-size:2.6cqw">+</span></button>
@@ -4632,7 +4713,7 @@ window.addEventListener('scroll',hideQuick)
 
 
 
-function hurt(i,value,color,periodic=false,burst=false,reflected=false){
+function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='Attack'){
  if(pair[i].moonUntil>t||pair[i].invincibleUntil>t){if(!periodic)pop(i,'IMMUNE','#a7daff');return 0}
  const a=pair[i],shield=Math.min(a.barrier,value)
  a.barrier-=shield
@@ -4651,6 +4732,7 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false){
   a.spineCredit=lost%10
   if(lost>=10)hurt(1-i,Math.floor(lost/10),'#ff9944',false,true,true)
  }
+ if(a.h>0&&n>=a.h)a.deathCause=reflected?'Reflected damage':cause
  a.h-=n
  if(a.snail===10&&!a.inflated&&a.h>0&&a.h<=a.maxHP/2){
   a.inflated=true;a.inflateAt=t
@@ -4735,7 +4817,7 @@ function applyPower(i,p,chain=new Set()){
   }
  case 'Heal':{let n=healCrab(a,q,chain);pop(i,'+'+n,'#86ff76');if(n)trigger(i,'Heal',chain);break}
  case 'Barrier':a.barrier+=q;pop(i,'+'+q,'#8affff');break
- case 'Damage':if(hurt(1-i,q))trigger(1-i,'Hurt',chain);break
+ case 'Damage':if(hurt(1-i,q,undefined,false,false,false,'Item effect'))trigger(1-i,'Hurt',chain);break
  case 'Poison':case 'Burn':{
   cue(p.Effect)
   const burn=p.Effect==='Burn',queue=burn?b.burn:b.poison
@@ -4757,13 +4839,13 @@ function applyPower(i,p,chain=new Set()){
    if(p.Effect==='Stun')b.stun+=d;else b.cold+=Math.round(d)
   }break
  case 'Silence':if(!b.quiet)cue('Silence');if(!b.quiet)b.silence=Math.min(50-b.silentTime,b.silence+d);break
- case 'Bleed':b.bleed+=q;if(b.bleed>=5){cue('Hemorrhage');const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932',false,true))trigger(1-i,'Hurt',chain)}break
+ case 'Bleed':b.bleed+=q;if(b.bleed>=5){cue('Hemorrhage');const bursts=Math.floor(b.bleed/5);b.bleed%=5;if(hurt(1-i,Math.ceil(b.maxHP*.10)*bursts,'#ef1932',false,true,false,'Bleed'))trigger(1-i,'Hurt',chain)}break
  }
 }
 function locked(i){
  const a=pair[i]
- a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true);return false})
- a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true);return false})
+ a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true,false,false,'Poison');return false})
+ a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true,false,false,'Burn');return false})
  if(a.quiet)a.quiet--
  if(a.silence){a.silentTime++;if(!--a.silence){a.quiet=20;a.silentTime=0}}
  if(a.immune)a.immune--
@@ -4927,7 +5009,7 @@ function shoreHit(i,chain,hand){
   else if((a.snail===11||a.snail===3)&&roll()<.25)applyPower(i,{Effect:'Poison',Power:2,Seconds:3},chain)
   if(a.snail===6&&++a.iceHits%3===0)applyPower(i,{Effect:'Freeze',Power:0,Seconds:1},chain)
  }
- if((b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true))trigger(i,'Hurt',chain)
+ if((b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
  if(b.snail===13&&a.h>0)applyPower(1-i,{Effect:'Poison',Power:1,Seconds:2},chain)
 }
 function speciesHit(i,crit,chain=new Set()){
@@ -5010,7 +5092,7 @@ function tick(){
  if(laser)a.laserAt=t
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
- if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;pop(i,'-5 RIPOSTE')}return}
+ if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;if(a.h<=0)a.deathCause='Riposte';pop(i,'-5 RIPOSTE')}return}
  let crit=guaranteed||roll()<a.crit,blocked=0
  if(!b.stun)for(let shield of b.blocks)if(roll()*100<shield.chance){blocked+=shield.amount;trigger(1-i,'Block',chain,shield.slot)}
  const weapon=a.gear?.[tentacles[j]]
@@ -5025,7 +5107,7 @@ function tick(){
  if(slam){
   a.charge=0;damage*=2;shake=10
  }
- let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc')
+ let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc',false,false,false,laser?'Laser beam':slam?'Slam':crit?'Critical hit':'Attack')
  if(slam&&actual&&b.h>0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
  if(a.snail===19&&actual>0&&b.h>0&&!a.silence){
@@ -5046,7 +5128,7 @@ function tick(){
  if(weapon==='poseidon_trident'&&hits%3===0&&b.h>0){
   pop(1-i,'TIDAL SURGE','#50eaff')
   fx.at(-1).tidal=true
-  actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true)
+  actual+=hurt(1-i,Math.round(.75*power/guard),'#50eaff',false,true,false,'Tidal surge')
   if(b.h>0)applyPower(i,{Effect:'Slow',Power:30,Seconds:2},chain)
  }
  if(b.h>0&&a.h>0&&(a.gear?.[5]==='electric_eel'||a.gear?.[6]==='electric_eel')){
@@ -5060,7 +5142,7 @@ function tick(){
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
  if(actual&&a.h>0&&(b.h>0||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)
  if(actual)trigger(1-i,'Hurt',chain)
- if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff'))trigger(i,'Hurt',chain)
+ if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff',false,false,false,'Thorns'))trigger(i,'Hurt',chain)
  
  })
  }
@@ -5071,7 +5153,7 @@ function tick(){
 }
 function finishTick(){
  let [a,b]=pair
- if(t>=1800)a.h=b.h=0
+ if(t>=1800){a.h=b.h=0;a.deathCause='Time limit'}
  if(a.h>0&&b.h<=0&&b.snail===5&&journey){
   b.drop=0;recovery={age:0,rider:true};sim=t;elapsed=0
   $('notice').textContent='SEA URCHIN DROPS IN!'
@@ -6465,11 +6547,11 @@ $('cols').onpointerout=()=>{$('tip').hidden=true}
 $('cols').onfocusout=()=>{$('tip').hidden=true}
 window.addEventListener('scroll',()=>{$('tip').hidden=true})
 
-function itemLines(id){
+function itemLines(id,gear){
  const r=definitions[id]
  let html=details(id).split(' | ').filter(line=>!r.Set||!line.startsWith(r.Set+' • ')).flatMap(line=>line.split(' · ')).map(line=>'<span class="statLine">'+line+'</span>').join('')
  if(!r.Set)return html
- const count=new Set(wornItems(currentBag()).filter(k=>k&&definitions[k]?.Set===r.Set)).size
+ const count=new Set(wornItems(gear||currentBag()).filter(k=>k&&definitions[k]?.Set===r.Set)).size
  html+='<span class="setTitle">'+r.Set+' · '+count+' equipped</span>'
  for(const bonus of book.Sets.filter(s=>s.Set===r.Set)){
   const active=count>=bonus.Pieces
@@ -6719,7 +6801,7 @@ function mapStatus(){
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
 function roomDescription(n){
- const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose gear or a supply',locked:'Pay '+n.price+' sand dollars for 2 items • 1 in 3 chance of a third'}
+ const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • 1 in 3 chance of a third'}
  return desc[n.room]
 }
 function roomInfo(n){
@@ -7053,8 +7135,6 @@ function identifyRun(run){
  run.crabName=cleanName(run.crabName)||pool[appearanceMix(seed^0xc1a0)%pool.length]
  run.biome??=bucketBiomes[(appearanceMix(seed^0x53ea)>>>0)%bucketBiomes.length].id
 }
-const graveKey='crab-bucket-fallen-1',guestKey='crab-bucket-rival-1'
-function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function fallenRecord(run){
  return {format:'Crab Bucket 1',name:cleanName(run.crabName),visual:run.visual,floor:run.floor,key:runLook(run).key,giant:run.mutations.includes('gigantism'),gear:wornItems(run.bag)}
 }
@@ -7072,39 +7152,356 @@ function validateGuest(r){
  if(!gripPlan(gear,look))return null
  return {format:r.format,name:cleanName(r.name),visual:r.visual,floor:r.floor,key:look.key,giant:look.giant,gear}
 }
-function saveFallen(){
- if(!journey?.speciesRun)return
- try{localStorage.setItem(graveKey,JSON.stringify([fallenRecord(journey),...readLocal(graveKey,[])].slice(0,30)))}catch{progressSaved=false}
+// Faceted granite with inset front, chamfered shoulders and a wider foot.
+function graveStone(ctx,x,y,width,yaw){
+ const {node,face,strip,box}=shopMesh()
+ const outline=[[-1,-.74],[-1,.35],[-.86,.6],[-.54,.78],[-.19,.85],[.28,.84],[.63,.74],[.9,.52],[1,.29],[1,-.74]]
+ const ring=(k,z)=>outline.map(([a,b])=>[a*k,b*k,z])
+ const rear=ring(.99,-.34),rim=ring(1,.19),front=ring(.9,.32)
+ for(let i=0;i<outline.length;i++){
+  const j=(i+1)%outline.length
+  strip(rear[i],rear[j],rim[j],rim[i],'424969')
+  strip(rim[i],rim[j],front[j],front[i],['7383aa','a8bad1','bbc9df','dae3f6','c3d7ed','b0c6df','8191b3','69779b','566481','556482'][i])
+  face(front[i],front[j],[0,.01,.345],i%3===0?'92a3bb':'9aaac4')
+ }
+ box(0,-.71,0,1.07,.093,.4,'647498')
+ box(0,-.84,0,1.14,.06,.45,'4c5979')
+ face([-.63,.66,.357],[-.43,.48,.357],[-.48,.47,.357],'56678c')
+ face([-.48,.49,.36],[-.43,.48,.36],[-.54,.37,.36],'56678c')
+ face([.88,-.31,.357],[.88,-.22,.357],[.64,-.42,.357],'657698')
+ const tile=layer(540,424)
+ shopCanvas(tile)([node],3.5,yaw,.12,0)
+ ellipse(ctx,x,y+width*.27,width*.45,width*.05,'#08163288')
+ ctx.drawImage(tile,x-width/2,y-width*.393,width,width*.786)
+ if(width<200){
+  ctx.save();ctx.translate(x+Math.sin(yaw)*width*.1,y)
+  ctx.scale(Math.cos(yaw),1);ctx.font='1000 '+width*.153+'px system-ui';ctx.textAlign='center'
+  ctx.fillStyle='#c4d2e6';ctx.fillText('RIP',0,width*.065)
+  ctx.fillStyle='#364363';ctx.fillText('RIP',0,width*.051);ctx.restore()
+ }
+ for(const d of [-1,1]){
+  const point=(u,v)=>[x+d*u*width,y+(v+.055)*width]
+  poly(ctx,'#71657a',point(.22,.28),point(.41,.236),point(.51,.28))
+  poly(ctx,'#968591',point(.22,.28),point(.41,.236),point(.34,.28))
+ }
+}
+// Build a celestial layer large enough to turn around the center of the horizon.
+function graveSky(){
+ const sky=layer(1480,1480),ctx=sky.getContext('2d')
+ ctx.translate(740,740)
+ let seed=752
+ const random=()=>{seed=appearanceMix(seed+1);return (seed>>>0)/4294967296}
+ for(let i=0;i<810;i++){
+  const x=random()*1480-740,y=random()*740-740,r=.65+random()*1.5
+  poly(ctx,i%3?'#d6ebffaf':'#fffde9',[x-r,y],[x,y-r],[x+r,y],[x,y+r])
+  if(i%18===0)poly(ctx,'#e6faff',[x-5,y],[x-1,y-1],[x,y-6],[x+1,y-1],[x+5,y],[x+1,y+1],[x,y+6],[x-1,y+1])
+ }
+ ctx.translate(210,-144)
+ const halo=ctx.createRadialGradient(0,0,43,0,0,142)
+ halo.addColorStop(0,'#9cdcff75');halo.addColorStop(1,'#7badff00')
+ ctx.fillStyle=halo;ctx.fillRect(-142,-142,284,284)
+ // Triangulated lunar surface with a cool shaded limb.
+ const ring=(r,n,phase)=>Array.from({length:n},(_,j)=>{
+  const a=j*2*PI/n+phase
+  return [cos(a)*r,sin(a)*r]
+ })
+ const edge=ring(49,14,.11),mid=ring(33,14,.26),core=ring(15,14,.04)
+ const facet=(a,b,c)=>{
+  const shade=(a[0]+b[0]+c[0]+a[1]+b[1]+c[1])/180
+  const tone=['#fffde5','#fff6cf','#ffefbc','#f6dfad','#ded6bb','#c1c6c9'][Math.min(5,Math.max(0,Math.floor(1.45+shade*2.7+random()*1.6)))]
+  poly(ctx,tone,a,b,c);ctx.closePath();ctx.strokeStyle=tone;ctx.lineWidth=.8;ctx.stroke()
+ }
+ for(let j=0;j<14;j++){
+  const k=(j+1)%14
+  for(const [outer,inner] of [[edge,mid],[mid,core]]){
+   facet(outer[j],outer[k],inner[j]);facet(inner[j],inner[k],outer[k])
+  }
+  facet(core[j],core[k],[0,0])
+ }
+ for(const [x,y,r] of [[-20,-10,9],[-9,2,4],[18,16,7],[14,-25,5]]){
+  poly(ctx,'#b5a88366',...ring(r,6,.3).map(([u,v])=>[x+u,y+.84*v]))
+  poly(ctx,'#fffce788',[x-r,y],[x,y+r],[x+r,y],[x,y+r*.45])
+ }
+ return sky
+}
+function moonlitShore(ctx,sky){
+ shoreCamera(ctx,6,0,0,true)
+ ctx.fillStyle=grad(ctx,0,322,'#030928','#182254','#655a9c')
+ ctx.fillRect(0,0,1280,322)
+ ctx.drawImage(sky,-100,-418)
+ // Recolor the actual tidal mesh, including the foam and sand boundary.
+ const surface=ctx.getImageData(0,322,1280,398),p=surface.data
+ for(let i=0;i<p.length;i+=4){
+  const water=p[i+2]>p[i]
+  p[i]=water?8+p[i]*.48:p[i]*.35
+  p[i+1]*=water?.46:.4
+  p[i+2]=water?p[i+2]*.6:66+p[i+2]*.51
+ }
+ ctx.putImageData(surface,0,322)
+}
+// The reflection follows the rotating moon rather than the scrolling sand.
+function lunarPath(ctx,turn){
+ const angle=(1-turn)*PI
+ const height=144*cos(angle)-210*sin(angle)
+ if(height<=0)return
+ ctx.save()
+ ctx.globalAlpha=ease(height/85)
+ ctx.translate(210*cos(angle)+144*sin(angle)-210,0)
+ for(let i=0;i<32;i++){
+  const y=325+i*4.7,x=850+sin(i*7.6)*(12+i*1.55),w=12+13*cos(i*3.5)+i*.76
+  poly(ctx,i%3?'#87d9ff80':'#fff8ccbc',[x-w,y],[x+w,y-1],[x+w*.38,y+2+i*.05])
+ }
+ ctx.restore()
+}
+// Move one beach-width along the shoreline. Scrubbing the same timeline
+// backwards keeps the shore, sunset and stones aligned on the return trip.
+function beachPan(page,sky){
+ const scene=page.querySelector('.scene'),stones=page.querySelector('.stones')
+ const slide=layer(1280,720),c=slide.getContext('2d')
+ const shore=layer(1280,720);shore.getContext('2d').drawImage(scene,0,0)
+ slide.className='shorePan';slide.setAttribute('aria-hidden','true')
+ page.prepend(slide)
+ const extension=layer(1280,720),day=extension.getContext('2d')
+ const clouds=layer(1280,322),bucket=layer(1280,720)
+ let position=0,frame=0,back=false,last
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function prepare(){
+  // Separate the bucket and clouds once per trip using the same camera and time.
+  shoreCamera(day,lastOcean,0,0,true)
+  const clear=clouds.getContext('2d'),front=bucket.getContext('2d')
+  clear.fillStyle=grad(clear,0,410,'#298de9','#5ed6ff','#defaff')
+  clear.fillRect(0,0,1280,322)
+  const base=clear.getImageData(0,0,1280,322).data
+  const air=day.getImageData(0,0,1280,720),fg=$('tideScene').getContext('2d').getImageData(0,0,1280,720)
+  for(let i=0;i<fg.data.length;i+=4){
+   if(fg.data[i]===air.data[i]&&fg.data[i+1]===air.data[i+1]&&fg.data[i+2]===air.data[i+2])fg.data[i+3]=0
+   if(i<base.length&&Math.abs(air.data[i]-base[i])<4)air.data[i+3]=0
+  }
+  clear.putImageData(air,0,0);front.putImageData(fg,0,0)
+ }
+ function paint(t){
+  const u=ease((t-.1)/.76),x=Math.round(1280*u)
+  const turn=ease((t-.15)/.72),night=ease((u-.47)/.52),dusk=Math.sin(PI*turn)
+  c.drawImage($('tideScene'),-x,0)
+  c.save();c.translate(2560-x,0);c.scale(-1,1);c.drawImage(extension,0,0);c.restore()
+  c.globalAlpha=.38*dusk;c.fillStyle='#f89965';c.fillRect(0,322,1280,398)
+  c.globalAlpha=night
+  c.drawImage(shore,0,322,1280,398,1280-x,322,1280,398)
+  if(x<1280){
+   c.save();c.scale(-1,1)
+   c.drawImage(shore,0,322,1280-x,398,x-1280,322,1280-x,398);c.restore()
+  }
+  c.save();c.beginPath();c.rect(0,0,1280,322);c.clip()
+  c.globalAlpha=1
+  c.fillStyle=grad(c,0,410,'#298de9','#5ed6ff','#defaff');c.fillRect(0,0,1280,322)
+  c.globalAlpha=dusk;c.fillStyle=grad(c,0,322,'#47266e','#dc6889','#ffbc65');c.fillRect(0,0,1280,322)
+  c.globalAlpha=ease((turn-.37)/.63);c.fillStyle=grad(c,0,322,'#030928','#182254','#655a9c');c.fillRect(0,0,1280,322)
+  c.translate(640,322);c.rotate(-PI*turn)
+  c.globalAlpha=1-ease(turn/.62);c.drawImage(clouds,-640,-322)
+  c.globalAlpha=ease(turn/.42);c.rotate(PI);c.drawImage(sky,-740,-740)
+  c.restore()
+  c.globalAlpha=1;lunarPath(c,turn);c.drawImage(bucket,-x,0)
+  c.drawImage($('walkers'),-x,0,1280,720)
+  c.drawImage(stones,1280-x,0)
+  slide.style.opacity=String(ease(t/.1))
+  page.style.setProperty('--arrival',ease((t-.86)/.14))
+ }
+ function finish(){
+  if(back){page.close();return}
+  lunarPath(scene.getContext('2d'),1)
+  slide.hidden=true;page.classList.remove('panning')
+  page.style.removeProperty('--arrival')
+ }
+ function tick(now){
+  if(!page.open)return
+  const dt=last==null?0:Math.min(80,now-last)
+  last=now
+  position=Math.min(1,Math.max(0,position+(back?-1:1)*dt/1550))
+  if(reduced.matches||position===(back?0:1))return finish()
+  paint(position)
+  frame=requestAnimationFrame(tick)
+ }
+ function start(){
+  if(reduced.matches)return finish()
+  prepare();page.classList.add('panning');slide.hidden=false
+  last=null;paint(position);frame=requestAnimationFrame(tick)
+ }
+ function leave(){
+  if(back)return
+  back=true;cancelAnimationFrame(frame);start()
+ }
+ page.oncancel=e=>{e.preventDefault();leave()}
+ page.querySelector('.graveBack').onclick=leave
+ page.addEventListener('close',()=>cancelAnimationFrame(frame),{once:true})
+ if(reduced.matches)position=1
+ start()
 }
 function showGraves(){
- const panel=$('panelContent'),guest=validateGuest(readLocal(guestKey,null))
- panel.innerHTML='<p>IMPORT A FRIEND’S FALLEN CRAB TO MEET THEM ON AN OPTIONAL PATH IN YOUR NEXT RUN.</p><button id="loadGhost">IMPORT CRAB</button><input hidden id="ghostFile" type="file" accept=".json"><p id="guestNote"></p><div id="graves"></div>'
- if(guest){
-  $('guestNote').textContent=guest.name+' · FLOOR '+(Math.floor((guest.floor-1)/10)*10+9)
-  const clear=document.createElement('button');clear.textContent='REMOVE RIVAL'
-  clear.onclick=()=>{localStorage.removeItem(guestKey);showGraves()};$('guestNote').append(clear)
+ const page=document.createElement('dialog')
+ page.id='memorial';page.setAttribute('aria-label','Graveyard')
+ document.body.append(page)
+ page.onclose=()=>page.remove()
+ page.innerHTML='<canvas class="scene" width="1280" height="720"></canvas><canvas class="stones" width="1280" height="720"></canvas><div class="heading">'+crabFont('Graveyard')+'</div><button class="graveBack">Back</button><div class="panel records"><div class="cap">Fallen crabs</div><div class="names"></div></div><button class="spirit" aria-label="Drag or use arrow keys to rotate. Click to inspect equipment." hidden></button><div class="nameplate"></div><div class="panel info"></div><div class="summary" hidden></div>'
+ const q=s=>page.querySelector(s)
+ page.showModal()
+ const ctx=q('.scene').getContext('2d')
+ const sky=graveSky()
+ moonlitShore(ctx,sky)
+ const stones=q('.stones').getContext('2d')
+ graveStone(stones,640,542,314,-.095)
+ beachPan(page,sky)
+ let selected,tab='Stats',rows=[],cursor,sequence=0
+ const info=q('.info'),namesList=q('.names'),spirit=q('.spirit'),plate=q('.nameplate')
+ const button=(parent,label,action)=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);return b
  }
- $('loadGhost').onclick=()=>$('ghostFile').click()
- $('ghostFile').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return
-  try{
-   if(file.size>8192)throw Error()
-   const guest=validateGuest(JSON.parse(await file.text()))
-   if(!guest)throw Error()
-   localStorage.setItem(guestKey,JSON.stringify(guest));showGraves()
-  }catch{$('guestNote').textContent='UNABLE TO LOAD THIS CRAB FILE'}
+ function message(text){
+  info.replaceChildren();const p=document.createElement('p');p.textContent=text;info.append(p)
  }
- for(const row of readLocal(graveKey,[])){
-  const r=validateGuest(row);if(!r)continue
-  const btn=document.createElement('button')
-  btn.textContent=r.name+' · F'+r.floor+' · EXPORT'
-  btn.onclick=()=>{
-   const link=document.createElement('a')
-   link.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:'application/json'}))
-   link.download='Fallen-Crab-F'+r.floor+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ function graveModel(a){
+  return build(0,a.gear,null,{index:a.visual,key:a.key,giant:a.giant,stage:Math.min(4,Math.floor((a.floor-1)/10))})
+ }
+ const tile=layer(540,390),pen=tile.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
+ let mesh,angle=0,drag,turned=false,frame=0
+ function paint(){
+  frame=0
+  render(mesh,540,390,img.data,depth,angle,.14,1.24/mesh[0].modelScale,0,3,mesh[1].p[1])
+  pen.putImageData(img,0,0)
+ }
+ function turn(dx){
+  angle=(angle+dx)%(2*Math.PI)
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ spirit.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  turned=false;drag={id:e.pointerId,x:e.clientX,start:e.clientX}
+  spirit.setPointerCapture(e.pointerId)
+ }
+ spirit.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  if(!turned&&Math.abs(e.clientX-drag.start)<4)return
+  turned=true;turn((e.clientX-drag.x)*.018);drag.x=e.clientX
+ }
+ spirit.onpointerup=spirit.onpointercancel=spirit.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+ spirit.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+   e.preventDefault();turn(e.key==='ArrowRight'?.25:-.25)
   }
-  $('graves').append(btn)
  }
+ spirit.onclick=e=>{
+  if(e.detail&&turned){turned=false;return}
+  tab=tab==='Equipment'?'Stats':'Equipment';details()
+ }
+ const tip=document.createElement('aside')
+ tip.className='panel graveTip';tip.hidden=true;tip.role='tooltip';tip.id='graveTip';page.append(tip)
+ function hideTip(){tip.hidden=true}
+ page.addEventListener('pointerdown',e=>{if(!e.target.closest('.graveItem'))hideTip()})
+ page.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.key==='Escape'&&!tip.hidden){e.preventDefault();hideTip()}
+ }
+ function bindTip(line,id,item,gear){
+  line.className='graveItem';line.setAttribute('aria-describedby',tip.id)
+  const show=()=>{
+   tip.replaceChildren()
+   const title=document.createElement('strong'),body=document.createElement('div')
+   title.textContent=item.Name
+   if(gear)body.innerHTML=itemLines(id,selected.gear)
+   else body.textContent=mutationDetails(item)
+   tip.append(title,body);tip.hidden=false
+  }
+  line.onpointerenter=e=>{if(e.pointerType!=='touch')show()}
+  line.onpointerleave=e=>{if(e.pointerType!=='touch')hideTip()}
+  line.onfocus=line.onclick=show;line.onblur=hideTip
+ }
+ function details(){
+  hideTip()
+  const a=selected
+  info.replaceChildren()
+  const h=document.createElement('h3');h.textContent=bodies[a.visual][0];info.append(h)
+  const tabs=document.createElement('div');tabs.className='graveTabs';info.append(tabs)
+  for(const label of ['Stats','Equipment','Mutations'])button(tabs,label,()=>{tab=label;details()}).classList.toggle('active',label===tab)
+  const content=document.createElement('div');content.className='graveDetails';info.append(content)
+  if(tab==='Stats'){
+   const facts=[['Floor',a.floor],['Zone',Math.ceil(a.floor/10)],['Fights won',a.wins],['Barons',a.barons]]
+   facts.push(['Killed by',a.killer],['Cause',a.cause])
+   facts.push(['Died',new Date(a.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})])
+   for(const [label,value] of facts){
+    const line=document.createElement('div'),b=document.createElement('b')
+    line.textContent=label;b.textContent=value;line.append(b);content.append(line)
+   }
+  }else{
+   const gear=tab==='Equipment'
+   const mutations=allMutations()
+   for(const id of (gear?a.gear:a.mutations).filter(Boolean)){
+    const item=gear?definitions[id]:mutations.find(m=>m.ID===id)
+    const line=document.createElement('button')
+    if(item){line.innerHTML=gear?icon(id):miniature(id);bindTip(line,id,item,gear)}
+    const label=document.createElement('span')
+    label.textContent=item?.Name||id.replaceAll('_',' ');line.append(label);content.append(line)
+   }
+   if(!content.childElementCount)content.textContent=gear?'Nothing equipped':'No mutations'
+  }
+  content.onscroll=hideTip
+ }
+ function select(a,b){
+  selected=a
+  for(const el of namesList.children)el.classList.toggle('active',el===b)
+  plate.replaceChildren()
+  const title=document.createElement('strong')
+  title.textContent=a.name;title.style.fontSize=Math.min(1.87,18/a.name.length)+'cqw'
+  const floor=document.createElement('small');floor.textContent='Floor '+a.floor
+  plate.append(title,floor)
+  mesh=graveModel(a);angle=-.13
+  cancelAnimationFrame(frame);paint()
+  spirit.hidden=false;spirit.replaceChildren(tile)
+  details()
+ }
+ function addRow(a){
+  const b=button(namesList,'',()=>select(a,b))
+  const name=document.createElement('span')
+  name.textContent=a.name;b.title=a.name
+  b.innerHTML=miniature(null,graveModel(a));b.append(name)
+  if(!selected)select(a,b)
+ }
+ async function load(more=false){
+  const token=++sequence
+  if(!more){
+   rows=[];selected=null;cursor=undefined;tab='Stats'
+   namesList.replaceChildren();plate.replaceChildren();spirit.hidden=true;q('.summary').hidden=true
+   message('Loading crabs…')
+  }
+  namesList.querySelector('.older')?.remove()
+  try{
+   const result=await playerProfile.history(false,cursor)
+   if(token!==sequence||!page.open)return
+   if(!result){
+    q('.records').hidden=true
+    message('Log in before starting a run to save your crabs in the Graveyard.')
+    button(info,'Log in',()=>{page.close();$('profileOpen').click();$('loginPlayer').click()})
+    return
+   }
+   const {totals,next}=result
+   cursor=next
+   for(const r of result.rows){
+    const a=validateGuest(r)
+    if(!a)continue
+    const entry={...r,...a}
+    rows.push(entry);addRow(entry)
+   }
+   if(cursor)button(namesList,'Older crabs',()=>load(true)).className='older'
+   if(!rows.length)message('Your next fallen crab will appear here.')
+   if(totals.total){
+    const summary=q('.summary');summary.hidden=false
+    summary.innerHTML='<span>Fallen <b>'+Number(totals.total)+'</b></span><span>Avg. floor <b>'+Math.round(totals.average)+'</b></span>'
+   }
+  }catch{
+   if(token!==sequence||!page.open)return
+   if(!more)message('Could not load your crabs.')
+   button(namesList,'Retry',()=>load(more)).className='older'
+  }
+ }
+ load()
 }
 
 const runKey='crab-bucket-path-'+(document.documentElement?.hasAttribute?.('data-fresh')?'fresh-':'')+master.revision
@@ -7128,19 +7525,20 @@ function displayRun(){
  $('runInfo').textContent=journey?bucketBiome().name+' · Floor '+journey.floor+(journey.routePicked?' · vs '+encounterName(journey.path.at(-1)):' · Pick a path')+' • '+pair[0].h+'/'+pair[0].maxHP+' HP'+
   (runSaved?'':' · Session only')+'\n'+Object.entries(journey.stats).map(([k,n])=>statText(k,n)).join(' · '):
 
-  'Fresh Run starts empty · Start Run copies this gear'
+  'Fresh Run starts empty · Start Run copies this equipment'
 }
 function checkpoint(){
  try{
   parkedRun=journey?JSON.stringify(journey):null
-  if(journey)localStorage.setItem(runKey,parkedRun)
-  else localStorage.removeItem(runKey)
+  if(journey?.profileOwner)localStorage.setItem(runKey+'-'+journey.profileOwner,parkedRun)
+  else if(journey)guestCheckpoint=parkedRun
+  else clearCheckpoint()
   runSaved=true
  }catch{runSaved=false}
 }
 function resumeJourney(){
  let saved
- try{saved=JSON.parse(parkedRun||localStorage.getItem(runKey)||'null')}catch{return}
+ try{saved=JSON.parse(parkedRun||'null')}catch{return}
  // Map retired test slots in older saves without touching gear or species.
  if(saved){
   for(const field of ['k','rival','originalPlayer','originalRival']){
@@ -7204,7 +7602,6 @@ function startJourney(fresh,appearanceSeed){
   journey.hp=stats(k,journey.bag).maxHP
  }
  identifyRun(journey)
- if(journey.speciesRun)journey.guest=validateGuest(readLocal(guestKey,null))
  prepareFloor();checkpoint();switchTab(false);showRoute()
  $('hint').textContent='Run started · HP and supplies carry forward · Win to earn rewards'
 }
@@ -7418,11 +7815,16 @@ function claim(key,position){
 }
 function summary(win){
  qualifyNextRun()
- if(win)recordEscape();else saveFallen()
- try{playerProfile.record(journey,win)}catch{progressSaved=false}
+ if(win)recordEscape()
+ try{
+  const cause=pair[0]?.deathCause||'Attack'
+  const foe=pair[1]?.snail===9?'Sea Urchin':encounterName(journey.path.at(-1))
+  const crab=journey.profileOwner&&journey.speciesRun?{...fallenRecord(journey),date:Date.now(),mutations:journey.mutations.slice(),killer:win?'':cause==='Time limit'?'Time limit':cleanName(foe),cause:win?'':cause}:null
+  playerProfile.record(journey,win,crab)
+ }catch{progressSaved=false}
  bankDiscoveries(journey)
  parkedRun=null
- try{localStorage.removeItem(runKey)}catch{}
+ clearCheckpoint()
  return showEscape(journey,win)
 }
 function inspectSlot(e){
@@ -7826,16 +8228,22 @@ function shoreCamera(c,time,rise,dive,beachOnly=false){
 const escapeKey='crab-bucket-escapees-v1'
 let guest=null
 let escapees=[],walkers=[],beachTime=-1
-try{
- const saved=JSON.parse(localStorage.getItem(escapeKey)||'[]')
- if(Array.isArray(saved))escapees=saved.filter(x=>x&&names[x.k]&&Array.isArray(x.gear))
-}catch{}
+let beachOwner=null
+function loadEscapees(owner){
+ if(beachOwner===owner)return
+ beachOwner=owner;escapees=[];walkers=[]
+ if(!owner)return
+ try{
+  const saved=JSON.parse(localStorage.getItem(escapeKey+'-'+owner)||'[]')
+  if(Array.isArray(saved))escapees=saved.filter(x=>x&&names[x.k]&&Array.isArray(x.gear))
+ }catch{}
+}
 function recordEscape(){
- if(!journey.fresh)return
+ if(!journey.fresh||!journey.profileOwner)return
  const id=journey.escapeId||String(journey.lootSeed)
  if(escapees.some(crab=>crab.id===id))return
  escapees.push({id,crabName:journey.crabName,k:journey.k,gear:wornItems(journey.bag),look:runLook(journey)})
- try{localStorage.setItem(escapeKey,JSON.stringify(escapees))}catch{progressSaved=false}
+ try{localStorage.setItem(escapeKey+'-'+journey.profileOwner,JSON.stringify(escapees))}catch{progressSaved=false}
 }
 let gazePoint=null
 $('home').onpointermove=e=>{gazePoint=[e.clientX,e.clientY]}
@@ -7966,7 +8374,7 @@ function walkBeach(ms){
 const crabLetters={"3":"M0 1L25 0L30 5V15L25 20L30 24V35L25 40H0V31H20V24H8V16H20V9H0Z","C":"M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z","R":"M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z","A":"M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z","B":"M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z","U":"M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z","K":"M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z","E":"M0 39V1H26V10H11V16H23V24H11V30H27V40Z","T":"M0 0H32V11H22V40H10V11H0Z","S":"M31 1L30 11H12V15L26 17L31 22V34L25 40H0V30H20V26L6 24L0 18V7L7 0Z","L":"M0 0H11V30H29V40H0Z","M":"M0 40V0H10L16 15L22 0H32V40H22V21L16 33L10 21V40Z","Z":"M0 0H30V9L13 30H31V40H0V31L17 10H0Z","O":"M0 7L7 0H25L32 7V33L25 40H7L0 33ZM11 10V30H21V10Z","N":"M0 40V0H10L22 21V0H32V40H22L10 20V40Z","D":"M0 40V0H22L31 9V31L22 40ZM11 10V30H20V10Z","G":"M30 0L29 10H11V30H21V25H16V17H31V34L25 40H7L0 33V7L7 0Z","V":"M0 0H11L16 27L21 0H32L23 40H9Z","Y":"M0 0H12L16 13L21 0H33L22 24V40H11V24Z","P":"M0 40V0H24L31 7V21L24 27H11V40ZM11 9V18H20V9Z","!":"M0 0H12L10 26H2ZM1 30H11V40H1Z"}
 function crabFont(name,theme='crab'){
  const glyph=crabLetters
- const more={J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
+ const more={'?':'0220608285575838365453333404 39595c3c',J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
  const colors=({gold:['#ffed58','#ffad08','#fff9bc','#b05408'],green:['#baff54','#55ed6b','#12c294','#065558'],red:['#ff9c66','#ff412d','#e51447','#700d33'],sand:['#fffce7','#ffe6a0','#fffae3','#e19439'],crab:['#ff912f','#ff5920','#fff0b9','#97202b']})[theme]||['#ff912f','#ff5920','#fff0b9','#97202b']
  const id='crab-font-'+(++crabFont.count)+'-fill',letters=name.toUpperCase().replace(/[<>&"]/g,'')
  let x=6,edge='',face=''
@@ -8036,8 +8444,30 @@ $('home').insertAdjacentHTML?.('beforeend','<span class="buildLabel">v'+$('gameV
  $('sound').addEventListener('click',sync)
 })()
 
-let parkedRun=null
-try{parkedRun=localStorage.getItem(runKey)}catch{}
+let parkedRun=null,guestCheckpoint=null,saveOwner=null
+function selectCheckpoint(owner){
+ loadEscapees(owner)
+ saveOwner=owner
+ parkedRun=owner?null:guestCheckpoint
+ try{
+  if(owner){
+   const key=runKey+'-'+owner
+   parkedRun=localStorage.getItem(key)
+   const legacy=localStorage.getItem(runKey)
+   if(!parkedRun&&legacy&&JSON.parse(legacy).profileOwner===owner){
+    localStorage.setItem(key,legacy)
+    parkedRun=legacy
+    localStorage.removeItem(runKey)
+   }
+  }
+ }catch{runSaved=false}
+ $('continueRun').disabled=!parkedRun
+}
+function clearCheckpoint(){
+ parkedRun=null
+ if(!saveOwner){guestCheckpoint=null;return}
+ try{localStorage.removeItem(runKey+'-'+saveOwner)}catch{runSaved=false}
+}
 function showHome(){
  document.title='Crab Bucket · Tidal Screen'
  if(!$('home').showModal)return
@@ -8060,7 +8490,26 @@ $('homeButton').onclick=()=>{
  showHome()
 }
 $('newRun').onclick=()=>{
- if(parkedRun&&!confirm(('End the saved run and start over? Its discoveries will unlock in Crabinet.').toUpperCase()))return
+ const offline=playerProfile.unverified()
+ if(!parkedRun&&!offline)return beginFreshRun()
+ const prompt=document.createElement('dialog')
+ prompt.id='replaceRun'
+ prompt.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();(document.activeElement===cancel?start:cancel).focus()}e.stopPropagation()}
+ prompt.setAttribute('aria-labelledby','replaceTitle')
+ prompt.setAttribute('aria-describedby','replaceNote')
+ prompt.innerHTML='<h2 id="replaceTitle">'+crabFont('New Run?')+'</h2><p id="replaceNote">Starting over ends your saved run. Your discoveries will unlock in Crabinet.</p><div><button autofocus>Cancel</button><button>Start Over</button></div>'
+ if(offline&&!parkedRun){
+  prompt.querySelector('p').textContent='Could not check your account. Guest runs won’t save stats or crabs. Retry from Profile or play as a guest.'
+  prompt.querySelector('button:last-child').textContent='Play as guest'
+ }
+ document.body.append(prompt)
+ const [cancel,start]=prompt.querySelectorAll('button')
+ cancel.onclick=()=>prompt.close()
+ start.onclick=()=>{start.disabled=true;prompt.close();beginFreshRun()}
+ prompt.onclose=()=>prompt.remove()
+ prompt.showModal()
+}
+function beginFreshRun(){
  if(parkedRun)bankDiscoveries(JSON.parse(parkedRun))
  $('home').close()
  journey=null;spentBag.length=0
@@ -8086,7 +8535,7 @@ $('home').onclick=e=>{
  'Settings':'Game audio',
  'Crabinet':'Your discoveries'
  })[name]||'Coming soon'
- if(name==='The Graveyard')showGraves()
+ if(name==='The Graveyard')return showGraves()
  $('titlePanel').showModal()
 }
 function editName(){
@@ -8113,6 +8562,7 @@ function runMenuView(confirming){
  $('runWarning').textContent=confirming?'THIS ERASES YOUR RUN. YOUR DISCOVERIES WILL UNLOCK IN CRABINET.':'ARROWS MOVE · ENTER SELECTS · F FIGHT · S SACK · M MAP · 1–3 ITEMS · ESC RESUME'
  $('runResume').textContent=confirming?'KEEP PLAYING':'RESUME'
  $('sound').hidden=confirming;$('forfeit').hidden=!journey;
+ $('runSave').textContent=journey?.profileOwner?'Save & Exit':'Pause & Exit · This tab only'
  $('runSave').hidden=!journey||confirming||['live','paused'].includes(state)
  $('forfeit').textContent=confirming?'YES, FORFEIT':'FORFEIT RUN'
 }
@@ -8591,7 +9041,7 @@ function showShop(selling=false,delivery=''){
  const supported=gripPlan(bag,runLook(journey))?.support||[]
  const group=(name,indices)=>'<div class="saleRow"><b>'+name+'</b>'+indices.map(i=>bag[i]?tile(bag[i],i):'<div class="vacant">'+(supported[tentacles.indexOf(i)]?'2H':'·')+'</div>').join('')+'</div>'
  const shelf=selling?'<div class="saleBag"><h3>SACK · RIGHT-CLICK TO SELL</h3>'+
- group('GEAR',isOcto()?tentacles:[3,4,5,6,0,1,2])+group('BAG',[7,8,9,10,11,12])+group('',[13,14,15,16,17,18])+group('ITEMS',[19,20,21])+'</div>':
+ group('Equipment',isOcto()?tentacles:[3,4,5,6,0,1,2])+group('BAG',[7,8,9,10,11,12])+group('',[13,14,15,16,17,18])+group('ITEMS',[19,20,21])+'</div>':
  rows.map((row,i)=>'<div class="stockRow"><b>'+labels[i]+'</b>'+row.map(id=>tile(id,offset++)).join('')+'</div>').join('')
  modal.innerHTML='<section class="clamazon" style="background-image:url('+sandURI+')">'+jeffScene(delivery)+
  '<button data-run-menu>Menu</button><h2 id="lootTitle">' + crabFont('Clamazon') + '</h2><div class="shopWallet">'+currency(cash)+'</div>'+
@@ -8675,24 +9125,21 @@ const playerProfile=(()=>{
   if(!r.ok){const err=(await r.json().catch(()=>null))?.error;throw Object.assign(Error(),{reason:r.status+(/^[a-z]{1,20}$/.test(err)?' '+err:'')})}
   return r.json()
  }
- function record(run,escaped){
-  if(!run.speciesRun||!run.escapeId)return
+ function record(run,escaped,crab){
+  if(!run.profileOwner||!run.speciesRun||!run.escapeId)return
   const state=read(),id=String(run.escapeId)
   const cleared=escaped?run.path:run.path.slice(0,-1)
   const row={id,escaped,floor:Math.min(50,run.floor),wins:cleared.filter(n=>!n.room).length,barons:cleared.filter(n=>n.baron||n.floor%10===0).length}
-  if(run.profileOwner){
-   const jobs=state.jobs??=[]
-   if(!jobs.some(j=>j.row.id===id))jobs.push({owner:run.profileOwner,row})
-  }else{
-   const stats=state.guest??=empty()
-   if(stats.last===id)return
-   stats.last=id;stats.runs++;stats.escapes+=Number(escaped);stats.best=Math.max(stats.best,row.floor)
-   stats.wins+=row.wins;stats.barons+=row.barons
-  }
+  if(crab)row.crab={...crab,wins:row.wins,barons:row.barons}
+  const jobs=state.jobs??=[]
+  if(!jobs.some(j=>j.owner===run.profileOwner&&j.row.id===id))jobs.push({owner:run.profileOwner,row})
   write(state)
-  if(hosted&&run.profileOwner)refresh()
+  if(hosted){
+   if(loading)syncAgain=true
+   else refresh()
+  }
  }
- let disposeCard,cardKey,signingOut=false,loginRequested=false
+ let syncAgain=false,disposeCard,cardKey,signingOut=false,loginRequested=false
  function draw(){
   if(!modal.open)return
   const state=read(),pending=state.jobs?.some(j=>j.owner===account?.id)
@@ -8718,15 +9165,22 @@ const playerProfile=(()=>{
   try{
    setup=await api('profile')
    account=setup.player
+   if(!journey&&saveOwner!==(account?.id||null))selectCheckpoint(account?.id||null)
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
-     const result=await api('runs',{owner:job.owner,...job.row})
-     account.stats=result.stats
-     const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
+     try{
+      const result=await api('runs',{owner:job.owner,...job.row})
+     if(job.row.crab&&!result.archived){status='Crab waiting to sync.';continue}
+      account.stats=result.stats
+      const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
+     }catch(err){status='Results waiting to sync.';if(!err.reason?.startsWith('400'))break}
     }
    }else if(read().jobs?.length)status='Sign in to the original account to sync pending runs.'
   }catch{status='Cloud unavailable. Check your connection and retry.'}
-  finally{loading=false;draw();if(modal.open)offerLogin()}
+  finally{
+   loading=false;draw();if(modal.open)offerLogin()
+   if(syncAgain){syncAgain=false;refresh()}
+  }
  }
  let initialized
  async function offerLogin(){
@@ -8780,21 +9234,19 @@ const playerProfile=(()=>{
  $('logoutPlayer').onclick=async()=>{
   if(loading||signingOut)return
   signingOut=true;draw()
-  try{await api('logout',{});account=null;setup=null;signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
+  try{await api('logout',{});account=null;setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
   catch{signingOut=false;status='Could not log out. Please retry.';draw()}
  }
  function renderCard(){
   const owner=account?.id,displayName=account?(account.username||'Choose name'):'Guest'
-  const current=account?.card||(!owner&&read().guestCard)||{}
-  const numbers=account?.stats||read().guest||empty()
+  const current=account?.card||{}
+  const numbers=account?.stats||empty()
   const badges=[]
   if(owner)badges.push('<span>'+badge(crabArt(0))+'Founding Crab</span>')
   if(numbers.escapes)badges.push('<span>'+icon('star_pearl')+'First Escape</span>')
   if(numbers.barons>=25)badges.push('<span>'+badge(crabArt(4))+'Baron Slayer</span>')
   async function persist(card,name){
-   if(!owner){
-    const state=read();state.guestCard=card;write(state);return
-   }
+   if(!owner)return
    if(account?.id!==owner)throw Error('Account changed')
    if(name!==account.username){
     const result=await api('username',{owner,username:name})
@@ -8838,6 +9290,13 @@ const playerProfile=(()=>{
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
    const article=root.querySelector('article'),menu=document.createElement('menu')
+   if(!owner){
+    buttons[0].remove()
+    root.querySelector('aside').textContent='Guest play'
+    const summary=root.querySelector('summary')
+    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:none'
+    summary.textContent='Log in before starting a run to save your stats, equipment and crabs.'
+   }
    root.querySelector("main").append(menu);menu.hidden=true
    const slots=['Head','Shell','Legs','Claw','Claw','Accessory','Accessory']
    const options=slots.map(slot=>[null,...Object.keys(definitions).filter(id=>definitions[id].Slot===slot&&definitions[id].Grip!=='Colossal')])
@@ -8970,8 +9429,20 @@ const playerProfile=(()=>{
    
   }
  }
- if(hosted)refresh()
- return {record,owner:()=>account?.id||null}
+ if(hosted){
+  $('newRun').disabled=true
+  refresh().finally(()=>{$('newRun').disabled=false})
+  window.addEventListener('online',()=>{if(read().jobs?.length)refresh()})
+ }
+ async function history(escaped,before){
+  if(!hosted)return null
+  while(loading)await new Promise(resolve=>setTimeout(resolve,40))
+  if(!account&&!setup)await refresh()
+  if(!account&&!setup)throw Error('Account unavailable')
+  if(!account)return null
+  return api('history',{owner:account.id,escaped,before})
+ }
+ return {record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()
 
 ;(()=>{

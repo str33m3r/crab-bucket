@@ -199,7 +199,7 @@ function showShop(selling=false,delivery=''){
  const supported=gripPlan(bag,runLook(journey))?.support||[]
  const group=(name,indices)=>'<div class="saleRow"><b>'+name+'</b>'+indices.map(i=>bag[i]?tile(bag[i],i):'<div class="vacant">'+(supported[tentacles.indexOf(i)]?'2H':'·')+'</div>').join('')+'</div>'
  const shelf=selling?'<div class="saleBag"><h3>SACK · RIGHT-CLICK TO SELL</h3>'+
- group('GEAR',isOcto()?tentacles:[3,4,5,6,0,1,2])+group('BAG',[7,8,9,10,11,12])+group('',[13,14,15,16,17,18])+group('ITEMS',[19,20,21])+'</div>':
+ group('Equipment',isOcto()?tentacles:[3,4,5,6,0,1,2])+group('BAG',[7,8,9,10,11,12])+group('',[13,14,15,16,17,18])+group('ITEMS',[19,20,21])+'</div>':
  rows.map((row,i)=>'<div class="stockRow"><b>'+labels[i]+'</b>'+row.map(id=>tile(id,offset++)).join('')+'</div>').join('')
  modal.innerHTML='<section class="clamazon" style="background-image:url('+sandURI+')">'+jeffScene(delivery)+
  '<button data-run-menu>Menu</button><h2 id="lootTitle">' + crabFont('Clamazon') + '</h2><div class="shopWallet">'+currency(cash)+'</div>'+

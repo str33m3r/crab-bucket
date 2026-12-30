@@ -3,6 +3,15 @@ const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameS
 const random=()=>crypto.randomUUID()+crypto.randomUUID()
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
 const stats=(db,owner)=>db.prepare('SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons FROM runs WHERE owner=?').bind(owner).first()
+async function ensureHistory(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS crab_history (seq INTEGER PRIMARY KEY, owner TEXT NOT NULL, id TEXT NOT NULL, escaped INTEGER NOT NULL, floor INTEGER NOT NULL, data TEXT NOT NULL, UNIQUE(owner,id), FOREIGN KEY(owner,id) REFERENCES runs(owner,id) ON DELETE CASCADE)').bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS crab_history_page ON crab_history(owner,escaped,seq)').bind().run()
+}
+function validHistory(c){
+ const text=x=>typeof x==='string'&&x.length<=80&&!/[<>&"\x00-\x1f]/.test(x)
+ const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x)
+ return c&&text(c.name)&&text(c.killer)&&text(c.cause)&&Number.isInteger(c.visual)&&c.visual>=0&&c.visual<16&&Number.isInteger(c.key)&&typeof c.giant==='boolean'&&Number.isSafeInteger(c.date)&&c.date>0&&c.date<8640000000000000&&Array.isArray(c.gear)&&c.gear.length===(c.visual===15?28:7)&&c.gear.every(x=>x===null||key(x))&&Array.isArray(c.mutations)&&c.mutations.length<=128&&c.mutations.every(key)
+}
 const ensureCards=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_cards (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, data TEXT NOT NULL)').bind().run()
 const ensureNames=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_names (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, username TEXT NOT NULL UNIQUE COLLATE NOCASE)').bind().run()
 function accountServer(verify){
@@ -32,7 +41,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/history','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -64,6 +73,15 @@ function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ if(path==='/api/history'){
+  const {before=Number.MAX_SAFE_INTEGER,escaped=false}=body
+  if(!Number.isSafeInteger(before)||before<1||typeof escaped!=='boolean')return fail(400)
+  await ensureHistory(db)
+  const totals=await db.prepare('SELECT COUNT(*) total,MAX(floor) best,AVG(floor) average FROM crab_history WHERE owner=? AND escaped=?').bind(owner,+escaped).first()
+  const {results}=await db.prepare('SELECT seq,floor,data FROM crab_history WHERE owner=? AND escaped=? AND seq<? ORDER BY seq DESC LIMIT 31').bind(owner,+escaped,before).all()
+  const rows=results.slice(0,30).map(r=>({...JSON.parse(r.data),floor:r.floor}))
+  return reply({rows,totals,next:results.length>30?results[29].seq:null})
+ }
  if(path==='/api/card'){
   const {species,gear,bg,skin}=body.card||{}
   if(!Number.isInteger(species)||species<0||species>=16||![0,1,2].includes(bg)||![0,1].includes(skin)||!Array.isArray(gear)||gear.length!==7||gear.some(id=>id!==null&&(typeof id!=='string'||!/^[a-z0-9_]{1,60}$/.test(id))))return fail(400)
@@ -81,8 +99,16 @@ function accountServer(verify){
  const {id,escaped,floor,wins,barons}=body
  if(typeof id!=='string'||!/^[0-9a-zA-Z_.-]{1,90}$/.test(id)||typeof escaped!=='boolean'||![wins,barons,floor].every(Number.isInteger)||floor<1||floor>50||escaped&&floor!==50||wins<0||wins>floor-(escaped?0:1)||barons<0||barons>Math.min(wins,Math.floor(floor/10)))return fail(400)
  // Browser results belong to personal profiles only. Never feed these records to ranked play.
- await db.prepare('INSERT INTO runs(owner,id,escaped,floor,wins,barons) VALUES (?,?,?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,+escaped,floor,wins,barons).run()
- return reply({stats:await stats(db,owner)})
+ const insert=db.prepare('INSERT INTO runs(owner,id,escaped,floor,wins,barons) VALUES (?,?,?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,+escaped,floor,wins,barons)
+ if(body.crab!==undefined){
+  if(!validHistory(body.crab))return fail(400)
+  await ensureHistory(db)
+  const snapshot=db.prepare('INSERT INTO crab_history(owner,id,escaped,floor,data) SELECT owner,id,escaped,floor,? FROM runs WHERE owner=? AND id=? AND escaped=? AND floor=? ON CONFLICT(owner,id) DO NOTHING').bind(JSON.stringify(body.crab),owner,id,+escaped,floor)
+  const verifySave=db.prepare('SELECT 1 AS saved FROM crab_history WHERE owner=? AND id=? AND escaped=? AND floor=?').bind(owner,id,+escaped,floor)
+  await db.batch([insert,snapshot])
+  if(!(await verifySave.first())?.saved)return fail(409,'conflict')
+ }else await insert.run()
+ return reply({stats:await stats(db,owner),archived:body.crab!==undefined})
  }catch{return fail(503)}
  }}
 }

@@ -18,8 +18,6 @@ function identifyRun(run){
  run.crabName=cleanName(run.crabName)||pool[appearanceMix(seed^0xc1a0)%pool.length]
  run.biome??=bucketBiomes[(appearanceMix(seed^0x53ea)>>>0)%bucketBiomes.length].id
 }
-const graveKey='crab-bucket-fallen-1',guestKey='crab-bucket-rival-1'
-function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function fallenRecord(run){
  return {format:'Crab Bucket 1',name:cleanName(run.crabName),visual:run.visual,floor:run.floor,key:runLook(run).key,giant:run.mutations.includes('gigantism'),gear:wornItems(run.bag)}
 }
@@ -37,39 +35,356 @@ function validateGuest(r){
  if(!gripPlan(gear,look))return null
  return {format:r.format,name:cleanName(r.name),visual:r.visual,floor:r.floor,key:look.key,giant:look.giant,gear}
 }
-function saveFallen(){
- if(!journey?.speciesRun)return
- try{localStorage.setItem(graveKey,JSON.stringify([fallenRecord(journey),...readLocal(graveKey,[])].slice(0,30)))}catch{progressSaved=false}
+// Faceted granite with inset front, chamfered shoulders and a wider foot.
+function graveStone(ctx,x,y,width,yaw){
+ const {node,face,strip,box}=shopMesh()
+ const outline=[[-1,-.74],[-1,.35],[-.86,.6],[-.54,.78],[-.19,.85],[.28,.84],[.63,.74],[.9,.52],[1,.29],[1,-.74]]
+ const ring=(k,z)=>outline.map(([a,b])=>[a*k,b*k,z])
+ const rear=ring(.99,-.34),rim=ring(1,.19),front=ring(.9,.32)
+ for(let i=0;i<outline.length;i++){
+  const j=(i+1)%outline.length
+  strip(rear[i],rear[j],rim[j],rim[i],'424969')
+  strip(rim[i],rim[j],front[j],front[i],['7383aa','a8bad1','bbc9df','dae3f6','c3d7ed','b0c6df','8191b3','69779b','566481','556482'][i])
+  face(front[i],front[j],[0,.01,.345],i%3===0?'92a3bb':'9aaac4')
+ }
+ box(0,-.71,0,1.07,.093,.4,'647498')
+ box(0,-.84,0,1.14,.06,.45,'4c5979')
+ face([-.63,.66,.357],[-.43,.48,.357],[-.48,.47,.357],'56678c')
+ face([-.48,.49,.36],[-.43,.48,.36],[-.54,.37,.36],'56678c')
+ face([.88,-.31,.357],[.88,-.22,.357],[.64,-.42,.357],'657698')
+ const tile=layer(540,424)
+ shopCanvas(tile)([node],3.5,yaw,.12,0)
+ ellipse(ctx,x,y+width*.27,width*.45,width*.05,'#08163288')
+ ctx.drawImage(tile,x-width/2,y-width*.393,width,width*.786)
+ if(width<200){
+  ctx.save();ctx.translate(x+Math.sin(yaw)*width*.1,y)
+  ctx.scale(Math.cos(yaw),1);ctx.font='1000 '+width*.153+'px system-ui';ctx.textAlign='center'
+  ctx.fillStyle='#c4d2e6';ctx.fillText('RIP',0,width*.065)
+  ctx.fillStyle='#364363';ctx.fillText('RIP',0,width*.051);ctx.restore()
+ }
+ for(const d of [-1,1]){
+  const point=(u,v)=>[x+d*u*width,y+(v+.055)*width]
+  poly(ctx,'#71657a',point(.22,.28),point(.41,.236),point(.51,.28))
+  poly(ctx,'#968591',point(.22,.28),point(.41,.236),point(.34,.28))
+ }
+}
+// Build a celestial layer large enough to turn around the center of the horizon.
+function graveSky(){
+ const sky=layer(1480,1480),ctx=sky.getContext('2d')
+ ctx.translate(740,740)
+ let seed=752
+ const random=()=>{seed=appearanceMix(seed+1);return (seed>>>0)/4294967296}
+ for(let i=0;i<810;i++){
+  const x=random()*1480-740,y=random()*740-740,r=.65+random()*1.5
+  poly(ctx,i%3?'#d6ebffaf':'#fffde9',[x-r,y],[x,y-r],[x+r,y],[x,y+r])
+  if(i%18===0)poly(ctx,'#e6faff',[x-5,y],[x-1,y-1],[x,y-6],[x+1,y-1],[x+5,y],[x+1,y+1],[x,y+6],[x-1,y+1])
+ }
+ ctx.translate(210,-144)
+ const halo=ctx.createRadialGradient(0,0,43,0,0,142)
+ halo.addColorStop(0,'#9cdcff75');halo.addColorStop(1,'#7badff00')
+ ctx.fillStyle=halo;ctx.fillRect(-142,-142,284,284)
+ // Triangulated lunar surface with a cool shaded limb.
+ const ring=(r,n,phase)=>Array.from({length:n},(_,j)=>{
+  const a=j*2*PI/n+phase
+  return [cos(a)*r,sin(a)*r]
+ })
+ const edge=ring(49,14,.11),mid=ring(33,14,.26),core=ring(15,14,.04)
+ const facet=(a,b,c)=>{
+  const shade=(a[0]+b[0]+c[0]+a[1]+b[1]+c[1])/180
+  const tone=['#fffde5','#fff6cf','#ffefbc','#f6dfad','#ded6bb','#c1c6c9'][Math.min(5,Math.max(0,Math.floor(1.45+shade*2.7+random()*1.6)))]
+  poly(ctx,tone,a,b,c);ctx.closePath();ctx.strokeStyle=tone;ctx.lineWidth=.8;ctx.stroke()
+ }
+ for(let j=0;j<14;j++){
+  const k=(j+1)%14
+  for(const [outer,inner] of [[edge,mid],[mid,core]]){
+   facet(outer[j],outer[k],inner[j]);facet(inner[j],inner[k],outer[k])
+  }
+  facet(core[j],core[k],[0,0])
+ }
+ for(const [x,y,r] of [[-20,-10,9],[-9,2,4],[18,16,7],[14,-25,5]]){
+  poly(ctx,'#b5a88366',...ring(r,6,.3).map(([u,v])=>[x+u,y+.84*v]))
+  poly(ctx,'#fffce788',[x-r,y],[x,y+r],[x+r,y],[x,y+r*.45])
+ }
+ return sky
+}
+function moonlitShore(ctx,sky){
+ shoreCamera(ctx,6,0,0,true)
+ ctx.fillStyle=grad(ctx,0,322,'#030928','#182254','#655a9c')
+ ctx.fillRect(0,0,1280,322)
+ ctx.drawImage(sky,-100,-418)
+ // Recolor the actual tidal mesh, including the foam and sand boundary.
+ const surface=ctx.getImageData(0,322,1280,398),p=surface.data
+ for(let i=0;i<p.length;i+=4){
+  const water=p[i+2]>p[i]
+  p[i]=water?8+p[i]*.48:p[i]*.35
+  p[i+1]*=water?.46:.4
+  p[i+2]=water?p[i+2]*.6:66+p[i+2]*.51
+ }
+ ctx.putImageData(surface,0,322)
+}
+// The reflection follows the rotating moon rather than the scrolling sand.
+function lunarPath(ctx,turn){
+ const angle=(1-turn)*PI
+ const height=144*cos(angle)-210*sin(angle)
+ if(height<=0)return
+ ctx.save()
+ ctx.globalAlpha=ease(height/85)
+ ctx.translate(210*cos(angle)+144*sin(angle)-210,0)
+ for(let i=0;i<32;i++){
+  const y=325+i*4.7,x=850+sin(i*7.6)*(12+i*1.55),w=12+13*cos(i*3.5)+i*.76
+  poly(ctx,i%3?'#87d9ff80':'#fff8ccbc',[x-w,y],[x+w,y-1],[x+w*.38,y+2+i*.05])
+ }
+ ctx.restore()
+}
+// Move one beach-width along the shoreline. Scrubbing the same timeline
+// backwards keeps the shore, sunset and stones aligned on the return trip.
+function beachPan(page,sky){
+ const scene=page.querySelector('.scene'),stones=page.querySelector('.stones')
+ const slide=layer(1280,720),c=slide.getContext('2d')
+ const shore=layer(1280,720);shore.getContext('2d').drawImage(scene,0,0)
+ slide.className='shorePan';slide.setAttribute('aria-hidden','true')
+ page.prepend(slide)
+ const extension=layer(1280,720),day=extension.getContext('2d')
+ const clouds=layer(1280,322),bucket=layer(1280,720)
+ let position=0,frame=0,back=false,last
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function prepare(){
+  // Separate the bucket and clouds once per trip using the same camera and time.
+  shoreCamera(day,lastOcean,0,0,true)
+  const clear=clouds.getContext('2d'),front=bucket.getContext('2d')
+  clear.fillStyle=grad(clear,0,410,'#298de9','#5ed6ff','#defaff')
+  clear.fillRect(0,0,1280,322)
+  const base=clear.getImageData(0,0,1280,322).data
+  const air=day.getImageData(0,0,1280,720),fg=$('tideScene').getContext('2d').getImageData(0,0,1280,720)
+  for(let i=0;i<fg.data.length;i+=4){
+   if(fg.data[i]===air.data[i]&&fg.data[i+1]===air.data[i+1]&&fg.data[i+2]===air.data[i+2])fg.data[i+3]=0
+   if(i<base.length&&Math.abs(air.data[i]-base[i])<4)air.data[i+3]=0
+  }
+  clear.putImageData(air,0,0);front.putImageData(fg,0,0)
+ }
+ function paint(t){
+  const u=ease((t-.1)/.76),x=Math.round(1280*u)
+  const turn=ease((t-.15)/.72),night=ease((u-.47)/.52),dusk=Math.sin(PI*turn)
+  c.drawImage($('tideScene'),-x,0)
+  c.save();c.translate(2560-x,0);c.scale(-1,1);c.drawImage(extension,0,0);c.restore()
+  c.globalAlpha=.38*dusk;c.fillStyle='#f89965';c.fillRect(0,322,1280,398)
+  c.globalAlpha=night
+  c.drawImage(shore,0,322,1280,398,1280-x,322,1280,398)
+  if(x<1280){
+   c.save();c.scale(-1,1)
+   c.drawImage(shore,0,322,1280-x,398,x-1280,322,1280-x,398);c.restore()
+  }
+  c.save();c.beginPath();c.rect(0,0,1280,322);c.clip()
+  c.globalAlpha=1
+  c.fillStyle=grad(c,0,410,'#298de9','#5ed6ff','#defaff');c.fillRect(0,0,1280,322)
+  c.globalAlpha=dusk;c.fillStyle=grad(c,0,322,'#47266e','#dc6889','#ffbc65');c.fillRect(0,0,1280,322)
+  c.globalAlpha=ease((turn-.37)/.63);c.fillStyle=grad(c,0,322,'#030928','#182254','#655a9c');c.fillRect(0,0,1280,322)
+  c.translate(640,322);c.rotate(-PI*turn)
+  c.globalAlpha=1-ease(turn/.62);c.drawImage(clouds,-640,-322)
+  c.globalAlpha=ease(turn/.42);c.rotate(PI);c.drawImage(sky,-740,-740)
+  c.restore()
+  c.globalAlpha=1;lunarPath(c,turn);c.drawImage(bucket,-x,0)
+  c.drawImage($('walkers'),-x,0,1280,720)
+  c.drawImage(stones,1280-x,0)
+  slide.style.opacity=String(ease(t/.1))
+  page.style.setProperty('--arrival',ease((t-.86)/.14))
+ }
+ function finish(){
+  if(back){page.close();return}
+  lunarPath(scene.getContext('2d'),1)
+  slide.hidden=true;page.classList.remove('panning')
+  page.style.removeProperty('--arrival')
+ }
+ function tick(now){
+  if(!page.open)return
+  const dt=last==null?0:Math.min(80,now-last)
+  last=now
+  position=Math.min(1,Math.max(0,position+(back?-1:1)*dt/1550))
+  if(reduced.matches||position===(back?0:1))return finish()
+  paint(position)
+  frame=requestAnimationFrame(tick)
+ }
+ function start(){
+  if(reduced.matches)return finish()
+  prepare();page.classList.add('panning');slide.hidden=false
+  last=null;paint(position);frame=requestAnimationFrame(tick)
+ }
+ function leave(){
+  if(back)return
+  back=true;cancelAnimationFrame(frame);start()
+ }
+ page.oncancel=e=>{e.preventDefault();leave()}
+ page.querySelector('.graveBack').onclick=leave
+ page.addEventListener('close',()=>cancelAnimationFrame(frame),{once:true})
+ if(reduced.matches)position=1
+ start()
 }
 function showGraves(){
- const panel=$('panelContent'),guest=validateGuest(readLocal(guestKey,null))
- panel.innerHTML='<p>IMPORT A FRIEND’S FALLEN CRAB TO MEET THEM ON AN OPTIONAL PATH IN YOUR NEXT RUN.</p><button id="loadGhost">IMPORT CRAB</button><input hidden id="ghostFile" type="file" accept=".json"><p id="guestNote"></p><div id="graves"></div>'
- if(guest){
-  $('guestNote').textContent=guest.name+' · FLOOR '+(Math.floor((guest.floor-1)/10)*10+9)
-  const clear=document.createElement('button');clear.textContent='REMOVE RIVAL'
-  clear.onclick=()=>{localStorage.removeItem(guestKey);showGraves()};$('guestNote').append(clear)
+ const page=document.createElement('dialog')
+ page.id='memorial';page.setAttribute('aria-label','Graveyard')
+ document.body.append(page)
+ page.onclose=()=>page.remove()
+ page.innerHTML='<canvas class="scene" width="1280" height="720"></canvas><canvas class="stones" width="1280" height="720"></canvas><div class="heading">'+crabFont('Graveyard')+'</div><button class="graveBack">Back</button><div class="panel records"><div class="cap">Fallen crabs</div><div class="names"></div></div><button class="spirit" aria-label="Drag or use arrow keys to rotate. Click to inspect equipment." hidden></button><div class="nameplate"></div><div class="panel info"></div><div class="summary" hidden></div>'
+ const q=s=>page.querySelector(s)
+ page.showModal()
+ const ctx=q('.scene').getContext('2d')
+ const sky=graveSky()
+ moonlitShore(ctx,sky)
+ const stones=q('.stones').getContext('2d')
+ graveStone(stones,640,542,314,-.095)
+ beachPan(page,sky)
+ let selected,tab='Stats',rows=[],cursor,sequence=0
+ const info=q('.info'),namesList=q('.names'),spirit=q('.spirit'),plate=q('.nameplate')
+ const button=(parent,label,action)=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);return b
  }
- $('loadGhost').onclick=()=>$('ghostFile').click()
- $('ghostFile').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return
-  try{
-   if(file.size>8192)throw Error()
-   const guest=validateGuest(JSON.parse(await file.text()))
-   if(!guest)throw Error()
-   localStorage.setItem(guestKey,JSON.stringify(guest));showGraves()
-  }catch{$('guestNote').textContent='UNABLE TO LOAD THIS CRAB FILE'}
+ function message(text){
+  info.replaceChildren();const p=document.createElement('p');p.textContent=text;info.append(p)
  }
- for(const row of readLocal(graveKey,[])){
-  const r=validateGuest(row);if(!r)continue
-  const btn=document.createElement('button')
-  btn.textContent=r.name+' · F'+r.floor+' · EXPORT'
-  btn.onclick=()=>{
-   const link=document.createElement('a')
-   link.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:'application/json'}))
-   link.download='Fallen-Crab-F'+r.floor+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ function graveModel(a){
+  return build(0,a.gear,null,{index:a.visual,key:a.key,giant:a.giant,stage:Math.min(4,Math.floor((a.floor-1)/10))})
+ }
+ const tile=layer(540,390),pen=tile.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
+ let mesh,angle=0,drag,turned=false,frame=0
+ function paint(){
+  frame=0
+  render(mesh,540,390,img.data,depth,angle,.14,1.24/mesh[0].modelScale,0,3,mesh[1].p[1])
+  pen.putImageData(img,0,0)
+ }
+ function turn(dx){
+  angle=(angle+dx)%(2*Math.PI)
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ spirit.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  turned=false;drag={id:e.pointerId,x:e.clientX,start:e.clientX}
+  spirit.setPointerCapture(e.pointerId)
+ }
+ spirit.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  if(!turned&&Math.abs(e.clientX-drag.start)<4)return
+  turned=true;turn((e.clientX-drag.x)*.018);drag.x=e.clientX
+ }
+ spirit.onpointerup=spirit.onpointercancel=spirit.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+ spirit.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+   e.preventDefault();turn(e.key==='ArrowRight'?.25:-.25)
   }
-  $('graves').append(btn)
  }
+ spirit.onclick=e=>{
+  if(e.detail&&turned){turned=false;return}
+  tab=tab==='Equipment'?'Stats':'Equipment';details()
+ }
+ const tip=document.createElement('aside')
+ tip.className='panel graveTip';tip.hidden=true;tip.role='tooltip';tip.id='graveTip';page.append(tip)
+ function hideTip(){tip.hidden=true}
+ page.addEventListener('pointerdown',e=>{if(!e.target.closest('.graveItem'))hideTip()})
+ page.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.key==='Escape'&&!tip.hidden){e.preventDefault();hideTip()}
+ }
+ function bindTip(line,id,item,gear){
+  line.className='graveItem';line.setAttribute('aria-describedby',tip.id)
+  const show=()=>{
+   tip.replaceChildren()
+   const title=document.createElement('strong'),body=document.createElement('div')
+   title.textContent=item.Name
+   if(gear)body.innerHTML=itemLines(id,selected.gear)
+   else body.textContent=mutationDetails(item)
+   tip.append(title,body);tip.hidden=false
+  }
+  line.onpointerenter=e=>{if(e.pointerType!=='touch')show()}
+  line.onpointerleave=e=>{if(e.pointerType!=='touch')hideTip()}
+  line.onfocus=line.onclick=show;line.onblur=hideTip
+ }
+ function details(){
+  hideTip()
+  const a=selected
+  info.replaceChildren()
+  const h=document.createElement('h3');h.textContent=bodies[a.visual][0];info.append(h)
+  const tabs=document.createElement('div');tabs.className='graveTabs';info.append(tabs)
+  for(const label of ['Stats','Equipment','Mutations'])button(tabs,label,()=>{tab=label;details()}).classList.toggle('active',label===tab)
+  const content=document.createElement('div');content.className='graveDetails';info.append(content)
+  if(tab==='Stats'){
+   const facts=[['Floor',a.floor],['Zone',Math.ceil(a.floor/10)],['Fights won',a.wins],['Barons',a.barons]]
+   facts.push(['Killed by',a.killer],['Cause',a.cause])
+   facts.push(['Died',new Date(a.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})])
+   for(const [label,value] of facts){
+    const line=document.createElement('div'),b=document.createElement('b')
+    line.textContent=label;b.textContent=value;line.append(b);content.append(line)
+   }
+  }else{
+   const gear=tab==='Equipment'
+   const mutations=allMutations()
+   for(const id of (gear?a.gear:a.mutations).filter(Boolean)){
+    const item=gear?definitions[id]:mutations.find(m=>m.ID===id)
+    const line=document.createElement('button')
+    if(item){line.innerHTML=gear?icon(id):miniature(id);bindTip(line,id,item,gear)}
+    const label=document.createElement('span')
+    label.textContent=item?.Name||id.replaceAll('_',' ');line.append(label);content.append(line)
+   }
+   if(!content.childElementCount)content.textContent=gear?'Nothing equipped':'No mutations'
+  }
+  content.onscroll=hideTip
+ }
+ function select(a,b){
+  selected=a
+  for(const el of namesList.children)el.classList.toggle('active',el===b)
+  plate.replaceChildren()
+  const title=document.createElement('strong')
+  title.textContent=a.name;title.style.fontSize=Math.min(1.87,18/a.name.length)+'cqw'
+  const floor=document.createElement('small');floor.textContent='Floor '+a.floor
+  plate.append(title,floor)
+  mesh=graveModel(a);angle=-.13
+  cancelAnimationFrame(frame);paint()
+  spirit.hidden=false;spirit.replaceChildren(tile)
+  details()
+ }
+ function addRow(a){
+  const b=button(namesList,'',()=>select(a,b))
+  const name=document.createElement('span')
+  name.textContent=a.name;b.title=a.name
+  b.innerHTML=miniature(null,graveModel(a));b.append(name)
+  if(!selected)select(a,b)
+ }
+ async function load(more=false){
+  const token=++sequence
+  if(!more){
+   rows=[];selected=null;cursor=undefined;tab='Stats'
+   namesList.replaceChildren();plate.replaceChildren();spirit.hidden=true;q('.summary').hidden=true
+   message('Loading crabs…')
+  }
+  namesList.querySelector('.older')?.remove()
+  try{
+   const result=await playerProfile.history(false,cursor)
+   if(token!==sequence||!page.open)return
+   if(!result){
+    q('.records').hidden=true
+    message('Log in before starting a run to save your crabs in the Graveyard.')
+    button(info,'Log in',()=>{page.close();$('profileOpen').click();$('loginPlayer').click()})
+    return
+   }
+   const {totals,next}=result
+   cursor=next
+   for(const r of result.rows){
+    const a=validateGuest(r)
+    if(!a)continue
+    const entry={...r,...a}
+    rows.push(entry);addRow(entry)
+   }
+   if(cursor)button(namesList,'Older crabs',()=>load(true)).className='older'
+   if(!rows.length)message('Your next fallen crab will appear here.')
+   if(totals.total){
+    const summary=q('.summary');summary.hidden=false
+    summary.innerHTML='<span>Fallen <b>'+Number(totals.total)+'</b></span><span>Avg. floor <b>'+Math.round(totals.average)+'</b></span>'
+   }
+  }catch{
+   if(token!==sequence||!page.open)return
+   if(!more)message('Could not load your crabs.')
+   button(namesList,'Retry',()=>load(more)).className='older'
+  }
+ }
+ load()
 }
 
 const runKey='crab-bucket-path-'+(document.documentElement?.hasAttribute?.('data-fresh')?'fresh-':'')+master.revision
@@ -93,19 +408,20 @@ function displayRun(){
  $('runInfo').textContent=journey?bucketBiome().name+' · Floor '+journey.floor+(journey.routePicked?' · vs '+encounterName(journey.path.at(-1)):' · Pick a path')+' • '+pair[0].h+'/'+pair[0].maxHP+' HP'+
   (runSaved?'':' · Session only')+'\n'+Object.entries(journey.stats).map(([k,n])=>statText(k,n)).join(' · '):
 
-  'Fresh Run starts empty · Start Run copies this gear'
+  'Fresh Run starts empty · Start Run copies this equipment'
 }
 function checkpoint(){
  try{
   parkedRun=journey?JSON.stringify(journey):null
-  if(journey)localStorage.setItem(runKey,parkedRun)
-  else localStorage.removeItem(runKey)
+  if(journey?.profileOwner)localStorage.setItem(runKey+'-'+journey.profileOwner,parkedRun)
+  else if(journey)guestCheckpoint=parkedRun
+  else clearCheckpoint()
   runSaved=true
  }catch{runSaved=false}
 }
 function resumeJourney(){
  let saved
- try{saved=JSON.parse(parkedRun||localStorage.getItem(runKey)||'null')}catch{return}
+ try{saved=JSON.parse(parkedRun||'null')}catch{return}
  // Map retired test slots in older saves without touching gear or species.
  if(saved){
   for(const field of ['k','rival','originalPlayer','originalRival']){
@@ -169,7 +485,6 @@ function startJourney(fresh,appearanceSeed){
   journey.hp=stats(k,journey.bag).maxHP
  }
  identifyRun(journey)
- if(journey.speciesRun)journey.guest=validateGuest(readLocal(guestKey,null))
  prepareFloor();checkpoint();switchTab(false);showRoute()
  $('hint').textContent='Run started · HP and supplies carry forward · Win to earn rewards'
 }
@@ -383,11 +698,16 @@ function claim(key,position){
 }
 function summary(win){
  qualifyNextRun()
- if(win)recordEscape();else saveFallen()
- try{playerProfile.record(journey,win)}catch{progressSaved=false}
+ if(win)recordEscape()
+ try{
+  const cause=pair[0]?.deathCause||'Attack'
+  const foe=pair[1]?.snail===9?'Sea Urchin':encounterName(journey.path.at(-1))
+  const crab=journey.profileOwner&&journey.speciesRun?{...fallenRecord(journey),date:Date.now(),mutations:journey.mutations.slice(),killer:win?'':cause==='Time limit'?'Time limit':cleanName(foe),cause:win?'':cause}:null
+  playerProfile.record(journey,win,crab)
+ }catch{progressSaved=false}
  bankDiscoveries(journey)
  parkedRun=null
- try{localStorage.removeItem(runKey)}catch{}
+ clearCheckpoint()
  return showEscape(journey,win)
 }
 function inspectSlot(e){

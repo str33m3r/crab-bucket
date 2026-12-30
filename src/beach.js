@@ -2,16 +2,22 @@
 const escapeKey='crab-bucket-escapees-v1'
 let guest=null
 let escapees=[],walkers=[],beachTime=-1
-try{
- const saved=JSON.parse(localStorage.getItem(escapeKey)||'[]')
- if(Array.isArray(saved))escapees=saved.filter(x=>x&&names[x.k]&&Array.isArray(x.gear))
-}catch{}
+let beachOwner=null
+function loadEscapees(owner){
+ if(beachOwner===owner)return
+ beachOwner=owner;escapees=[];walkers=[]
+ if(!owner)return
+ try{
+  const saved=JSON.parse(localStorage.getItem(escapeKey+'-'+owner)||'[]')
+  if(Array.isArray(saved))escapees=saved.filter(x=>x&&names[x.k]&&Array.isArray(x.gear))
+ }catch{}
+}
 function recordEscape(){
- if(!journey.fresh)return
+ if(!journey.fresh||!journey.profileOwner)return
  const id=journey.escapeId||String(journey.lootSeed)
  if(escapees.some(crab=>crab.id===id))return
  escapees.push({id,crabName:journey.crabName,k:journey.k,gear:wornItems(journey.bag),look:runLook(journey)})
- try{localStorage.setItem(escapeKey,JSON.stringify(escapees))}catch{progressSaved=false}
+ try{localStorage.setItem(escapeKey+'-'+journey.profileOwner,JSON.stringify(escapees))}catch{progressSaved=false}
 }
 let gazePoint=null
 $('home').onpointermove=e=>{gazePoint=[e.clientX,e.clientY]}
@@ -142,7 +148,7 @@ function walkBeach(ms){
 const crabLetters={"3":"M0 1L25 0L30 5V15L25 20L30 24V35L25 40H0V31H20V24H8V16H20V9H0Z","C":"M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z","R":"M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z","A":"M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z","B":"M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z","U":"M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z","K":"M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z","E":"M0 39V1H26V10H11V16H23V24H11V30H27V40Z","T":"M0 0H32V11H22V40H10V11H0Z","S":"M31 1L30 11H12V15L26 17L31 22V34L25 40H0V30H20V26L6 24L0 18V7L7 0Z","L":"M0 0H11V30H29V40H0Z","M":"M0 40V0H10L16 15L22 0H32V40H22V21L16 33L10 21V40Z","Z":"M0 0H30V9L13 30H31V40H0V31L17 10H0Z","O":"M0 7L7 0H25L32 7V33L25 40H7L0 33ZM11 10V30H21V10Z","N":"M0 40V0H10L22 21V0H32V40H22L10 20V40Z","D":"M0 40V0H22L31 9V31L22 40ZM11 10V30H20V10Z","G":"M30 0L29 10H11V30H21V25H16V17H31V34L25 40H7L0 33V7L7 0Z","V":"M0 0H11L16 27L21 0H32L23 40H9Z","Y":"M0 0H12L16 13L21 0H33L22 24V40H11V24Z","P":"M0 40V0H24L31 7V21L24 27H11V40ZM11 9V18H20V9Z","!":"M0 0H12L10 26H2ZM1 30H11V40H1Z"}
 function crabFont(name,theme='crab'){
  const glyph=crabLetters
- const more={J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
+ const more={'?':'0220608285575838365453333404 39595c3c',J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
  const colors=({gold:['#ffed58','#ffad08','#fff9bc','#b05408'],green:['#baff54','#55ed6b','#12c294','#065558'],red:['#ff9c66','#ff412d','#e51447','#700d33'],sand:['#fffce7','#ffe6a0','#fffae3','#e19439'],crab:['#ff912f','#ff5920','#fff0b9','#97202b']})[theme]||['#ff912f','#ff5920','#fff0b9','#97202b']
  const id='crab-font-'+(++crabFont.count)+'-fill',letters=name.toUpperCase().replace(/[<>&"]/g,'')
  let x=6,edge='',face=''

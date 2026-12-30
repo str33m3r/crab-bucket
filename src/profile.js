@@ -11,24 +11,21 @@ const playerProfile=(()=>{
   if(!r.ok){const err=(await r.json().catch(()=>null))?.error;throw Object.assign(Error(),{reason:r.status+(/^[a-z]{1,20}$/.test(err)?' '+err:'')})}
   return r.json()
  }
- function record(run,escaped){
-  if(!run.speciesRun||!run.escapeId)return
+ function record(run,escaped,crab){
+  if(!run.profileOwner||!run.speciesRun||!run.escapeId)return
   const state=read(),id=String(run.escapeId)
   const cleared=escaped?run.path:run.path.slice(0,-1)
   const row={id,escaped,floor:Math.min(50,run.floor),wins:cleared.filter(n=>!n.room).length,barons:cleared.filter(n=>n.baron||n.floor%10===0).length}
-  if(run.profileOwner){
-   const jobs=state.jobs??=[]
-   if(!jobs.some(j=>j.row.id===id))jobs.push({owner:run.profileOwner,row})
-  }else{
-   const stats=state.guest??=empty()
-   if(stats.last===id)return
-   stats.last=id;stats.runs++;stats.escapes+=Number(escaped);stats.best=Math.max(stats.best,row.floor)
-   stats.wins+=row.wins;stats.barons+=row.barons
-  }
+  if(crab)row.crab={...crab,wins:row.wins,barons:row.barons}
+  const jobs=state.jobs??=[]
+  if(!jobs.some(j=>j.owner===run.profileOwner&&j.row.id===id))jobs.push({owner:run.profileOwner,row})
   write(state)
-  if(hosted&&run.profileOwner)refresh()
+  if(hosted){
+   if(loading)syncAgain=true
+   else refresh()
+  }
  }
- let disposeCard,cardKey,signingOut=false,loginRequested=false
+ let syncAgain=false,disposeCard,cardKey,signingOut=false,loginRequested=false
  function draw(){
   if(!modal.open)return
   const state=read(),pending=state.jobs?.some(j=>j.owner===account?.id)
@@ -54,15 +51,22 @@ const playerProfile=(()=>{
   try{
    setup=await api('profile')
    account=setup.player
+   if(!journey&&saveOwner!==(account?.id||null))selectCheckpoint(account?.id||null)
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
-     const result=await api('runs',{owner:job.owner,...job.row})
-     account.stats=result.stats
-     const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
+     try{
+      const result=await api('runs',{owner:job.owner,...job.row})
+     if(job.row.crab&&!result.archived){status='Crab waiting to sync.';continue}
+      account.stats=result.stats
+      const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
+     }catch(err){status='Results waiting to sync.';if(!err.reason?.startsWith('400'))break}
     }
    }else if(read().jobs?.length)status='Sign in to the original account to sync pending runs.'
   }catch{status='Cloud unavailable. Check your connection and retry.'}
-  finally{loading=false;draw();if(modal.open)offerLogin()}
+  finally{
+   loading=false;draw();if(modal.open)offerLogin()
+   if(syncAgain){syncAgain=false;refresh()}
+  }
  }
  let initialized
  async function offerLogin(){
@@ -116,21 +120,19 @@ const playerProfile=(()=>{
  $('logoutPlayer').onclick=async()=>{
   if(loading||signingOut)return
   signingOut=true;draw()
-  try{await api('logout',{});account=null;setup=null;signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
+  try{await api('logout',{});account=null;setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
   catch{signingOut=false;status='Could not log out. Please retry.';draw()}
  }
  function renderCard(){
   const owner=account?.id,displayName=account?(account.username||'Choose name'):'Guest'
-  const current=account?.card||(!owner&&read().guestCard)||{}
-  const numbers=account?.stats||read().guest||empty()
+  const current=account?.card||{}
+  const numbers=account?.stats||empty()
   const badges=[]
   if(owner)badges.push('<span>'+badge(crabArt(0))+'Founding Crab</span>')
   if(numbers.escapes)badges.push('<span>'+icon('star_pearl')+'First Escape</span>')
   if(numbers.barons>=25)badges.push('<span>'+badge(crabArt(4))+'Baron Slayer</span>')
   async function persist(card,name){
-   if(!owner){
-    const state=read();state.guestCard=card;write(state);return
-   }
+   if(!owner)return
    if(account?.id!==owner)throw Error('Account changed')
    if(name!==account.username){
     const result=await api('username',{owner,username:name})
@@ -174,6 +176,13 @@ const playerProfile=(()=>{
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
    const article=root.querySelector('article'),menu=document.createElement('menu')
+   if(!owner){
+    buttons[0].remove()
+    root.querySelector('aside').textContent='Guest play'
+    const summary=root.querySelector('summary')
+    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:none'
+    summary.textContent='Log in before starting a run to save your stats, equipment and crabs.'
+   }
    root.querySelector("main").append(menu);menu.hidden=true
    const slots=['Head','Shell','Legs','Claw','Claw','Accessory','Accessory']
    const options=slots.map(slot=>[null,...Object.keys(definitions).filter(id=>definitions[id].Slot===slot&&definitions[id].Grip!=='Colossal')])
@@ -306,6 +315,18 @@ const playerProfile=(()=>{
    
   }
  }
- if(hosted)refresh()
- return {record,owner:()=>account?.id||null}
+ if(hosted){
+  $('newRun').disabled=true
+  refresh().finally(()=>{$('newRun').disabled=false})
+  window.addEventListener('online',()=>{if(read().jobs?.length)refresh()})
+ }
+ async function history(escaped,before){
+  if(!hosted)return null
+  while(loading)await new Promise(resolve=>setTimeout(resolve,40))
+  if(!account&&!setup)await refresh()
+  if(!account&&!setup)throw Error('Account unavailable')
+  if(!account)return null
+  return api('history',{owner:account.id,escaped,before})
+ }
+ return {record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

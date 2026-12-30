@@ -1137,7 +1137,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #pack #flap #leave{right:0!important}
 #loot .shelves .saleBag{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;gap:.42cqw;padding:.3cqw;box-sizing:border-box}
 .saleBag::-webkit-scrollbar{display:none}
-#loot .saleRow{flex:none;grid-template-columns:1.23fr repeat(8,minmax(0,1fr));width:100%}
+#loot .saleRow{flex:none;grid-template-columns:1.85fr repeat(8,minmax(0,1fr));width:100%}
 #loot .clamazon .shelves .saleRow :is(button,.vacant){box-sizing:border-box;width:100%;aspect-ratio:1;height:auto;min-height:0;max-height:none;margin:0;min-width:0;align-self:start}
 main:not([hidden])>header nav{left:2%!important;right:2%!important;width:auto!important;margin:0;padding:0;transform:none}
 main #rates,main #go:not([hidden]),main #arenaMenu,main #openPack{box-sizing:border-box;margin:0}
@@ -1504,3 +1504,79 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  69%,94%,100%{transform:translateX(-1536px)}
  78%,85%{transform:translateX(-3072px)}
 }
+#replaceRun{box-sizing:border-box;width:min(450px,92vw);max-height:94dvh;border:3px solid #fff8de;border-radius:22px;background:#071738;color:#fff8de;text-align:center;padding:clamp(14px,3vw,26px);font:850 clamp(14px,2.4vw,17px)/1.4 system-ui}
+#replaceRun::backdrop{background:#031630b8}
+#replaceRun h2{margin:0}
+#replaceRun svg{height:clamp(40px,8vw,60px);max-width:100%}
+#replaceRun p{margin:12px auto 22px;text-transform:none;max-width:34ch}
+#replaceRun div{display:flex;gap:12px}
+#replaceRun button{flex:1;border:2px solid #fff8de;border-radius:11px;background:#102c50;color:#fff8de;font:1000 1em system-ui;text-transform:uppercase;padding:11px 3px;box-shadow:none}
+#replaceRun button:last-child{background:#ffdf08;color:#071738}
+#replaceRun button:hover{filter:brightness(1.15)}
+
+#memorial{width:min(100vw,177.77dvh);height:min(56.25vw,100dvh);max-width:none;max-height:none;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:0;background:#071634;container-type:inline-size;overflow:hidden;color:#fff8dc}
+#memorial::backdrop{background:transparent}
+#memorial *{box-sizing:border-box;text-transform:uppercase;font:900 1.24cqw/1.18 system-ui;letter-spacing:0}
+#memorial button{background:#102950;color:ivory;box-shadow:none;margin:0;padding:.65cqw 1cqw;border:.17cqw solid ivory;border-radius:.9cqw;cursor:pointer}
+#memorial button:not(.spirit):hover{border-color:#ffdf08;filter:brightness(1.1)}
+#memorial :is(.active,[aria-pressed=true]){background:#ffdf08;color:#081737}
+#memorial .scene,#memorial .stones,#memorial .wash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#memorial .heading{position:absolute;top:2.5%;left:28%;width:44%;height:13%}
+#memorial .heading svg{height:100%;max-width:100%}
+#memorial .panel{position:absolute;border:.26cqw solid #fff8df;background:#071737;border-radius:1.65cqw;padding:1cqw;box-shadow:0 .4cqw #06162f4d}
+#memorial .records{left:2.4%;top:20%;width:24%;bottom:6%;display:flex;flex-direction:column}
+#memorial .cap{display:flex;justify-content:space-between;color:#ffdf08;font-size:1.42cqw;padding:.45cqw .4cqw 1cqw}
+#memorial .names{overflow-y:auto;scrollbar-width:none;flex:1}
+#memorial .names::-webkit-scrollbar{display:none}
+#memorial .names button{width:100%;margin-bottom:.45cqw;padding:.1cqw .5cqw;display:flex;align-items:center;gap:.55cqw;border-width:.1cqw;border-color:transparent}
+#memorial .names button svg{width:4.25cqw;height:4.25cqw;flex:none}
+#memorial .names button:not(.older){display:grid;grid-template-columns:4.25cqw minmax(0,1fr) 4.25cqw;gap:.18cqw}
+#memorial .names span{grid-column:2;text-align:center;overflow-wrap:anywhere;font-size:1.13cqw}
+#memorial .info{right:2.4%;top:24%;width:23%}
+#memorial .info h3{font-size:1.85cqw;margin:.4cqw 0;color:#ffdf08;overflow-wrap:anywhere}
+#memorial .spirit{position:absolute;left:34%;width:32%;height:41%;bottom:35%;background:none;border:0;padding:0;touch-action:none;cursor:grab;user-select:none}
+#memorial .spirit canvas{width:100%;height:100%;object-fit:contain;filter:saturate(.42) brightness(1.22) drop-shadow(0 0 .9cqw #74f9ff);opacity:.89;pointer-events:none}
+#memorial .nameplate{position:absolute;left:38%;width:24%;top:72%;text-align:center;color:#263650;font-size:1.8cqw;text-shadow:0 .11cqw #eef4ff}
+#memorial .nameplate small{display:block;font-size:1.15cqw;margin-top:.35cqw}
+#memorial .summary{position:absolute;left:35%;bottom:3%;width:30%;display:flex;justify-content:space-evenly;padding:.8cqw;background:#081738;border:.2cqw solid ivory;border-radius:1.2cqw}
+#memorial .summary span{font-size:1.1cqw}
+#memorial .summary b{color:#ffdf08}
+#memorial .info{text-align:center}
+@media(prefers-reduced-motion:no-preference){#memorial .spirit canvas{animation:riseGhost .45s ease-out,driftGhost 3s .45s ease-in-out infinite}}
+@keyframes riseGhost{from{transform:translateY(62%) scale(.45);opacity:0}}
+@keyframes driftGhost{50%{transform:translateY(-4%)}}
+#memorial .graveBack{position:absolute;top:4%}
+#memorial .graveBack{left:2.5%}
+#memorial .panel.info{top:20%;width:24%;max-height:74%;display:flex;flex-direction:column;align-items:stretch;gap:.65cqw}
+#memorial .info h3{font-size:1.54cqw}
+#memorial .graveDetails button span{grid-column:2;text-align:center;overflow-wrap:anywhere;font:inherit}
+#memorial .graveTabs{display:grid;grid-template-columns:1fr 1.65fr 1.65fr;gap:.3cqw}
+#memorial .graveTabs button{flex:1;padding:.6cqw .15cqw;font-size:.98cqw;border-width:.1cqw}
+#memorial .graveDetails{overflow:auto;scrollbar-width:thin;min-height:0}
+#memorial .graveDetails div{display:flex;align-items:center;gap:.6cqw;padding:.6cqw;border-bottom:.1cqw solid #324970;text-align:left;min-height:2.9cqw;font-size:1.04cqw}
+#memorial .graveDetails b{color:#ffdf08;text-align:right;flex:1;overflow-wrap:anywhere;font-size:1.1cqw}
+#memorial .graveDetails svg{width:3cqw;height:3cqw;flex:none}
+#memorial .records .cap{color:#ffdf08;border:0;background:none;justify-content:center}
+#memorial .nameplate{top:74%;left:40%;width:20%}
+#memorial .nameplate strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#memorial .nameplate small{color:#263650}
+#memorial [hidden]{display:none!important}
+#memorial .summary{bottom:2.3%}
+#memorial .names,#memorial .graveDetails{touch-action:pan-y;overscroll-behavior:contain}
+#memorial:has(.records[hidden]) .info{right:auto;left:3%;top:30%}
+#memorial:has(.records[hidden]) .info button{background:#ffdf08;color:#081737}
+#memorial .names .older{justify-content:center;color:#ffdf08}
+#memorial .spirit:focus-visible{outline:2px solid #ffdf08}
+#memorial .spirit:active{cursor:grabbing}
+#memorial .info h3{font-size:1.35cqw}
+#memorial .graveDetails button{display:grid;grid-template-columns:3cqw minmax(0,1fr) 3cqw;align-items:center;gap:.3cqw;text-align:center;width:100%;padding:.35cqw;font-size:1.05cqw;border:.14cqw solid transparent;margin:.16cqw 0}
+#memorial .graveDetails button:is(:hover,:focus-visible){border-color:#ffdf08;color:#ffdf08}
+#memorial .graveTip{left:30%;width:40%;bottom:9.5%;z-index:5;pointer-events:none;text-align:left;border-color:#ffdf08}
+#memorial .graveTip strong{display:block;color:#ffdf08;margin-bottom:.5cqw;font-size:1.38cqw}
+#memorial .graveTip :is(div,span:not(.ownedTick)){display:block;font-size:1.14cqw;line-height:1.32;text-transform:none}
+#memorial .graveTip .ownedTick{display:inline-block;width:1.1em;height:1.1em;vertical-align:middle}
+#memorial.panning{background:transparent;box-shadow:none}
+#memorial.panning>:not(.shorePan){opacity:var(--arrival);pointer-events:none}
+#memorial.panning :is(.scene,.stones){visibility:hidden}
+#memorial.panning .spirit canvas{animation-play-state:paused}
+#memorial .shorePan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {accountServer} from './server.mjs'
 const sqlite=new DatabaseSync(':memory:')
 sqlite.exec(readFileSync(new URL('./migrations/0001_profiles.sql',import.meta.url),'utf8'))
-const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
+const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),all:()=>({results:p.all(...args)}),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
 const origin='https://unit.test'
 let nonce
 const srv=accountServer(async credential=>({sub:credential,nonce,email_verified:true}))
@@ -40,6 +40,19 @@ await call('logout',a,{})
 assert.equal((await call('profile',a)).result.player,null)
 const next=await sign('A')
 assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50})
+const crab={name:'Clawdia',date:Date.now(),cause:'Poison',killer:'Ham',visual:0,key:19,giant:false,mutations:['starter_frenzy'],gear:card.gear}
+await call('history',b,{owner},403)
+await call('history','',{owner},403)
+await call('runs',next,{...row,crab:{...crab,name:'<bad>'}},400)
+for(let i=0;i<33;i++)await call('runs',next,{...row,id:'loss'+i,escaped:false,floor:39,barons:3,crab})
+await call('runs',next,{...row,id:'loss0',escaped:false,floor:39,barons:3,crab})
+assert.equal((await call('runs',next,{...row,id:'win2',crab})).result.archived,true)
+const page=(await call('history',next,{owner})).result
+assert.equal(page.rows.length,30);assert.equal(page.totals.total,33)
+assert.deepEqual(page.rows[0],{...crab,floor:39})
+assert.equal((await call('history',next,{owner,before:page.next})).result.rows.length,3)
+assert.equal((await call('history',next,{owner,escaped:true})).result.rows.length,1)
+assert.equal((await call('history',b,{owner:(await call('profile',b)).result.player.id})).result.rows.length,0)
 sqlite.exec('UPDATE sessions SET expires=0')
 assert.equal((await call('profile',next)).result.player,null)
 console.log('SQLite account tests passed with simulated Google identity')
