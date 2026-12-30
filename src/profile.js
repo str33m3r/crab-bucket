@@ -254,7 +254,7 @@ const playerProfile=(()=>{
    if(!frame)paintAvatar()
    }
    menu.insertAdjacentHTML('afterbegin','<label>Username<input maxlength="20" pattern="[A-Za-z0-9_]{1,20}" required autocomplete="off"></label><label>Card skin<select><option>Basic</option><option>Wintertide</option></select></label>')
-   menu.insertAdjacentHTML('beforeend','<address><button>Cancel</button><button>Save</button></address>')
+   menu.insertAdjacentHTML('beforeend','<address><button>CANCEL</button><button>SAVE</button></address>')
    const username=menu.querySelector('input'),skin=menu.querySelector('select'),fields=[...menu.querySelectorAll('select')],output=root.querySelector('output')
    username.value=owner?account.username||'':displayName
    username.placeholder='Choose a username'
@@ -284,7 +284,7 @@ const playerProfile=(()=>{
     saving=true
     const controls=[...root.querySelectorAll('button,select,input')]
     controls.forEach(el=>el.disabled=true)
-    save.textContent='Saving…'
+    save.textContent='SAVING…'
     try{
      await persist(card,username.value)
      editCard(false)
@@ -292,7 +292,7 @@ const playerProfile=(()=>{
      username.setCustomValidity(err.reason==='409 taken'?'Username taken. Try another.':'Could not save. Check your connection and retry.')
     }finally{
      controls.forEach(el=>el.disabled=false)
-     saving=false;save.textContent='Save'
+     saving=false;save.textContent='SAVE'
      if(!username.validity.valid){username.reportValidity();username.setCustomValidity('')}
     }
    }

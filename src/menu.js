@@ -179,7 +179,7 @@ function openCorallection(){
   const c=layer(160,160),g=c.getContext('2d');g.translate(80,80);g.scale(3,3);statusArt(name,g)
   return '<img alt="" src="'+c.toDataURL()+'">'
  }}))
- for(const [id,name,copy] of [['mapBlade','Combat','Defeat an enemy to earn rewards.'],['mapHeart','Heart','Win the fight to restore up to 25 HP.'],['mapMystery','Mystery','Discover a random encounter.'],['mapBarrel','Washed Ashore','Find a random piece of equipment or a consumable.'],['mapChest','Treasure','Open a treasure chest.'],['mapLock','Locked Treasure','Spend coins to unlock the chest.'],['mapShop','Clamazon','Spend coins on equipment and consumables.'],['mapClam','Darwin’s Clam','Choose a mutation.'],['mapSkull','Mini-Baron','Face a stronger opponent.'],['mapBaron','Baron','Defeat the zone Baron to advance.']]){
+ for(const [id,name,copy] of [['mapBlade','Combat','Defeat an enemy to earn rewards.'],['mapHeart','Heart','Win the fight to restore up to 25 HP.'],['mapMystery','Mystery','Discover a random encounter.'],['mapBarrel','Washed Ashore','Find a random piece of equipment or a consumable.'],['mapChest','Treasure','Open a treasure chest.'],['mapLock','Locked Treasure','Spend coins to unlock the chest.'],['mapShop','Clamazon','Spend coins on equipment and consumables.'],['mapClam','Darwin’s Clam','Choose a mutation.'],['mapWanted0','Bucket Bounty','Defeat a fallen player crab to claim a piece of its equipment before choosing your victory reward.'],['mapSkull','Mini-Baron','Face a stronger opponent.'],['mapBaron','Baron','Defeat the zone Baron to advance.']]){
   groups[7].push({id,name,copy,kind:'Map node',art:()=>miniature(id),model:()=>build(0,[],id)})
  }
  const collected=a=>a.filter(x=>x.known).length

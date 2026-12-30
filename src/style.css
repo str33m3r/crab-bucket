@@ -1560,6 +1560,10 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #memorial .nameplate{top:74%;left:40%;width:20%}
 #memorial .nameplate strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #memorial .nameplate small{color:#263650}
+/* Center the inscription on the visible face of the angled stone. */
+#memorial:not(.escaped) .nameplate{left:49.65%;top:75%;width:18.4cqw;transform:translate(-50%,-50%)}
+#memorial:not(.escaped) .nameplate strong{display:grid;place-items:center;height:3.1cqw;font-size:1.36cqw;line-height:1.55cqw;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+#memorial:not(.escaped) .nameplate small{margin:0;line-height:1.35cqw}
 #memorial [hidden]{display:none!important}
 #memorial .summary{bottom:2.3%}
 #memorial .names,#memorial .graveDetails{touch-action:pan-y;overscroll-behavior:contain}
@@ -1697,4 +1701,3 @@ html body #quick #quickClose:not([hidden]){
 #loot .bountyPage .lootCard{gap:.22cqw;padding:.5cqw;font-size:1.12cqw}
 #loot .bountyPage .lootCard>svg{height:6.4cqw}
 #loot .bountyPage .previewNumbers strong{height:2.25cqw}
-

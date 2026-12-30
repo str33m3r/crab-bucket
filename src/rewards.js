@@ -344,7 +344,8 @@ function showGraves(escaped=false){
   for(const el of namesList.children)el.classList.toggle('active',el===b)
   plate.replaceChildren()
   const title=document.createElement('strong')
-  title.textContent=a.name;title.style.fontSize=Math.min(1.87,18/a.name.length)+'cqw'
+  title.textContent=a.name
+  if(escaped)title.style.fontSize=Math.min(1.87,18/a.name.length)+'cqw'
   const floor=document.createElement('small');floor.textContent='Floor '+a.floor
   plate.append(title);if(!escaped)plate.append(floor)
   mesh=graveModel(a);angle=-.13
