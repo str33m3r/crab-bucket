@@ -328,5 +328,5 @@ const playerProfile=(()=>{
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
  }
- return {record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ return {bounty:(owner,floors,skip)=>api("bounty",{owner,floors,skip}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

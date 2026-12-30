@@ -127,6 +127,7 @@ function openRunMenu(){
 }
 window.addEventListener('click',e=>{if(e.target.closest('[data-run-menu]'))openRunMenu()})
 window.addEventListener('keydown',e=>{
+ if($('bountyPreview')?.open)return
  if(e.key!=='Escape'||(!journey&&bagOpen)||$('home').open||$('plunge').open||$('workshop').open)return
  e.stopImmediatePropagation();e.preventDefault()
  if(!$('runMenu').open&&$('loot').open&&$('shopSack')?.getAttribute('aria-expanded')==='true'){if(!e.repeat)$('shopSack').click();return}

@@ -203,8 +203,8 @@ function bagFor(k){
 function itemStatLabel(id){
  return definitions[id].Slot?statLabel(rolled(id)):effectLabel(definitions[id])
 }
-function rolled(id){
- let r={...definitions[id]},hash=seed
+function rolled(id,itemSeed=seed){
+ let r={...definitions[id]},hash=itemSeed
  for(let ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619)
  function randomBonus(){hash=(Math.imul(hash,1664525)+1013904223)>>>0;return hash/4294967296}
  for(let m of book.Modifiers)if(m.Item===id&&randomBonus()*100<m.Chance)r[m.Stat]+=m.Min+Math.floor(randomBonus()*(m.Max-m.Min+1))
@@ -250,9 +250,9 @@ function equipTargets(id,run=journey){
  return slots
 }
 function wornItems(b){return b.length===28?[...b.slice(0,7),...Array(15).fill(null),...b.slice(22)]:b.slice(0,7)}
-function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null,cash=journey?.cash,traits=journey?.mutations){
+function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.speciesRun?runLook(journey):null,cash=journey?.cash,traits=journey?.mutations,rivalSeed){
  const species=look?.index
- const mutations=player&&journey?.speciesRun&&species===journey.visual
+ const mutations=rivalSeed!==undefined?traits.slice():player&&journey?.speciesRun&&species===journey.visual
   ?traits.slice():species==null?[]:[starterId(species)]
  if(player)for(const id of (journey?.k===k?traits:chosenMutations[k]))if((id.startsWith('starter_')||id==='heavyweight')&&!mutations.includes(id))mutations.push(id)
  const starter=mutations.find(id=>id.startsWith('starter_'))
@@ -272,7 +272,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  if(species===15)for(let j=2;j<8;j++){atk.push(f.Left);d.push(Math.round(f['Left Sec']*10))}
  for(const i of species===15?tentacles:[0,1,2,3,4,5,6]){
   if(!b[i])continue
-  let r=rolled(b[i])
+  let r=rolled(b[i],rivalSeed)
   if(r.Set)(counts['#'+r.Set]??=new Set()).add(b[i])
   const limb=tentacles.indexOf(i)
   if(limb>=0){
@@ -288,7 +288,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount,slot:i})
   for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
  }
- if(mutations.includes('starter_fortified')&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1]).Defense||0)/2))
+ if(mutations.includes('starter_fortified')&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1],rivalSeed).Defense||0)/2))
  if(mutations.includes('starter_bruiser'))inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
  for(const s of book.Sets)if(counts['#'+s.Set]?.size>=s.Pieces){
   if(s.Stat==='Barrier on Crit')abilities.push({Trigger:'Crit',Effect:'Barrier',Power:s.Bonus,Chance:100,Cooldown:s.Cooldown,slot:-1,ready:0})

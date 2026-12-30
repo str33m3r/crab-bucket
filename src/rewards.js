@@ -816,7 +816,7 @@ function summary(win){
  try{
   const cause=pair[0]?.deathCause||'Attack'
   const foe=pair[1]?.snail===9?'Sea Urchin':encounterName(journey.path.at(-1))
-  const crab=journey.profileOwner&&journey.speciesRun?{...fallenRecord(journey),date:Date.now(),mutations:journey.mutations.slice(),killer:win?'':cause==='Time limit'?'Time limit':cleanName(foe),cause:win?'':cause}:null
+  const crab=journey.profileOwner&&journey.speciesRun?{...fallenRecord(journey),bounty:!win,gearSeed:journey.seed>>>0,date:Date.now(),mutations:journey.mutations.slice(),killer:win?'':cause==='Time limit'?'Time limit':cleanName(foe),cause:win?'':cause}:null
   playerProfile.record(journey,win,crab)
  }catch{progressSaved=false}
  bankDiscoveries(journey)
@@ -874,7 +874,7 @@ function showEscape(run,win=true){
  const cleared=win?run.path:run.path.slice(0,-1),wins=cleared.filter(n=>!n.room).length,barons=cleared.filter(n=>n.baron||n.floor%10===0).length
  const achievements=[win?(barons>=5?'BARON SWEEPER':'RIM RUNNER'):'FELL ON FLOOR '+run.floor]
  if(win&&run.hp<=10)achievements.push('BY A WHISKER')
- if(cleared.some(n=>n.playerCrab))achievements.push('GHOST HUNTER')
+ if(cleared.some(n=>n.playerCrab))achievements.push('BOUNTY HUNTER')
  if(cleared.some(n=>n.snail===5))achievements.push('DOUBLE TROUBLE')
  const miniBarons=cleared.filter(n=>n.elite&&!n.baron&&!n.room&&n.floor%10!==0).length
  const statsList=[['FLOORS',win?run.floor:run.floor-1],['MUTATIONS',run.mutations.filter(id=>!id.startsWith('starter_')).length],['SAND DOLLARS',run.cash],['FIGHTS WON',wins],['MINI-BARONS',miniBarons],['BARONS',barons]]

@@ -49,7 +49,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/history','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -81,6 +81,25 @@ function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ if(path==='/api/bounty'){
+  const {floors,skip=[]}=body
+  if(!Array.isArray(floors)||!floors.length||floors.length>9||floors.some(f=>!Number.isInteger(f)||f<1||f>49||f%10===0||Math.floor((f-1)/10)!==Math.floor((floors[0]-1)/10))||!Array.isArray(skip)||skip.length>4||skip.some(v=>typeof v!=='string'||!/^[a-f0-9]{64}$/.test(v)))return fail(400)
+  await ensureHistory(db);await ensureNames(db)
+  await db.prepare('CREATE INDEX IF NOT EXISTS bounty_floors ON crab_history(escaped,floor)').bind().run()
+  const {results}=await db.prepare(`SELECT h.owner,h.data,h.floor,n.username FROM crab_history h JOIN player_names n ON h.owner=n.owner
+   WHERE h.escaped=0 AND h.owner<>? AND h.floor BETWEEN ? AND ? AND json_extract(h.data,'$.bounty')=1
+   ORDER BY random() LIMIT 20`).bind(owner,Math.min(...floors)-2,Math.max(...floors)+2).all()
+  for(const row of results){
+   // A viewer-specific key keeps renames from repeating a rival without disclosing account IDs.
+   const rivalKey=await digest(owner+':'+row.owner)
+   if(skip.includes(rivalKey))continue
+   const c=JSON.parse(row.data)
+   if(!floors.some(f=>Math.abs(row.floor-f)<=2)||!validHistory(c)||c.bounty!==true||!c.gear.some(Boolean)||!c.statBonuses||!Number.isSafeInteger(c.gearSeed)||c.mutations.length>40||Object.values(c.statBonuses).some(v=>v>row.floor*30)||!Number.isSafeInteger(c.sandDollars)||c.sandDollars>10000)continue
+   const {name,visual,key,gear,giant,mutations,statBonuses,sandDollars,gearSeed}=c
+   return reply({match:{rivalKey,format:'Crab Bucket 1',username:row.username,floor:row.floor,name,visual,key,gear,giant,mutations,statBonuses,sandDollars,gearSeed}})
+  }
+  return reply({match:null})
+ }
  if(path==='/api/history'){
   const {before=Number.MAX_SAFE_INTEGER,escaped=false}=body
   if(!Number.isSafeInteger(before)||before<1||typeof escaped!=='boolean')return fail(400)
