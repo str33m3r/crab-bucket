@@ -16,3 +16,12 @@ console.log('Guest exclusion, account separation, duplicate and offline history 
 api.record({...run,profileOwner:'A',escapeId:'minis',floor:15,path:[{floor:5,elite:'Ham'},{floor:10,elite:'Ham',baron:true},{floor:15,elite:'Ham'}]},false,crab)
 const lastRow=JSON.parse(Object.values(db)[0]).jobs.at(-1).row.crab
 assert.deepEqual([lastRow.wins,lastRow.miniBarons,lastRow.barons],[2,1,1])
+const battle={profileOwner:'A',floor:5,path:[{floor:5,playerCrab:true,guest:{ticket:'demo'}}]}
+api.reportBounty({...battle,profileOwner:null},true)
+api.reportBounty({...battle,floor:6},false)
+api.reportBounty(battle,true)
+api.reportBounty(battle,true)
+api.reportBounty(battle,true,true)
+const queued=JSON.parse(Object.values(db)[0]).jobs.filter(j=>j.bounty)
+assert.deepEqual(queued.map(j=>[j.owner,j.row.won,j.row.claimed]),[['A',true,false],['A',true,true]])
+console.log('Bounty outcome and item sync queue passed')

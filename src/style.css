@@ -1757,3 +1757,16 @@ html body #bountyPreview .bpsmall{text-transform:none!important;font-size:1.5cqw
  #bountyPreview .bountyList{max-height:30cqw}
  #bountyPreview .bountyList:last-child{max-height:15cqw}
 }
+#memorial .graveDetails h4{margin:.25cqw 0;color:#a9d9ff;font-size:1.04cqw;letter-spacing:.08em}
+#memorial .graveDetails h4:not(:first-child){margin-top:1cqw}
+#memorial:not(.escaped) .graveDetails div{min-height:2.38cqw;padding:.32cqw .6cqw}
+#memorial .mostWanted{display:flex;align-items:center;justify-content:center;min-height:3.1cqw;margin:.4cqw 0;line-height:1;background:#582722;color:#ffdf23;border:.15cqw solid #f7bd43;border-radius:.75cqw;font-size:1.35cqw}
+#memorial .mostWanted span{text-box:trim-both cap alphabetic}
+#memorial .mostWanted + .graveBounties{margin-top:0}
+#memorial .graveDetails p{font-size:1cqw;color:#b0dbff;line-height:1.4}
+#memorial .names i{all:unset;display:grid;grid-column:3;place-items:center}
+#memorial .names i svg{width:3cqw;height:3cqw}
+#memorial .graveBounties{all:unset;display:grid;grid-template-columns:1fr 1fr;gap:.3cqw;margin-top:.4cqw}
+#memorial:not(.escaped) .graveBounties div{display:flex;flex-direction:column-reverse;justify-content:center;background:#122c52;border:0;border-radius:.55cqw;font-size:.86cqw;gap:0;padding:.3cqw 0}
+#memorial .graveBounties b{font-size:1.2cqw;flex:none}
+#memorial .graveDetails p{margin:.4cqw 0}

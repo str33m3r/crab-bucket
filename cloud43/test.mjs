@@ -39,7 +39,7 @@ assert.equal((await call('profile',b)).result.player.stats.runs,0)
 await call('logout',a,{})
 assert.equal((await call('profile',a)).result.player,null)
 const next=await sign('A')
-assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50,miniBarons:0})
+assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50,miniBarons:0,bountyWins:0,bountyDeaths:0,fallenWins:0,bountyItems:0})
 const crab={name:'Clawdia',date:Date.now(),cause:'Poison',killer:'Ham',visual:0,key:19,giant:false,mutations:['starter_frenzy'],gear:card.gear}
 await call('history',b,{owner},403)
 await call('history','',{owner},403)
@@ -82,6 +82,29 @@ for(const field of ['owner','id','date','killer','cause','google_sub','email'])a
 await call('username',next,{owner,username:'NewKelp'})
 assert.equal((await call('bounty',b,{...request,skip:[match.rivalKey]})).result.match,null)
 console.log('Bounty identity, floor, duplicate, loss and privacy checks passed')
+const fight=async run=>(await call('bounty',b,{...request,run})).result.match
+const first=await fight('first')
+assert(first.ticket)
+assert.equal(await fight('first'),null)
+const record={owner:hunter,ticket:first.ticket,won:true,claimed:false}
+await call('bounty-result',next,{...record,owner},409)
+await call('bounty-result',b,record)
+await call('bounty-result',b,{...record,claimed:true})
+await call('bounty-result',b,{...record,claimed:true})
+await call('bounty-result',b,record)
+await call('bounty-result',b,{...record,won:false},409)
+await call('bounty-result',b,{...record,ticket:(await fight('second')).ticket})
+for(let i=0;i<5;i++){
+ const {ticket}=await fight('loss'+i)
+ await call('bounty-result',b,{...record,ticket,won:false})
+}
+const mine=(await call('profile',b)).result.player.stats
+assert.deepEqual([mine.bountyWins,mine.bountyDeaths,mine.bountyItems,mine.fallenWins],[2,5,1,0])
+assert.equal((await call('profile',next)).result.player.stats.fallenWins,5)
+const grave=(await call('history',next,{owner})).result.rows
+assert.deepEqual(grave[0].defense,{encounters:7,victories:5,rewards:1})
+assert(!grave[1].defense)
+console.log('Two accounts, seven fights, reward skip, replay, account separation and Most Wanted passed')
 sqlite.exec('UPDATE sessions SET expires=0')
 assert.equal((await call('profile',next)).result.player,null)
 console.log('SQLite account tests passed with simulated Google identity')

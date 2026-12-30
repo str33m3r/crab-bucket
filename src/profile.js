@@ -11,6 +11,18 @@ const playerProfile=(()=>{
   if(!r.ok){const err=(await r.json().catch(()=>null))?.error;throw Object.assign(Error(),{reason:r.status+(/^[a-z]{1,20}$/.test(err)?' '+err:'')})}
   return r.json()
  }
+ function reportBounty(run,won,claimed=false){
+  const node=run?.path.at(-1),ticket=node?.guest?.ticket
+  if(!run?.profileOwner||!node?.playerCrab||!ticket||node.floor!==run.floor)return
+  const state=read(),jobs=state.jobs??=[],id='hunt:'+ticket+(claimed?':item':'')
+  if(jobs.some(j=>j.owner===run.profileOwner&&j.row.id===id))return
+  jobs.push({owner:run.profileOwner,bounty:true,row:{id,ticket,won,claimed}})
+  write(state)
+  if(hosted){
+   if(loading)syncAgain=true
+   else refresh()
+  }
+ }
  function record(run,escaped,crab){
   if(!run.profileOwner||!run.speciesRun||!run.escapeId)return
   const state=read(),id=String(run.escapeId)
@@ -55,11 +67,15 @@ const playerProfile=(()=>{
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
      try{
-      const result=await api('runs',{owner:job.owner,...job.row})
+      const result=await api(job.bounty?'bounty-result':'runs',{owner:job.owner,...job.row})
      if(job.row.crab&&!result.archived){status='Crab waiting to sync.';continue}
       account.stats=result.stats
       const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
-     }catch(err){status='Results waiting to sync.';if(!err.reason?.startsWith('400'))break}
+     }catch(err){
+      if(job.bounty&&err.reason?.startsWith('409')){
+       const state=read();state.jobs=state.jobs.filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state);continue
+      }
+      status='Results waiting to sync.';if(!err.reason?.startsWith('400'))break}
     }
    }else if(read().jobs?.length)status='Sign in to the original account to sync pending runs.'
   }catch{status='Cloud unavailable. Check your connection and retry.'}
@@ -170,6 +186,7 @@ const playerProfile=(()=>{
    menu[hidden],article.editing summary,article.editing aside,article.editing footer{display:none}article.editing main{display:flex;align-items:center;height:244px}
    address{position:absolute;bottom:0;left:20px;right:20px;height:79px;border-top:3px dashed #d3b575;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-style:normal}address button{box-shadow:none}address button:first-child{background:white}
    menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
+   aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px}aside button[aria-pressed=true]{background:#ffdf22}
    </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button></nav></header>
    <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="Drag to rotate" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
    <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
@@ -182,6 +199,16 @@ const playerProfile=(()=>{
     const summary=root.querySelector('summary')
     summary.style='display:block;font-size:18px;line-height:1.4;text-transform:none'
     summary.textContent='Log in before starting a run to save your stats, equipment and crabs.'
+   }
+   if(owner){
+    const bar=root.querySelector('aside'),summary=root.querySelector('summary'),normal=summary.innerHTML
+    bar.innerHTML='<button aria-pressed="true">RUN STATS</button><button aria-pressed="false">BOUNTIES</button>'
+    const wins=numbers.bountyWins??0,deaths=numbers.bountyDeaths??0,count=wins+deaths
+    const cells=[['HUNTS',count],['BOUNTIES WON',wins],['WIN RATE',count?Math.round(100*wins/count)+'%':'—'],['DEATHS',deaths],['ITEMS CLAIMED',numbers.bountyItems??0],['FALLEN CRAB WINS',numbers.fallenWins??0]]
+    for(const [i,b] of [...bar.children].entries())b.onclick=()=>{
+     for(const t of bar.children)t.setAttribute('aria-pressed',String(t===b))
+     summary.innerHTML=i?cells.map(([label,value])=>'<div><b>'+value+'</b>'+label+'</div>').join(''):normal
+    }
    }
    root.querySelector("main").append(menu);menu.hidden=true
    const slots=['Head','Shell','Legs','Claw','Claw','Accessory','Accessory']
@@ -328,5 +355,5 @@ const playerProfile=(()=>{
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
  }
- return {bounty:(owner,floors,skip)=>api("bounty",{owner,floors,skip}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ return {reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

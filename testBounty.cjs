@@ -30,7 +30,7 @@ const playerProfile={async bounty(owner,floors,skip){
  calls++
  if(fail)throw Error('offline')
  const rivalKey=String(zoneIndex()).repeat(64)
- return {match:{username:'Rival',name:'Sandy',statBonuses:{HP:10},sandDollars:4,visual:3,floor:floors[0],gear:['fork'],gearSeed:12,mutations:[starterId()],rivalKey}}
+ return {match:{ticket:'test-'+zoneIndex(),username:'Rival',name:'Sandy',statBonuses:{HP:10},sandDollars:4,visual:3,floor:floors[0],gear:['fork'],gearSeed:12,mutations:[starterId()],rivalKey}}
 }}
 async function test(){
  const rates=[0,0,0,0,0]

@@ -318,12 +318,36 @@ function showGraves(escaped=false){
   for(const label of ['Stats','Equipment','Mutations'])button(tabs,label,()=>{tab=label;details()}).classList.toggle('active',label===tab)
   const content=document.createElement('div');content.className='graveDetails';info.append(content)
   if(tab==='Stats'){
+   function heading(text){
+    const title=document.createElement('h4')
+    title.textContent=text;content.append(title)
+   }
+   function rowsOfStats(entries,parent=content){
+    for(const [label,value] of entries){
+     const line=document.createElement('div'),b=document.createElement('b')
+     line.textContent=label;b.textContent=value;line.append(b);parent.append(line)
+    }
+   }
    const facts=[['Floor',a.floor],['Zone',Math.ceil(a.floor/10)],['Fights won',a.wins],['Mini-Barons',a.miniBarons??'—'],['Barons',a.barons]]
    if(!escaped)facts.push(['Killed by',a.killer],['Cause',a.cause])
    facts.push([escaped?'Escaped':'Died',new Date(a.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})])
-   for(const [label,value] of facts){
-    const line=document.createElement('div'),b=document.createElement('b')
-    line.textContent=label;b.textContent=value;line.append(b);content.append(line)
+   if(!escaped)heading('Run stats')
+   rowsOfStats(facts)
+   if(!escaped){
+    const {encounters=0,victories=0,rewards=0}=a.defense||{}
+    heading('Bounty stats')
+    if(victories>=5){
+     const badge=document.createElement('strong')
+     badge.className='mostWanted';badge.innerHTML='<span>MOST WANTED</span>'
+     content.append(badge)
+    }
+    const grid=document.createElement('section');grid.className='graveBounties';content.append(grid)
+    rowsOfStats([['Encounters',encounters],['Players defeated',victories],['Win rate',encounters?Math.round(100*victories/encounters)+'%':'—'],['Items claimed',rewards]],grid)
+    if(victories<5){
+     const note=document.createElement('p')
+     note.textContent=!a.bounty||!a.gear.some(Boolean)?'This crab is outside the bounty pool.':'Defeat 5 hunters to earn Most Wanted.'
+     content.append(note)
+    }
    }
   }else{
    const gear=tab==='Equipment'
@@ -358,6 +382,10 @@ function showGraves(escaped=false){
   const name=document.createElement('span')
   name.textContent=a.name;b.title=a.name
   b.innerHTML=miniature(null,graveModel(a));b.append(name)
+  if(!escaped&&a.defense?.victories>=5){
+   const badge=document.createElement('i')
+   badge.innerHTML=miniature('mapWanted'+a.visual);badge.title='Most Wanted';b.append(badge)
+  }
   if(!selected)select(a,b)
  }
  async function load(more=false){
@@ -645,6 +673,7 @@ function awardHeart(){
 }
 function finishFloor(){
  qualifyNextRun()
+ if(!journey.offer)playerProfile.reportBounty(journey,pair[0].h>0)
  if(pair[0].h<=0)return summary(false)
  if(!journey.offer){
   for(let j=0;j<3;j++)if(used[j])journey.bag[19+j]=null
@@ -776,6 +805,7 @@ function claim(key,position){
   }
  }
  if(hunting){
+  if(key!=='skip')playerProfile.reportBounty(journey,true,true)
   for(const id of o.huntKeys)delete o[id]
   delete o.huntKeys
   checkpoint();showOffers();return

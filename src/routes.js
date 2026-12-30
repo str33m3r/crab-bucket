@@ -207,7 +207,7 @@ async function requestBounty(){
  if(!slots.length)return
  const skip=Object.values(run.bounties).filter(Boolean).map(b=>b.guest.rivalKey)
  try{
-  const {match:m}=await playerProfile.bounty(run.profileOwner,[...new Set(slots.map(n=>n.floor))],skip)
+  const {match:m}=await playerProfile.bounty(run.profileOwner,[...new Set(slots.map(n=>n.floor))],skip,run.escapeId)
   if(!m||journey!==run||zoneIndex()!==zone||!/^\w{1,20}$/.test(m.username)||!/^[a-f0-9]{64}$/.test(m.rivalKey)||skip.includes(m.rivalKey))return
   const guest=validateGuest(m)
   if(!guest||!guest.gear.some(Boolean)||!Number.isSafeInteger(m.gearSeed))return
@@ -217,7 +217,7 @@ async function requestBounty(){
   const eligible=slots.filter(n=>abs(n.floor-m.floor)<=2&&n.floor>run.floor)
   if(!eligible.length)return
   const {floor,lane}=eligible[appearanceMix(seed)%eligible.length]
-  Object.assign(guest,{rivalKey:m.rivalKey,username:m.username,mutations:[...new Set([starterId(m.visual),...m.mutations])],statBonuses:m.statBonuses,sandDollars:m.sandDollars,gearSeed:m.gearSeed})
+  Object.assign(guest,{ticket:m.ticket,rivalKey:m.rivalKey,username:m.username,mutations:[...new Set([starterId(m.visual),...m.mutations])],statBonuses:m.statBonuses,sandDollars:m.sandDollars,gearSeed:m.gearSeed})
   run.bounties[zone]={floor,lane,guest}
   if(!run.routePicked){checkpoint();if($('route').open)showRoute()}
  }catch{ /* Offline play keeps the original encounter. */ }

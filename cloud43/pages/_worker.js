@@ -2,11 +2,24 @@ const cookieName='__Host-crab',challenge='__Host-crab-login'
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age
 const random=()=>crypto.randomUUID()+crypto.randomUUID()
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
+async function ensureBounties(db){
+ await db.prepare(`CREATE TABLE IF NOT EXISTS bounty_fights (
+  ticket TEXT PRIMARY KEY, hunter TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  run TEXT NOT NULL, zone INTEGER NOT NULL, crab INTEGER NOT NULL REFERENCES crab_history(seq) ON DELETE CASCADE,
+  defender TEXT NOT NULL, won INTEGER, claimed INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(hunter,run,zone), UNIQUE(hunter,run,defender))`).bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS bounty_crab_results ON bounty_fights(crab,won,claimed)').bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS bounty_defense ON bounty_fights(defender,won)').bind().run()
+}
 async function stats(db,owner){
- await ensureHistory(db)
+ await ensureHistory(db);await ensureBounties(db)
  return db.prepare(`SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons,
-  (SELECT COALESCE(SUM(json_extract(data,'$.miniBarons')),0) FROM crab_history WHERE owner=?) miniBarons
-  FROM runs WHERE owner=?`).bind(owner,owner).first()
+  (SELECT COALESCE(SUM(json_extract(data,'$.miniBarons')),0) FROM crab_history WHERE owner=?) miniBarons,
+  (SELECT COUNT(*) FROM bounty_fights WHERE hunter=? AND won=1) bountyWins,
+  (SELECT COUNT(*) FROM bounty_fights WHERE hunter=? AND won=0) bountyDeaths,
+  (SELECT COUNT(*) FROM bounty_fights WHERE defender=? AND won=0) fallenWins,
+  (SELECT COUNT(*) FROM bounty_fights WHERE hunter=? AND claimed=1) bountyItems
+  FROM runs WHERE owner=?`).bind(owner,owner,owner,owner,owner,owner).first()
 }
 async function ensureHistory(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS crab_history (seq INTEGER PRIMARY KEY, owner TEXT NOT NULL, id TEXT NOT NULL, escaped INTEGER NOT NULL, floor INTEGER NOT NULL, data TEXT NOT NULL, UNIQUE(owner,id), FOREIGN KEY(owner,id) REFERENCES runs(owner,id) ON DELETE CASCADE)').bind().run()
@@ -49,7 +62,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/bounty-result','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -81,12 +94,24 @@ function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ if(path==='/api/bounty-result'){
+  const {ticket,won,claimed}=body
+  if(typeof ticket!=='string'||!/^[a-f0-9-]{36}$/.test(ticket)||typeof won!=='boolean'||typeof claimed!=='boolean'||claimed&&!won)return fail(400)
+  await ensureHistory(db);await ensureBounties(db)
+  // A retry may confirm loot later, but cannot reverse a settled battle.
+  const saved=await db.prepare(`UPDATE bounty_fights SET won=?,claimed=max(claimed,?)
+   WHERE ticket=? AND hunter=? AND defender<>? AND (won IS NULL OR won=?) RETURNING won`)
+   .bind(+won,+claimed,ticket,owner,owner,+won).first()
+  if(!saved)return fail(409,'conflict')
+  return reply({stats:await stats(db,owner)})
+ }
  if(path==='/api/bounty'){
-  const {floors,skip=[]}=body
+  const {floors,skip=[],run}=body
+  if(run!==undefined&&(typeof run!=='string'||!/^[a-zA-Z0-9_.-]{1,90}$/.test(run)))return fail(400)
   if(!Array.isArray(floors)||!floors.length||floors.length>9||floors.some(f=>!Number.isInteger(f)||f<1||f>49||f%10===0||Math.floor((f-1)/10)!==Math.floor((floors[0]-1)/10))||!Array.isArray(skip)||skip.length>4||skip.some(v=>typeof v!=='string'||!/^[a-f0-9]{64}$/.test(v)))return fail(400)
   await ensureHistory(db);await ensureNames(db)
   await db.prepare('CREATE INDEX IF NOT EXISTS bounty_floors ON crab_history(escaped,floor)').bind().run()
-  const {results}=await db.prepare(`SELECT h.owner,h.data,h.floor,n.username FROM crab_history h JOIN player_names n ON h.owner=n.owner
+  const {results}=await db.prepare(`SELECT h.seq,h.owner,h.data,h.floor,n.username FROM crab_history h JOIN player_names n ON h.owner=n.owner
    WHERE h.escaped=0 AND h.owner<>? AND h.floor BETWEEN ? AND ? AND json_extract(h.data,'$.bounty')=1
    ORDER BY random() LIMIT 20`).bind(owner,Math.min(...floors)-2,Math.max(...floors)+2).all()
   for(const row of results){
@@ -96,7 +121,15 @@ function accountServer(verify){
    const c=JSON.parse(row.data)
    if(!floors.some(f=>Math.abs(row.floor-f)<=2)||!validHistory(c)||c.bounty!==true||!c.gear.some(Boolean)||!c.statBonuses||!Number.isSafeInteger(c.gearSeed)||c.mutations.length>40||Object.values(c.statBonuses).some(v=>v>row.floor*30)||!Number.isSafeInteger(c.sandDollars)||c.sandDollars>10000)continue
    const {name,visual,key,gear,giant,mutations,statBonuses,sandDollars,gearSeed}=c
-   return reply({match:{rivalKey,format:'Crab Bucket 1',username:row.username,floor:row.floor,name,visual,key,gear,giant,mutations,statBonuses,sandDollars,gearSeed}})
+   let ticket
+   if(run){
+    await ensureBounties(db)
+    const zone=Math.floor((floors[0]-1)/10)
+    const issued=await db.prepare('INSERT INTO bounty_fights(ticket,hunter,run,zone,crab,defender) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING ticket').bind(crypto.randomUUID(),owner,run,zone,row.seq,row.owner).first()
+    if(!issued)continue
+    ticket=issued.ticket
+   }
+   return reply({match:{ticket,rivalKey,format:'Crab Bucket 1',username:row.username,floor:row.floor,name,visual,key,gear,giant,mutations,statBonuses,sandDollars,gearSeed}})
   }
   return reply({match:null})
  }
@@ -104,9 +137,14 @@ function accountServer(verify){
   const {before=Number.MAX_SAFE_INTEGER,escaped=false}=body
   if(!Number.isSafeInteger(before)||before<1||typeof escaped!=='boolean')return fail(400)
   await ensureHistory(db)
+  await ensureBounties(db)
   const totals=await db.prepare('SELECT COUNT(*) total,MAX(floor) best,AVG(floor) average FROM crab_history WHERE owner=? AND escaped=?').bind(owner,+escaped).first()
-  const {results}=await db.prepare('SELECT seq,floor,data FROM crab_history WHERE owner=? AND escaped=? AND seq<? ORDER BY seq DESC LIMIT 31').bind(owner,+escaped,before).all()
-  const rows=results.slice(0,30).map(r=>({...JSON.parse(r.data),floor:r.floor}))
+  const {results}=await db.prepare(`SELECT seq,floor,data,
+   (SELECT COUNT(*) FROM bounty_fights WHERE crab=h.seq AND won IS NOT NULL) encounters,
+   (SELECT COUNT(*) FROM bounty_fights WHERE crab=h.seq AND won=0) victories,
+   (SELECT COUNT(*) FROM bounty_fights WHERE crab=h.seq AND claimed=1) rewards
+   FROM crab_history h WHERE owner=? AND escaped=? AND seq<? ORDER BY seq DESC LIMIT 31`).bind(owner,+escaped,before).all()
+  const rows=results.slice(0,30).map(r=>({...JSON.parse(r.data),floor:r.floor,...(r.encounters?{defense:{encounters:r.encounters,victories:r.victories,rewards:r.rewards}}:{})}))
   return reply({rows,totals,next:results.length>30?results[29].seq:null})
  }
  if(path==='/api/card'){
