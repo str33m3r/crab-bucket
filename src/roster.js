@@ -36,10 +36,13 @@ function fieldTrait(id){
  return [master.Combat[i].Passive,passiveDescription(i)]
 }
 const enemyTiers={scorch:'Epic',interest:'Epic',inkCloud:'Epic',crumble:'Epic',laser:'Epic',shell:'Common',turbo:'Rare',island:'Rare',frost:'Epic',spikes:'Rare',rider:'Epic',venom:'Epic',skull:'Legendary',puff:'Legendary',poison:'Rare',stun:'Legendary',slam:'Legendary',protection:'Legendary',fishes:'Legendary',elite:'Epic'}
+function fieldTraitIcon(id){
+ return fieldTraits[id]?miniature(id==='elite'?'mapBaron':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id)
+}
 function fieldTile(id){
  const rarity=enemyTiers[id]||starterTier(startingIds.indexOf(id.slice(8)))
  const [name,desc]=fieldTrait(id)
- return '<article>'+(fieldTraits[id]?miniature(id==='elite'?'mapBaron':id==='scorch'?'hot_pepper':id==='interest'?'gold_doubloon':id==='inkCloud'?'statAttack':id==='crumble'?'statDefense':id==='laser'?'statAttack':id==='protection'?'statDefense':id==='fishes'?'statAttack':id==='skull'?'mapSkull':'field_'+id):mutationLogo(id))+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
+ return '<article>'+fieldTraitIcon(id)+'<div><strong>'+name+' '+rarityTag(rarity)+'</strong><p>'+desc+'</p></div></article>'
 }
 function fieldNumbers(data){
  return data.map(([name,value])=>'<div><small>'+name+'</small><b>'+value+'</b></div>').join('')
@@ -75,9 +78,9 @@ function wildStats(e){
   $('modelStage').hidden=current!==14
   $('modelStage').textContent='Stage '+(stage+1)+' / 5'
   $('modelKit').hidden=!!tab
-  $('modelKit').textContent=['No gear','Cutlery','Glove + tray','Full kit','Pick + fork','Dock Mallet','Gigantism','Ship Anchor'][kit]
+  $('modelKit').textContent=['No equipment','Cutlery','Glove + tray','Full kit','Pick + fork','Dock Mallet','Gigantism','Ship Anchor'][kit]
   panel.querySelectorAll('[data-form]').forEach((b,j)=>b.setAttribute('aria-pressed',j===selected))
-  $('fieldType').textContent=e?(e.elite||e.floor===10?'Mini-boss / Baron':'Enemy')+' · Lv 1 base stats':master.Spawn[current].Rarity+' · Base stats · '+master.Spawn[current]['Player %']+'% roll'
+  $('fieldType').textContent=e?(e.elite||e.floor===10?'Mini-Baron / Baron':'Enemy')+' · Lv 1 base stats':master.Spawn[current].Rarity+' · Base stats · '+master.Spawn[current]['Player %']+'% roll'
   $('fieldStats').innerHTML=fieldNumbers(e?wildStats(e):speciesStats(current,stage))
   $('fieldPowers').innerHTML=(e?(e.elite||e.floor===10?[...e.traits,'elite']:e.traits):[starterId(current)]).map(fieldTile).join('')
   $('fieldPowers').scrollTop=0

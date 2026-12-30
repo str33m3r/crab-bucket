@@ -68,7 +68,7 @@ function describeItem(index,actions){
  const b=currentBag(),id=b[index]
  if(!id)return ''
  const [name,where,rarity,bonus]=catalog[id]
- const kind=supplies.includes(id)?'Supply':where[0]===3?'Claw':where[0]===5?'Accessory':slots[where[0]]
+ const kind=supplies.includes(id)?'Consumable':where[0]===3?'Claw':where[0]===5?'Accessory':slots[where[0]]
  let out='<div class="itemHead" style="--tone:'+rarityColors[rarity]+'"><div class="token">'+icon(id)+'</div><div><small>'+kind+' · '+rarityTag(rarity)+'</small><strong>'+name+'</strong><span>'+itemLines(id)+'</span></div></div><div class="lore">'+(itemQuips[id]||definitions[id].Flavor||'')+'</div>'
  if(!actions)return out
  out=''

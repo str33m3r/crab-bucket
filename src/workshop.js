@@ -77,7 +77,7 @@ function listItems(msg=''){
  $('loadReport').textContent=(msg||Object.keys(catalog).length+' designs')+' · '+b.slice(7,19).filter(Boolean).length+'/12 in bag · Add copies for testing'
  $('shelfItems').innerHTML=Object.keys(catalog).filter(id=>(id+' '+definitions[id].Name+' '+definitions[id].Rarity+' '+(definitions[id].Effect||'')).toLowerCase().includes(query)).map(id=>{
   let r=definitions[id],i=b.indexOf(id,7),inBag=i>=7&&i<19
-  return '<div class="record">'+icon(id)+'<div><strong><span class="itemName">'+r.Name+'</span> · '+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><small>'+id+' · '+(r.Slot||'Supply')+' · '+details(id)+'</small></div>'+(inBag?'<button data-remove="'+id+'">Remove</button>':'')+'<button data-add="'+id+'">+ Add</button></div>'
+  return '<div class="record">'+icon(id)+'<div><strong><span class="itemName">'+r.Name+'</span> · '+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><small>'+id+' · '+(r.Slot||'Consumable')+' · '+details(id)+'</small></div>'+(inBag?'<button data-remove="'+id+'">Remove</button>':'')+'<button data-add="'+id+'">+ Add</button></div>'
  }).join('')
 
  for(const z of master.Zones){

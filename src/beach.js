@@ -91,6 +91,7 @@ function openBeach(){
  walkBeach(performance.now())
 }
 function walkBeach(ms){
+ if($('memorial')?.classList?.contains('submerged'))return
  const still=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  if(still&&staticBeach)return
  if(!still&&beachTime>=0&&ms-beachTime<15)return

@@ -189,6 +189,7 @@ function setupMarket(scene,delivery){
 function showShop(selling=false,delivery=''){
  const modal=$('loot'),{cash,shop,bag}=journey
  const rows=shopStock(),stock=rows.flat(),reroll=5+shop.roll*2
+ if(!selling)remember('seen',stock)
  const labels=isOcto()?['Weapons','Weapons','Weapon','Consumables']:['Weapons','Armor','Accessories','Consumables']
  const tile=(id,i)=>{
   if(!id||(!selling&&shop.sold.includes(i)))return '<div class="shopEmpty">'+(id?'Sold':'')+'</div>'
@@ -223,7 +224,7 @@ function showShop(selling=false,delivery=''){
   marketStats({id,index:i,selling,price})
   info.hidden=false;info.scrollTop=0
   info.style.setProperty('--tone',rarityColors[r.Rarity])
-  info.innerHTML='<button id="closeTrade" aria-label="Close">×</button><b class="itemName">'+r.Name+ownedMark(bag.includes(id))+'</b><small>'+(r.Slot||'Supply')+' · '+rarityTag(r.Rarity)+'</small>'+itemLines(id)+
+  info.innerHTML='<button id="closeTrade" aria-label="Close">×</button><b class="itemName">'+r.Name+ownedMark(bag.includes(id))+'</b><small>'+(r.Slot||'Consumable')+' · '+rarityTag(r.Rarity)+'</small>'+itemLines(id)+
    (!selling&&r.Slot?compareReward(id,cash-price):selling?'<small>'+ (equipped(i)?slotLabel(i):i>=19?'Combat item':'In sack')+'</small>':'')+
    '<button id="trade" '+(blocked?'disabled':'')+'>'+(blocked||((selling?'Sell ':'Buy ')+currency(price)))+'</button>'
   $('closeTrade').onclick=()=>{clear();btn.blur()}

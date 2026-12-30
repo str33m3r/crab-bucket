@@ -83,7 +83,58 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
  if(id==='heavyweight')id='field_elite'
  if(id.startsWith('field_')){
   const k=id.slice(6)
-  if(k==='turbo'){
+  const line=(x,y,X,Y,z,r,c)=>rod([x,y,z],[X,Y,z],r,r,c)
+  if(k==='interest'||k==='protection'){
+   const ink='773819'
+   sweep([0,.17,.41],[0,.17,.68],[[0,.63],[1,.63]],32,gold)
+   ring(0,.17,.69,.53,.53,.045,'ffe480')
+   depthGlobal=.7;sizeGlobal=.4
+   if(k==='interest'){
+    panel([0,.02,.72],.106,.23,.024,ink)
+    prism([[-.33,.2],[0,.55],[.33,.2]],ink,ink,.065)
+   }else{
+    const pts=[[0,.56],[-.32,.43],[-.26,.04],[0,-.2],[.26,.04],[.32,.43]]
+    prism(pts,ink,ink,.08)
+    depthGlobal=.75
+    prism([[0,.51],[.28,.4],[.22,.06],[0,-.14]],'ae5b11',ink,.03)
+   }
+  }else if(k==='inkCloud'){
+   for(const [x,y,r] of [[-.61,0,.44],[.61,0,.45],[-.17,.26,.54],[.36,.24,.39],[0,-.05,.53]])gem(x,y,x===0?.25:0,r,r,'798599')
+  }else if(k==='crumble'){
+   shield(true)
+   function split(points,r){
+    for(let j=1;j<points.length;j++){
+     const [x,y]=points[j-1],[X,Y]=points[j]
+     const p=(a,b)=>[a,b,.35-.215*Math.max(abs(a),abs(b))]
+     rod(p(x,y),p(X,Y),r,r*.72,'181c32')
+    }
+   }
+   split([[.19,.99],[-.13,.31],[.09,.19],[-.09,-.12],[.06,-.26],[-.23,-.8]],.054)
+   split([[.09,.19],[.34,.32],[.46,.21],[.86,.46]],.039)
+   split([[-.09,-.12],[-.33,-.2],[-.43,.02],[-.79,-.12]],.041)
+    split([[-.13,.31],[-.47,.43],[-.42,.58],[-.65,.72]],.033)
+    split([[.06,-.26],[.29,-.17],[.42,-.36],[.63,-.39]],.033)
+    split([[.46,.21],[.48,-.01],[.68,-.15]],.023)
+  }else if(k==='laser'){
+   const ray=(a,b,y,z,r,h,c)=>rod([a,a*.57+y,z],[b,b*.57+y,z],r,h,c)
+   ray(-1,1,0,0,.13,.19,'ff0028')
+   ray(-1,1,0,.15,.04,.074,'fff2df')
+   for(const s of [-1,1])ray(-.66,.68,.31*s,0,.014,.047,'ff2130')
+  }else if(k==='fishes'){
+   const c='42c9ed',fin='177cac'
+   rod([-.3,0,0],[-.92,0,0],.055,.395,fin)
+   gem(.12,0,0,.68,.48,c)
+   gem(.06,-.24,.06,.52,.26,'d1f3ff')
+   prism([[-.4,.32],[-.22,.69],[.23,.41]],fin,fin)
+   for(const x of [-.17,-.05])line(x,.23,x-.1,-.2,.58,.04,fin)
+   for(const j of [-1,1])line(.22,-.09*j,.45,.14*j,.665,.046,'121c36')
+   for(let j=0;j<3;j++)gem(-.67+j*.25,.51+j*.2,.12,.076+j*.028,.076+j*.028,'92eaff')
+  }else if(k==='scorch'){
+    for(let j=0;j<3;j++)for(let k=0;k<=j;k++){
+     depthGlobal=.15*j
+     prism([[k-j*.5-.45,j*.51-.05],[k-j*.5+.45,j*.51-.05],[k-j*.5+.34,j*.51-.46],[k-j*.5,j*.51-.74],[k-j*.5-.34,j*.51-.46]],['c81b25','ff5320','ffb516'][j],'911820')
+    }
+  }else if(k==='turbo'){
    ring(0,0,0,.71,.71,.31,'20263a')
    ring(0,0,.23,.49,.49,.1,'899cbd')
    for(let i=0;i<16;i++){
@@ -1048,7 +1099,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
 
 const mutationMeshes=new Set(master.Mutations.map(m=>m.ID))
 const propCache=new Map()
-function miniature(id,model){
+function miniature(id,model,fitCreature=false){
  if(!model&&propCache.has(id))return propCache.get(id)
  const canvas=layer(192,192) // transparent render target
  if(!canvas.toDataURL)return ''
@@ -1056,14 +1107,14 @@ function miniature(id,model){
  const mutation=typeof id==='string'&&(mutationMeshes.has(id)||id.startsWith('field_')||id.startsWith('starter_'))
  // All collectible meshes share Fortified's camera. Keep map and character views independent.
  const map=!model&&id.startsWith('map')
- const yaw=id==='star_pearl'?-.09:model?.31:!map?-.31:id==='mapHeart'?-.16:id==='mapBaron'||id==='mapSkull'?-.24:-.2
+ const yaw=id==='star_pearl'?-.09:model?(fitCreature?-.31:.31):!map?-.31:id==='mapHeart'?-.16:id==='mapBaron'||id==='mapSkull'?-.24:-.2
  const pitch=id==='star_pearl'?.08:model?.29:map&&['mapHeart','mapSkull','mapBaron'].includes(id)?.11:.23
  const octIcon=id==='starter_eight_armed'?build(0,[],null,{index:15,key:0,stage:0,standard:true}):null
  render(octIcon||model||build(0,[],id),192,192,img.data,new Float32Array(192**2),yaw,pitch,octIcon?.69:model?1.13/model[0].modelScale:id.startsWith('map')?.95:mutation||namedMeshes.has(id)?.73:.94,0,3,octIcon?1.6:model?1.84*model[0].modelScale:1.98)
  ctx.putImageData(img,0,0)
  // Fit the projected silhouette rather than the unrotated mesh. Give long,
  // thin weapons extra reach and dense items such as ice a little breathing room.
- if(!model&&(namedMeshes.has(id)||mutation)){
+ if(fitCreature||!model&&(namedMeshes.has(id)||mutation)){
   let left=192,right=-1,top=192,bottom=-1,pixels=0
   for(let i=0;i<192*192;i++)if(img.data[4*i+3]){
    const x=i%192,y=Math.floor(i/192)
@@ -1071,7 +1122,7 @@ function miniature(id,model){
   }
   if(pixels){
    const w=right-left+1,h=bottom-top+1
-   const size=max(w,h),factor=(id==='lucky_snap'?100:min(161,max(137,111*size/sqrt(pixels))))/size
+   const size=max(w,h),factor=(fitCreature?161:id==='lucky_snap'?100:min(161,max(137,111*size/sqrt(pixels))))/size
    const src=layer(192,192);src.getContext('2d').putImageData(img,0,0)
    ctx.clearRect(0,0,192,192)
    ctx.drawImage(src,left,top,w,h,96-w*factor/2,96-h*factor/2,w*factor,h*factor)

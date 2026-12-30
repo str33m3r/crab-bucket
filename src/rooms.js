@@ -45,7 +45,10 @@ function openTreasure(){
 function chestOffers(card){
  const {kind,keys}=journey.chest
  if(kind==='locked'){
-  panelLoot('Locked Chest','Take each item you want · '+keys.length+' remaining',
+  // Collect every reward that fits, including after resuming a partial chest.
+  const available=keys.find(key=>pickupSlot(journey.bag,journey.offer[key])!==-1)
+  if(available)return claim(available)
+  panelLoot('Sack Full','Choose a reward to replace an item · '+keys.length+' remaining',
    '<div class="rewardBody"><div><div class="lootGrid">'+keys.map(k=>card(k,(k==='bonus'?'Bonus ':'')+(definitions[journey.offer[k]].Slot?'Equipment':'Consumable'))).join('')+'</div>'+
    '<button class="skipLoot" data-leave-chest>Leave rest</button></div>'+inspectInventory()+'</div>')
   return
@@ -55,6 +58,7 @@ function chestOffers(card){
  '<button class="skipLoot" data-leave-chest>Skip</button></div>'+inspectInventory()+'</div>')
 }
 function finishTreasure(){
+ const received=journey.chest?.received||[]
  qualifyNextRun()
  delete journey.chest;delete journey.offer;discardOffer=null
  journey.floor++;journey.routePicked=false;journey.clam=false
@@ -62,4 +66,15 @@ function finishTreasure(){
  pair[0].maxHP=stats(journey.k,journey.bag).maxHP
  pair[0].h=journey.hp
  savePrep();$('loot').close();openPack();switchTab(false);showRoute()
+ if(received.length){
+  const note=document.createElement('div')
+  note.className='chestReceipt';note.setAttribute('role','status')
+  note.textContent='Collected'
+  for(const id of received){
+   const item=document.createElement('span')
+   item.innerHTML=icon(id);item.append(definitions[id].Name);note.append(item)
+  }
+  $('route').append(note)
+  setTimeout(()=>note.remove(),3000)
+ }
 }

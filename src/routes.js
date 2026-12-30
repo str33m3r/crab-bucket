@@ -11,7 +11,7 @@ function floorNodes(floor){
   const mystery=col===0?j===1:[3,6].includes(col)&&j===(slot+1)%lanes.length
   const event=(Math.imul(h^0x531eb,0x9e3779b1)>>>0)%7
   let kind=mystery?['clam','find','choice','locked',null,null,null][event]:col>0&&col<8&&j===slot?room:null
-  // One shop per zone, on an optional branch between the minibosses.
+  // One shop per zone, on an optional branch between the Mini-Barons.
   if(col===5&&j===(slot+2)%lanes.length)kind='shop'
   if(floor===1&&kind==='locked')kind='choice'
   if(kind==='clam'&&floor>=journey.floor){
