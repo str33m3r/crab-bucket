@@ -159,7 +159,7 @@ function openCorallection(){
  const action=(parent,cls,label,fn)=>{
   const b=make(parent,'button',cls,label);b.onclick=fn;return b
  }
- const cats=['Species','Equipment','Mutations','Consumables','Enemies','Barons','Effects','Events']
+ const cats=['Species','Equipment','Mutations','Consumables','Enemies','Barons','Effects','Encounters']
  const icons=[miniature(null,build(0,[],null,42),true),icon('fork'),miniature('starter_adaptive_evolution'),icon('lobster_roll'),miniature(null,build(0,[],null,{index:0,key:82,snail:1}),true),miniature('mapBaron'),icon('ice'),miniature('mapMystery')]
  const groups=cats.map(()=>[])
  const creature=(i,e)=>()=>build(0,[],null,{index:i,key:i===15?7:82,stage:0,elite:e?.elite,snail:e?.snail||0})

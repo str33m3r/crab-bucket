@@ -2,12 +2,20 @@ const cookieName='__Host-crab',challenge='__Host-crab-login'
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age
 const random=()=>crypto.randomUUID()+crypto.randomUUID()
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')
-const stats=(db,owner)=>db.prepare('SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons FROM runs WHERE owner=?').bind(owner).first()
+async function stats(db,owner){
+ await ensureHistory(db)
+ return db.prepare(`SELECT COUNT(*) runs, COALESCE(SUM(escaped),0) escapes, COALESCE(MAX(floor),0) best, COALESCE(SUM(wins),0) wins, COALESCE(SUM(barons),0) barons,
+  (SELECT COALESCE(SUM(json_extract(data,'$.miniBarons')),0) FROM crab_history WHERE owner=?) miniBarons
+  FROM runs WHERE owner=?`).bind(owner,owner).first()
+}
 async function ensureHistory(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS crab_history (seq INTEGER PRIMARY KEY, owner TEXT NOT NULL, id TEXT NOT NULL, escaped INTEGER NOT NULL, floor INTEGER NOT NULL, data TEXT NOT NULL, UNIQUE(owner,id), FOREIGN KEY(owner,id) REFERENCES runs(owner,id) ON DELETE CASCADE)').bind().run()
  await db.prepare('CREATE INDEX IF NOT EXISTS crab_history_page ON crab_history(owner,escaped,seq)').bind().run()
 }
 function validHistory(c){
+ if(c?.sandDollars!==undefined&&(!Number.isSafeInteger(c.sandDollars)||c.sandDollars<0))return false
+ const bonuses=c?.statBonuses
+ if(bonuses!==undefined&&(!bonuses||typeof bonuses!=='object'||Array.isArray(bonuses)||Object.entries(bonuses).some(([k,v])=>!['Attack','Defense','HP','Speed','Dodge','Crit'].includes(k)||!Number.isFinite(v)||v<0)))return false
  const text=x=>typeof x==='string'&&x.length<=80&&!/[<>&"\x00-\x1f]/.test(x)
  const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x)
  return c&&text(c.name)&&text(c.killer)&&text(c.cause)&&Number.isInteger(c.visual)&&c.visual>=0&&c.visual<16&&Number.isInteger(c.key)&&typeof c.giant==='boolean'&&Number.isSafeInteger(c.date)&&c.date>0&&c.date<8640000000000000&&Array.isArray(c.gear)&&c.gear.length===(c.visual===15?28:7)&&c.gear.every(x=>x===null||key(x))&&Array.isArray(c.mutations)&&c.mutations.length<=128&&c.mutations.every(key)
@@ -102,6 +110,8 @@ export function accountServer(verify){
  const insert=db.prepare('INSERT INTO runs(owner,id,escaped,floor,wins,barons) VALUES (?,?,?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,+escaped,floor,wins,barons)
  if(body.crab!==undefined){
   if(!validHistory(body.crab))return fail(400)
+  const {miniBarons=0}=body.crab
+  if(!Number.isInteger(miniBarons)||miniBarons<0||miniBarons>Math.min(10,wins-barons))return fail(400)
   await ensureHistory(db)
   const snapshot=db.prepare('INSERT INTO crab_history(owner,id,escaped,floor,data) SELECT owner,id,escaped,floor,? FROM runs WHERE owner=? AND id=? AND escaped=? AND floor=? ON CONFLICT(owner,id) DO NOTHING').bind(JSON.stringify(body.crab),owner,id,+escaped,floor)
   const verifySave=db.prepare('SELECT 1 AS saved FROM crab_history WHERE owner=? AND id=? AND escaped=? AND floor=?').bind(owner,id,+escaped,floor)

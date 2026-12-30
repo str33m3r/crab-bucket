@@ -4,6 +4,36 @@ function meshCenter(faces){
  const pts=faces.flatMap(f=>f.slice(0,3))
  return [0,1,2].map(i=>{const v=pts.map(p=>p[i]);return (min(...v)+max(...v))/2})
 }
+function bountyRelief(index){
+ const out=[],parts=[],view=rotation([.26,-.12,0])
+ for(const node of build(0,[],null,{index,key:0,standard:true,stage:0})){
+  const [off,angles,k=1]=pose(node.name,0,3)
+  const parent=parts[node.parent]||view,spin=rotation([angles[0]+(node.pitch||0),angles[1],angles[2]])
+  const project=p=>parent(add(add(node.p,off),mul(spin(p),k)))
+  parts.push(project)
+  for(const [a,b,c,col] of node.faces)out.push([project(a),project(b),project(c),col])
+ }
+ const mid=meshCenter(out),extent=[0,0,0]
+ for(const f of out)for(const p of f.slice(0,3))for(let i=0;i<3;i++)extent[i]=max(extent[i],abs(p[i]-mid[i]))
+ const size=min(.84/extent[0],.505/extent[1])
+ return out.map(f=>[...f.slice(0,3).map(p=>[(p[0]-mid[0])*size,-.06+(p[1]-mid[1])*size,.25+(p[2]-mid[2])*.105/extent[2]]),f[3]])
+}
+function bountyPoster(id,{box,sweep,tri}){
+ const dark='75320e'
+ box([0,0,0],.89,1,.09,'9d4818')
+ box([0,.02,.073],.86,.97,.045,'ffdc91')
+ for(const y of [-.96,.96])sweep([-.94,y,.065],[.94,y,.065],[[0,.114],[.06,.14],[.09,.114],[.91,.114],[.94,.14],[1,.114]],8,'e79c46')
+ box([0,.67,.138],.91,.215,.04,'cc1925')
+ const letters=['10101/10101/10101/11111/01010','010/101/111/101/101','1001/1101/1111/1011/1001','111/010/010/010/010','111/100/110/100/111','110/101/101/101/110']
+ let x=-.772
+ for(const pattern of letters){
+  const rows=pattern.split('/')
+  rows.forEach((row,i)=>[...row].forEach((v,j)=>{if(v==='1')box([x+j*.061,.793-i*.061,.188],.031,.031,.012,'fff5c5')}))
+  x+=(rows[0].length+1)*.061
+ }
+ for(const y of [-.65,-.78])box([0,y,.129],y===-.65?.64:.46,.028,.02,dark)
+ for(const face of bountyRelief(+id.slice(9)))tri(...face)
+}
 function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
  function helix(scale=1,y=0,z=0){
   const p=(s,i)=>[scale*s*.56*cos(i*.34),y+scale*(i*.145-1),z+scale*s*.32*sin(i*.34)]
@@ -205,6 +235,7 @@ function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
    last=row
   }
  }
+ if(/^mapWanted(?:[0-9]|1[0-5])$/.test(id))return bountyPoster(id,{box,sweep,tri})
  switch(id){
  case 'starter_jack_of_all_trades':
   for(let s of [-1,1]){
@@ -683,7 +714,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
 
 
  case 'mapMystery':
-  for(const [x,y,w,h] of [[0,.87,.48,.16],[-.45,.65,.17,.23],[.45,.57,.17,.32],[.23,.29,.29,.16],[0,.03,.17,.25],[0,-.65,.18,.18]])box([x,y,0],w,h,.19,'f23d82')
+  for(const [x,y,w,h] of [[0,.87,.48,.16],[-.45,.65,.17,.23],[.45,.57,.17,.32],[.23,.29,.29,.16],[0,.03,.17,.25],[0,-.65,.18,.18]])box([x,y,0],w,h,.19,'9856ed')
   break
  case 'mapBarrel':{
   const hoop=(y,h,r,c)=>sweep([0,y-h,0],[0,y+h,0],[[0,r],[1,r]],12,c)
@@ -739,7 +770,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   break}
  case 'mapShop':
  case 'mapClam':{
-  const shop=id==='mapShop',outer=shop?'51aff5':'9856ed',inner='ffc9df'
+  const shop=id==='mapShop',outer=shop?'51aff5':'52c979',inner='ffc9df'
   // Both valves share a rounded profile, mirrored about the rear hinge.
   const profile=[[0,.38,.27],[.24,.71,.51],[.62,.98,.71],[1,1.07,.78]]
 
@@ -763,7 +794,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    }
   }
   for(const upper of [false,true]){
-   valve(upper,.45,0,profile,upper?(shop?'52b0f6':'9957ee'):outer)
+   valve(upper,.45,0,profile,upper?(shop?'52b0f6':'53ca7a'):outer)
    valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:'ffc9de',true)
   }
   if(shop){

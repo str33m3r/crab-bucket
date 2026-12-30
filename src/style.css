@@ -1031,14 +1031,14 @@ main>section>canvas{display:block;width:100%;height:100%;margin:0;clip-path:none
 main>header{display:block;position:absolute;inset:0;width:100%;margin:0;z-index:3;pointer-events:none}
 main>header h1{position:absolute;top:.5%;left:35%;width:30%;margin:0;line-height:0}
 main>header h1 svg{width:100%;height:auto;display:block}
-main>header nav{position:absolute;bottom:15.2%;left:1.6%;width:96.8%;display:flex;flex-wrap:nowrap;gap:.45cqw;justify-content:flex-start}
+main>header nav{position:absolute;bottom:14%;left:1.6%;width:96.8%;display:flex;flex-wrap:nowrap;gap:.45cqw;justify-content:flex-start}
 main>header nav button:not([hidden]),main #arenaMenu:not([hidden]){position:static;pointer-events:auto;font:1000 1.18cqw/1 system-ui;color:#fff8d9;background:#081733;border:.18cqw solid ivory;border-radius:.8cqw;padding:.65cqw 1cqw;min-height:2.9cqw;white-space:nowrap}
 main #sound{margin-left:auto}
-main #rates{left:1.6%;right:auto;bottom:4%;height:9.3%;width:18.7%}
-main #items{width:44%;left:28%;right:auto;bottom:3%;justify-content:center;gap:1cqw}
+main #rates{left:1.6%;right:auto;bottom:1cqw;height:9.3%;width:18.7%}
+main #items{width:44%;left:28%;right:auto;bottom:1cqw;justify-content:center;gap:1cqw}
 main #items button{height:10cqw;width:13.6cqw;font-size:0}
 main #items svg{height:92%;width:92%}
-main #go:not([hidden]){right:1.6%;bottom:4%;left:auto;width:18.7%;height:9.3%;font-size:2.1cqw;min-height:0}
+main #go:not([hidden]){right:1.6%;bottom:1cqw!important;left:auto;width:18.7%;height:9.3%;font-size:2.1cqw;min-height:0}
 main #go:is(.playing,.hold):not([hidden]){font-size:0}
 #pack:not([hidden]),#loot[open]:not(:has(.clamazon)){padding:0;overflow:clip!important}
 .fitContents{position:absolute;left:50%;top:50%;display:flow-root;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;width:max(100%,1100px);container-type:inline-size}
@@ -1683,3 +1683,18 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 @media(prefers-reduced-motion:no-preference){#route .chestReceipt{animation:fadeChest 3s both}}
 @keyframes fadeChest{0%,100%{opacity:0}8%,85%{opacity:1}}
 #home[style*="--menuArrival"]>:not(#homeArt,#walkers,#shore){opacity:var(--menuArrival)}
+html body #quick #quickClose:not([hidden]){
+ border-width:2px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23fff8dc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")!important
+}
+#loot .bountyPage .lootGrid{height:34cqw;grid-template-rows:minmax(0,1fr);margin:0}
+#loot .bountyPage .lootCard{min-height:0;overflow-y:auto;scrollbar-width:thin;font-size:1.16cqw}
+#loot .bountyPage .lootCard>svg{flex:none;height:7cqw}
+#loot .bountyPage .lootCard .statLine{line-height:1.25}
+#loot .bountyPage .cornerSkip{width:14cqw}
+#loot .bountyPage>p{height:1.65cqw;line-height:1.65cqw}
+#loot .fitContents.bountyPage{padding-top:4cqw;padding-bottom:12cqw}
+#loot .bountyPage .lootCard{gap:.22cqw;padding:.5cqw;font-size:1.12cqw}
+#loot .bountyPage .lootCard>svg{height:6.4cqw}
+#loot .bountyPage .previewNumbers strong{height:2.25cqw}
+

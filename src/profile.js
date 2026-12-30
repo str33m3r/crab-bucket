@@ -3,7 +3,7 @@ const playerProfile=(()=>{
  const hosted=location.protocol==='https:'&&document.documentElement.hasAttribute('data-accounts')
  const key='crab-bucket-personal-v1',button=$('profileOpen'),modal=$('playerProfile')
  let account=null,setup=null,status='',memory={},volatile=false,loading=false
- const empty=()=>({runs:0,escapes:0,best:0,wins:0,barons:0})
+ const empty=()=>({runs:0,escapes:0,best:0,wins:0,miniBarons:0,barons:0})
  const read=()=>{try{return volatile?memory:JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return memory}}
  const write=v=>{memory=v;try{localStorage.setItem(key,JSON.stringify(v))}catch{volatile=true}}
  const api=async(path,body)=>{
@@ -16,7 +16,7 @@ const playerProfile=(()=>{
   const state=read(),id=String(run.escapeId)
   const cleared=escaped?run.path:run.path.slice(0,-1)
   const row={id,escaped,floor:Math.min(50,run.floor),wins:cleared.filter(n=>!n.room).length,barons:cleared.filter(n=>n.baron||n.floor%10===0).length}
-  if(crab)row.crab={...crab,wins:row.wins,barons:row.barons}
+  if(crab)row.crab={...crab,statBonuses:{...run.stats},sandDollars:run.cash??0,wins:row.wins,miniBarons:cleared.filter(n=>n.elite&&!n.baron&&!n.room&&n.floor%10!==0).length,barons:row.barons}
   const jobs=state.jobs??=[]
   if(!jobs.some(j=>j.owner===run.profileOwner&&j.row.id===id))jobs.push({owner:run.profileOwner,row})
   write(state)
@@ -172,7 +172,7 @@ const playerProfile=(()=>{
    menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
    </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button></nav></header>
    <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="Drag to rotate" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
-   <summary>${['RUNS','ESCAPES','ESCAPE RATE','BEST FLOOR','FIGHTS WON','BARONS BEATEN'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.best,numbers.wins,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
+   <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
    const article=root.querySelector('article'),menu=document.createElement('menu')

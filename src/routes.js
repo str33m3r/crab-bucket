@@ -121,8 +121,8 @@ function sandBackdrop(){
 const shellStrips=new Map()
 function shellStrip(id){
  if(shellStrips.has(id))return shellStrips.get(id)
- const shop=id==='mapShop',base=shop?'51aff5':'9856ed',lining='ffc9de'
- const lid=new Set([shop?'52b0f6':'9957ee','ffc9df'])
+ const shop=id==='mapShop',base=shop?'51aff5':'52c979',lining='ffc9de'
+ const lid=new Set([shop?'52b0f6':'53ca7a','ffc9df'])
  const model=build(0,[],id),faces=model[0].faces
  const basePoints=faces.filter(f=>f[3]===base).flatMap(f=>f.slice(0,3))
  const y=max(...basePoints.map(p=>p[1])),z=min(...basePoints.map(p=>p[2]))-.104
@@ -143,6 +143,7 @@ function shellStrip(id){
  return svg
 }
 function trailArt(n){
+ if(n.playerCrab&&!n.mystery)return miniature('mapWanted'+n.visual)
  const id=n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.room==='shop'?'mapShop':n.clam?'mapClam':n.room==='find'?'mapBarrel':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade'
  if(id==='mapShop'||id==='mapClam')return shellStrip(id)
  let art=miniature(id)
@@ -164,7 +165,7 @@ function sandBoard(nodes,start,visited){
   const st=foeStats(n.k,n.floor,n),ready=availableNode(n),done=visited(n)
   if(done)continue
   const info=n.mystery?'Floor '+n.floor+' · Mystery event':n.room?roomInfo(n):'Floor '+n.floor+' · '+encounterName(n)+' · '+st.maxHP+' HP · '+damageRate(st).toFixed(1)+' DPS · You '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+' DPS'+(n.recover?' · +'+(healingPower(pair[0],25))+' HP on victory':'')
-  const motion=n.mystery?'tilt':n.floor%10===0||n.elite?'boss':n.room==='shop'||n.clam?'shell':n.room?'hop':n.recover?'beat':'blade'
+  const motion=n.mystery||n.playerCrab?'tilt':n.floor%10===0||n.elite?'boss':n.room==='shop'||n.clam?'shell':n.room?'hop':n.recover?'beat':'blade'
   tiles+='<button data-motion="'+motion+'" class="node '+(n.floor%10===0?'finalNode ':'')+(ready?'available':'')+'" style="left:'+x/11.2+'%;top:'+y/7.1+'%;--phase:-'+(j*1379%4900)+'ms" data-node="'+j+'" data-info="'+info+'" aria-disabled="'+!ready+'" aria-label="'+info+'">'+trailArt(n)+(!n.mystery&&n.price?'<span class="nodePrice">'+currency(n.price)+'</span>':'')+'<b>'+(n.mystery?'Mystery':n.room?roomNames[n.room]:encounterName(n))+'</b>'+(!n.mystery&&n.recover?'<i>+</i>':'')+'</button>'
  }
  for(let i=9;i>=0;i--)rail+='<b class="'+(journey.floor===start+i?'here':'')+'">'+(start+i)+'</b>'

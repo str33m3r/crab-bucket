@@ -318,7 +318,7 @@ function showGraves(escaped=false){
   for(const label of ['Stats','Equipment','Mutations'])button(tabs,label,()=>{tab=label;details()}).classList.toggle('active',label===tab)
   const content=document.createElement('div');content.className='graveDetails';info.append(content)
   if(tab==='Stats'){
-   const facts=[['Floor',a.floor],['Zone',Math.ceil(a.floor/10)],['Fights won',a.wins],['Barons',a.barons]]
+   const facts=[['Floor',a.floor],['Zone',Math.ceil(a.floor/10)],['Fights won',a.wins],['Mini-Barons',a.miniBarons??'—'],['Barons',a.barons]]
    if(!escaped)facts.push(['Killed by',a.killer],['Cause',a.cause])
    facts.push([escaped?'Escaped':'Died',new Date(a.date).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})])
    for(const [label,value] of facts){
@@ -514,7 +514,7 @@ function resumeJourney(){
  journey=saved;identifyRun(journey);journey.guest=validateGuest(journey.guest)
  grantStarter(journey)
 
- if(journey.offer&&!journey.chest)journey.offer=floorOffer()
+ if(journey.offer&&!journey.chest&&!journey.offer.rival)journey.offer=floorOffer()
  if(journey.chest&&journey.offer?.gear&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
 
  seed=saved.seed;$('seed').textContent='Seed '+seed
@@ -577,12 +577,15 @@ function floorOffer(locked=false){
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
  const pick=arr=>arr[Math.floor(random()*arr.length)]
  const zone=currentZone()
+ const node=journey.path?.at(-1)
+ const rival=!locked&&!journey.chest&&node?.playerCrab?node.guest:null
+ const weight=k=>rival&&k==='Common'?zone[k]/2:zone[k]
  function item(gear,exclude){
   const pool=Object.values(definitions).filter(r=>r.ID!==exclude&&!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
   const elite=gear&&!locked&&journey.path?.at(-1)?.elite
   const tiers=rarityOrder.filter(k=>(!elite||k!=='Common')&&pool.some(r=>r.Rarity===k))
-  let roll=random()*tiers.reduce((sum,k)=>sum+zone[k],0)
-  const tier=tiers.find(k=>(roll-=zone[k])<0)||tiers[0]
+  let roll=random()*tiers.reduce((sum,k)=>sum+weight(k),0)
+  const tier=tiers.find(k=>(roll-=weight(k))<0)||tiers[0]
   return pick(pool.filter(r=>r.Rarity===tier)).ID
  }
  const base=[5,8,12,18,25][zoneIndex()]??25,spread=Math.max(1,Math.round(base*.2))
@@ -599,7 +602,19 @@ function floorOffer(locked=false){
  const stat=pick(valid.length?valid:['HP'])
  const extra=journey.mutations.includes('starter_jack_of_all_trades')?pick(valid.length?valid:['HP']):null
  const payout=victoryPay(base+Math.floor(random()*(2*spread+1))-spread,journey.bag,random)
- return {gear,supply,stat,extra,gain:zone[stat],...payout}
+ const offer={gear,supply,stat,extra,gain:zone[stat],...payout}
+ if(rival){
+  offer.rival=true
+  offer.pay=Math.ceil(offer.pay*1.5)
+  const pool=[...new Set(rival.gear.filter(id=>definitions[id]?.Slot))]
+  offer.huntKeys=[]
+  while(pool.length&&offer.huntKeys.length<3){
+   const key='hunt'+offer.huntKeys.length
+   offer[key]=pool.splice(Math.floor(random()*pool.length),1)[0]
+   offer.huntKeys.push(key)
+  }
+ }
+ return offer
 }
 function rewardValues(key,gain){
  const {k,bag,stats:bonus}=journey
@@ -649,6 +664,7 @@ function panelLoot(title,note,body){
  if(modal.querySelector('.rewardBody .lootCard')){
   const frame=modal.querySelector('.fitContents'),skip=frame.querySelector('[data-claim="skip"],[data-pass-clam],[data-leave-chest]')
   frame.classList.add('choicePage')
+  if(journey.offer?.rival)frame.classList.add('bountyPage')
   if(skip){skip.classList.add('cornerSkip');frame.appendChild(skip)}
   attachStats(modal)
  }
@@ -713,6 +729,8 @@ function showOffers(){
   return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(ownedMark(journey.bag.includes(id)))+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><span>'+itemLines(id)+'</span></button>'
  }
  if(journey.chest)return chestOffers(card)
+ if(o.huntKeys?.length)return panelLoot('Claim Bounty','Pick one piece of equipment · Victory rewards follow',
+  '<div class="rewardBody"><div><div class="lootGrid">'+o.huntKeys.map(key=>card(key,'Equipment')).join('')+'</div><button class="skipLoot" data-claim="skip">Skip</button></div>'+inspectInventory()+'</div>')
  panelLoot(o.lucky?'Lucky Tide · 2× Sand Dollars!':'Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
  '<div class="rewardBody"><div><div class="lootGrid">'+card('gear','Equipment')+card('supply','Consumable')+
  '<button class="lootCard" data-claim="stat"><small>Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+(o.extra?'<small>Jack of All Trades · '+statText(o.extra,1)+'</small>':'')+'</button></div>'+
@@ -728,10 +746,14 @@ function pickupSlot(bag,id){
 }
 function claim(key,position){
  const o=journey?.offer
- if(!o||!['gear','supply','stat','skip'].includes(key)&&!(key==='bonus'&&journey.chest?.kind==='locked'))return
+ if(!o)return
+ const hunting=!!o.huntKeys?.length
+ if(hunting){
+  if(key!=='skip'&&!o.huntKeys.includes(key))return
+ }else if(!['gear','supply','stat','skip'].includes(key)&&!(key==='bonus'&&journey.chest?.kind==='locked'))return
  if(journey.chest&&key!=='skip'&&!journey.chest.keys.includes(key))return
  let name=''
- if(key==='gear'||key==='supply'||key==='bonus'){
+ if((hunting&&key!=='skip')||key==='gear'||key==='supply'||key==='bonus'){
   const j=position??pickupSlot(journey.bag,o[key])
   if(j===-1)return chooseDiscard(key)
   if(!Number.isInteger(j)||!canPlace(journey.bag,o[key],j)||(position!==undefined&&(j<7||j>=19)))return
@@ -751,6 +773,11 @@ function claim(key,position){
    if(o.extra==='HP')journey.hp++
    name+=' + '+statText(o.extra,1)
   }
+ }
+ if(hunting){
+  for(const id of o.huntKeys)delete o[id]
+  delete o.huntKeys
+  checkpoint();showOffers();return
  }
  if(journey.chest?.kind==='locked'&&key!=='skip'){
   const received=journey.chest.received??=[]
@@ -848,7 +875,8 @@ function showEscape(run,win=true){
  if(win&&run.hp<=10)achievements.push('BY A WHISKER')
  if(cleared.some(n=>n.playerCrab))achievements.push('GHOST HUNTER')
  if(cleared.some(n=>n.snail===5))achievements.push('DOUBLE TROUBLE')
- const statsList=[['FLOORS',win?run.floor:run.floor-1],['FIGHTS WON',wins],['BARONS',barons],['MUTATIONS',run.mutations.filter(id=>!id.startsWith('starter_')).length],['SAND DOLLARS',run.cash],['HP LEFT',win?run.hp:0]]
+ const miniBarons=cleared.filter(n=>n.elite&&!n.baron&&!n.room&&n.floor%10!==0).length
+ const statsList=[['FLOORS',win?run.floor:run.floor-1],['MUTATIONS',run.mutations.filter(id=>!id.startsWith('starter_')).length],['SAND DOLLARS',run.cash],['FIGHTS WON',wins],['MINI-BARONS',miniBarons],['BARONS',barons]]
  const card=document.createElement('div')
  card.className=win?'escapeScene':'escapeScene lost'
  card.innerHTML='<div class="sunburst"></div><div class="congrats">'+(win?'CONGRATULATIONS':'DEATH IS PERMANENT')+'</div><h2 id="lootTitle">'+(win?crabFont('Escaped!','green'):crabFont('Game Over','red'))+'</h2><div class="trophy"><section><canvas width="704" height="400"></canvas><strong></strong></section><div class="runNumbers">'+statsList.map(([name,value])=>'<div><b>'+Number(value)+'</b>'+name+'</div>').join('')+'</div></div><div class="honors">'+achievements.map(x=>'<span>★ '+x+'</span>').join('')+'</div><button data-return class="skipLoot">TIDAL SCREEN</button>'
@@ -931,7 +959,7 @@ function attachStats(modal){
    after=stats(k,bag,true,journey.stats,journey.speciesRun?runLook({...journey,mutations:traits}):null,journey.cash,traits)
    note='With mutation'
   }else if(o&&claim){
-   const cash=journey.cash+(o.pay||0)*(claim==='skip'?2:1)
+   const cash=journey.cash+(o.huntKeys?.length?0:o.pay||0)*(claim==='skip'?2:1)
    const bonus={...journey.stats}
    if(claim==='stat'){
     bonus[o.stat]=(bonus[o.stat]||0)+o.gain
