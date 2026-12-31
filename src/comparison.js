@@ -19,7 +19,7 @@ function blockPercent(st){
 }
 function statDisplay(value){return Math.round(value*10)/10}
 function damageRate(s){
- return s.atk.reduce((total,atk,i)=>total+atk*10/s.d[i],0)*(1+s.crit)
+ return s.atk.reduce((total,atk,i)=>total+atk*10/s.d[i],0)*(1+s.crit*((s.critMultiplier??2)-1))
 }
 function movesFor(b,i){
  if(!b[i])return []

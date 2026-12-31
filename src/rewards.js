@@ -497,6 +497,9 @@ const runStats={Attack:'Attack',Defense:'Defense',HP:'HP',Speed:'Speed',Dodge:'D
 const rarityOrder=['Common','Rare','Epic','Legendary','Mythic']
 const zoneIndex=()=>Math.min(master.Zones.length-1,Math.floor((journey.floor-1)/10))
 const currentZone=()=>master.Zones[zoneIndex()]
+function chestBonusPercent(floor){
+ return [33,40,50,60,75][Math.floor((floor-1)/10)]??33
+}
 const statText=(key,n)=>'+'+n+(['Speed','Dodge','Crit'].includes(key)?'% ':' ')+runStats[key]
 let discardOffer=null,runSaved=true
 function displayRun(){
@@ -548,7 +551,6 @@ function resumeJourney(){
 
  seed=saved.seed;$('seed').textContent='Seed '+seed
  prepareFloor()
- if(journey.preFight){const {caffeine,barrier,timed}=journey.preFight;Object.assign(pair[0],{caffeine,barrier,timed})}
  if(journey.shop)return showShop()
  if(journey.chest&&!journey.offer)lockedRoom();else if(journey.offer)showOffers();else if(journey.clam)offerMutation();else if(!journey.routePicked)showRoute()
 }
@@ -557,6 +559,7 @@ function prepareFloor(){
  spentBag.length=0
  $('s0').selectedIndex=journey.k;$('s1').selectedIndex=journey.rival
  reset()
+ if(journey.preFight){const {caffeine,barrier,timed}=journey.preFight;Object.assign(pair[0],{caffeine,barrier,timed})}
 }
 function leaveJourney(){
  bankDiscoveries(journey)
@@ -621,7 +624,7 @@ function floorOffer(locked=false){
  const gear=item(true),supply=item(false)
  if(locked){
   const extraGear=random()<.5
-  const bonus=random()<1/3?item(extraGear,extraGear?gear:supply):null
+  const bonus=random()<chestBonusPercent(journey.floor)/100?item(extraGear,extraGear?gear:supply):null
   return {gear,supply,bonus}
  }
  const valid=Object.keys(runStats).filter(key=>{
@@ -667,9 +670,24 @@ function restockSlots(bag){
 }
 function awardHeart(){
  const player=pair[0]
- if(!journey||journey.offer||player.h<=0||pair[1].h>0||player.heartHeal!=null||!journey.path.at(-1)?.recover)return
- player.heartHeal=healingAmount(player,25)
+ if(!journey||journey.offer||player.h<=0||pair[1].h>0||player.heartHeal!=null)return
+ const node=journey.path.at(-1)
+ const amount=(node?.baron?50:node?.recover?25:0)+(player.victoryHeal||0)
+ if(!amount)return
+ player.heartHeal=healingAmount(player,amount)
  player.h+=player.heartHeal
+ // Victory rewards resolve outside combat, even if the last hit left us stunned.
+ const shell=player.abilities?.find(p=>p['Mutation ID']==='over_shell'&&p.Trigger==='Overheal')
+ player.heartBarrier=shell?overhealBarrier(shell,healingPower(player,amount)-player.heartHeal):0
+ if(player.heartBarrier)player.barrier+=player.heartBarrier
+}
+function saveVictoryHealth(){
+ const player=pair[0]
+ journey.healed=player.heartHeal||0
+ journey.hp=player.h
+ // Only the new overheal survives. Never carry unused combat shields or buffs.
+ if(player.heartBarrier)journey.preFight={barrier:player.heartBarrier,caffeine:0,timed:{}}
+ else delete journey.preFight
 }
 function finishFloor(){
  qualifyNextRun()
@@ -680,9 +698,7 @@ function finishFloor(){
   restockSlots(journey.bag)
   spentBag.length=0
   awardHeart()
-  journey.healed=pair[0].heartHeal||0
-  journey.hp=pair[0].h
-  delete journey.preFight
+  saveVictoryHealth()
   journey.offer=floorOffer()
   checkpoint()
  }
@@ -761,7 +777,7 @@ function showOffers(){
  if(journey.chest)return chestOffers(card)
  if(o.huntKeys?.length)return panelLoot('Claim Bounty','Pick one piece of equipment · Victory rewards follow',
   '<div class="rewardBody"><div><div class="lootGrid">'+o.huntKeys.map(key=>card(key,'Equipment')).join('')+'</div><button class="skipLoot" data-claim="skip">Skip</button></div>'+inspectInventory()+'</div>')
- panelLoot(o.lucky?'Lucky Tide · 2× Sand Dollars!':'Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+' recovered)</span>':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
+ panelLoot(o.lucky?'Lucky Tide · 2× Sand Dollars!':'Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+')</span>':'')+(journey.preFight?.barrier?' +'+journey.preFight.barrier+' BARRIER':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
  '<div class="rewardBody"><div><div class="lootGrid">'+card('gear','Equipment')+card('supply','Consumable')+
  '<button class="lootCard" data-claim="stat"><small>Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+(o.extra?'<small>Jack of All Trades · '+statText(o.extra,1)+'</small>':'')+'</button></div>'+
  ''+'<button class="skipLoot" data-claim="skip"><span class="rewardPay">Skip · '+currency(2*o.pay)+' TOTAL</span></button></div>'+inspectInventory()+'</div>')

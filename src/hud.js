@@ -119,7 +119,12 @@ function hud(){
    const lift=ease((endAge-2.05)/.48)
    g.save()
    g.translate(300,288-22*lift)
-   punchText(heal?'+'+heal+' HP':'FULL HP',54,'green')
+   const barrier=pair[0].heartBarrier
+   if(heal||!barrier)punchText(heal?'+'+heal+' HP':'FULL HP',54,'green')
+   if(barrier){
+    if(heal)g.translate(0,48)
+    punchText('+'+barrier+' BARRIER',40,'resolve')
+   }
    g.restore()
   }
   const u=min(1,(endAge-1.35)*4)

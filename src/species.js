@@ -46,7 +46,7 @@ function grantStarter(run){
 }
 // Body, anatomy and initial equipment stay species-specific.
 function starterTier(i){
- return i===0?'Epic':[8,9,14,15].includes(i)?'Legendary':[3,5,10,11].includes(i)?'Epic':'Rare'
+ return i===0?'Epic':[8,9,14,15].includes(i)?'Legendary':[3,5,7,10,11].includes(i)?'Epic':'Rare'
 }
 function transferable(){
  return [0,2,3,4,5,6,7,9,10,11,12].map(i=>({

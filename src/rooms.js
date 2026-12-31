@@ -8,7 +8,7 @@ function mapStatus(){
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
 function roomDescription(n){
- const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • 1 in 3 chance of a third'}
+ const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • '+chestBonusPercent(n.floor)+'% chance of a third'}
  return desc[n.room]
 }
 function roomInfo(n){
@@ -26,7 +26,7 @@ function enterTreasure(n){
 function lockedRoom(){
  const {price}=journey.chest
  const canBuy=journey.cash>=price
- panelLoot('Locked Chest','Equipment + consumable · 1 in 3 chance of a bonus item.'+(canBuy?'':' You need '+(price-journey.cash)+' more sand dollars.'),
+ panelLoot('Locked Chest','Equipment + consumable · '+chestBonusPercent(journey.floor)+'% chance of a bonus item.'+(canBuy?'':' You need '+(price-journey.cash)+' more sand dollars.'),
  '<div class="chestLock">'+miniature('mapLock')+'<div>You have '+currency(journey.cash)+'</div><button data-pay-chest '+(canBuy?'':'disabled')+'>Open for '+currency(price)+'</button><button data-leave-chest>Skip</button></div>')
 }
 function payChest(){

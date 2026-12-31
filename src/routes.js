@@ -80,6 +80,9 @@ function applyBaronsMight(foe){
  foe.maxHP=Math.round(foe.maxHP*(100+baronsMight.hp)/100)
  foe.atk=foe.atk.map(n=>Math.round(n*(100+baronsMight.attack)/100))
 }
+function regularEnemyFactor(floor){
+ return [1,.95,.90,.85,.80][Math.floor((floor-1)/10)]??1
+}
 function foeStats(k,floor,node=journey.path.at(-1),run=journey){
  if(node?.playerCrab&&node.floor===floor&&node.guest?.gearSeed!==undefined){
   const g=node.guest
@@ -88,6 +91,13 @@ function foeStats(k,floor,node=journey.path.at(-1),run=journey){
  const foe=baseFoeStats(k,floor,node,run)
  foe.maxHP=Math.max(1,Math.round(foe.maxHP*.9))
  if(node?.baron)applyBaronsMight(foe)
+ else if(!node?.elite&&!node?.playerCrab){
+  const factor=regularEnemyFactor(floor)
+  if(factor<1){
+   foe.maxHP=Math.max(1,Math.round(foe.maxHP*factor))
+   foe.atk=foe.atk.map(n=>n?Math.max(1,Math.round(n*factor)):0)
+  }
+ }
  return foe
 }
 function baseFoeStats(k,floor,node,run){

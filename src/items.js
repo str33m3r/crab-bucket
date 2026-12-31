@@ -33,7 +33,7 @@ for(const p of master.MutationEffects)if(p['Mutation ID']==='toxic_touch'&&p.Tri
 const toxicRow=master.Mutations.find(m=>m.ID==='toxic_touch')
 if(toxicRow)toxicRow.Description='Hits have a 50% chance to poison for 2 damage per second for 3s.'
 const starters=master.items
-const pearlPower=['star_pearl','Star Pearl','Mythic','Invincible','0','3','','','Three seconds of shell supremacy.']
+const pearlPower=['star_pearl','Star Pearl','Mythic','Invincible','0','4','','','Four seconds of shell supremacy.']
 if(!starters.Consumables[1].some(r=>r[0]==='star_pearl'))starters.Consumables[1].push(pearlPower)
 if(!starters.Consumables[2].D.split(',').includes('Invincible'))starters.Consumables[2].D+=',Invincible'
 const starterRows=()=>({Mutations:master.Mutations.map(m=>({...m})),...Object.fromEntries(Object.entries(starters).map(([tab,[headers,rows]])=>[tab,rows.map((r,i)=>({...Object.fromEntries(headers.map((key,j)=>[key,String(r[j]??'')])),row:i+3}))]))})
@@ -302,7 +302,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0))*(100+treasury)/100*weight)
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  support.forEach((v,i)=>{if(v)atk[i]=0})
- return {support,shared,species,starter,mutations,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,Math.round((f.HP+(bonus.HP||0))*weight)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ return {support,shared,species,starter,mutations,critMultiplier:2*(1+(bonus['Critical Damage']||0)/100),victoryHeal:bonus['Victory Heal']||0,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,Math.round((f.HP+(bonus.HP||0))*weight)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){

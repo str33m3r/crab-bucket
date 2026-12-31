@@ -11,11 +11,11 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='At
   source.barrier+=Math.floor(credit/100)
   source.shellCredit=credit%100
  }
- // Only HP actually lost counts. Keep tenths across hits and never reflect a reflection.
+ // Only HP actually lost counts. Keep fractional credit across hits and never reflect a reflection.
  if(!reflected&&a.gear?.[1]==='puffer_shell'&&source?.h>0&&n>0){
-  const lost=(a.spineCredit||0)+Math.min(Math.max(a.h,0),n)
-  a.spineCredit=lost%10
-  if(lost>=10)hurt(1-i,Math.floor(lost/10),'#ff9944',false,true,true)
+  const credit=(a.spineCredit||0)+15*Math.min(Math.max(a.h,0),n)
+  a.spineCredit=credit%100
+  if(credit>=100)hurt(1-i,Math.floor(credit/100),'#ff9944',false,true,true)
  }
  if(a.h>0&&n>=a.h)a.deathCause=reflected?'Reflected damage':cause
  a.h-=n
@@ -58,7 +58,7 @@ function trigger(i,event,chain=new Set(),hand=-1,excess=0){
   chain.add(p)
   if(roll()*100>=p.Chance)continue
   p.ready=t+Math.ceil(p.Cooldown*10)
-  if(event==='Overheal'){a.barrier+=Math.floor(excess*p.Power/100);continue}
+  if(event==='Overheal'){a.barrier+=overhealBarrier(p,excess);continue}
   if(event==='Freeze or stun'){a.resolve+=p.Power;continue}
   applyPower(i,p,chain)
  }
@@ -149,6 +149,7 @@ function healingPower(crab,amount){
  return crab.gear?.[0]==='chef_hat'?Math.round(base*1.3):Math.floor(base)
 }
 function healingAmount(crab,amount){return Math.max(0,Math.min(healingPower(crab,amount),(crab.maxHP??100)-crab.h))}
+function overhealBarrier(effect,excess){return Math.floor(excess*effect.Power/100)}
 function healCrab(crab,amount,chain=new Set()){
  const gain=healingAmount(crab,amount)
  amount=healingPower(crab,amount)
@@ -386,7 +387,7 @@ function tick(){
  const pierce=weapon==='mantis_gauntlet'&&hits%5===0
  const power=a.atk[j]*(laser?3:1)*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
  const guard=1+b.def*(1-strength(b,'Armor Break')/100)/100
- let damage=Math.round(Math.max(0,power*(crit?2:1)*(pierce?2:1)-blocked)/(pierce?1:guard))
+ let damage=Math.round(Math.max(0,power*(crit?(a.critMultiplier??2):1)*(pierce?2:1)-blocked)/(pierce?1:guard))
  const priorHP=b.h
  const slam=a.snail===12&&!a.silence&&++a.charge===3
  if(slam){
