@@ -34,6 +34,25 @@ function validHistory(c){
  return c&&text(c.name)&&text(c.killer)&&text(c.cause)&&Number.isInteger(c.visual)&&c.visual>=0&&c.visual<16&&Number.isInteger(c.key)&&typeof c.giant==='boolean'&&Number.isSafeInteger(c.date)&&c.date>0&&c.date<8640000000000000&&Array.isArray(c.gear)&&c.gear.length===(c.visual===15?28:7)&&c.gear.every(x=>x===null||key(x))&&Array.isArray(c.mutations)&&c.mutations.length<=128&&c.mutations.every(key)
 }
 const ensureCards=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_cards (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, data TEXT NOT NULL)').bind().run()
+async function ensurePresence(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS presence (session TEXT PRIMARY KEY REFERENCES sessions(digest) ON DELETE CASCADE, seen INTEGER NOT NULL)').bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS session_player ON sessions(owner)').bind().run()
+}
+const activeFriend=`EXISTS(SELECT 1 FROM sessions s JOIN presence p ON s.digest=p.session
+ WHERE s.owner=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END AND s.expires>? AND p.seen>?)`
+async function ensureFriends(db){
+ await db.prepare(`CREATE TABLE IF NOT EXISTS friendships(
+  link TEXT PRIMARY KEY,lo TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  hi TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,sender TEXT NOT NULL,
+  accepted INTEGER NOT NULL DEFAULT 0,UNIQUE(lo,hi),CHECK(lo<hi AND sender IN(lo,hi)))`).bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS friends_hi ON friendships(hi)').bind().run()
+ await db.prepare(`CREATE TABLE IF NOT EXISTS friend_messages(
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,link TEXT NOT NULL REFERENCES friendships(link) ON DELETE CASCADE,
+  sender TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,nonce TEXT NOT NULL,content TEXT NOT NULL,
+  sent INTEGER NOT NULL,seen INTEGER NOT NULL DEFAULT 0,UNIQUE(link,sender,nonce))`).bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS chat_thread ON friend_messages(link,seq)').bind().run()
+ await db.prepare('CREATE INDEX IF NOT EXISTS chat_recent ON friend_messages(sender,sent)').bind().run()
+}
 const ensureNames=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_names (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, username TEXT NOT NULL UNIQUE COLLATE NOCASE)').bind().run()
 function accountServer(verify){
  return {async fetch(req,env){
@@ -54,7 +73,9 @@ function accountServer(verify){
    const name=await db.prepare('SELECT username FROM player_names WHERE owner=?').bind(owner).first()
    await ensureCards(db)
    const card=await db.prepare('SELECT data FROM player_cards WHERE owner=?').bind(owner).first()
-   return reply({player:{id:owner,card:card?JSON.parse(card.data):null,username:name?.username??null,stats:await stats(db,owner)}})
+   await ensureFriends(db)
+   const {incoming}=await db.prepare('SELECT count(*) incoming FROM friendships WHERE (lo=? OR hi=?) AND sender<>? AND accepted=0').bind(owner,owner,owner).first()
+   return reply({player:{id:owner,incoming,card:card?JSON.parse(card.data):null,username:name?.username??null,stats:await stats(db,owner)}})
   }
   if(!clientId)return reply({player:null})
   const old=get(challenge),nonce=/^[a-f0-9-]{72}$/.test(old||'')?old:random()
@@ -62,7 +83,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/bounty-result','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/bounty-result','/api/friends','/api/chat','/api/presence','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -104,6 +125,82 @@ function accountServer(verify){
    .bind(+won,+claimed,ticket,owner,owner,+won).first()
   if(!saved)return fail(409,'conflict')
   return reply({stats:await stats(db,owner)})
+ }
+ if(path==='/api/chat'){
+  const {link,text,nonce,after=0}=body
+  if(typeof link!=='string'||!/^[a-f0-9-]{36}$/.test(link)||!Number.isSafeInteger(after)||after<0)return fail(400)
+  await ensureFriends(db)
+  const allowed=await db.prepare('SELECT 1 AS ok FROM friendships WHERE link=? AND accepted=1 AND ? IN(lo,hi)').bind(link,owner).first()
+  if(!allowed)return fail(403)
+  if(text!==undefined){
+   if(typeof text!=='string'||!text.trim()||text.length>300||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(text)||typeof nonce!=='string'||!/^[a-f0-9-]{36}$/.test(nonce))return fail(400)
+   const stored=await db.prepare(`INSERT INTO friend_messages(link,sender,nonce,content,sent)
+    SELECT link,?,?,?,? FROM friendships WHERE link=? AND accepted=1 AND ? IN(lo,hi)
+    AND (SELECT count(*) FROM friend_messages WHERE sender=? AND sent>?)<8
+    ON CONFLICT(link,sender,nonce) DO NOTHING RETURNING seq`).bind(owner,nonce,text.trim(),now,link,owner,owner,now-10000).first()
+   if(!stored&&!await db.prepare('SELECT seq FROM friend_messages WHERE link=? AND sender=? AND nonce=?').bind(link,owner,nonce).first())return fail(429,'slow')
+   await db.prepare('DELETE FROM friend_messages WHERE link=? AND seq<(SELECT seq FROM friend_messages WHERE link=? ORDER BY seq DESC LIMIT 1 OFFSET 99)').bind(link,link).run()
+  }
+  const {results}=await db.prepare(`SELECT m.seq,m.sender=? AS mine,m.content,m.sent FROM friend_messages m
+   JOIN friendships f ON f.link=m.link WHERE m.link=? AND f.accepted=1 AND ? IN(f.lo,f.hi) AND m.seq>? ORDER BY m.seq DESC LIMIT 100`).bind(owner,link,owner,after).all()
+  if(results.length)await db.prepare('UPDATE friend_messages SET seen=1 WHERE link=? AND sender<>? AND seen=0 AND seq<=?').bind(link,owner,results[0].seq).run()
+  return reply({messages:results.reverse()})
+ }
+ if(path==='/api/presence'){
+  await ensurePresence(db)
+  await db.prepare('INSERT INTO presence(session,seen) VALUES (?,?) ON CONFLICT(session) DO UPDATE SET seen=excluded.seen').bind(hash,now).run()
+  await ensureFriends(db)
+  const unread=(await db.prepare('SELECT DISTINCT f.link FROM friendships f JOIN friend_messages m ON m.link=f.link WHERE f.accepted=1 AND (f.lo=? OR f.hi=?) AND m.sender<>? AND m.seen=0').bind(owner,owner,owner).all()).results.map(r=>r.link)
+  if(body.list!==true)return reply({unread})
+  const {results}=await db.prepare(`SELECT f.link FROM friendships f WHERE (f.lo=? OR f.hi=?) AND f.accepted=1 AND ${activeFriend}`).bind(owner,owner,owner,now,now-60000).all()
+  return reply({unread,online:results.map(r=>r.link)})
+ }
+ if(path==='/api/friends'){
+  await ensureNames(db);await ensureFriends(db)
+  const me=await db.prepare('SELECT username FROM player_names WHERE owner=?').bind(owner).first()
+  if(!me)return fail(409,'username')
+  const {action='list',username,link}=body
+  if(action==='search'||action==='request'){
+   if(typeof username!=='string'||!/^[a-zA-Z0-9_]{1,20}$/.test(username))return fail(400)
+   const target=await db.prepare('SELECT owner,username FROM player_names WHERE username=? COLLATE NOCASE').bind(username).first()
+   if(!target)return fail(404,'missing')
+   if(target.owner===owner)return fail(409,'self')
+   const [lo,hi]=[owner,target.owner].sort()
+   if(action==='search'){
+    const current=await db.prepare('SELECT accepted,sender FROM friendships WHERE lo=? AND hi=?').bind(lo,hi).first()
+    return reply({username:target.username,state:!current?'new':current.accepted?'friend':current.sender===owner?'sent':'received'})
+   }
+   const saved=await db.prepare(`INSERT INTO friendships(link,lo,hi,sender,accepted)
+    SELECT ?,?,?,?,0 WHERE EXISTS(SELECT 1 FROM player_names WHERE owner=? AND username=? COLLATE NOCASE)
+    AND (SELECT count(*) FROM friendships WHERE sender=? AND accepted=0)<50
+    ON CONFLICT DO NOTHING RETURNING link`).bind(crypto.randomUUID(),lo,hi,owner,target.owner,username,owner).first()
+   if(!saved)return fail(409,'pending')
+  }else if(action!=='list'){
+   if(typeof link!=='string'||!/^[a-f0-9-]{36}$/.test(link))return fail(400)
+   if(action==='card'){
+    const friend=await db.prepare(`SELECT n.owner,n.username FROM friendships f JOIN player_names n
+     ON n.owner=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END
+     WHERE f.link=? AND f.accepted=1 AND ? IN(f.lo,f.hi)`).bind(owner,link,owner).first()
+    if(!friend)return fail(403)
+    await ensureCards(db)
+    const card=await db.prepare('SELECT data FROM player_cards WHERE owner=?').bind(friend.owner).first()
+    return reply({username:friend.username,card:card?JSON.parse(card.data):null,stats:await stats(db,friend.owner)})
+   }
+   const op={accept:'UPDATE friendships SET accepted=1 WHERE accepted=0 AND sender<>?',decline:'DELETE FROM friendships WHERE accepted=0 AND sender<>?',cancel:'DELETE FROM friendships WHERE accepted=0 AND sender=?',remove:'DELETE FROM friendships WHERE accepted=1 AND sender IS NOT NULL AND ? IN(lo,hi)'}
+   if(!Object.hasOwn(op,action))return fail(400)
+   if(!await db.prepare(op[action]+' AND link=? AND ? IN(lo,hi) RETURNING link').bind(owner,link,owner).first())return fail(409,'changed')
+  }
+  await ensureCards(db)
+  await ensurePresence(db)
+  const {results}=await db.prepare(`SELECT f.link,n.username,
+    EXISTS(SELECT 1 FROM friend_messages m WHERE m.link=f.link AND m.sender<>? AND m.seen=0) AS unread,
+    CASE WHEN f.accepted=1 THEN ${activeFriend} ELSE 0 END AS online,
+    CASE WHEN f.accepted=1 THEN 'friend' WHEN f.sender=? THEN 'sent' ELSE 'received' END AS state,
+    CASE WHEN f.accepted=1 THEN c.data END AS avatar
+    FROM friendships f JOIN player_names n ON n.owner=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END
+    LEFT JOIN player_cards c ON c.owner=n.owner
+    WHERE ? IN (f.lo,f.hi) ORDER BY n.username COLLATE NOCASE`).bind(owner,owner,now,now-60000,owner,owner,owner).all()
+  return reply({people:results.map(({link,username,state,avatar,online,unread})=>({link,username,state,...(state==='friend'?{online:!!online,unread:!!unread}:{}),card:avatar?JSON.parse(avatar):null}))})
  }
  if(path==='/api/bounty'){
   const {floors,skip=[],run}=body

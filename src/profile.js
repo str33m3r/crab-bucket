@@ -62,7 +62,7 @@ const playerProfile=(()=>{
   loading=true;status='';draw()
   try{
    setup=await api('profile')
-   account=setup.player
+   account=setup.player;friendCount(account?.incoming);presence()
    if(!journey&&saveOwner!==(account?.id||null))selectCheckpoint(account?.id||null)
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
@@ -136,19 +136,266 @@ const playerProfile=(()=>{
  $('logoutPlayer').onclick=async()=>{
   if(loading||signingOut)return
   signingOut=true;draw()
-  try{await api('logout',{});account=null;setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
+  try{await api('logout',{});account=null;lastPing=0;friendCount(0);setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
   catch{signingOut=false;status='Could not log out. Please retry.';draw()}
  }
- function renderCard(){
-  const owner=account?.id,displayName=account?(account.username||'Choose name'):'Guest'
-  const current=account?.card||{}
-  const numbers=account?.stats||empty()
+ let lastPing=0,pinging=false
+ async function presence(force=false){
+  if(!hosted||!account||signingOut||document.hidden||pinging||(!force&&Date.now()-lastPing<24000))return
+  const owner=account.id,crew=$('crew')
+  pinging=true
+  try{
+   const result=await api('presence',{owner,list:!!crew?.open})
+   if(account?.id!==owner)return
+   lastPing=Date.now()
+   if(result.unread){
+    account.unread=result.unread;friendCount(account.incoming)
+    if(crew?.open)crew.dispatchEvent(new CustomEvent('chatUnread',{detail:result.unread}))
+   }
+   if(crew?.open&&result.online){
+    const online=new Set(result.online)
+    for(const dot of crew.querySelectorAll('.crewOnline'))dot.hidden=!online.has(dot.dataset.link)
+   }
+  }catch{
+   if(crew?.open)for(const dot of crew.querySelectorAll('.crewOnline'))dot.hidden=true
+  }finally{pinging=false}
+ }
+ function friendCount(n){
+  const btn=$('friends')
+  if(!btn?.dataset)return
+  n=(n||0)+(account?.unread?.length||0)
+  if(n)btn.dataset.requests=n>99?'99+':String(n)
+  else delete btn.dataset.requests
+  btn.setAttribute('aria-label',n?'Friends, '+n+' notifications':'Friends')
+ }
+ const closeArt='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
+ function openFriends(){
+  const d=document.createElement('dialog')
+  d.id='crew';d.setAttribute('aria-label','Friends')
+  d.innerHTML='<div class="crewTop">'+crabFont('Friends')+'<button class="crewClose" aria-label="Close Friends">'+closeArt+'</button></div><div class="crewNav"></div><div class="crewBody"></div><div class="crewNote" role="status"></div>'
+  const q=s=>d.querySelector(s),nav=q('.crewNav'),body=q('.crewBody'),note=q('.crewNote')
+  let people=[],tab='Friends',busy=false,owner=null
+  const el=(p,tag,text='',cls='')=>{
+   const b=document.createElement(tag);b.className=cls;b.textContent=text;p.append(b);return b
+  }
+  function action(p,label,fn,cls=''){
+   const btn=el(p,'button',label,cls)
+   btn.onclick=()=>{if(!busy)fn()}
+   return btn
+  }
+  function login(){
+   nav.replaceChildren();body.replaceChildren();note.textContent=''
+   const box=el(body,'div','','crewEmpty')
+   box.innerHTML=miniature(null,build(0,[],null,{index:0,key:27,stage:1}),true)
+   el(box,'p',account?'Choose a username to add friends.':'Log in to add friends and view their Crab Cards.')
+   action(box,account?'Profile':'Log in',()=>{d.close();button.click();if(!account)$('loginPlayer').click()},'gold')
+  }
+  async function send(action,extra={}){
+   if(busy||!d.open||!owner)return
+   busy=true;note.textContent='Loading…';d.setAttribute('aria-busy','true')
+   try{
+    const result=await api('friends',{owner,action,...extra})
+    if(!d.open||account?.id!==owner)return
+    note.textContent=''
+    if(result.people){
+     people=result.people
+     account.unread=people.filter(p=>p.unread).map(p=>p.link)
+     account.incoming=people.filter(p=>p.state==='received').length
+     friendCount(account.incoming)
+    }
+    return result
+   }catch(e){
+    const messages={'404 missing':'No player found. Check the full username.','409 self':'That’s your username.','409 pending':'Request unavailable. Refresh your list to check pending requests.','409 changed':'This request has changed. Refresh your list.','403':'Session or friendship changed. Reopen Friends to refresh.'}
+    note.textContent=messages[e.reason]||'Could not connect. Please try again.'
+   }finally{busy=false;d.removeAttribute('aria-busy')}
+  }
+  async function update(person,kind){
+   const result=await send(kind,{link:person.link,username:person.username})
+   if(!result)return
+   if(kind==='card'){
+    const view=document.createElement('dialog')
+    view.className='friendCard';view.setAttribute('aria-label',result.username+' Crab Card')
+    document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
+    renderCard(result,view)
+    return
+   }
+   if(kind==='accept')tab='Friends'
+   if(kind==='request')tab='Requests'
+   drawList()
+   note.textContent=({accept:'Friend added',request:'Request sent',decline:'Request declined',cancel:'Request canceled',remove:'Friend removed'})[kind]
+  }
+  let thread=null
+  function leaveChat(){
+   if(thread)clearInterval(thread.timer)
+   thread=null
+   d.classList.remove('chatting')
+  }
+  function openChat(person){
+   leaveChat()
+   const chat=thread={after:0}
+   d.classList.add('chatting')
+   nav.replaceChildren();body.replaceChildren();note.textContent=''
+   const back=action(nav,'',drawList)
+   el(back,'span','BACK')
+   el(nav,'b',person.username,'crewName')
+   el(nav,'span','Private chat')
+   const log=el(body,'div','','chatLog')
+   log.setAttribute('role','log');log.setAttribute('aria-label','Messages')
+   const form=el(body,'form'),input=el(form,'input')
+   input.placeholder='Write a message…';input.maxLength=300;input.autocomplete='off'
+   input.setAttribute('aria-label','Message '+person.username)
+   const submit=el(form,'button','Send','gold')
+   const active=()=>thread===chat&&d.open&&owner===account?.id
+   let reading=false,sending=false,retry=null
+   function display(messages){
+    const end=log.scrollHeight-log.scrollTop-log.clientHeight<32
+    for(const m of messages){
+     if(m.seq<=chat.after)continue
+     if(!chat.after)log.replaceChildren()
+     chat.after=m.seq
+     const bubble=el(log,'div','','chatBubble'+(m.mine?' myBubble':''))
+     el(bubble,'p',m.content)
+     const stamp=new Date(m.sent)
+     el(bubble,'time',stamp.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).title=stamp.toLocaleString()
+     if(log.childElementCount>100)log.firstChild.remove()
+    }
+    if(!chat.after&&!log.childElementCount)el(log,'p','Start a conversation with '+person.username+'.','chatEmpty')
+    if(end||sending)log.scrollTop=log.scrollHeight
+    person.unread=false
+    if(account.unread)account.unread=account.unread.filter(x=>x!==person.link)
+    friendCount(account.incoming)
+   }
+   function error(e){
+    if(!active())return
+    if(e.reason==='403'){
+     clearInterval(chat.timer);log.replaceChildren();form.hidden=true
+     note.textContent='Chat unavailable. Reopen Friends to refresh.'
+    }else note.textContent=e.reason==='429 slow'?'Please wait a few seconds before sending again.':e.reason==='400'?'Use up to 300 characters without control characters.':'Connection interrupted. Try again.'
+   }
+   async function poll(){
+    if(!active()||document.hidden||reading||sending||form.hidden)return
+    reading=true
+    try{
+     const data=await api('chat',{owner,link:person.link,after:chat.after})
+     if(active()){display(data.messages);if(!retry)note.textContent='FRIENDS ONLY · LATEST 100 MESSAGES'}
+    }catch(e){error(e)}finally{reading=false}
+   }
+   form.onsubmit=async e=>{
+    e.preventDefault()
+    const text=input.value.trim()
+    if(!text||sending||!active())return
+    sending=true;submit.disabled=true;note.textContent='Sending…'
+    try{
+     if(retry?.text!==text)retry={text,nonce:crypto.randomUUID()}
+     const data=await api('chat',{owner,link:person.link,after:chat.after,...retry})
+     if(!active())return
+     display(data.messages);retry=null;note.textContent=''
+     if(input.value.trim()===text)input.value=''
+     input.focus()
+    }catch(e){error(e)}finally{sending=false;submit.disabled=false}
+   }
+   chat.timer=setInterval(poll,5000)
+   poll()
+  }
+  function row(p){
+   const r=el(body,'div','','crewRow')
+   const icon=el(r,'div','','crewAvatar')
+   const card=p.card
+   const gear=(card?.gear||[]).map(id=>Object.hasOwn(definitions,id)?id:null)
+   icon.innerHTML=miniature(null,build(0,gear,null,{index:card?.species||0,key:27,stage:1}),true)
+   el(r,'b',p.username,'crewName')
+   if(p.state==='friend'){
+    const dot=el(icon,'span','','crewOnline')
+    dot.dataset.link=p.link;dot.hidden=!p.online;dot.title='Online'
+    dot.setAttribute('role','img');dot.setAttribute('aria-label','Online')
+    action(r,'Crab Card',()=>update(p,'card'),'gold')
+    const message=action(r,'Message',()=>openChat(p),'messageFriend')
+    message.dataset.link=p.link;message.toggleAttribute('data-unread',!!p.unread)
+    const remove=action(r,'',()=>{
+     r.replaceChildren()
+     el(r,'b','Remove '+p.username+' and delete chat for both of you?','crewName')
+     action(r,'Cancel',drawList)
+     action(r,'Remove',()=>update(p,'remove'),'danger')
+    },'removeFriend')
+    remove.innerHTML=closeArt
+    remove.setAttribute('aria-label','Remove '+p.username)
+    remove.title='Remove friend'
+   }else if(p.state==='received'){
+    action(r,'Accept',()=>update(p,'accept'),'gold')
+    action(r,'Decline',()=>update(p,'decline'))
+   }else if(p.state==='sent')action(r,'Cancel',()=>update(p,'cancel'))
+   else action(r,'Add friend',()=>update(p,'request'),'gold')
+  }
+  function drawList(){
+   leaveChat()
+   note.textContent='';nav.replaceChildren();body.replaceChildren();body.scrollTop=0
+   for(const name of ['Friends','Requests','Add friend']){
+    const count=name==='Friends'?people.filter(p=>p.state==='friend').length:name==='Requests'?people.filter(p=>p.state==='received').length:0
+    const b=action(nav,name+(count?' · '+count:''),async()=>{
+     if(name!=='Add friend'&&!await send('list'))return
+     tab=name;drawList()
+    })
+    b.setAttribute('aria-pressed',String(tab===name))
+   }
+   if(tab==='Add friend'){
+    const f=el(body,'form'),input=el(f,'input')
+    input.placeholder='Exact username';input.maxLength=20;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.required=true;input.setAttribute('aria-label','Exact username')
+    el(f,'button','Search','gold')
+    f.onsubmit=async e=>{
+     e.preventDefault();if(busy)return
+     const username=input.value.trim()
+     while(f.nextSibling)f.nextSibling.remove()
+     if(!/^[a-zA-Z0-9_]{1,20}$/.test(username)){note.textContent='Use letters, numbers and underscores.';return}
+     const p=await send('search',{username})
+     if(!p||input.value.trim()!==username)return
+     if(p.state==='new')row(p)
+     else note.textContent={friend:'Already friends.',sent:'You already sent a request.',received:'You have a request from this player.'}[p.state]
+    }
+    input.oninput=()=>{while(f.nextSibling)f.nextSibling.remove();note.textContent=''}
+    input.focus()
+    note.textContent='Friends can see your Crab Card and stats.'
+    return
+   }
+   for(const state of tab==='Friends'?['friend']:['received','sent']){
+    const rows=people.filter(p=>p.state===state)
+    if(rows.length&&state!=='friend')el(body,'h3',state==='received'?'Received':'Sent')
+    rows.forEach(row)
+   }
+   if(!body.childElementCount){
+    const empty=el(body,'div','','crewEmpty')
+    empty.innerHTML=miniature(null,build(0,[],null,{index:0,key:27,stage:1}),true)
+    el(empty,'p',tab==='Friends'?'Find your first friend by username.':'No pending requests.')
+    if(tab==='Friends')action(empty,'Add friend',()=>{tab='Add friend';drawList()},'gold')
+   }
+  }
+  async function start(){
+   note.textContent='Loading…'
+   while(loading&&d.open)await new Promise(resolve=>setTimeout(resolve,40))
+   if(!d.open)return
+   if(!account?.username)return login()
+   owner=account.id
+   if(await send('list'))drawList()
+   else if(d.open){body.replaceChildren();action(body,'Retry',start,'gold')}
+  }
+  d.addEventListener('chatUnread',e=>{
+   for(const p of people)p.unread=e.detail.includes(p.link)
+   for(const btn of d.querySelectorAll('.messageFriend'))btn.toggleAttribute('data-unread',e.detail.includes(btn.dataset.link))
+  })
+  q('.crewClose').onclick=()=>d.close()
+  d.onkeydown=e=>e.stopPropagation()
+  d.onclose=()=>{leaveChat();d.remove()}
+  document.body.append(d);d.showModal();start()
+ }
+ function renderCard(friend=null,view=null){
+  const owner=friend?true:account?.id,displayName=friend?friend.username:account?(account.username||'Choose name'):'Guest'
+  const current=(friend||account)?.card||{}
+  const numbers=(friend||account)?.stats||empty()
   const badges=[]
   if(owner)badges.push('<span>'+badge(crabArt(0))+'Founding Crab</span>')
   if(numbers.escapes)badges.push('<span>'+icon('star_pearl')+'First Escape</span>')
   if(numbers.barons>=25)badges.push('<span>'+badge(crabArt(4))+'Baron Slayer</span>')
   async function persist(card,name){
-   if(!owner)return
+   if(!owner||friend)return
    if(account?.id!==owner)throw Error('Account changed')
    if(name!==account.username){
     const result=await api('username',{owner,username:name})
@@ -160,9 +407,10 @@ const playerProfile=(()=>{
   showCard()
   function showCard(){
    const host=document.createElement('div')
-   const dialog=modal
-   $('cardHost').replaceChildren(host)
-   modal.classList.remove('editing')
+   const dialog=view||modal
+   const mount=view||$('cardHost')
+   mount.replaceChildren(host)
+   dialog.classList.remove('editing')
    host.style='display:grid;place-items:center'
    const root=host.attachShadow({mode:'open'})
    root.innerHTML=`<style>
@@ -187,12 +435,13 @@ const playerProfile=(()=>{
    address{position:absolute;bottom:0;left:20px;right:20px;height:79px;border-top:3px dashed #d3b575;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-style:normal}address button{box-shadow:none}address button:first-child{background:white}
    menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
    aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px}aside button[aria-pressed=true]{background:#ffdf22}
-   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button></nav></header>
+   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
    <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="Drag to rotate" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
    <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
    const article=root.querySelector('article'),menu=document.createElement('menu')
+   if(friend)buttons[0].remove()
    if(!owner){
     buttons[0].remove()
     root.querySelector('aside').textContent='Guest play'
@@ -283,7 +532,7 @@ const playerProfile=(()=>{
    menu.insertAdjacentHTML('afterbegin','<label>Username<input maxlength="20" pattern="[A-Za-z0-9_]{1,20}" required autocomplete="off"></label><label>Card skin<select><option>Basic</option><option>Wintertide</option></select></label>')
    menu.insertAdjacentHTML('beforeend','<address><button>CANCEL</button><button>SAVE</button></address>')
    const username=menu.querySelector('input'),skin=menu.querySelector('select'),fields=[...menu.querySelectorAll('select')],output=root.querySelector('output')
-   username.value=owner?account.username||'':displayName
+   username.value=friend?friend.username:owner?account.username||'':displayName
    username.placeholder='Choose a username'
    username.title='1–20 letters, numbers or underscores'
    username.readOnly=!owner
@@ -327,22 +576,27 @@ const playerProfile=(()=>{
    buttons[0].onclick=()=>menu.hidden?editCard(true):cancel.click()
    buttons[1].onclick=()=>dialog.close()
    function fitCard(){
-    const scale=Math.min(1,(modal.clientWidth-24)/730,(modal.clientHeight-100)/article.offsetHeight)
+    const scale=Math.min(1,(dialog.clientWidth-24)/730,(dialog.clientHeight-100)/article.offsetHeight)
     article.style.transform='scale('+scale+')'
-    modal.style.setProperty('--cardHeight',article.offsetHeight*scale+'px')
+    dialog.style.setProperty('--cardHeight',article.offsetHeight*scale+'px')
    }
    window.addEventListener('resize',fitCard)
-   disposeCard=()=>{
+   const dispose=()=>{
     window.removeEventListener('resize',fitCard)
     cancelAnimationFrame(returnFrame);cancelAnimationFrame(frame)
    }
+   if(view)view.onclose=()=>{dispose();view.remove()}
+   else disposeCard=dispose
    fitCard()
    draw()
-   if(owner&&!account.username){editCard(true);username.focus()}
+   if(!friend&&owner&&!account.username){editCard(true);username.focus()}
    
   }
  }
  if(hosted){
+  setInterval(()=>presence(true),25000)
+  document.addEventListener('visibilitychange',()=>presence(true))
+  window.addEventListener('online',()=>presence(true))
   $('newRun').disabled=true
   refresh().finally(()=>{$('newRun').disabled=false})
   window.addEventListener('online',()=>{if(read().jobs?.length)refresh()})
@@ -355,5 +609,5 @@ const playerProfile=(()=>{
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
  }
- return {reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ return {openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

@@ -80,6 +80,7 @@ $('backHome').onclick=()=>$('titlePanel').close()
 $('home').onclick=e=>{
  const name=e.target.closest('button')?.dataset.panel
  if(!name)return
+ if(name==='Friends')return playerProfile.openFriends()
  if(name==='Corallection')return openCorallection()
  if(name==='The Beach')return showGraves(true)
  $('panelName').textContent=name.replace(/^The /,'')
@@ -337,9 +338,9 @@ function openCorallection(){
   }
   const footer=make(grid,'div','pages')
   if(pages>1){
-   action(footer,'','◀',()=>{index--;show()}).disabled=!index
+   action(footer,'','Previous',()=>{index--;show()}).disabled=!index
    footer.append('　'+(index+1)+' / '+pages+'　')
-   action(footer,'','▶',()=>{index++;show()}).disabled=index+1===pages
+   action(footer,'','Next',()=>{index++;show()}).disabled=index+1===pages
   }
   ;(first||grid.querySelector('.codexTile'))?.click()
  }

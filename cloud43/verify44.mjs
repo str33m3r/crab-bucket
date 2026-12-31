@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {accountServer} from './server.mjs'
 const sqlite=new DatabaseSync(':memory:')
 sqlite.exec(readFileSync(new URL('./migrations/0001_profiles.sql',import.meta.url),'utf8'))
-const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
+const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),all:()=>({results:p.all(...args)}),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
 const origin='https://unit.test'
 let nonce
 const srv=(await import('./pages/_worker.js')).default
@@ -60,6 +60,14 @@ assert.equal((await call('profile',a)).result.player,null)
 const next=await sign('A')
 assert.equal((await call('profile',next)).result.player.username,'Crab_Queen2')
 assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50,miniBarons:0,bountyWins:0,bountyDeaths:0,fallenWins:0,bountyItems:0})
+const invite=(await call('friends',next,{owner,action:'request',username:'Crab_King1'})).result.people[0]
+assert.equal(invite.state,'sent')
+const pending={owner:other,link:invite.link}
+await call('friends',b,{...pending,action:'card'},403)
+assert.equal((await call('friends',b,{...pending,action:'accept'})).result.people[0].state,'friend')
+assert.equal((await call('friends',b,{...pending,action:'card'})).result.username,'Crab_Queen2')
+await call('friends',b,{...pending,action:'remove'})
+await call('friends',b,{...pending,action:'card'},403)
 sqlite.exec('UPDATE sessions SET expires=0')
 assert.equal((await call('profile',next)).result.player,null)
 console.log('SQLite account tests passed with simulated Google identity')

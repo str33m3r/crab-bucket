@@ -509,7 +509,7 @@ function displayRun(){
  $('balance').textContent=journey?.cash??0
  $('runButton').textContent=journey?'End Run':'Start Run'
  $('openCatalog').hidden=!!journey
- $('enter').textContent=journey?(journey.routePicked?'Fight':'Choose route →'):'Arena →'
+ $('enter').textContent=journey?(journey.routePicked?'Fight':'Choose route'):'Arena'
  $('runInfo').textContent=journey?bucketBiome().name+' · Floor '+journey.floor+(journey.routePicked?' · vs '+encounterName(journey.path.at(-1)):' · Pick a path')+' • '+pair[0].h+'/'+pair[0].maxHP+' HP'+
   (runSaved?'':' · Session only')+'\n'+Object.entries(journey.stats).map(([k,n])=>statText(k,n)).join(' · '):
 
@@ -1027,7 +1027,7 @@ function attachStats(modal){
    bar.switchFit=null
    if(!btn&&!trade&&canCompare){
     const compare=document.createElement('button')
-    compare.type='button';compare.className='cycleFit';compare.textContent='↔ Compare '+definitions[o.gear].Name
+    compare.type='button';compare.className='cycleFit';compare.textContent='Compare '+definitions[o.gear].Name
     compare.onkeydown=e=>{if(e.key===' ')e.stopPropagation()}
     compare.onclick=e=>{e.stopPropagation();draw(starter)}
     header.append('  ',compare)

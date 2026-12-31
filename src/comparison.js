@@ -168,7 +168,7 @@ function fitControl(bar,host,options,offset,redraw){
  }
  const current=options[(offset+Number(alternateFit))%options.length]
  const label=current.slots.map(slotLabel).join(' + ')
- btn.textContent='↔ '+label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
+ btn.textContent=label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
  btn.title='Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')
  bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
 }
