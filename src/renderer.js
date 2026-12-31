@@ -52,7 +52,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
   const phase=((t*.54+trans.length*.381)%1+1)%1
   if(phase<.23)(glints??=[]).push([...point([0,.29,.19]),sin(PI*phase/.23)])
  }
- if(move===1&&actor?.h<=0&&!fall&&n.faces.length&&!n.dropOrigin&&/^(Racing helmet|Boxing glove|Giant spoon|Dinner fork|Scallop|Boot L0|Pearl)$/.test(n.name)){
+ if(move===1&&actor?.h<=0&&!fall&&n.faces.length&&!n.dropOrigin&&/^(Fedora|Briefcase|Racing helmet|Boxing glove|Giant spoon|Dinner fork|Scallop|Boot L0|Pearl)$/.test(n.name)){
   const [px,py]=point(meshCenter(n.faces))
   n.dropOrigin=[(px-w/2)*830/w,(py-h/2)*604/h]
  }

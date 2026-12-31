@@ -67,6 +67,12 @@ sweep([0,0,-.22],[0,0,.27],[[0,.28,.28,'480e16'],[.025,.392],[.23,.41],[.49,.42,
 oval([0,.045,.61],.61,.6,.635,'f12721')
 oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  }
+ function fitBoot(){
+  if(!coconutBoot)return
+  for(const q of new Set(n.faces.flatMap(face=>face.slice(0,3)))){
+   q[0]*=1.2;q[2]*=.89
+  }
+ }
  function prop(id,slot,parent,origin,flip=false){
   joint(['Racing helmet','Scallop','Boot L0','Dinner fork','Giant spoon','Pearl','Pearl'][slot],parent,origin)
   n.slot=slot;n.prop=id
@@ -102,6 +108,15 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  const white='ffffff'
   let nodes=[],n
  function joint(name,parent,p){n={name,parent,p,faces:[]};nodes.push(n);return nodes.length-1}
+ // Preserve the parent's animation without giving signature props any item stats.
+ function looseProp(name,start){
+  const parent=n,faces=parent.faces.splice(start)
+  if(!look?.defeated){
+   joint(name,nodes.indexOf(parent),[0,0,0])
+   n.faces=faces
+   n=parent
+  }
+ }
  function tri(a,b,c,color){n.faces.push([a,b,c,color])}
  // Sweep faceted rings along an axis. Radii are measured in the two perpendicular directions.
  function sweep(a,b,rings,N,color){
@@ -205,6 +220,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
      for(let j=0;j<3;j++)rod([d*.626,.17,.28-.148*j],[d*.657,-.13,.38-.148*j],.029,.015,'1e385c')
     }
     // The right fin holds the handle above the case.
+    const caseStart=n.faces.length
     const leather='773815',trim='391e19'
     box([1.57,-.86,-.44],.18,.365,.608,trim)
     box([1.57,-.86,-.44],.197,.326,.565,leather)
@@ -215,6 +231,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     }
     for(const z of [-.65,-.23])box([1.52,-.39,z],.045,.137,.049,trim)
     box([1.52,-.28,-.44],.056,.047,.26,trim)
+    looseProp('Briefcase',caseStart)
     sweep([0,-.33,1.09],[0,-1.06,1.01],[[0,.19],[.3,.105],[.82,.21],[1,.025]],5,'df2035')
     eyes(.494,.247,1.075,.26)
     for(const eye of nodes.slice(-2)){
@@ -316,6 +333,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    const a=.22,x=p[0],h=p[1]
    p[0]=x*cos(a)-h*sin(a);p[1]=y*.84+x*sin(a)+h*cos(a);p[2]+=.13
    }
+   looseProp('Fedora',start)
    for(const d of [-1,1]){
    const x=d*.386,h=.34
    crabEyes(sweep,[x,h,1.16],.3)
@@ -528,7 +546,8 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   }
   return nodes
  }
- const a=anatomy(index,key,stage,{standard:look?.standard,headgear:!!ids[0],giant:look?.giant,elite:look?.elite,merchant:look?.merchant,joint,body,rod,sweep})
+ const coconutBoot=!isolated&&index===7&&['boot','moon_boots','steel_toes','golden_slipper','hermit_slippers','roller_skates'].includes(ids[2])
+ const a=anatomy(index,key,stage,{coconutBoot,standard:look?.standard,headgear:!!ids[0],giant:look?.giant,elite:look?.elite,merchant:look?.merchant,joint,body,rod,sweep})
  const W=a.width,main=a.main
  const charm=j=>{
   const side=j===5?-1:1
@@ -585,8 +604,10 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  const p=a.turtle?add(a.socket(s,false),[0,Y,0]):[s*W*.55,Y-.31,.56-i*.36]
  const leg=joint('Leg_'+side+i,a.horseshoe?body:root,a.horseshoe?sub(p,nodes[body].p):p)
  const tip=a.foot(s,i,p)
+ // Keep wide cuffs clear of the Coconut Crab's heavy ankle joints.
+ if(coconutBoot)tip[1]-=.14
  if(!(index===3&&i===3)&&specialGear.has(ids[2])){
-  prop(ids[2],2,leg,tip,s<0&&ids[2]!=='rubber_bands');n.piece=ids[2]
+  prop(ids[2],2,leg,tip,s<0&&ids[2]!=='rubber_bands');n.piece=ids[2];fitBoot()
   if(ids[2]==='peg_legs'){
    const width=a.turtle?1.16:index===6||index===7?1.25:a.tail?.8:1
    const height=a.turtle?.61:Math.max(.5,(p[1]*.43-.02)/.54)
@@ -616,14 +637,14 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  joint('Boot '+side+i,leg,tip)
  box([0,.11,0],.125,.11,.17,'9c4821');box([0,.024,0],.14,.04,.18,'372331')
  box([0,.17,.17],.09,.025,.012,'ffbf22')
- n.piece='boot'
+ n.piece='boot';fitBoot()
  joint('Toe',leg,[0,0,0])
  }
  }
  const big=s===a.major
  const natural=index===1?(big?1.59:.65):index===7||a.lob?(big?1.24:.93):(a.shrimp||a.mantis)?.69:a.snow?.84:index===2?.82:1
  const size=look?.giant?(index===1&&big?2.25:Math.max(1.36,natural*1.42)):natural
- const slot=s===1?3:4,item=gear[slot],replacement=ids[slot]==='mantis_gauntlet'||ids[slot]==='pirate_hook',gloved=replacement||look?.elite==='Haymaker'||item==='glove'
+ const slot=s===1?3:4,item=gear[slot],replacement=ids[slot]==='mantis_gauntlet'||ids[slot]==='pirate_hook',gloved=replacement||(look?.elite==='Haymaker'&&!look.defeated)||item==='glove'
  const arm=joint('Arm_Grip_'+side,body,a.turtle?a.socket(s,true):a.oct?[s*W*.54,-.24,.28]:[s*W*.73,-.05,.27])
  const hand=ids[slot]==="lunch_tray"?[s*.39,a.oct?-.30:-.21,1.19]:a.oct&&gloved?[s*.38,-.42,1.48]:a.oct?[s*.21,(item||specialGear.has(ids[slot]))?-.20:-.74,1.23]:[s*((index===1&&big?1.21:a.lob?1.17:a.turtle?1.11:.97)-W*.73),a.turtle?(item||specialGear.has(ids[slot])?-.32:-.99):-.24,a.lob?1.21:a.turtle?1.19:.96]
  if(ids[slot]==='pirate_hook'){hand[0]+=s*.24;hand[1]-=.06}

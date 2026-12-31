@@ -59,7 +59,7 @@ $('loot').onclick=e=>{
  if('back' in data)return showOffers()
  if(data.replace&&discardOffer){
   const j=Number(data.replace)
-  if(confirm(('Discard '+definitions[journey.bag[j]].Name+' for no money and take '+definitions[journey.offer[discardOffer]].Name+'?').toUpperCase()))claim(discardOffer,j)
+  if(confirm(('Discard '+definitions[journey.bag[j]].Name+' for no Sand Dollars and take '+definitions[journey.offer[discardOffer]].Name+'?').toUpperCase()))claim(discardOffer,j)
  }
 }
 

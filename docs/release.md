@@ -46,4 +46,4 @@ After deployment, filter Cloudflare Worker logs for crab-client-error. Confirm l
 
 ## Balance checks
 
-The fixed upgrade policy plays 50 seeded runs per species. Compare dist/balance.json and the Actions summary with tests/balance-baseline.json from v0.33.73. These are regression probes, not human player win rates. A change of at least two mean floors or four escapes in either direction for any species fails the check. Investigate before updating a baseline. Keep previous results and obtain approval for changes to balance or existing baselines.
+The fixed upgrade policy plays 50 seeded runs per species. Compare dist/balance.json and the Actions summary with tests/balance-0.33.75.json. The prior tests/balance-baseline.json records v0.33.73. These are regression probes, not human player win rates. A change of at least two mean floors or four escapes in either direction for any species fails the check. Investigate before updating a baseline. Keep previous results and obtain approval for changes to balance or existing baselines.

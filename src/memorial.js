@@ -27,10 +27,12 @@ function showGraves(escaped=false){
  }
  const tile=layer(540,390),pen=tile.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
  let mesh,angle=0,drag,turned=false,frame=0
+ const facing=previewReturn(spirit,()=>angle,v=>{angle=v;paint()},()=>-.13)
  function paint(){
   frame=0
   render(mesh,540,390,img.data,depth,angle,.14,1.24/mesh[0].modelScale,0,3,mesh[1].p[1])
-  pen.putImageData(img,0,0)
+  if(escaped)groundPreview(pen,img,mesh,angle,.79)
+  else pen.putImageData(img,0,0)
  }
  function turn(dx){
   angle=(angle+dx)%(2*Math.PI)
@@ -141,7 +143,7 @@ function showGraves(escaped=false){
   if(escaped)title.style.fontSize=Math.min(1.87,18/a.name.length)+'cqw'
   const floor=document.createElement('small');floor.textContent='Floor '+a.floor
   plate.append(title);if(!escaped)plate.append(floor)
-  mesh=graveModel(a);angle=-.13
+  facing.cancel();mesh=graveModel(a);angle=-.13
   cancelAnimationFrame(frame);paint()
   spirit.hidden=false;spirit.replaceChildren(tile)
   details()
@@ -222,8 +224,11 @@ function showGraves(escaped=false){
    if(dirty||(!still&&now-lastDraw>=50)){
     if(Number.isFinite(lastDraw)&&!still)elapsed+=Math.max(0,Math.min(100,now-lastDraw))/1000
     lastDraw=now;dirty=false
-    ctx.save();ctx.translate(1280,0);ctx.scale(-1,1)
-    shoreCamera(ctx,lastOcean,0,0,true);ctx.restore()
+    const panning=page.classList.contains('panning')
+    if(!panning){
+     ctx.save();ctx.translate(1280,0);ctx.scale(-1,1)
+     shoreCamera(ctx,lastOcean,0,0,true);ctx.restore()
+    }
     sand.clearRect(0,0,1280,720)
     const count=Math.min(6,roaming.length)
     if(roaming.length>6&&elapsed>=nextSwap){
@@ -233,24 +238,29 @@ function showGraves(escaped=false){
     for(let i=0;i<count;i++){
      const lane=i%2,rank=i>>1
      const phase=elapsed/(2.1+.17*i)+i*1.7
-     const x=640+(lane?1:-1)*(202+88*sin(phase)),y=519+rank*72+10*cos(2*phase)
+     const x=640+(lane?1:-1)*(224+42*sin(phase)),y=519+rank*72+10*cos(2*phase)
      const a=roaming[i]
      let w=slots[i]
      if(!w){
       const tile=layer(160,120),pen=tile.getContext('2d')
       w=slots[i]={tile,pen,img:pen.createImageData(160,120),depth:new Float32Array(19200)}
      }
-     if(w.crab!==a){w.crab=a;w.model=graveModel(a)}
+     const changed=w.crab!==a
+     if(changed){w.crab=a;w.model=graveModel(a)}
      const size=105+rank*22
      w.bounds={x,y:y-size*.24,size}
      sand.globalAlpha=roaming.length>6?Math.min(1,i===slot?(nextSwap-elapsed)*2:i===previous?(elapsed-nextSwap+3)*2:1):1
-     ellipse(sand,x,y,size*.33,size*.06,'#97521560')
-     render(w.model,160,120,w.img.data,w.depth,(lane?1:-1)*.62*cos(phase),.16,1.18/w.model[0].modelScale,elapsed+i,5,w.model[1].p[1])
-     w.pen.putImageData(w.img,0,0)
-     sand.drawImage(w.tile,x-size/2,y-size*.62-3*abs(sin(elapsed*8+i)),size,size*.75)
+     // During travel reuse the rendered tile between steps, keeping camera work light.
+     if(changed||!panning||now-w.drawn>=100){
+      const heading=(lane?1:-1)*.62*cos(phase)
+      render(w.model,160,120,w.img.data,w.depth,heading,.16,1.18/w.model[0].modelScale,elapsed+i,5,w.model[1].p[1])
+      groundPreview(w.pen,w.img,w.model,heading,.9)
+      w.drawn=now
+     }
+     sand.drawImage(w.tile,x-size/2,y-size*.675,size,size*.75)
     }
     sand.globalAlpha=1
-    if(selected)ellipse(sand,640,566,134,18,'#97521560')
+    // Each crab now carries its own foot-aligned shadow.
    }
    requestAnimationFrame(stroll)
   }

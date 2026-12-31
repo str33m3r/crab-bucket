@@ -237,3 +237,17 @@ console.log('Silver protection, gold cleanse, debuff immunity and expiration pas
  }
  console.log('Star Pearl found in all five zone reward pools')
 }
+
+// Signature props are cosmetic. Defeated models retain their natural anatomy.
+for(const [look,prop,count] of [
+ [{index:11,elite:'Haymaker'},'Boxing glove',2],
+ [{index:0,snail:15},'Briefcase',1],
+ [{index:0,snail:14},'Fedora',1]
+]){
+ const live=game.build(0,[],null,look)
+ const dead=game.build(0,[],null,{...look,defeated:true})
+ assert.equal(live.filter(n=>n.name===prop&&n.faces.length).length,count)
+ assert(!dead.some(n=>n.name===prop))
+ if(count===2)assert.equal(dead.filter(n=>n.name.startsWith('Claw_')&&n.faces.length).length,2)
+}
+console.log('Baron props detach and Haymaker retains both claws')

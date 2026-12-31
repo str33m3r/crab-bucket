@@ -99,7 +99,9 @@ $('equipNow').onclick=()=>{
  pick(dest.find(j=>!b[j])??dest[0])
 }
 
-$('ccw').onclick=()=>turn-=PI/5;$('cw').onclick=()=>turn+=PI/5
+const sackRotation=previewReturn(preview,()=>turn,v=>turn=v)
+$('ccw').onclick=()=>{turn-=PI/5;sackRotation.delay()}
+$('cw').onclick=()=>{turn+=PI/5;sackRotation.delay()}
 preview.onpointerdown=e=>{dragX=e.clientX;preview.setPointerCapture(e.pointerId)}
 preview.onpointermove=e=>{if(dragX!==null){turn+=(e.clientX-dragX)*.018;dragX=e.clientX}}
 preview.onlostpointercapture=()=>dragX=null

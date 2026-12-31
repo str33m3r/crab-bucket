@@ -132,7 +132,7 @@ function beachPan(page,sky){
    c.drawImage($('walkers'),x,0,1280,720)
    c.drawImage(scene,x-1280,0)
    c.drawImage(stones,x-1280,0)
-   slide.style.opacity=String(ease(t/.1))
+   // Keep the moving scene opaque throughout the handoff.
    page.style.setProperty('--arrival',ease((t-.86)/.14))
    return
   }
@@ -169,7 +169,7 @@ function beachPan(page,sky){
  }
  function tick(now){
   if(!page.open)return
-  const dt=last==null?0:Math.min(80,now-last)
+  const dt=last==null?0:Math.min(34,now-last)
   last=now
   position=Math.min(1,Math.max(0,position+(back?-1:1)*dt/1550))
   if(reduced.matches||position===(back?0:1))return finish()
@@ -179,6 +179,7 @@ function beachPan(page,sky){
  function start(){
   if(reduced.matches)return finish()
   if(sky)prepare()
+  else slide.style.opacity='1'
   page.classList.add('panning');slide.hidden=false
   last=null;paint(position);frame=requestAnimationFrame(tick)
  }

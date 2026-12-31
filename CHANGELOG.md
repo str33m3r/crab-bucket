@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.33.74 — Release checks (unreleased)
+## 0.33.75 — Beach and Baron polish (unreleased)
+
+- Ground Beach walkers, stabilize escape labels and smooth scene changes.
+- Return 360° previews to their starting angles and fit Coconut Crab footwear.
+- Show Haymaker’s bare claws after his gloves fall, plus loose props for Loan Shark and Codfather.
+- Clarify Sand Dollar spending and increase PvE HP and attack by 3% without changing player bounties.
+
+## 0.33.74 — Release checks
 
 - Add hosted error reporting, automated balance comparisons and release tagging.
 - Keep gameplay and account storage unchanged.
