@@ -38,3 +38,20 @@ The proposed workflow checks pull requests and builds on pushes to main and play
 ## Release checks
 
 The check command includes 800 simulated runs and writes dist/balance.json. GitHub Actions also displays changes by species. Hosted builds report limited error coordinates and rejection counts to the same site's Worker. Offline games send nothing. See [diagnostics and release tags](docs/release.md#release-tags-and-diagnostics).
+
+## JavaScript source map
+
+Use [src/order.txt](src/order.txt) to find related scripts. Files share one script scope. The builder joins files on the same row verbatim, then joins rows with a newline. Blank rows preserve line numbers in the published HTML. Register each new file once and end it with a newline.
+
+| Area | Start here |
+|---|---|
+| Combat | `combat.js` for damage and healing, `battle-setup.js` for state, `battle-tick.js` for each simulation step |
+| Combat presentation | `battle-sounds.js` and `battle-controls.js` |
+| Map | `routes.js` for generation and enemy stats, `map-art.js` for drawing, `map-view.js` for interaction |
+| Encounters | `map-bounties.js` and `mutation-offers.js` |
+| Runs | `run-identity.js`, `journey.js` for checkpoints and progression, `run-summary.js` for results |
+| Loot | `rewards.js` for rolls and healing, `reward-panel.js` for choices, `stat-preview.js` for comparisons |
+| Graveyard and Beach | `memorial.js` for history and selection, `memorial-scene.js` for scenery and transitions |
+| Main menu | `menu.js`, `corallection.js` and `reef-scene.js` |
+
+For a source-only refactor, run `node tools/check.cjs` before and after. When a matching milestone manifest exists, the check compares every website file with the verified release. Keep existing manifests intact. For an intentional release change, use a new version.

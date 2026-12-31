@@ -8,16 +8,12 @@ const read = file => fs.readFileSync(file, 'utf8')
 const version = read('VERSION').trim()
 assert.match(version, /^\d+\.\d+\.\d+$/)
 const catalog = JSON.parse(read('data/catalog.json'))
-const order = read('src/order.txt').trim().split(/\s+/)
-assert.deepEqual([...order].sort(), fs.readdirSync('src').filter(f => f.endsWith('.js')).sort(),
+// Each manifest row produces one chunk. Preserve blank rows for release line numbers.
+const rows = read('src/order.txt').trim().split(/\r?\n/).map(line => line.match(/\S+/g) || [])
+assert.deepEqual(rows.flat().sort(), fs.readdirSync('src').filter(f => f.endsWith('.js')).sort(),
   'List every script in src/order.txt exactly once')
 
-// Keep the shipped 0.33.73 whitespace so the cleanup can be verified byte for byte.
-const gaps = {'models.js':2,'renderer.js':2,'combat.js':4,'hud.js':4,'rewards.js':3,'input.js':3}
-const scripts = order.map((file,i) => {
-  const gap = i ? (gaps[file] ?? 1) : 0
-  return '\n'.repeat(gap) + read('src/'+file).replaceAll('\r\n','\n')
-}).join('')
+const scripts = rows.map(files => files.map(file => read('src/'+file).replaceAll('\r\n','\n')).join('')).join('\n')
 const code = 'const master=' + JSON.stringify(catalog) + ';\n' + scripts
 new Function(code)
 const template = read('src/index.html')
