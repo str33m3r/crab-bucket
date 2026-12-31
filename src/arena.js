@@ -172,6 +172,7 @@ function punchText(text,size,tone){
  g.drawImage(outcomeTiles.get(key),-700,-160)
 }
 function paintLettering(g,text,size,tone){
+ text=String(text).toUpperCase()
  const palette={crab:['#ff912f','#ff5920','#ff8849','#fff0b9','#97202b'],resolve:['#c1f8ff','#64e4ff','#64e4ff','#64e4ff','#247ca9'],miss:['#fff','#e2e8f0','#c4cfdd','#98a6bc','#344367'],white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
  g.save()
  g.transform(1,0,-.025,1,0,0)

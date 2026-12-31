@@ -169,7 +169,7 @@ function fitControl(bar,host,options,offset,redraw){
  const current=options[(offset+Number(alternateFit))%options.length]
  const label=current.slots.map(slotLabel).join(' + ')
  btn.textContent=label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
- btn.title='Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')
+ btn.title=('Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')).toUpperCase()
  bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
 }
 function gearForecast(k,b,index,dest,offset=0){
@@ -196,7 +196,7 @@ function previewSack(index,dest,offset=0){
  fitControl(bar,$('hint'),preview?.options||[],offset,n=>previewSack(index,dest,n))
  if(!preview){bar.classList.remove('forecast');bar.innerHTML=bar.original;bar.title=bar.tip;return}
  const base=stats(k,bag),next=preview.after
- bar.classList.add('forecast');bar.title=preview.note
+ bar.classList.add('forecast');bar.title=String(preview.note||'').toUpperCase()
  function color(val,change){
   return change?'<span class="'+(change>0?'riseStat':'fallStat')+'">'+(change>0?'▲':'▼')+val+'</span>':String(val)
  }

@@ -151,7 +151,7 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
 function drawStatus(x,type,value,g=screenCanvas.getContext("2d"),percent=false){
  g.save();g.translate(x,252);statusArt(type,g);g.restore()
  if(type==='Living Fossil')return
- const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'||percent?'%':'')
+ const text=value===Infinity?'∞':(type==='Bleed'?'X':'')+value+(type==='Chill'||percent?'%':'')
  g.save()
  g.translate(x+13,270)
  g.font='1000 21px "Arial Black",Impact,system-ui,sans-serif'

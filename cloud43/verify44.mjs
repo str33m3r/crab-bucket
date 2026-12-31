@@ -60,6 +60,7 @@ assert.equal((await call('profile',a)).result.player,null)
 const next=await sign('A')
 assert.equal((await call('profile',next)).result.player.username,'Crab_Queen2')
 assert.deepEqual((await call('profile',next)).result.player.stats,{runs:1,escapes:1,wins:35,barons:5,best:50,miniBarons:0,bountyWins:0,bountyDeaths:0,fallenWins:0,bountyItems:0})
+assert.equal((await call('leaderboard',next,{owner,metric:'escapes'})).result.rows[0].username,'Crab_Queen2')
 const invite=(await call('friends',next,{owner,action:'request',username:'Crab_King1'})).result.people[0]
 assert.equal(invite.state,'sent')
 const pending={owner:other,link:invite.link}

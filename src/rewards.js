@@ -380,11 +380,11 @@ function showGraves(escaped=false){
  function addRow(a){
   const b=button(namesList,'',()=>select(a,b))
   const name=document.createElement('span')
-  name.textContent=a.name;b.title=a.name
+  name.textContent=a.name;b.title=a.name.toUpperCase()
   b.innerHTML=miniature(null,graveModel(a));b.append(name)
   if(!escaped&&a.defense?.victories>=5){
    const badge=document.createElement('i')
-   badge.innerHTML=miniature('mapWanted'+a.visual);badge.title='Most Wanted';b.append(badge)
+   badge.innerHTML=miniature('mapWanted'+a.visual);badge.title='MOST WANTED';b.append(badge)
   }
   if(!selected)select(a,b)
  }
@@ -963,7 +963,7 @@ function attachStats(modal){
  const {k,bag,mutations,offer:o}=journey,base=stats(k,bag)
  function cells(st){
   const hand=j=>st.support[j]?['2H',0]:[statDisplay(st.atk[j])+' / '+statDisplay(st.d[j]/10)+'s',st.atk[j]/st.d[j]]
-  return [['HP',Math.max(1,journey.hp+st.maxHP-base.maxHP)+' / '+st.maxHP,st.maxHP],['DPS',damageRate(st).toFixed(1),damageRate(st)],['Defense',st.def,st.def],['L · Atk / Time',...hand(0)],['R · Atk / Time',...hand(1)],['Crit',Math.round(100*st.crit)+'%',st.crit],['Dodge',Math.round(100*st.dodge)+'%',st.dodge],['Block',blockPercent(st)+'%',blockPercent(st)]]
+  return [['HP',Math.max(1,journey.hp+st.maxHP-base.maxHP)+' / '+st.maxHP,st.maxHP],['DPS',damageRate(st).toFixed(1),damageRate(st)],['Defense',st.def,st.def],['L · ATK / SPD',...hand(0)],['R · ATK / SPD',...hand(1)],['Crit',Math.round(100*st.crit)+'%',st.crit],['Dodge',Math.round(100*st.dodge)+'%',st.dodge],['Block',blockPercent(st)+'%',blockPercent(st)]]
  }
  const initial=cells(base)
  const starter=frame.querySelector('[data-claim="gear"]')

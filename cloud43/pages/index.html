@@ -14,7 +14,7 @@ button:hover:enabled,select:hover:enabled{border-color:white}
 button:disabled,select:disabled{cursor:default;opacity:.62}
 section{position:relative;container-type:inline-size;overflow:hidden;border-radius:18px;box-shadow:0 6px #0006}
 canvas{display:block;width:100%}
-section button{border:.32cqw solid #fff7e1;color:#fff6dd;background:#07183a;box-shadow:0 .5cqw #505265;border-radius:1.55cqw;font:1000 2cqw system-ui;padding:.55cqw;line-height:1.15}
+section button{border:.32cqw solid #fff7e1;color:#fff6dd;background:#07183a;box-shadow:none;border-radius:1.55cqw;font:1000 2cqw system-ui;padding:.55cqw;line-height:1.15}
 section button:enabled:hover{transform:translateY(-.25cqw);filter:brightness(1.12)}
 section button:active:enabled{transform:translateY(.2cqw)}
 #go{position:absolute;left:3%;bottom:5.4%;width:20%;height:13%;font-size:2.7cqw;background:#ffdc21;color:#071735}
@@ -76,8 +76,6 @@ footer nav{justify-content:center}
 
 #go.playing,#go.hold{left:auto;right:19.9%;bottom:4%;height:8.7%;width:5.2%;background:#07183a;color:#fff6dd;font-size:0}
 
-
-
 }
 
 [hidden]{display:none!important}
@@ -121,9 +119,6 @@ footer nav{justify-content:center}
 #supply i{position:absolute;top:-.5cqw;left:-.5cqw;font-size:1.8cqw;width:2.6cqw;z-index:1}
 #traits{display:flex;justify-content:space-evenly;margin-top:.36cqw}
 
-
-
-
 #tray{width:96%;background:#071632;margin:1.5cqw auto 0;padding:12px 16px;display:flex;align-items:center;gap:10px;border-radius:16px;flex-wrap:wrap}
 #hint{flex:1;min-width:160px;font-size:13px}
 #numbers{font-size:12px;color:#a2f5ff;flex-basis:100%;letter-spacing:.04em}
@@ -165,7 +160,6 @@ body:has(#pack:not([hidden])){display:block}
 #cols label{display:block;min-width:0}
 #cols .grid{align-items:start}
 
-
 .climber{position:absolute;pointer-events:none;width:44%;left:28%;top:-5.9cqw}
 #grip{width:36.0656%;left:31.9672%;top:-6.5cqw;z-index:3}
 #flap{z-index:1}
@@ -180,7 +174,6 @@ body:has(#pack:not([hidden])){display:block}
 @media(max-width:680px) and (orientation:portrait){.climber,#grip{width:48%;left:17%;top:-7.65cqw}
 #grip{top:-8.25cqw}
 }
-
 
 #tip,#compare{background:#061633;color:#fff6df;border:2px solid #6abfc6;border-radius:16px;padding:12px;box-shadow:0 6px 18px #03132b55;text-align:left}
 #tip{position:fixed;z-index:10000;width:276px;pointer-events:none}
@@ -235,7 +228,6 @@ body:has(#pack:not([hidden])){display:block}
 .record div{flex:1;min-width:130px}
 .record small{display:block;letter-spacing:0;font-size:13px}
 
-
 #flap:before,.carry:after,.belt:after{content:'';position:absolute;inset:.63cqw;border:.13cqw dashed #ffefb797;border-radius:inherit;pointer-events:none}
 #flap:after{content:'';position:absolute;bottom:-.42cqw;width:88%;height:.45cqw;background:repeating-linear-gradient(90deg,#f7d393 0 .26cqw,#273246 .26cqw .52cqw);border-block:.14cqw solid #06263a}
 .pull{position:absolute;left:10%;bottom:-1.72cqw;width:1.45cqw;height:2.4cqw;border:.4cqw solid #ffcb51;background:#653b21;border-radius:.42cqw;transform:rotate(26deg);box-shadow:.13cqw .23cqw #54281c;z-index:2}
@@ -253,16 +245,14 @@ body:has(#pack:not([hidden])){display:block}
 @media(min-width:681px),(orientation:landscape){#grip{width:38.6%;left:30.7%;top:-5.9cqw}}
 @media(max-width:680px) and (orientation:portrait){.belt{display:none}#rucksack{width:96%;padding:0 3% 3%}#flap{margin:0 -3% 3%}.pull{bottom:-2cqw}#cols{gap:2cqw}}
 
-
 #traits{gap:.45cqw;flex-wrap:wrap;align-items:center;padding:.36cqw 0}
 #traits .traitToggle{flex:1 0 28%;clip-path:none;border:.19cqw solid #627ca6;border-radius:1cqw;min-height:4.9cqw;width:auto;height:auto;padding:.4cqw;background:#152b50;color:#f9f4df;font-size:1.12cqw;text-transform:none;line-height:1.2}
 #traits .traitToggle:hover{border-color:#52efd9}
 #traits .traitToggle[aria-pressed=true]{color:#082047;background:#ffde12;border-color:#fff1a2}
 @media(max-width:680px) and (orientation:portrait){#traits .traitToggle{font-size:2.9cqw;min-height:10cqw}}
 
-
 .packTabs{display:flex;gap:.55cqw;margin-bottom:.6cqw}
-.packTabs button{flex:1;font-size:1.52cqw;border-radius:3cqw;padding:.48cqw;border:.15cqw solid #709bc8}
+.packTabs button{flex:1;font-size:1.52cqw;border-radius:.9cqw;padding:.48cqw;border:.15cqw solid ivory}
 .packTabs button[aria-pressed=true],#runButton,.skipLoot{background:#ffdc10;color:#081639;border-color:#ffdf33}
 #runInfo,#mutHelp{margin-top:1cqw;background:#123359;border:1px solid #24648c;border-radius:1cqw;padding:1cqw;white-space:pre-line;text-transform:none;color:#a7fff1;font-size:1.15cqw}
 #runInfo{min-height:5cqw;display:grid;place-items:center}
@@ -304,7 +294,7 @@ body:has(#pack:not([hidden])){display:block}
 #runButton{white-space:nowrap}
 @media(max-width:680px) and (orientation:portrait){#mutHelp{max-height:28cqw}#tray{gap:5px}#tray #hint{flex-basis:100%}}
 
-#fresh{background:#44efd3;color:#082047;border-color:#acfff2}
+#fresh{background:#102950;color:ivory;border-color:ivory}
 #cols #loadout{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}
 #gearPane{grid-area:2/1;display:flex!important;flex-direction:column;justify-content:space-between}
 #gearPane #view{flex:1;min-height:14cqw;max-height:18cqw}
@@ -389,7 +379,6 @@ body:has(#pack:not([hidden])){display:block}
 .sandy #scout{font-size:14px;padding:4px 14px 10px;margin:0;color:#fff8dc}
 @media(max-width:680px){#route.sandy{width:97vw}.sandControls{flex-wrap:wrap;padding:6px}.sandControls b{flex-basis:100%;text-align:center;font-size:14px}.sandControls button{padding:5px}.sandy #scout{font-size:12px}.sandFrame{max-height:calc(96dvh - 134px)}}
 
-
 #home{position:fixed;inset:0;padding:0;margin:auto;width:min(1240px,100vw);height:min(800px,100dvh);max-width:none;max-height:none;overflow:hidden;border:0;border-radius:22px;background:#ffc356;color:#fff9df;isolation:isolate}
 #home::backdrop{background:#04142b}
 #home[open]{display:grid;place-items:center}
@@ -403,7 +392,7 @@ body:has(#pack:not([hidden])){display:block}
 #homeCard button:hover{filter:brightness(1.15);transform:translateY(-1px)}
 #collectionInfo{display:block;color:#b4f6ec;font:750 13px system-ui;letter-spacing:0;padding-top:8px}
 
-#homeButton{border-color:#73d8d9}
+#homeButton{border-color:ivory}
 @media(max-height:540px){#homeCard{margin-top:0;padding:10px 24px;gap:6px}#homeCrab{display:none}#homeCard h1{font-size:28px;margin:2px}#homeCard button{padding:6px}#collectionInfo{padding-top:1px}}
 .sandFrame{background:#ffd57a}
 .sandBoard .node,.mapPlayer{height:4.6cqw;width:6.8cqw;background:#a455222b;box-shadow:0 .55cqw .15cqw #81481754;border:0}
@@ -454,7 +443,7 @@ body .statLine.setOn{color:#66ffb1;background:#105347;border-radius:5px;padding:
 #homeArt{background:none}
 #homeCard{position:absolute;margin:0;top:34%;bottom:9%;left:34%;width:30%;padding:1.7cqw 1.2cqw;gap:.7cqw;border:.4cqw solid #02616c;border-radius:3cqw;box-shadow:0 .55cqw #003e4d,inset 0 .3cqw #47edde;background:linear-gradient(115deg,#16c6b1,#009c94 40%,#008082);align-content:center}
 #homeCrab,#homeCard h1{display:none}
-#homeCard button,#menuAudio{border-radius:4cqw;background:#061433;box-shadow:0 .33cqw #012b44;font:1000 2.5cqw/1 system-ui;padding:1cqw .2cqw;border:.2cqw solid #002340}
+#homeCard button,#menuAudio{border-radius:4cqw;background:#061433;box-shadow:none;font:1000 2.5cqw/1 system-ui;padding:1cqw .2cqw;border:.2cqw solid #002340}
 #homeCard #newRun{order:0}
 #homeCard #continueRun{order:-1}
 #collectionInfo{font:900 1.1cqw/1.16 system-ui;color:#fffdda;letter-spacing:0;display:block}
@@ -880,7 +869,7 @@ body *,body *::before,body *::after{box-shadow:none!important}
 #loot .clamazon :is(#reroll,#trade){color:#081637;background:#ffdf08}
 .clamazon :is(#reroll,#trade) .dollars{color:#081637}
 #loot .clamazon button:disabled{opacity:.65;cursor:default}
-#shopDetail{position:absolute;left:5%;width:39.5%;top:17%;max-height:63%;padding:1.4cqw;display:block;overflow:auto;font-size:1.35cqw;line-height:1.36;scrollbar-width:thin}
+#shopDetail{position:absolute;left:5%;width:39.5%;top:17%;max-height:63%;padding:1.4cqw;display:block;overflow:auto;font-size:1.35cqw;line-height:1.36;scrollbar-width:none;overscroll-behavior:contain}
 #shopDetail[hidden]{display:none}
 #shopDetail b{display:block;font-size:2.05cqw}
 #shopDetail small,#shopDetail .statLine,#shopDetail .setTitle{display:block;font-size:1.28cqw}
@@ -954,7 +943,6 @@ body *,body *::before,body *::after{box-shadow:none!important}
  #runMenu button{min-height:30px;padding:5px;margin-top:4px;font-size:14px}
  #titlePanel{padding:12px}
 }
-
 
 #loot .clamazon .rewardBag{position:absolute;z-index:7;top:12%;bottom:3%;left:2%;width:42%;padding:1cqw;overflow:auto;border:2px solid ivory;background:#091634}
 #loot .clamazon .rewardBag h3,#loot .clamazon #inspectText{margin:.45cqw 0;font-size:1.32cqw;line-height:1.15}
@@ -1099,8 +1087,6 @@ main #go:is(.playing,.hold):not([hidden]){font-size:2.1cqw}
 #loot .saleRow button .dollars svg{width:1.12em;height:1.12em}
 #shopDetail #closeTrade:focus-visible{outline:2px solid white}
 
-
-
 html body :is(#roster,#workshop,#loot:not(:has(.clamazon)))[open]{
  width:calc(var(--gameW)*.92)!important;height:calc(var(--gameH)*.92)!important;inset:0;margin:auto;box-sizing:border-box}
 #titlePanel[open],#runMenu[open]{box-sizing:border-box;max-height:90dvh;max-width:92vw;overflow:auto}
@@ -1111,7 +1097,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
  box-sizing:border-box!important;display:inline-grid!important;place-items:center!important;flex:none!important;
  width:var(--xs)!important;height:var(--xs)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
  border:2px solid #ffe694!important;border-radius:28%!important;padding:0!important;font-size:0!important;line-height:0!important;
- background:#0c2146 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23fff8dc' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/66% 66% no-repeat!important;box-shadow:0 3px #041330!important}
+ background:#102c50 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4L16 16M16 4L4 16' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") center/55% 55% no-repeat!important;box-shadow:none!important}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,button[data-back]):hover{filter:brightness(1.35)}
 main>header nav{left:2%;width:96%;align-items:center}
 main #openPack{margin-left:auto;order:2}
@@ -1126,8 +1112,6 @@ button[role=switch][aria-checked=true]::after{background:radial-gradient(circle 
 #loot .lootGrid:has(>:only-child){display:grid;grid-template-columns:minmax(0,1fr)}
 #loot .lootGrid:has(>:nth-child(2):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #loot .lootGrid>.lootCard{width:100%;max-width:none;box-sizing:border-box;min-width:0;align-self:stretch}
-
-
 
 :root{--xs:clamp(26px,calc(var(--gameW)*.036),58px)}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,button[data-back]):not([hidden]),#pack #flap #coin{
@@ -1329,7 +1313,6 @@ svg:has(>.traitMotion),svg:has(>.koStar){filter:drop-shadow(0 .14em .04em #01082
 #openPack[hidden]{display:none!important}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,button[data-back]):not([hidden]){width:var(--xs)!important;height:var(--xs)!important;min-width:var(--xs)!important;max-width:var(--xs)!important;min-height:var(--xs)!important;max-height:var(--xs)!important;box-sizing:border-box!important;display:inline-grid!important;place-items:center;padding:0!important}
 
-
 .fxBadge *{transform-origin:96px 96px}
 .bGhost{animation:ghostDrift 3.1s ease-in-out infinite}
 .bRoll{animation:dieRoll 3s ease-in-out infinite}
@@ -1397,13 +1380,12 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 #googleSlot{width:min(240px,100%);height:32px;flex:none;position:relative;font:400 14px/normal Arial,sans-serif;text-transform:none}
 #googleSlot[data-pending]{opacity:0;pointer-events:none}
 
-
 #pack #flap strong,#loot .clamazon #lootTitle{transform:none!important}
 html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,#profileClose,button[data-back],button[aria-label^="Close" i],.dollars,#coin,.shopWallet):not([hidden]),#pack #flap #coin{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 #pack #cols :is(#hands,#armor,#supply,#storage){padding-inline:0;gap:.8cqw;justify-content:center;grid-template-columns:repeat(4,minmax(0,1fr))}
 #pack #cols :is(#armor,#supply){grid-template-columns:repeat(3,calc(25% - .6cqw))}
 #pack #cols :is(#hands,#armor,#supply,#storage) .cell{width:100%;height:auto;min-height:0;aspect-ratio:1.23;box-sizing:border-box;align-self:center;justify-self:center}
-#home .buildLabel{position:absolute;left:2.25%;bottom:3.4%;z-index:2;pointer-events:none;color:#fff8db;font:900 1.55cqw/1.2 system-ui;text-transform:none!important;letter-spacing:.035em;-webkit-text-stroke:.35cqw #091632;paint-order:stroke fill;text-shadow:0 .17cqw #091632}
+#home .buildLabel{position:absolute;left:2.25%;bottom:3.4%;z-index:2;pointer-events:none;color:#fff8db;font:900 1.55cqw/1.2 system-ui;text-transform:uppercase!important;letter-spacing:.035em;-webkit-text-stroke:.35cqw #091632;paint-order:stroke fill;text-shadow:0 .17cqw #091632}
 #pack #cols :is(#hands,#armor) label{min-width:0;width:100%}
 #pack #tray #hint .prepStatus{position:static;display:inline-block;vertical-align:middle;width:3.45cqw;height:3.14cqw;background:none;border:0;box-shadow:none;margin:0 .14cqw}
 #loot .fitContents.choicePage{box-sizing:border-box;min-height:54cqw;display:flex;flex-direction:column;justify-content:center;padding:6cqw 2cqw 10cqw}
@@ -1551,7 +1533,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #memorial .graveDetails button span{grid-column:2;text-align:center;overflow-wrap:anywhere;font:inherit}
 #memorial .graveTabs{display:grid;grid-template-columns:1fr 1.65fr 1.65fr;gap:.3cqw}
 #memorial .graveTabs button{flex:1;padding:.6cqw .15cqw;font-size:.98cqw;border-width:.1cqw}
-#memorial .graveDetails{overflow:auto;scrollbar-width:thin;min-height:0}
+#memorial .graveDetails{overflow:auto;scrollbar-width:none;overscroll-behavior:contain;min-height:0}
 #memorial .graveDetails div{display:flex;align-items:center;gap:.6cqw;padding:.6cqw;border-bottom:.1cqw solid #324970;text-align:left;min-height:2.9cqw;font-size:1.04cqw}
 #memorial .graveDetails b{color:#ffdf08;text-align:right;flex:1;overflow-wrap:anywhere;font-size:1.1cqw}
 #memorial .graveDetails svg{width:3cqw;height:3cqw;flex:none}
@@ -1686,12 +1668,12 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 @media(prefers-reduced-motion:no-preference){#route .chestReceipt{animation:fadeChest 3s both}}
 @keyframes fadeChest{0%,100%{opacity:0}8%,85%{opacity:1}}
 #home[style*="--menuArrival"]>:not(#homeArt,#walkers,#shore){opacity:var(--menuArrival)}
-html body #quick #quickClose:not([hidden]){
- border-width:2px!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23fff8dc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")!important
-}
+html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,button[data-back]):not([hidden]){
+ border:clamp(1.5px,calc(var(--xs)*.07143),4px) solid #ffda23!important;border-radius:calc(var(--xs)*.2143)!important}
+html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#closeTrade,button[data-back]):focus-visible{background-color:#235285!important;outline:2px solid ivory}
+:is(#shopDetail,.graveDetails,.lootCard,.bountyList,.crewBody,.chatLog)::-webkit-scrollbar{display:none}
 #loot .bountyPage .lootGrid{height:34cqw;grid-template-rows:minmax(0,1fr);margin:0}
-#loot .bountyPage .lootCard{min-height:0;overflow-y:auto;scrollbar-width:thin;font-size:1.16cqw}
+#loot .bountyPage .lootCard{min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;font-size:1.16cqw}
 #loot .bountyPage .lootCard>svg{flex:none;height:7cqw}
 #loot .bountyPage .lootCard .statLine{line-height:1.25}
 #loot .bountyPage .cornerSkip{width:14cqw}
@@ -1724,13 +1706,13 @@ html body #quick #quickClose:not([hidden]){
 #bountyPreview h2:before,#bountyPreview h2:after{content:'✦';font:1.8cqw/1 system-ui;vertical-align:middle;margin:0 .65cqw}
 #bountyPreview canvas{margin:0;clip-path:none;display:block;width:100%;height:auto;position:static;touch-action:none;cursor:grab;filter:drop-shadow(.25cqw .6cqw #81330a46)}
 #bountyPreview strong{font-size:2.25cqw;overflow-wrap:anywhere;max-width:86%}
-html body #bountyPreview .bpsmall{text-transform:none!important;font-size:1.5cqw;margin:.15cqw 0 1.4cqw;overflow-wrap:anywhere}
+html body #bountyPreview .bpsmall{font-size:1.5cqw;margin:.15cqw 0 1.4cqw;overflow-wrap:anywhere}
 #bountyPreview .bparticle{text-align:left;min-width:0}
 #bountyPreview .bpsummary{display:grid;grid-template-columns:repeat(3,1fr);gap:.55cqw}
 #bountyPreview .bpsummary div{padding:.65cqw 1cqw;background:#123058;border-radius:.65cqw;display:flex;justify-content:space-between;font-size:1.45cqw}
 #bountyPreview b,#bountyPreview h3{color:#ffdf10}
 #bountyPreview h3{font-size:1.6cqw;margin:1cqw 0 .4cqw}
-#bountyPreview .bountyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4cqw;max-height:17.6cqw;overflow:auto;scrollbar-width:thin}
+#bountyPreview .bountyList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4cqw;max-height:17.6cqw;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 #bountyPreview .bountyList:last-child{max-height:9cqw}
 #bountyPreview .bountyList div{display:flex;align-items:center;gap:.6cqw;font-size:1.42cqw;line-height:1.1;background:#10284b;border-radius:.6cqw}
 #bountyPreview .bountyList svg{width:4.1cqw;height:4.1cqw;flex:none}
@@ -1783,11 +1765,12 @@ html body #bountyPreview .bpsmall{text-transform:none!important;font-size:1.5cqw
 #crew .gold,#crew [aria-pressed=true]{background:#ffdf0e;border-color:#ffdf0e;color:#081738}
 #crew .danger{background:#a32e2a}
 #crew .crewNav{margin:0 4cqw 2.3cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}
-#crew .crewBody{height:min(49cqw,53dvh);margin:0 4cqw;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#crew .crewBody{height:min(49cqw,53dvh);margin:0 4cqw;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 #crew .crewRow,#crew form{display:flex;align-items:center;gap:1.6cqw;padding:1.1cqw 2cqw;background:#112d53;border-radius:1.7cqw;min-height:11cqw;margin-bottom:1.25cqw}
 #crew .crewAvatar{display:grid;place-items:center;width:10cqw;flex:none}
 #crew .crewAvatar svg{width:10cqw;height:9cqw}
-html body #crew :is(.crewName,input,.crewNote,p){text-transform:none!important}
+/* Only player-provided names and private messages retain their original case. */
+html body .playerHandle,html body #crew :is(.crewName,input,.chatBubble p){text-transform:none!important}
 #crew .crewName{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:2.9cqw}
 #crew h3{font-size:2.2cqw;letter-spacing:.09em;text-align:left;color:#fedc10;margin:1.6cqw 0}
 #crew .crewNote{font-size:2.2cqw;color:#bce2ff;min-height:6cqw;padding:1.3cqw 3cqw}
@@ -1826,7 +1809,7 @@ html body #crew :is(.crewName,input,.crewNote,p){text-transform:none!important}
 #crew.chatting .crewBody{display:flex;flex-direction:column;gap:1cqw}
 #crew.chatting form{flex:none;margin:0}
 #crew.chatting form[hidden]{display:none}
-#crew .chatLog{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1cqw;background:#06122c;border-radius:1.6cqw}
+#crew .chatLog{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overscroll-behavior:contain;padding:1cqw;background:#06122c;border-radius:1.6cqw}
 #crew .chatBubble{width:fit-content;max-width:82%;background:#15365f;color:#fff9e1;border-radius:1.9cqw 1.9cqw 1.9cqw .35cqw;margin:.85cqw;padding:1.3cqw 2cqw;text-align:left}
 #crew .myBubble{margin-left:auto;background:#ffda2e;color:#081738;border-radius:1.9cqw 1.9cqw .35cqw 1.9cqw}
 #crew .chatBubble p{color:inherit!important;text-shadow:none;font-weight:700;font-size:max(14px,2.6cqw);line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
@@ -1839,6 +1822,107 @@ html body #crew :is(.crewName,input,.crewNote,p){text-transform:none!important}
  #crew .crewRow .crewName{font-size:3.1cqw}
  #crew.chatting .crewNav>span{font-size:2.45cqw}
 }
+/* All-time standings */
+#ranks{padding:0;border:3px solid ivory;border-radius:min(2vw,3.55dvh);background:linear-gradient(#102e52,#081634 65%);color:#fff9df;max-width:none;container-type:inline-size;text-align:center}
+#ranks::backdrop{background:#041636a6;backdrop-filter:blur(3px)}
+#ranks *{font-family:system-ui;font-weight:900;box-sizing:border-box}
+#ranks button{font-size:1.75cqw;line-height:1.1;background:#12335b;color:ivory;border:none;box-shadow:none;border-radius:1.15cqw;padding:0;margin:0}
+#ranks button:enabled:hover{filter:brightness(1.24)}
+#ranks .rankHead{display:grid;place-items:center;height:10.6cqw}
+#ranks .rankHead>svg{height:6cqw;width:58%}
+#ranks .crewClose{display:grid;place-items:center;position:absolute;right:3cqw;top:2.8cqw;width:5cqw;height:5cqw;border:.34cqw solid #ffda23}
+#ranks .crewClose svg{width:55%}
+#ranks .scope{display:flex;justify-content:flex-start;gap:1cqw;margin-bottom:2cqw}
+#ranks .scope button{width:16cqw;height:4.8cqw;border:.22cqw solid ivory}
+
+#ranks .ladder{display:grid;grid-template-rows:3.5cqw minmax(0,1fr);min-height:0}
+#ranks .columns,#ranks .entry{width:100%;display:grid;grid-template-columns:13% 1fr 30%;align-items:center;padding-right:1.5cqw}
+#ranks .columns{font-size:1.34cqw;color:#a5d8fb}
+#ranks .entry{background:#10284c;height:5.85cqw;margin-bottom:.46cqw;opacity:1;filter:none}
+#ranks .entry:disabled{cursor:default}
+#ranks .entry b{font-size:1.8cqw;color:#b4dfff}
+#ranks .entry:is(.place1,.place2,.place3) b{color:#102040;background:#ffce36;justify-self:center;width:3.45cqw;line-height:3.45cqw;border-radius:50%;box-shadow:inset 0 -.3cqw #ad701e}
+#ranks .entry.place2 b{background:#d9ecff;box-shadow:inset 0 -.3cqw #769ab2}
+#ranks .entry.place3 b{background:#ed995e;box-shadow:inset 0 -.3cqw #b96239}
+#ranks .columns span:nth-child(2){text-align:left;padding-left:1cqw}
+#ranks .entry>span{display:flex;align-items:center;gap:.95cqw;text-align:left}
+
+#ranks .entry svg{width:5.6cqw;height:5.6cqw}
+#ranks .entry strong,#ranks .columns span:last-child{text-align:right}
+#ranks .entry strong{color:#ffdf17;font-size:2cqw}
+#ranks .entry em{font-style:normal;color:#ffdf17;font-size:1.2cqw}
+#ranks .entry small{display:block;color:#a5d8fb;font-size:1.1cqw;letter-spacing:0}
+
+#ranks select{position:absolute;right:3.5cqw;top:10.6cqw;height:4.8cqw;width:28cqw;background:#11294a;color:ivory;border:.2cqw solid #86b3d7;border-radius:1cqw;padding:0 1.5cqw;font-size:1.65cqw}
+#ranks .board{display:grid;margin:0;grid-template-columns:1fr}
+
+#ranks .self{background:#234865;outline:2px solid gold;outline-offset:-2px}
+#ranks .stage button{display:flex;flex-direction:column;justify-content:center;position:relative;height:100%;padding:0;align-items:center;background:linear-gradient(#1d5074,#103257);border:.25cqw solid #8cb7ce}
+#ranks .stage button>span{flex-direction:column;gap:0}
+#ranks .stage b{position:absolute;top:1cqw;left:1cqw}
+#ranks .stage svg{width:11cqw;height:10cqw}
+#ranks .stage strong{margin-top:.6cqw}
+
+#ranks .board{grid-template-rows:19cqw minmax(0,1fr);gap:1cqw}
+#ranks .stage{display:flex;align-items:end;gap:1.3cqw}
+#ranks .stage .place1{border-color:gold;background:linear-gradient(#74511e,#302646)}
+#ranks .stage .place2{order:-1;height:90%}
+#ranks .stage .place3{height:90%;border-color:#ed995e}
+#ranks .stage .place1 svg{height:12cqw;width:14cqw}
+
+#ranks select{appearance:none;box-sizing:border-box;inline-size:33cqw;block-size:4.8cqw;min-width:0;padding:0 4.3cqw 0 1.5cqw;border:.2cqw solid ivory;border-radius:1cqw;white-space:nowrap;background:#122e55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 1.65cqw center / 1.85cqw auto no-repeat}
+
+#ranks{width:min(82vw,145.77dvh,1120px);padding:0 min(2.5vw,4.44dvh,34px) min(1.6vw,2.84dvh,22px);border-width:min(.32vw,.56dvh);max-height:min(51.75vw,92dvh);overflow:hidden}
+#ranks .crewClose{background:#102c50;border:.357cqw solid #ffda23;color:white;border-radius:1.07cqw;box-shadow:none}
+#ranks .crewClose svg{width:55%;height:55%;display:block}
+#ranks .crewClose:hover{background:#205180;border-color:white}
+#ranks .crewClose:focus-visible{background:#235285;outline:none}
+#ranks .scope{gap:1cqw}
+#ranks .scope button{background:#102950;color:ivory;border:.2cqw solid ivory;border-radius:1cqw}
+#ranks .scope button[aria-pressed=true]{background:#ffdf08;color:#081737;border:.2cqw solid ivory}
+#ranks .scope button:hover{border-color:#ffdf08}
+#ranks .players{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#ranks .players::-webkit-scrollbar{display:none}
+#ranks .board{height:42.5cqw}
+
+@media(prefers-reduced-motion:no-preference){
+#ranks[open]{animation:rankIn .18s ease-out}
+@keyframes rankIn{from{opacity:0;transform:translateY(1vh) scale(.98)}}
+}
+#ranks .rankNote{display:none}
+#ranks .empty .rankNote{display:grid;place-content:center;justify-items:center;gap:2cqw;font-size:2cqw}
+#ranks .rankNote button{padding:1cqw 3cqw;background:#ffdf08;color:#081737}
+#ranks .empty :is(.stage,.ladder){display:none}
+#ranks .empty{grid-template-rows:1fr}
+#ranks .stage{justify-content:center}
+#ranks .stage button{width:32.4%;min-width:0}
+#ranks .identity,#ranks .identity small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+#ranks .stage button>span{width:96%}
+#ranks .stage .identity{text-align:center;font-size:1.48cqw}
+#ranks .stage .identity:has(small){font-size:1.3cqw}
+#ranks .identity:has(small) em{display:none}
+#ranks .board:not(.empty):not(:has(.players .entry)){align-content:center;grid-template-rows:19cqw 0}
+#ranks .stage button:only-child{width:39%}
+#ranks .stage button:has(small) svg{height:8.4cqw}
+#ranks .entry svg{flex:none}
+#ranks .entry>span{min-width:0}
+#ranks .identity em{margin-left:.4cqw}
+#ranks .entry.self{outline:.24cqw solid gold;outline-offset:-.28cqw}
+#ranks .entry:focus-visible{outline:.24cqw solid white;outline-offset:-.3cqw}
+#ranks .columns{text-transform:uppercase}
+#ranks .ladder:not(:has(.entry)) .columns{visibility:hidden}
+/* Match the standard modal buttons without affecting map nodes, focus indicators or inventory highlights. */
+:is(#runMenu,#titlePanel,#quick,#replaceRun,#workshop) button:not(.keyPick),#loot :is(.skipLoot,.rewardTabs button),#pack #tray button:not(.keyPick){box-shadow:none;text-shadow:none}
+:is(#runMenu,#titlePanel,#quick,#replaceRun) button:not([role=switch]){text-align:center;text-transform:uppercase}
+#titlePanel #menuAudio{border-radius:10px;background-color:#102950;border:2px solid ivory}
+#pack :is(#gearTab,#mutTab)[aria-pressed=true],#loot .rewardTabs button[aria-pressed=true],#crew .crewNav button[aria-pressed=true]{background:#ffdf08;color:#081737}
+#runMenu button,#pack #tray button,#loot .rewardTabs button[data-side],#pack .packTabs button{border-color:ivory}
+#pack #tray :is(#homeButton,#fresh){color:ivory;background:#102950}
+#pack .packTabs button:not([aria-pressed=true]),#loot .rewardTabs button[data-side]:not([aria-pressed=true]){background:#102950;color:ivory}
+#pack #tray button{border-radius:.7cqw}
+#ranks .place1.self b{box-shadow:0 0 0 .16cqw white}
+
+
 
 
 
@@ -1860,7 +1944,7 @@ html body #crew :is(.crewName,input,.crewNote,p){text-transform:none!important}
 
 
 </style>
-<main><header><h1><svg viewBox="101 32 268 75" aria-label="CRAB BUCKET"><g  transform="translate(0 -7) scale(.734375 .7361111)"><defs><linearGradient id="arenaInk" x1=".36" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ff8c28"/><stop offset="0.27" stop-color="#ff581e"/><stop offset="0.43" stop-color="#ff7231"/><stop offset="0.62" stop-color="#ffac60"/><stop offset="0.82" stop-color="#ffda94"/><stop offset="1" stop-color="#fff1c2"/></linearGradient><clipPath id="arenaFacet0"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet1"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></clipPath><clipPath id="arenaFacet2"><path clip-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></clipPath><clipPath id="arenaFacet3"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet4"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet5"><path clip-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></clipPath><clipPath id="arenaFacet6"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet7"><path clip-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></clipPath><clipPath id="arenaFacet8"><path clip-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></clipPath><clipPath id="arenaFacet9"><path clip-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/></clipPath></defs><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#82132a" stroke-width="0" fill="#82132a"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 5)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ad1920" stroke-width="0" fill="#ad1920"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#cb311b" stroke-width="0" fill="#cb311b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 1)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ea481b" stroke-width="0" fill="#ea481b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet0)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(191.6 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/><g clip-path="url(#arenaFacet1)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(220.72 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/><g clip-path="url(#arenaFacet2)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(251.66 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet3)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(290.79 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet4)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(320.82 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/><g clip-path="url(#arenaFacet5)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(350.85 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet6)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(393.62 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/><g clip-path="url(#arenaFacet7)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(423.65 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/><g clip-path="url(#arenaFacet8)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/><g clip-path="url(#arenaFacet9)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g></g></svg></h1><small>ALPHA <span id="gameVersion">0.33.69</span> &nbsp; / &nbsp; COMBAT ARENA</small><nav><button id="arenaMenu" data-run-menu hidden>MENU</button><button id=openPack>SACK</button><button id=reset>Reset</button></nav></header>
+<main><header><h1><svg viewBox="101 32 268 75" aria-label="CRAB BUCKET"><g  transform="translate(0 -7) scale(.734375 .7361111)"><defs><linearGradient id="arenaInk" x1=".36" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#ff8c28"/><stop offset="0.27" stop-color="#ff581e"/><stop offset="0.43" stop-color="#ff7231"/><stop offset="0.62" stop-color="#ffac60"/><stop offset="0.82" stop-color="#ffda94"/><stop offset="1" stop-color="#fff1c2"/></linearGradient><clipPath id="arenaFacet0"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet1"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></clipPath><clipPath id="arenaFacet2"><path clip-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></clipPath><clipPath id="arenaFacet3"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet4"><path clip-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></clipPath><clipPath id="arenaFacet5"><path clip-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></clipPath><clipPath id="arenaFacet6"><path clip-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></clipPath><clipPath id="arenaFacet7"><path clip-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></clipPath><clipPath id="arenaFacet8"><path clip-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></clipPath><clipPath id="arenaFacet9"><path clip-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/></clipPath></defs><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="none" fill="none"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 0)" fill-rule="evenodd" stroke-linejoin="round" stroke="#080913" stroke-width="5" fill="#080913"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 7)" fill-rule="evenodd" stroke-linejoin="round" stroke="#82132a" stroke-width="0" fill="#82132a"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 5)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ad1920" stroke-width="0" fill="#ad1920"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 3)" fill-rule="evenodd" stroke-linejoin="round" stroke="#cb311b" stroke-width="0" fill="#cb311b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(0 1)" fill-rule="evenodd" stroke-linejoin="round" stroke="#ea481b" stroke-width="0" fill="#ea481b"><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(191.6 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/></g><g transform="translate(220.72 80) scale(0.9 .91)"><path d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/></g><g transform="translate(251.66 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(290.79 80) scale(0.9 .91)"><path d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/></g><g transform="translate(320.82 80) scale(0.9 .91)"><path d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/></g><g transform="translate(350.85 80) scale(0.81 .91)"><path d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/></g><g transform="translate(393.62 80) scale(0.9 .91)"><path d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/></g><g transform="translate(423.65 80) scale(0.9 .91)"><path d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path d="M0 0H32V11H22V40H10V11H0Z"/></g></g><g transform="translate(148.82999999999998 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet0)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(191.6 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z"/><g clip-path="url(#arenaFacet1)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(220.72 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z"/><g clip-path="url(#arenaFacet2)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(251.66 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet3)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(290.79 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z"/><g clip-path="url(#arenaFacet4)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(320.82 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z"/><g clip-path="url(#arenaFacet5)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(350.85 80) scale(0.81 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z"/><g clip-path="url(#arenaFacet6)"><path fill="#ffed96" opacity=".51" d="M0 21L10 1L30 -8V1L17 7L11 21Z"/><path fill="#ffd657" opacity=".5" d="M30 -8L51 0L47 5L30 1Z"/><path fill="#c32a12" opacity=".34" d="M0 21H11L14 36L7 41Z M29 41L39 25L46 34Z"/><path fill="#fff" opacity=".22" d="M11 21L22 20L29 41L14 36Z"/></g></g><g transform="translate(393.62 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z"/><g clip-path="url(#arenaFacet7)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(423.65 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 39V1H26V10H11V16H23V24H11V30H27V40Z"/><g clip-path="url(#arenaFacet8)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g><g transform="translate(450.03999999999996 80) scale(0.9 .91)"><path fill="url(#arenaInk)" fill-rule="evenodd" d="M0 0H32V11H22V40H10V11H0Z"/><g clip-path="url(#arenaFacet9)"><path fill="#ffed96" opacity=".46" d="M-1 0H35L28 6L10 4L0 10Z"/><path fill="#fff" opacity=".19" d="M0 0L6 6L3 36L0 41Z M2 24L30 15L15 24Z"/><path fill="#b32009" opacity=".19" d="M33 0L25 9L29 24L18 42H34Z M0 40L12 33L27 40Z"/></g></g></g></svg></h1><small>ALPHA <span id="gameVersion">0.33.70</span> &nbsp; / &nbsp; COMBAT ARENA</small><nav><button id="arenaMenu" data-run-menu hidden>MENU</button><button id=openPack>SACK</button><button id=reset>Reset</button></nav></header>
 <section><canvas width=1440 height=810 aria-label="Crab Bucket"></canvas>
 <button id=go>Fight</button>
 <div id=items><button id=blank0 style="order:0" title="CHOOSE CONSUMABLES"><i>1</i><span style="font-size:2.6cqw">+</span></button><button id=blank1 style="order:1" title="CHOOSE CONSUMABLES"><i>2</i><span style="font-size:2.6cqw">+</span></button><button id=blank2 style="order:2" title="CHOOSE CONSUMABLES"><i>3</i><span style="font-size:2.6cqw">+</span></button>
@@ -5801,6 +5885,7 @@ function punchText(text,size,tone){
  g.drawImage(outcomeTiles.get(key),-700,-160)
 }
 function paintLettering(g,text,size,tone){
+ text=String(text).toUpperCase()
  const palette={crab:['#ff912f','#ff5920','#ff8849','#fff0b9','#97202b'],resolve:['#c1f8ff','#64e4ff','#64e4ff','#64e4ff','#247ca9'],miss:['#fff','#e2e8f0','#c4cfdd','#98a6bc','#344367'],white:['#ffffff','#ffffff','#f1f7ff','#c2d2e4','#344367'],yellow:['#fffedd','#fffa56','#ffe114','#f6b500','#905105'],orange:['#fff0a4','#ffac27','#ff7410','#f04606','#842016'],purple:['#feeaff','#da99ff','#b760ff','#8728e5','#46146f'],gold:['#fffcd1','#ffe348','#ff9d09','#ff5505','#912009'],red:['#fff4bb','#ff9c66','#ff412d','#e51447','#700d33'],green:healingPalette()}[tone]
  g.save()
  g.transform(1,0,-.025,1,0,0)
@@ -6287,7 +6372,7 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
 function drawStatus(x,type,value,g=screenCanvas.getContext("2d"),percent=false){
  g.save();g.translate(x,252);statusArt(type,g);g.restore()
  if(type==='Living Fossil')return
- const text=value===Infinity?'∞':(type==='Bleed'?'x':'')+value+(type==='Chill'||percent?'%':'')
+ const text=value===Infinity?'∞':(type==='Bleed'?'X':'')+value+(type==='Chill'||percent?'%':'')
  g.save()
  g.translate(x+13,270)
  g.font='1000 21px "Arial Black",Impact,system-ui,sans-serif'
@@ -6661,10 +6746,10 @@ function repaint(msg){
   for(const [key,value] of buffs){
    const tile=layer(132,120),pen=tile.getContext('2d')
    pen.scale(2,2);pen.translate(0,-224);drawStatus(28,key,value,pen)
-   tile.title=key+' '+value;tile.className='prepStatus';$('hint').append(tile)
+   tile.title=(key+' '+value).toUpperCase();tile.className='prepStatus';$('hint').append(tile)
   }
  }
- const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.support[0]?'2H':statDisplay(st.atk[0])+' / '+statDisplay(st.d[0]/10)+'s'],['R · Atk / Time',st.support[1]?'2H':statDisplay(st.atk[1])+' / '+statDisplay(st.d[1]/10)+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
+ const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · ATK / SPD',st.support[0]?'2H':statDisplay(st.atk[0])+' / '+statDisplay(st.d[0]/10)+'s'],['R · ATK / SPD',st.support[1]?'2H':statDisplay(st.atk[1])+' / '+statDisplay(st.d[1]/10)+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
  $('numbers').switchFit=null
  $('numbers').classList.remove('forecast');$('numbers').innerHTML=rows.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')
  $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block is the chance at least one block activates when hit while you are not stunned.'.toUpperCase()
@@ -6957,7 +7042,7 @@ function fitControl(bar,host,options,offset,redraw){
  const current=options[(offset+Number(alternateFit))%options.length]
  const label=current.slots.map(slotLabel).join(' + ')
  btn.textContent=label+(matchMedia('(hover:hover)').matches?' · Hold Alt / Ctrl':' · Tap to switch')
- btn.title='Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')
+ btn.title=('Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')).toUpperCase()
  bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
 }
 function gearForecast(k,b,index,dest,offset=0){
@@ -6984,7 +7069,7 @@ function previewSack(index,dest,offset=0){
  fitControl(bar,$('hint'),preview?.options||[],offset,n=>previewSack(index,dest,n))
  if(!preview){bar.classList.remove('forecast');bar.innerHTML=bar.original;bar.title=bar.tip;return}
  const base=stats(k,bag),next=preview.after
- bar.classList.add('forecast');bar.title=preview.note
+ bar.classList.add('forecast');bar.title=String(preview.note||'').toUpperCase()
  function color(val,change){
   return change?'<span class="'+(change>0?'riseStat':'fallStat')+'">'+(change>0?'▲':'▼')+val+'</span>':String(val)
  }
@@ -7447,6 +7532,11 @@ async function requestBounty(){
   if(!run.routePicked){checkpoint();if($('route').open)showRoute()}
  }catch{ /* Offline play keeps the original encounter. */ }
 }
+function playerHandle(username){
+ const tag=document.createElement('span')
+ tag.className='playerHandle';tag.textContent='@'+username
+ return tag
+}
 function bountyPreview(n,choose){
  const g=n.guest,s=foeStats(n.k,n.floor,n),ready=availableNode(n)
  const d=document.createElement('dialog')
@@ -7458,7 +7548,7 @@ function bountyPreview(n,choose){
  d.innerHTML='<div class="bpsection"><div class="bpheader">BUCKET BOUNTY · FLOOR '+n.floor+'</div><div class="bpmain"><div class="bpaside"><h2>WANTED</h2><canvas tabindex="0" aria-label="Rotate crab with drag or arrow keys" width="480" height="320"></canvas><strong></strong><div class="bpsmall"></div></div><div class="bparticle"><div class="bpsummary"></div><h3>EQUIPMENT</h3><div class="bountyList">'+itemList+'</div><h3>MUTATIONS</h3><div class="bountyList">'+traits+'</div></div></div><div class="bpfooter"><b>BOUNTY</b> '+(gear.length===1?'Claim the equipped item':extraChoice(gear.length))+', then collect victory rewards.<br>+50% Sand Dollars · Better equipment and consumable rarity odds</div><div class="bpnav"><button autofocus>BACK</button><button '+(ready?'':'disabled')+'>'+(ready?'HUNT':'PATH LOCKED')+'</button></div></div>'
  const q=sel=>d.querySelector(sel)
  q('strong').textContent=g.name
- q('.bpsmall').textContent=bodies[g.visual][0]+' · @'+g.username
+ q('.bpsmall').replaceChildren(bodies[g.visual][0]+' · ',playerHandle(g.username))
  q('.bpsummary').innerHTML=[['HP',s.maxHP],['DPS',damageRate(s).toFixed(1)],['DEF',s.def],['CRIT',Math.round(s.crit*100)+'%'],['DODGE',Math.round(s.dodge*100)+'%'],['BLOCK',blockPercent(s)+'%']].map(([k,v])=>'<div>'+k+' <b>'+v+'</b></div>').join('')
  const canvas=q('canvas'),ctx=canvas.getContext('2d'),img=ctx.createImageData(480,320),depth=new Float32Array(480*320)
  const model=build(n.k,g.gear,null,runLook({...journey,floor:n.floor,path:[n]},true))
@@ -7489,7 +7579,7 @@ function showRoute(){
   const scout=$('scout')
   if(!n){scout.textContent='Choose a gold node to see the encounter.';return}
   if(n.playerCrab&&n.guest.username){
-   scout.textContent='Bucket Bounty · '+n.guest.name+' · @'+n.guest.username+' · Select to inspect'
+   scout.replaceChildren('Bucket Bounty · '+n.guest.name+' · ',playerHandle(n.guest.username),' · Select to inspect')
    return
   }
   const secret=n.mystery&&!visited(n)
@@ -7505,7 +7595,7 @@ function showRoute(){
   const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)
   const traits=entry?entry.traits.map(id=>fieldTrait(id)[0]):[master.Combat[n.visual]?.Passive].filter(Boolean)
   if(s.mutations.includes('elite'))traits.push(fieldTrait('elite')[0])
-  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / SPD',hand(0))+stat('R · ATK / SPD',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()
  const popup=$('scout')
@@ -7951,11 +8041,11 @@ function showGraves(escaped=false){
  function addRow(a){
   const b=button(namesList,'',()=>select(a,b))
   const name=document.createElement('span')
-  name.textContent=a.name;b.title=a.name
+  name.textContent=a.name;b.title=a.name.toUpperCase()
   b.innerHTML=miniature(null,graveModel(a));b.append(name)
   if(!escaped&&a.defense?.victories>=5){
    const badge=document.createElement('i')
-   badge.innerHTML=miniature('mapWanted'+a.visual);badge.title='Most Wanted';b.append(badge)
+   badge.innerHTML=miniature('mapWanted'+a.visual);badge.title='MOST WANTED';b.append(badge)
   }
   if(!selected)select(a,b)
  }
@@ -8534,7 +8624,7 @@ function attachStats(modal){
  const {k,bag,mutations,offer:o}=journey,base=stats(k,bag)
  function cells(st){
   const hand=j=>st.support[j]?['2H',0]:[statDisplay(st.atk[j])+' / '+statDisplay(st.d[j]/10)+'s',st.atk[j]/st.d[j]]
-  return [['HP',Math.max(1,journey.hp+st.maxHP-base.maxHP)+' / '+st.maxHP,st.maxHP],['DPS',damageRate(st).toFixed(1),damageRate(st)],['Defense',st.def,st.def],['L · Atk / Time',...hand(0)],['R · Atk / Time',...hand(1)],['Crit',Math.round(100*st.crit)+'%',st.crit],['Dodge',Math.round(100*st.dodge)+'%',st.dodge],['Block',blockPercent(st)+'%',blockPercent(st)]]
+  return [['HP',Math.max(1,journey.hp+st.maxHP-base.maxHP)+' / '+st.maxHP,st.maxHP],['DPS',damageRate(st).toFixed(1),damageRate(st)],['Defense',st.def,st.def],['L · ATK / SPD',...hand(0)],['R · ATK / SPD',...hand(1)],['Crit',Math.round(100*st.crit)+'%',st.crit],['Dodge',Math.round(100*st.dodge)+'%',st.dodge],['Block',blockPercent(st)+'%',blockPercent(st)]]
  }
  const initial=cells(base)
  const starter=frame.querySelector('[data-claim="gear"]')
@@ -9069,14 +9159,14 @@ function clearCheckpoint(){
  try{localStorage.removeItem(runKey+'-'+saveOwner)}catch{runSaved=false}
 }
 function showHome(){
- document.title='Crab Bucket · Tidal Screen'
+ document.title='CRAB BUCKET · TIDAL SCREEN'
  if(!$('home').showModal)return
  $('menuAudio').textContent=$('sound').textContent;hideQuick();$('tip').hidden=true
  $('continueRun').disabled=!parkedRun
  $('collectionInfo').textContent=Object.keys(catalog).filter(canTest).length+' items · '+allMutations().filter(m=>knownMutation(m.ID)).length+' mutations unlocked'+(parkedRun?' · New discoveries unlock when the run ends':'')+(progressSaved?'':' · Session only')
  $('home').showModal();openBeach()
 }
-$('home').addEventListener('close',()=>{document.title='Crab Bucket'})
+$('home').addEventListener('close',()=>{document.title='CRAB BUCKET'})
 $('home').oncancel=e=>e.preventDefault()
 function savePrep(){
  if(!journey)return
@@ -9126,6 +9216,7 @@ $('backHome').onclick=()=>$('titlePanel').close()
 $('home').onclick=e=>{
  const name=e.target.closest('button')?.dataset.panel
  if(!name)return
+ if(name==='Leaderboards')return playerProfile.showBoard()
  if(name==='Friends')return playerProfile.openFriends()
  if(name==='Corallection')return openCorallection()
  if(name==='The Beach')return showGraves(true)
@@ -9234,7 +9325,7 @@ function openCorallection(){
  const track=groups.flat().filter(x=>x.known!==undefined)
  const pct=Math.round(100*collected(track)/Math.max(1,track.length))
  find('.progress').innerHTML='Collection <b>'+pct+'%</b><i style="--percent:'+pct+'%"></i>'
- find('.progress').title='Equipment, mutations and consumables used in completed runs on this device'
+ find('.progress').title='EQUIPMENT, MUTATIONS AND CONSUMABLES USED IN COMPLETED RUNS ON THIS DEVICE'
  let current=1,index=0,filter='',pending=0
  const tabs=cats.map((label,i)=>{
   const b=action(find('.categories'),'cat','',()=>{current=i;index=0;filter='';show()})
@@ -9289,7 +9380,7 @@ function openCorallection(){
     make(cell,'span','',label==='Time'?'SPD':label)
     const number=make(cell,'b','',value)
     if(String(value).length>7)number.style.fontSize='.98cqw'
-    if(label==='Time')cell.title='Seconds between attacks'
+    if(label==='Time')cell.title='SECONDS BETWEEN ATTACKS'
    }
    const trait=make(card,'div','speciesTrait')
    const ids=x.enemy?x.enemy.traits:[starterId(x.species)]
@@ -9309,7 +9400,7 @@ function openCorallection(){
       label.textContent=name;copy.textContent=desc;copy.scrollTop=0
       for(const el of buttons)el.setAttribute('aria-pressed',String(el===btn))
      })
-     btn.innerHTML=fieldTraitIcon(id);btn.title=name;btn.setAttribute('aria-label',name)
+     btn.innerHTML=fieldTraitIcon(id);btn.title=name.toUpperCase();btn.setAttribute('aria-label',name)
      return btn
     })
     buttons[0].click()
@@ -9374,7 +9465,7 @@ function openCorallection(){
   for(const x of list){
    const locked=x.known===false&&!x.seen
    const b=action(grid,'codexTile'+(locked?' missing':''),'',()=>inspect(x,b))
-   b.title=locked?'Undiscovered':x.name;b.setAttribute('aria-label',b.title)
+   b.title=locked?'UNDISCOVERED':x.name.toUpperCase();b.setAttribute('aria-label',b.title)
    b.style.setProperty('--r',rarityColors[x.tier]||'#628abc')
    b.innerHTML=x.art?x.art():miniature(null,x.model(),true)
    if(x.mastery&&usedInRun.has('mastery:'+x.id))b.classList.add('mastered')
@@ -10074,7 +10165,7 @@ function showShop(selling=false,delivery=''){
  const tile=(id,i)=>{
   if(!id||(!selling&&shop.sold.includes(i)))return '<div class="shopEmpty">'+(id?'Sold':'')+'</div>'
   const price=shopPrice(id,selling),owned=!selling&&bag.includes(id)
-  return '<button title="'+(selling?'Sell ':'')+definitions[id].Name+'" data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+(owned?' · Already owned':'')+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+ownedMark(owned)+'</button>'
+  return '<button title="'+(selling?'SELL ':'')+definitions[id].Name.toUpperCase()+'" data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+(owned?' · Already owned':'')+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+ownedMark(owned)+'</button>'
  }
  let offset=0
  const supported=gripPlan(bag,runLook(journey))?.support||[]
@@ -10225,6 +10316,7 @@ const playerProfile=(()=>{
       account.stats=result.stats
       const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
      }catch(err){
+      if(err.reason==='409 conflict'){status='A different result was already saved for this run.';continue}
       if(job.bounty&&err.reason?.startsWith('409')){
        const state=read();state.jobs=state.jobs.filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state);continue
       }
@@ -10366,10 +10458,7 @@ const playerProfile=(()=>{
    const result=await send(kind,{link:person.link,username:person.username})
    if(!result)return
    if(kind==='card'){
-    const view=document.createElement('dialog')
-    view.className='friendCard';view.setAttribute('aria-label',result.username+' Crab Card')
-    document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
-    renderCard(result,view)
+    showPublicCard(result)
     return
    }
    if(kind==='accept')tab='Friends'
@@ -10409,10 +10498,13 @@ const playerProfile=(()=>{
      const bubble=el(log,'div','','chatBubble'+(m.mine?' myBubble':''))
      el(bubble,'p',m.content)
      const stamp=new Date(m.sent)
-     el(bubble,'time',stamp.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).title=stamp.toLocaleString()
+     el(bubble,'time',stamp.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).title=stamp.toLocaleString().toUpperCase()
      if(log.childElementCount>100)log.firstChild.remove()
     }
-    if(!chat.after&&!log.childElementCount)el(log,'p','Start a conversation with '+person.username+'.','chatEmpty')
+    if(!chat.after&&!log.childElementCount){
+     const prompt=el(log,'p','Start a conversation with ','chatEmpty')
+     el(prompt,'span',person.username,'playerHandle');prompt.append('.')
+    }
     if(end||sending)log.scrollTop=log.scrollHeight
     person.unread=false
     if(account.unread)account.unread=account.unread.filter(x=>x!==person.link)
@@ -10459,20 +10551,21 @@ const playerProfile=(()=>{
    el(r,'b',p.username,'crewName')
    if(p.state==='friend'){
     const dot=el(icon,'span','','crewOnline')
-    dot.dataset.link=p.link;dot.hidden=!p.online;dot.title='Online'
+    dot.dataset.link=p.link;dot.hidden=!p.online;dot.title='ONLINE'
     dot.setAttribute('role','img');dot.setAttribute('aria-label','Online')
     action(r,'Crab Card',()=>update(p,'card'),'gold')
     const message=action(r,'Message',()=>openChat(p),'messageFriend')
     message.dataset.link=p.link;message.toggleAttribute('data-unread',!!p.unread)
     const remove=action(r,'',()=>{
      r.replaceChildren()
-     el(r,'b','Remove '+p.username+' and delete chat for both of you?','crewName')
+     const prompt=el(r,'b','REMOVE ','crewName')
+     el(prompt,'span',p.username,'playerHandle');prompt.append(' AND DELETE CHAT FOR BOTH OF YOU?')
      action(r,'Cancel',drawList)
      action(r,'Remove',()=>update(p,'remove'),'danger')
     },'removeFriend')
     remove.innerHTML=closeArt
     remove.setAttribute('aria-label','Remove '+p.username)
-    remove.title='Remove friend'
+    remove.title='REMOVE FRIEND'
    }else if(p.state==='received'){
     action(r,'Accept',()=>update(p,'accept'),'gold')
     action(r,'Decline',()=>update(p,'decline'))
@@ -10506,7 +10599,7 @@ const playerProfile=(()=>{
     }
     input.oninput=()=>{while(f.nextSibling)f.nextSibling.remove();note.textContent=''}
     input.focus()
-    note.textContent='Friends can see your Crab Card and stats.'
+    note.textContent='Friends and players viewing your rankings can open your Crab Card.'
     return
    }
    for(const state of tab==='Friends'?['friend']:['received','sent']){
@@ -10539,6 +10632,12 @@ const playerProfile=(()=>{
   d.onclose=()=>{leaveChat();d.remove()}
   document.body.append(d);d.showModal();start()
  }
+ function showPublicCard(result){
+  const view=document.createElement('dialog')
+  view.className='friendCard';view.setAttribute('aria-label',result.username+' Crab Card')
+  document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
+  renderCard(result,view)
+ }
  function renderCard(friend=null,view=null){
   const owner=friend?true:account?.id,displayName=friend?friend.username:account?(account.username||'Choose name'):'Guest'
   const current=(friend||account)?.card||{}
@@ -10569,7 +10668,7 @@ const playerProfile=(()=>{
    root.innerHTML=`<style>
    *{box-sizing:border-box}article{text-transform:uppercase;width:730px;background:#fff1c7;border:5px solid #08173a;box-shadow:0 0 0 4px ivory,0 10px 0 4px #071636;border-radius:28px;overflow:hidden;color:#08173a;font:900 16px system-ui;text-align:left}
    header,footer,section,aside{display:flex;align-items:center;justify-content:space-between}header{background:#091b44;padding:5px 20px;color:#ffdc32;letter-spacing:2px}header svg{height:61px}button{border:3px solid #091b44;background:#ffdf22;border-radius:14px;font:1000 15px system-ui;padding:7px 12px;color:#091b44;cursor:pointer;box-shadow:0 3px #091b44}header button{border-color:white;border-radius:50%;width:38px;height:38px;padding:0;font-size:22px}section{padding:20px;gap:22px}figure{margin:0;border-radius:20px;overflow:hidden;background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676);border:4px solid;position:relative;width:254px;height:244px;text-align:center}canvas{width:100%;display:block;position:relative}figure:before{content:'';position:absolute;width:65%;height:20px;background:#a7763d70;border-radius:100%;top:148px;left:17%}figure button{margin:0 3px}
-   main{flex:1}strong{text-transform:none;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:14px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
+   main{flex:1}strong{text-transform:uppercase;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:14px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
    header svg{max-width:470px}header{height:89px;padding:10px 18px}header nav{display:flex;align-items:center;gap:16px}header nav .editCard{width:auto;border:none;font-size:13px;border-radius:12px;padding:0 12px;height:32px}
    figure{background:#071738}figure:before{display:none}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid gold;outline-offset:-5px}canvas{touch-action:none;cursor:grab;user-select:none;height:193px;object-fit:contain}figure button{font-size:13px;padding:6px 17px}
    aside{letter-spacing:2px;font-size:15px}aside button{font-size:12px}
@@ -10579,17 +10678,18 @@ const playerProfile=(()=>{
    .winter section{padding-top:26px}.winter div{background:#084e45}.winter footer{border-color:#64a596}.winter small{color:#ae1635}.winter span svg{background:#fff5cd;border-color:#ad1834}
    figure.beach{background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676)}
    figure.frost{background:radial-gradient(circle at 15px 13px,white 1.5px,transparent 2px) 0 0/45px 52px,radial-gradient(circle at 9px 33px,#fff 1px,transparent 2px) 0 0/32px 44px,linear-gradient(#153873,#55bacf 62%,#ecffff 63%)}
-   menu{margin:0 20px 14px;padding:12px 0 0;border-top:2px dashed #b6a77a}label{display:inline-block;width:33%;font-size:12px;padding:5px}select{display:block;width:100%;font:700 14px system-ui;border:2px solid #091b44;border-radius:8px;padding:6px;margin-top:4px}p{font-size:12px;text-transform:none;margin:5px}
+   menu{margin:0 20px 14px;padding:12px 0 0;border-top:2px dashed #b6a77a}label{display:inline-block;width:33%;font-size:12px;padding:5px}select{display:block;width:100%;font:700 14px system-ui;border:2px solid #091b44;border-radius:8px;padding:6px;margin-top:4px}p{font-size:12px;text-transform:uppercase;margin:5px}
    #profileClose{display:grid;place-items:center;width:42px;height:42px;background:#102c50;border:3px solid #ffda23;color:white;border-radius:9px;box-shadow:none}#profileClose svg{width:55%;height:55%}#profileClose:hover{background:#205180;border-color:white}
    article{height:460px;position:relative}header{border-bottom:4px solid transparent}section,.winter section{height:282px;padding:19px 20px}figure{flex:none;display:grid;place-items:center}canvas{height:auto;width:100%}summary{grid-template-columns:repeat(3,1fr)}summary div:nth-child(n){grid-column:span 1;font-size:11px;padding:16px 0}aside{margin-bottom:14px}
    header nav .editCard{display:grid;place-items:center;height:42px;width:auto;border-radius:9px;padding:0 17px;font-size:19px;box-shadow:none}output{display:flex;align-items:center}
-   menu{margin:0;padding:0;width:100%;text-align:left;border:none}menu label{display:inline-block;width:50%;padding:3px 5px;font-size:11px}select,input{margin-top:2px;font:700 14px system-ui;padding:5px 7px;height:32px;border:2px solid #091b44;background:white;color:#091b44;border-radius:8px;width:100%;display:block;text-transform:none}
+   menu{margin:0;padding:0;width:100%;text-align:left;border:none}menu label{display:inline-block;width:50%;padding:3px 5px;font-size:11px}select,input{margin-top:2px;font:700 14px system-ui;padding:5px 7px;height:32px;border:2px solid #091b44;background:white;color:#091b44;border-radius:8px;width:100%;display:block;text-transform:uppercase}
    menu[hidden],article.editing summary,article.editing aside,article.editing footer{display:none}article.editing main{display:flex;align-items:center;height:244px}
    address{position:absolute;bottom:0;left:20px;right:20px;height:79px;border-top:3px dashed #d3b575;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-style:normal}address button{box-shadow:none}address button:first-child{background:white}
    menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
-   aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px}aside button[aria-pressed=true]{background:#ffdf22}
-   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
-   <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="Drag to rotate" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
+   aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px;background:#102950;color:ivory}aside button[aria-pressed=true]{background:#ffdf08;color:#081737}
+   button,select,option,input::placeholder{text-transform:uppercase}input{text-transform:none}
+   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="EDIT CRAB CARD" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
+   <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="DRAG TO ROTATE" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
    <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
@@ -10599,7 +10699,7 @@ const playerProfile=(()=>{
     buttons[0].remove()
     root.querySelector('aside').textContent='Guest play'
     const summary=root.querySelector('summary')
-    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:none'
+    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:uppercase'
     summary.textContent='Log in before starting a run to save your stats, equipment and crabs.'
    }
    if(owner){
@@ -10687,7 +10787,7 @@ const playerProfile=(()=>{
    const username=menu.querySelector('input'),skin=menu.querySelector('select'),fields=[...menu.querySelectorAll('select')],output=root.querySelector('output')
    username.value=friend?friend.username:owner?account.username||'':displayName
    username.placeholder='Choose a username'
-   username.title='1–20 letters, numbers or underscores'
+   username.title='1–20 LETTERS, NUMBERS OR UNDERSCORES'
    username.readOnly=!owner
    skin.selectedIndex=current.skin||0
    skin.onchange=()=>article.classList.toggle('winter',skin.selectedIndex===1)
@@ -10762,7 +10862,105 @@ const playerProfile=(()=>{
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
  }
- return {openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ function showBoard(){
+  const metrics={escapes:'Escapes',rate:'Escape Rate',wins:'Fights Won',miniBarons:'Mini-Barons Defeated',barons:'Barons Defeated',fallen:'Fallen Crab Wins',bounties:'Bounties Won',wanted:'Most Wanted'}
+  const d=document.createElement('dialog')
+  d.id='ranks';d.setAttribute('aria-label','All-time leaderboards')
+  d.innerHTML='<div class="rankHead">'+crabFont('Leaderboards')+'<button class="crewClose" aria-label="Close leaderboards">'+closeArt+'</button></div><div class="scope"><button>Global</button><button>Friends</button></div><select aria-label="Ranking category"></select><div class="board"><div class="stage"></div><div class="ladder"><div class="columns"><span>Rank</span><span>Player</span><span></span></div><div class="players" tabindex="0" role="region" aria-label="Rankings"></div></div><div class="rankNote" role="status"></div></div>'
+  const q=s=>d.querySelector(s),select=q('select'),rows=q('.players'),stage=q('.stage'),note=q('.rankNote')
+  const tabs=[...q('.scope').children],avatars=new Map()
+  let friends=false,generation=0,next=null,busy=false
+  for(const [key,label] of Object.entries(metrics))select.add(new Option(label.toUpperCase(),key))
+  function notice(text,label,action){
+   note.textContent=text
+   if(label){
+    const b=document.createElement('button')
+    b.textContent=label;b.onclick=action;note.append(b)
+   }
+   q('.board').classList.toggle('empty',!!text)
+  }
+  function avatar(card){
+   const index=card?.species??0,gear=(card?.gear||[]).map(id=>Object.hasOwn(definitions,id)?id:null)
+   const key=JSON.stringify([index,gear])
+   if(!avatars.has(key)){
+    if(avatars.size>=90)avatars.delete(avatars.keys().next().value)
+    avatars.set(key,miniature(null,build(0,gear,null,{index,key:27,stage:1}),true))
+   }
+   return avatars.get(key)
+  }
+  function entry(p,slot,request,token){
+   const b=document.createElement('button'),wanted=request.metric==='wanted'
+   b.className='entry place'+slot+(p.me?' self':'')
+   b.innerHTML='<b></b><span>'+avatar(p.card)+'<span class="identity"></span></span><strong></strong>'
+   b.firstChild.textContent=p.position
+   const name=b.querySelector('.identity')
+   name.textContent=wanted?p.crab:p.username
+   if(!wanted)name.classList.add('playerHandle')
+   if(wanted){
+    const small=document.createElement('small');small.className='playerHandle';small.textContent='@'+p.username;name.append(small)
+   }
+   if(p.me&&wanted)name.querySelector('small').textContent+=' · YOU'
+   if(p.me&&!wanted){const tag=document.createElement('em');tag.textContent=' YOU';name.append(tag)}
+   b.lastChild.textContent=request.metric==='rate'?p.score.toFixed(1)+'%':p.score.toLocaleString('en-US')
+   b.title=(wanted?p.crab.toUpperCase()+' · ':'')+p.username+' · '+metrics[request.metric].toUpperCase()
+   b.onclick=async()=>{
+    if(b.disabled)return
+    b.disabled=true
+    try{
+     const result=await api('leaderboard',{...request,player:p.username})
+     if(!d.open||generation!==token)return
+     showPublicCard(result)
+    }catch{
+     if(d.open&&generation===token)notice('Crab Card unavailable.','Back',reload)
+    }finally{b.disabled=false}
+   }
+   return b
+  }
+  async function loadPage(offset,token){
+   const request={owner:account.id,metric:select.value,friends}
+   busy=true
+   try{
+    const data=await api('leaderboard',{...request,offset})
+    if(!d.open||token!==generation)return
+    if(!data.rows.length&&!offset){
+     notice(request.metric==='rate'?'Escape Rate requires 20 completed runs.':friends?'No scores among you and your friends yet.':'No scores yet.')
+     return
+    }
+    notice('')
+    data.rows.forEach((p,i)=>{
+     const slot=offset+i+1
+     const parent=slot<=3?stage:rows
+     parent.append(entry(p,slot,request,token))
+    })
+    next=data.next
+   }catch(err){
+    if(d.open&&token===generation)notice(err.reason==='403'?'Sign in again to view rankings.':'Could not load rankings.','Retry',reload)
+   }finally{if(token===generation)busy=false}
+  }
+  function reload(){
+   const token=++generation
+   next=null;busy=false
+   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(!!i===friends)))
+   stage.replaceChildren();rows.replaceChildren();rows.scrollTop=0
+   q('.columns').children[1].textContent=select.value==='wanted'?'Crab · Player':'Player'
+   q('.columns').lastChild.textContent=select.value==='wanted'?'Hunters beaten':metrics[select.value]
+   if(loading){notice('Checking account…');setTimeout(()=>{if(d.open&&token===generation)reload()},150);return}
+   if(!account){
+    notice('Log in to see the leaderboards.','Log in',()=>{d.close();button.click();$('loginPlayer').click()})
+    return
+   }
+   notice('Loading rankings…')
+   loadPage(0,token)
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>{friends=!!i;reload()})
+  select.onchange=reload
+  rows.onscroll=()=>{if(!busy&&next!==null&&rows.scrollHeight-rows.clientHeight-rows.scrollTop<rows.clientHeight)loadPage(next,generation)}
+  q('.crewClose').onclick=()=>d.close()
+  d.onkeydown=e=>e.stopPropagation()
+  d.onclose=()=>{generation++;d.remove()}
+  document.body.append(d);d.showModal();reload()
+ }
+ return {showBoard,openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()
 
 ;(()=>{

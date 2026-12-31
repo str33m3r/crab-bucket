@@ -57,10 +57,10 @@ function repaint(msg){
   for(const [key,value] of buffs){
    const tile=layer(132,120),pen=tile.getContext('2d')
    pen.scale(2,2);pen.translate(0,-224);drawStatus(28,key,value,pen)
-   tile.title=key+' '+value;tile.className='prepStatus';$('hint').append(tile)
+   tile.title=(key+' '+value).toUpperCase();tile.className='prepStatus';$('hint').append(tile)
   }
  }
- const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · Atk / Time',st.support[0]?'2H':statDisplay(st.atk[0])+' / '+statDisplay(st.d[0]/10)+'s'],['R · Atk / Time',st.support[1]?'2H':statDisplay(st.atk[1])+' / '+statDisplay(st.d[1]/10)+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
+ const rows=[['HP',pair[0].h+' / '+st.maxHP],['DPS',damageRate(st).toFixed(1)],['Defense',st.def],['L · ATK / SPD',st.support[0]?'2H':statDisplay(st.atk[0])+' / '+statDisplay(st.d[0]/10)+'s'],['R · ATK / SPD',st.support[1]?'2H':statDisplay(st.atk[1])+' / '+statDisplay(st.d[1]/10)+'s'],['Crit',Math.round(st.crit*100)+'%'],['Dodge',Math.round(st.dodge*100)+'%'],['Block',blockPercent(st)+'%']]
  $('numbers').switchFit=null
  $('numbers').classList.remove('forecast');$('numbers').innerHTML=rows.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')
  $('numbers').title='DPS averages both claws and critical hits before defense, evasion, temporary buffs and triggered effects. Block is the chance at least one block activates when hit while you are not stunned.'.toUpperCase()

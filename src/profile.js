@@ -72,6 +72,7 @@ const playerProfile=(()=>{
       account.stats=result.stats
       const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
      }catch(err){
+      if(err.reason==='409 conflict'){status='A different result was already saved for this run.';continue}
       if(job.bounty&&err.reason?.startsWith('409')){
        const state=read();state.jobs=state.jobs.filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state);continue
       }
@@ -213,10 +214,7 @@ const playerProfile=(()=>{
    const result=await send(kind,{link:person.link,username:person.username})
    if(!result)return
    if(kind==='card'){
-    const view=document.createElement('dialog')
-    view.className='friendCard';view.setAttribute('aria-label',result.username+' Crab Card')
-    document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
-    renderCard(result,view)
+    showPublicCard(result)
     return
    }
    if(kind==='accept')tab='Friends'
@@ -256,10 +254,13 @@ const playerProfile=(()=>{
      const bubble=el(log,'div','','chatBubble'+(m.mine?' myBubble':''))
      el(bubble,'p',m.content)
      const stamp=new Date(m.sent)
-     el(bubble,'time',stamp.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).title=stamp.toLocaleString()
+     el(bubble,'time',stamp.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})).title=stamp.toLocaleString().toUpperCase()
      if(log.childElementCount>100)log.firstChild.remove()
     }
-    if(!chat.after&&!log.childElementCount)el(log,'p','Start a conversation with '+person.username+'.','chatEmpty')
+    if(!chat.after&&!log.childElementCount){
+     const prompt=el(log,'p','Start a conversation with ','chatEmpty')
+     el(prompt,'span',person.username,'playerHandle');prompt.append('.')
+    }
     if(end||sending)log.scrollTop=log.scrollHeight
     person.unread=false
     if(account.unread)account.unread=account.unread.filter(x=>x!==person.link)
@@ -306,20 +307,21 @@ const playerProfile=(()=>{
    el(r,'b',p.username,'crewName')
    if(p.state==='friend'){
     const dot=el(icon,'span','','crewOnline')
-    dot.dataset.link=p.link;dot.hidden=!p.online;dot.title='Online'
+    dot.dataset.link=p.link;dot.hidden=!p.online;dot.title='ONLINE'
     dot.setAttribute('role','img');dot.setAttribute('aria-label','Online')
     action(r,'Crab Card',()=>update(p,'card'),'gold')
     const message=action(r,'Message',()=>openChat(p),'messageFriend')
     message.dataset.link=p.link;message.toggleAttribute('data-unread',!!p.unread)
     const remove=action(r,'',()=>{
      r.replaceChildren()
-     el(r,'b','Remove '+p.username+' and delete chat for both of you?','crewName')
+     const prompt=el(r,'b','REMOVE ','crewName')
+     el(prompt,'span',p.username,'playerHandle');prompt.append(' AND DELETE CHAT FOR BOTH OF YOU?')
      action(r,'Cancel',drawList)
      action(r,'Remove',()=>update(p,'remove'),'danger')
     },'removeFriend')
     remove.innerHTML=closeArt
     remove.setAttribute('aria-label','Remove '+p.username)
-    remove.title='Remove friend'
+    remove.title='REMOVE FRIEND'
    }else if(p.state==='received'){
     action(r,'Accept',()=>update(p,'accept'),'gold')
     action(r,'Decline',()=>update(p,'decline'))
@@ -353,7 +355,7 @@ const playerProfile=(()=>{
     }
     input.oninput=()=>{while(f.nextSibling)f.nextSibling.remove();note.textContent=''}
     input.focus()
-    note.textContent='Friends can see your Crab Card and stats.'
+    note.textContent='Friends and players viewing your rankings can open your Crab Card.'
     return
    }
    for(const state of tab==='Friends'?['friend']:['received','sent']){
@@ -386,6 +388,12 @@ const playerProfile=(()=>{
   d.onclose=()=>{leaveChat();d.remove()}
   document.body.append(d);d.showModal();start()
  }
+ function showPublicCard(result){
+  const view=document.createElement('dialog')
+  view.className='friendCard';view.setAttribute('aria-label',result.username+' Crab Card')
+  document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
+  renderCard(result,view)
+ }
  function renderCard(friend=null,view=null){
   const owner=friend?true:account?.id,displayName=friend?friend.username:account?(account.username||'Choose name'):'Guest'
   const current=(friend||account)?.card||{}
@@ -416,7 +424,7 @@ const playerProfile=(()=>{
    root.innerHTML=`<style>
    *{box-sizing:border-box}article{text-transform:uppercase;width:730px;background:#fff1c7;border:5px solid #08173a;box-shadow:0 0 0 4px ivory,0 10px 0 4px #071636;border-radius:28px;overflow:hidden;color:#08173a;font:900 16px system-ui;text-align:left}
    header,footer,section,aside{display:flex;align-items:center;justify-content:space-between}header{background:#091b44;padding:5px 20px;color:#ffdc32;letter-spacing:2px}header svg{height:61px}button{border:3px solid #091b44;background:#ffdf22;border-radius:14px;font:1000 15px system-ui;padding:7px 12px;color:#091b44;cursor:pointer;box-shadow:0 3px #091b44}header button{border-color:white;border-radius:50%;width:38px;height:38px;padding:0;font-size:22px}section{padding:20px;gap:22px}figure{margin:0;border-radius:20px;overflow:hidden;background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676);border:4px solid;position:relative;width:254px;height:244px;text-align:center}canvas{width:100%;display:block;position:relative}figure:before{content:'';position:absolute;width:65%;height:20px;background:#a7763d70;border-radius:100%;top:148px;left:17%}figure button{margin:0 3px}
-   main{flex:1}strong{text-transform:none;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:14px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
+   main{flex:1}strong{text-transform:uppercase;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:14px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
    header svg{max-width:470px}header{height:89px;padding:10px 18px}header nav{display:flex;align-items:center;gap:16px}header nav .editCard{width:auto;border:none;font-size:13px;border-radius:12px;padding:0 12px;height:32px}
    figure{background:#071738}figure:before{display:none}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid gold;outline-offset:-5px}canvas{touch-action:none;cursor:grab;user-select:none;height:193px;object-fit:contain}figure button{font-size:13px;padding:6px 17px}
    aside{letter-spacing:2px;font-size:15px}aside button{font-size:12px}
@@ -426,17 +434,18 @@ const playerProfile=(()=>{
    .winter section{padding-top:26px}.winter div{background:#084e45}.winter footer{border-color:#64a596}.winter small{color:#ae1635}.winter span svg{background:#fff5cd;border-color:#ad1834}
    figure.beach{background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676)}
    figure.frost{background:radial-gradient(circle at 15px 13px,white 1.5px,transparent 2px) 0 0/45px 52px,radial-gradient(circle at 9px 33px,#fff 1px,transparent 2px) 0 0/32px 44px,linear-gradient(#153873,#55bacf 62%,#ecffff 63%)}
-   menu{margin:0 20px 14px;padding:12px 0 0;border-top:2px dashed #b6a77a}label{display:inline-block;width:33%;font-size:12px;padding:5px}select{display:block;width:100%;font:700 14px system-ui;border:2px solid #091b44;border-radius:8px;padding:6px;margin-top:4px}p{font-size:12px;text-transform:none;margin:5px}
+   menu{margin:0 20px 14px;padding:12px 0 0;border-top:2px dashed #b6a77a}label{display:inline-block;width:33%;font-size:12px;padding:5px}select{display:block;width:100%;font:700 14px system-ui;border:2px solid #091b44;border-radius:8px;padding:6px;margin-top:4px}p{font-size:12px;text-transform:uppercase;margin:5px}
    #profileClose{display:grid;place-items:center;width:42px;height:42px;background:#102c50;border:3px solid #ffda23;color:white;border-radius:9px;box-shadow:none}#profileClose svg{width:55%;height:55%}#profileClose:hover{background:#205180;border-color:white}
    article{height:460px;position:relative}header{border-bottom:4px solid transparent}section,.winter section{height:282px;padding:19px 20px}figure{flex:none;display:grid;place-items:center}canvas{height:auto;width:100%}summary{grid-template-columns:repeat(3,1fr)}summary div:nth-child(n){grid-column:span 1;font-size:11px;padding:16px 0}aside{margin-bottom:14px}
    header nav .editCard{display:grid;place-items:center;height:42px;width:auto;border-radius:9px;padding:0 17px;font-size:19px;box-shadow:none}output{display:flex;align-items:center}
-   menu{margin:0;padding:0;width:100%;text-align:left;border:none}menu label{display:inline-block;width:50%;padding:3px 5px;font-size:11px}select,input{margin-top:2px;font:700 14px system-ui;padding:5px 7px;height:32px;border:2px solid #091b44;background:white;color:#091b44;border-radius:8px;width:100%;display:block;text-transform:none}
+   menu{margin:0;padding:0;width:100%;text-align:left;border:none}menu label{display:inline-block;width:50%;padding:3px 5px;font-size:11px}select,input{margin-top:2px;font:700 14px system-ui;padding:5px 7px;height:32px;border:2px solid #091b44;background:white;color:#091b44;border-radius:8px;width:100%;display:block;text-transform:uppercase}
    menu[hidden],article.editing summary,article.editing aside,article.editing footer{display:none}article.editing main{display:flex;align-items:center;height:244px}
    address{position:absolute;bottom:0;left:20px;right:20px;height:79px;border-top:3px dashed #d3b575;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-style:normal}address button{box-shadow:none}address button:first-child{background:white}
    menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
-   aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px}aside button[aria-pressed=true]{background:#ffdf22}
-   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="Edit Crab Card" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
-   <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="Drag to rotate" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
+   aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px;background:#102950;color:ivory}aside button[aria-pressed=true]{background:#ffdf08;color:#081737}
+   button,select,option,input::placeholder{text-transform:uppercase}input{text-transform:none}
+   </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="EDIT CRAB CARD" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
+   <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="DRAG TO ROTATE" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
    <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
    <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
@@ -446,7 +455,7 @@ const playerProfile=(()=>{
     buttons[0].remove()
     root.querySelector('aside').textContent='Guest play'
     const summary=root.querySelector('summary')
-    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:none'
+    summary.style='display:block;font-size:18px;line-height:1.4;text-transform:uppercase'
     summary.textContent='Log in before starting a run to save your stats, equipment and crabs.'
    }
    if(owner){
@@ -534,7 +543,7 @@ const playerProfile=(()=>{
    const username=menu.querySelector('input'),skin=menu.querySelector('select'),fields=[...menu.querySelectorAll('select')],output=root.querySelector('output')
    username.value=friend?friend.username:owner?account.username||'':displayName
    username.placeholder='Choose a username'
-   username.title='1–20 letters, numbers or underscores'
+   username.title='1–20 LETTERS, NUMBERS OR UNDERSCORES'
    username.readOnly=!owner
    skin.selectedIndex=current.skin||0
    skin.onchange=()=>article.classList.toggle('winter',skin.selectedIndex===1)
@@ -609,5 +618,103 @@ const playerProfile=(()=>{
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
  }
- return {openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ function showBoard(){
+  const metrics={escapes:'Escapes',rate:'Escape Rate',wins:'Fights Won',miniBarons:'Mini-Barons Defeated',barons:'Barons Defeated',fallen:'Fallen Crab Wins',bounties:'Bounties Won',wanted:'Most Wanted'}
+  const d=document.createElement('dialog')
+  d.id='ranks';d.setAttribute('aria-label','All-time leaderboards')
+  d.innerHTML='<div class="rankHead">'+crabFont('Leaderboards')+'<button class="crewClose" aria-label="Close leaderboards">'+closeArt+'</button></div><div class="scope"><button>Global</button><button>Friends</button></div><select aria-label="Ranking category"></select><div class="board"><div class="stage"></div><div class="ladder"><div class="columns"><span>Rank</span><span>Player</span><span></span></div><div class="players" tabindex="0" role="region" aria-label="Rankings"></div></div><div class="rankNote" role="status"></div></div>'
+  const q=s=>d.querySelector(s),select=q('select'),rows=q('.players'),stage=q('.stage'),note=q('.rankNote')
+  const tabs=[...q('.scope').children],avatars=new Map()
+  let friends=false,generation=0,next=null,busy=false
+  for(const [key,label] of Object.entries(metrics))select.add(new Option(label.toUpperCase(),key))
+  function notice(text,label,action){
+   note.textContent=text
+   if(label){
+    const b=document.createElement('button')
+    b.textContent=label;b.onclick=action;note.append(b)
+   }
+   q('.board').classList.toggle('empty',!!text)
+  }
+  function avatar(card){
+   const index=card?.species??0,gear=(card?.gear||[]).map(id=>Object.hasOwn(definitions,id)?id:null)
+   const key=JSON.stringify([index,gear])
+   if(!avatars.has(key)){
+    if(avatars.size>=90)avatars.delete(avatars.keys().next().value)
+    avatars.set(key,miniature(null,build(0,gear,null,{index,key:27,stage:1}),true))
+   }
+   return avatars.get(key)
+  }
+  function entry(p,slot,request,token){
+   const b=document.createElement('button'),wanted=request.metric==='wanted'
+   b.className='entry place'+slot+(p.me?' self':'')
+   b.innerHTML='<b></b><span>'+avatar(p.card)+'<span class="identity"></span></span><strong></strong>'
+   b.firstChild.textContent=p.position
+   const name=b.querySelector('.identity')
+   name.textContent=wanted?p.crab:p.username
+   if(!wanted)name.classList.add('playerHandle')
+   if(wanted){
+    const small=document.createElement('small');small.className='playerHandle';small.textContent='@'+p.username;name.append(small)
+   }
+   if(p.me&&wanted)name.querySelector('small').textContent+=' · YOU'
+   if(p.me&&!wanted){const tag=document.createElement('em');tag.textContent=' YOU';name.append(tag)}
+   b.lastChild.textContent=request.metric==='rate'?p.score.toFixed(1)+'%':p.score.toLocaleString('en-US')
+   b.title=(wanted?p.crab.toUpperCase()+' · ':'')+p.username+' · '+metrics[request.metric].toUpperCase()
+   b.onclick=async()=>{
+    if(b.disabled)return
+    b.disabled=true
+    try{
+     const result=await api('leaderboard',{...request,player:p.username})
+     if(!d.open||generation!==token)return
+     showPublicCard(result)
+    }catch{
+     if(d.open&&generation===token)notice('Crab Card unavailable.','Back',reload)
+    }finally{b.disabled=false}
+   }
+   return b
+  }
+  async function loadPage(offset,token){
+   const request={owner:account.id,metric:select.value,friends}
+   busy=true
+   try{
+    const data=await api('leaderboard',{...request,offset})
+    if(!d.open||token!==generation)return
+    if(!data.rows.length&&!offset){
+     notice(request.metric==='rate'?'Escape Rate requires 20 completed runs.':friends?'No scores among you and your friends yet.':'No scores yet.')
+     return
+    }
+    notice('')
+    data.rows.forEach((p,i)=>{
+     const slot=offset+i+1
+     const parent=slot<=3?stage:rows
+     parent.append(entry(p,slot,request,token))
+    })
+    next=data.next
+   }catch(err){
+    if(d.open&&token===generation)notice(err.reason==='403'?'Sign in again to view rankings.':'Could not load rankings.','Retry',reload)
+   }finally{if(token===generation)busy=false}
+  }
+  function reload(){
+   const token=++generation
+   next=null;busy=false
+   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(!!i===friends)))
+   stage.replaceChildren();rows.replaceChildren();rows.scrollTop=0
+   q('.columns').children[1].textContent=select.value==='wanted'?'Crab · Player':'Player'
+   q('.columns').lastChild.textContent=select.value==='wanted'?'Hunters beaten':metrics[select.value]
+   if(loading){notice('Checking account…');setTimeout(()=>{if(d.open&&token===generation)reload()},150);return}
+   if(!account){
+    notice('Log in to see the leaderboards.','Log in',()=>{d.close();button.click();$('loginPlayer').click()})
+    return
+   }
+   notice('Loading rankings…')
+   loadPage(0,token)
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>{friends=!!i;reload()})
+  select.onchange=reload
+  rows.onscroll=()=>{if(!busy&&next!==null&&rows.scrollHeight-rows.clientHeight-rows.scrollTop<rows.clientHeight)loadPage(next,generation)}
+  q('.crewClose').onclick=()=>d.close()
+  d.onkeydown=e=>e.stopPropagation()
+  d.onclose=()=>{generation++;d.remove()}
+  document.body.append(d);d.showModal();reload()
+ }
+ return {showBoard,openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

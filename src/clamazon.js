@@ -194,7 +194,7 @@ function showShop(selling=false,delivery=''){
  const tile=(id,i)=>{
   if(!id||(!selling&&shop.sold.includes(i)))return '<div class="shopEmpty">'+(id?'Sold':'')+'</div>'
   const price=shopPrice(id,selling),owned=!selling&&bag.includes(id)
-  return '<button title="'+(selling?'Sell ':'')+definitions[id].Name+'" data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+(owned?' · Already owned':'')+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+ownedMark(owned)+'</button>'
+  return '<button title="'+(selling?'SELL ':'')+definitions[id].Name.toUpperCase()+'" data-stock="'+i+'" aria-label="'+definitions[id].Name+' '+price+(owned?' · Already owned':'')+'" class="'+(!selling&&cash<price?'costly':'')+'">'+icon(id)+currency(price)+ownedMark(owned)+'</button>'
  }
  let offset=0
  const supported=gripPlan(bag,runLook(journey))?.support||[]

@@ -222,6 +222,11 @@ async function requestBounty(){
   if(!run.routePicked){checkpoint();if($('route').open)showRoute()}
  }catch{ /* Offline play keeps the original encounter. */ }
 }
+function playerHandle(username){
+ const tag=document.createElement('span')
+ tag.className='playerHandle';tag.textContent='@'+username
+ return tag
+}
 function bountyPreview(n,choose){
  const g=n.guest,s=foeStats(n.k,n.floor,n),ready=availableNode(n)
  const d=document.createElement('dialog')
@@ -233,7 +238,7 @@ function bountyPreview(n,choose){
  d.innerHTML='<div class="bpsection"><div class="bpheader">BUCKET BOUNTY · FLOOR '+n.floor+'</div><div class="bpmain"><div class="bpaside"><h2>WANTED</h2><canvas tabindex="0" aria-label="Rotate crab with drag or arrow keys" width="480" height="320"></canvas><strong></strong><div class="bpsmall"></div></div><div class="bparticle"><div class="bpsummary"></div><h3>EQUIPMENT</h3><div class="bountyList">'+itemList+'</div><h3>MUTATIONS</h3><div class="bountyList">'+traits+'</div></div></div><div class="bpfooter"><b>BOUNTY</b> '+(gear.length===1?'Claim the equipped item':extraChoice(gear.length))+', then collect victory rewards.<br>+50% Sand Dollars · Better equipment and consumable rarity odds</div><div class="bpnav"><button autofocus>BACK</button><button '+(ready?'':'disabled')+'>'+(ready?'HUNT':'PATH LOCKED')+'</button></div></div>'
  const q=sel=>d.querySelector(sel)
  q('strong').textContent=g.name
- q('.bpsmall').textContent=bodies[g.visual][0]+' · @'+g.username
+ q('.bpsmall').replaceChildren(bodies[g.visual][0]+' · ',playerHandle(g.username))
  q('.bpsummary').innerHTML=[['HP',s.maxHP],['DPS',damageRate(s).toFixed(1)],['DEF',s.def],['CRIT',Math.round(s.crit*100)+'%'],['DODGE',Math.round(s.dodge*100)+'%'],['BLOCK',blockPercent(s)+'%']].map(([k,v])=>'<div>'+k+' <b>'+v+'</b></div>').join('')
  const canvas=q('canvas'),ctx=canvas.getContext('2d'),img=ctx.createImageData(480,320),depth=new Float32Array(480*320)
  const model=build(n.k,g.gear,null,runLook({...journey,floor:n.floor,path:[n]},true))
@@ -264,7 +269,7 @@ function showRoute(){
   const scout=$('scout')
   if(!n){scout.textContent='Choose a gold node to see the encounter.';return}
   if(n.playerCrab&&n.guest.username){
-   scout.textContent='Bucket Bounty · '+n.guest.name+' · @'+n.guest.username+' · Select to inspect'
+   scout.replaceChildren('Bucket Bounty · '+n.guest.name+' · ',playerHandle(n.guest.username),' · Select to inspect')
    return
   }
   const secret=n.mystery&&!visited(n)
@@ -280,7 +285,7 @@ function showRoute(){
   const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)
   const traits=entry?entry.traits.map(id=>fieldTrait(id)[0]):[master.Combat[n.visual]?.Passive].filter(Boolean)
   if(s.mutations.includes('elite'))traits.push(fieldTrait('elite')[0])
-  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / Time',hand(0))+stat('R · ATK / Time',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / SPD',hand(0))+stat('R · ATK / SPD',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
  }
  if(!route.open)route.showModal()
  const popup=$('scout')

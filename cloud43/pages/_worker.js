@@ -83,7 +83,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/history','/api/bounty','/api/bounty-result','/api/friends','/api/chat','/api/presence','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/leaderboard','/api/history','/api/bounty','/api/bounty-result','/api/friends','/api/chat','/api/presence','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -115,6 +115,40 @@ function accountServer(verify){
   return reply({ok:true})
  }
  if(!owner||body.owner!==owner)return fail(403)
+ // All-time playtest standings. Results are client-reported, not verified competitive scores.
+ if(path==='/api/leaderboard'){
+  const {metric,friends=false,offset=0,player}=body
+  const scores={
+   escapes:'SELECT owner,SUM(escaped) score FROM runs GROUP BY owner',
+   rate:'SELECT owner,ROUND(100.0*SUM(escaped)/COUNT(*),1) score FROM runs GROUP BY owner HAVING COUNT(*)>=20',
+   wins:'SELECT owner,SUM(wins) score FROM runs GROUP BY owner',
+   miniBarons:"SELECT owner,SUM(COALESCE(json_extract(data,'$.miniBarons'),0)) score FROM crab_history GROUP BY owner",
+   barons:'SELECT owner,SUM(barons) score FROM runs GROUP BY owner',
+   fallen:'SELECT defender owner,COUNT(*) score FROM bounty_fights WHERE won=0 GROUP BY defender',
+   bounties:'SELECT hunter owner,COUNT(*) score FROM bounty_fights WHERE won=1 GROUP BY hunter',
+   wanted:"SELECT h.owner,COUNT(*) score,h.seq,json_extract(h.data,'$.name') crab FROM bounty_fights f JOIN crab_history h ON h.seq=f.crab AND h.owner=f.defender WHERE f.won=0 AND h.escaped=0 GROUP BY h.seq"
+  }
+  if(typeof metric!=='string'||!Object.hasOwn(scores,metric)||typeof friends!=='boolean'||!Number.isSafeInteger(offset)||offset<0||offset>1e7||offset%30)return fail(400)
+  await ensureNames(db);await ensureCards(db);await ensureHistory(db);await ensureBounties(db)
+  if(friends)await ensureFriends(db)
+  const wanted=metric==='wanted'
+  const query=`WITH scores AS (${scores[metric]}),
+   eligible AS (SELECT s.*,n.username FROM scores s JOIN player_names n ON n.owner=s.owner
+    WHERE ${metric==='rate'?'score>=0':'score>0'} ${friends?'AND (s.owner=? OR EXISTS(SELECT 1 FROM friendships f WHERE f.accepted=1 AND ((f.lo=? AND f.hi=s.owner) OR (f.hi=? AND f.lo=s.owner))))':''}),
+   standings AS (SELECT *,RANK() OVER(ORDER BY score DESC) position FROM eligible)
+   SELECT s.owner,s.username,s.score,s.position,s.owner=? me,c.data ${wanted?',s.crab':''}
+   FROM standings s LEFT JOIN player_cards c ON c.owner=s.owner`
+  const args=friends?[owner,owner,owner,owner]:[owner]
+  if(player!==undefined){
+   if(typeof player!=='string'||!/^[A-Za-z0-9_]{1,20}$/.test(player))return fail(400)
+   const found=await db.prepare(query+' WHERE s.username=? LIMIT 1').bind(...args,player).first()
+   if(!found)return fail(404)
+   const {runs,escapes,wins,barons,miniBarons,bountyWins,bountyDeaths,fallenWins,bountyItems}=await stats(db,found.owner)
+   return reply({username:found.username,card:found.data?JSON.parse(found.data):null,stats:{runs,escapes,wins,barons,miniBarons,bountyWins,bountyDeaths,fallenWins,bountyItems}})
+  }
+  const {results}=await db.prepare(query+' ORDER BY s.score DESC,s.username COLLATE NOCASE'+(wanted?',s.seq':'')+' LIMIT 31 OFFSET ?').bind(...args,offset).all()
+  return reply({next:results.length>30?offset+30:null,rows:results.slice(0,30).map(({username,score,position,me,data,crab})=>({username,score,position,me,crab,card:data?JSON.parse(data):null}))})
+ }
  if(path==='/api/bounty-result'){
   const {ticket,won,claimed}=body
   if(typeof ticket!=='string'||!/^[a-f0-9-]{36}$/.test(ticket)||typeof won!=='boolean'||typeof claimed!=='boolean'||claimed&&!won)return fail(400)
@@ -260,14 +294,16 @@ function accountServer(verify){
  }
  const {id,escaped,floor,wins,barons}=body
  if(typeof id!=='string'||!/^[0-9a-zA-Z_.-]{1,90}$/.test(id)||typeof escaped!=='boolean'||![wins,barons,floor].every(Number.isInteger)||floor<1||floor>50||escaped&&floor!==50||wins<0||wins>floor-(escaped?0:1)||barons<0||barons>Math.min(wins,Math.floor(floor/10)))return fail(400)
- // Browser results belong to personal profiles only. Never feed these records to ranked play.
+ // Only an identical outcome can attach a snapshot to a saved run.
+ const prior=await db.prepare('SELECT escaped,floor,wins,barons FROM runs WHERE owner=? AND id=?').bind(owner,id).first()
+ if(prior&&(prior.escaped!==+escaped||prior.floor!==floor||prior.wins!==wins||prior.barons!==barons))return fail(409,'conflict')
  const insert=db.prepare('INSERT INTO runs(owner,id,escaped,floor,wins,barons) VALUES (?,?,?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,+escaped,floor,wins,barons)
  if(body.crab!==undefined){
   if(!validHistory(body.crab))return fail(400)
   const {miniBarons=0}=body.crab
   if(!Number.isInteger(miniBarons)||miniBarons<0||miniBarons>Math.min(10,wins-barons))return fail(400)
   await ensureHistory(db)
-  const snapshot=db.prepare('INSERT INTO crab_history(owner,id,escaped,floor,data) SELECT owner,id,escaped,floor,? FROM runs WHERE owner=? AND id=? AND escaped=? AND floor=? ON CONFLICT(owner,id) DO NOTHING').bind(JSON.stringify(body.crab),owner,id,+escaped,floor)
+  const snapshot=db.prepare('INSERT INTO crab_history(owner,id,escaped,floor,data) SELECT owner,id,escaped,floor,? FROM runs WHERE owner=? AND id=? AND escaped=? AND floor=? AND wins=? AND barons=? ON CONFLICT(owner,id) DO NOTHING').bind(JSON.stringify(body.crab),owner,id,+escaped,floor,wins,barons)
   const verifySave=db.prepare('SELECT 1 AS saved FROM crab_history WHERE owner=? AND id=? AND escaped=? AND floor=?').bind(owner,id,+escaped,floor)
   await db.batch([insert,snapshot])
   if(!(await verifySave.first())?.saved)return fail(409,'conflict')

@@ -23,14 +23,14 @@ function clearCheckpoint(){
  try{localStorage.removeItem(runKey+'-'+saveOwner)}catch{runSaved=false}
 }
 function showHome(){
- document.title='Crab Bucket · Tidal Screen'
+ document.title='CRAB BUCKET · TIDAL SCREEN'
  if(!$('home').showModal)return
  $('menuAudio').textContent=$('sound').textContent;hideQuick();$('tip').hidden=true
  $('continueRun').disabled=!parkedRun
  $('collectionInfo').textContent=Object.keys(catalog).filter(canTest).length+' items · '+allMutations().filter(m=>knownMutation(m.ID)).length+' mutations unlocked'+(parkedRun?' · New discoveries unlock when the run ends':'')+(progressSaved?'':' · Session only')
  $('home').showModal();openBeach()
 }
-$('home').addEventListener('close',()=>{document.title='Crab Bucket'})
+$('home').addEventListener('close',()=>{document.title='CRAB BUCKET'})
 $('home').oncancel=e=>e.preventDefault()
 function savePrep(){
  if(!journey)return
@@ -80,6 +80,7 @@ $('backHome').onclick=()=>$('titlePanel').close()
 $('home').onclick=e=>{
  const name=e.target.closest('button')?.dataset.panel
  if(!name)return
+ if(name==='Leaderboards')return playerProfile.showBoard()
  if(name==='Friends')return playerProfile.openFriends()
  if(name==='Corallection')return openCorallection()
  if(name==='The Beach')return showGraves(true)
@@ -188,7 +189,7 @@ function openCorallection(){
  const track=groups.flat().filter(x=>x.known!==undefined)
  const pct=Math.round(100*collected(track)/Math.max(1,track.length))
  find('.progress').innerHTML='Collection <b>'+pct+'%</b><i style="--percent:'+pct+'%"></i>'
- find('.progress').title='Equipment, mutations and consumables used in completed runs on this device'
+ find('.progress').title='EQUIPMENT, MUTATIONS AND CONSUMABLES USED IN COMPLETED RUNS ON THIS DEVICE'
  let current=1,index=0,filter='',pending=0
  const tabs=cats.map((label,i)=>{
   const b=action(find('.categories'),'cat','',()=>{current=i;index=0;filter='';show()})
@@ -243,7 +244,7 @@ function openCorallection(){
     make(cell,'span','',label==='Time'?'SPD':label)
     const number=make(cell,'b','',value)
     if(String(value).length>7)number.style.fontSize='.98cqw'
-    if(label==='Time')cell.title='Seconds between attacks'
+    if(label==='Time')cell.title='SECONDS BETWEEN ATTACKS'
    }
    const trait=make(card,'div','speciesTrait')
    const ids=x.enemy?x.enemy.traits:[starterId(x.species)]
@@ -263,7 +264,7 @@ function openCorallection(){
       label.textContent=name;copy.textContent=desc;copy.scrollTop=0
       for(const el of buttons)el.setAttribute('aria-pressed',String(el===btn))
      })
-     btn.innerHTML=fieldTraitIcon(id);btn.title=name;btn.setAttribute('aria-label',name)
+     btn.innerHTML=fieldTraitIcon(id);btn.title=name.toUpperCase();btn.setAttribute('aria-label',name)
      return btn
     })
     buttons[0].click()
@@ -328,7 +329,7 @@ function openCorallection(){
   for(const x of list){
    const locked=x.known===false&&!x.seen
    const b=action(grid,'codexTile'+(locked?' missing':''),'',()=>inspect(x,b))
-   b.title=locked?'Undiscovered':x.name;b.setAttribute('aria-label',b.title)
+   b.title=locked?'UNDISCOVERED':x.name.toUpperCase();b.setAttribute('aria-label',b.title)
    b.style.setProperty('--r',rarityColors[x.tier]||'#628abc')
    b.innerHTML=x.art?x.art():miniature(null,x.model(),true)
    if(x.mastery&&usedInRun.has('mastery:'+x.id))b.classList.add('mastered')
