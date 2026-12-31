@@ -100,17 +100,17 @@ const foeStats=eval(section('const baronsMight=', 'function baseFoeStats')+'\nfo
 for(let floor=1;floor<=50;floor++){
  const zone=Math.floor((floor-1)/10)
  const regular=foeStats(0,floor,{floor})
- assert.equal(regular.maxHP,[90,86,81,77,72][zone])
- assert.deepEqual(regular.atk,[20-zone,1,0])
+ assert.equal(regular.maxHP,[93,89,83,79,74][zone])
+ assert.deepEqual(regular.atk,[[21,20,19,18,16][zone],1,0])
  for(const node of [{elite:'Ham'},{playerCrab:true}]){
   const exempt=foeStats(0,floor,{floor,...node})
-  assert.equal(exempt.maxHP,90)
-  assert.deepEqual(exempt.atk,[20,1,0])
+  assert.equal(exempt.maxHP,node.playerCrab?90:93)
+  assert.deepEqual(exempt.atk,[node.playerCrab?20:21,1,0])
  }
  const baron=foeStats(0,floor,{floor,elite:'Ham',baron:true})
- assert.equal(baron.maxHP,117)
- assert.deepEqual(baron.atk,[22,1,0])
+ assert.equal(baron.maxHP,121)
+ assert.deepEqual(baron.atk,[23,1,0])
 }
 assert.equal(master.Combat.find(r=>r.Species==='Turtle').HP,85)
 assert.deepEqual(master.Turtle.map(r=>r.HP),[85,95,125,165,220])
-console.log('All 50 floors, boss and player exclusions, Turtle evolution passed.')
+console.log('All 50 floors, PvE scaling and player exclusions, Turtle evolution passed.')

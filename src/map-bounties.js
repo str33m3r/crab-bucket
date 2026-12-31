@@ -67,7 +67,8 @@ function bountyPreview(n,choose){
  canvas.onpointermove=e=>{if(x!=null){yaw+=(e.clientX-x)*2*PI/canvas.clientWidth;x=e.clientX;draw()}}
  canvas.onlostpointercapture=()=>x=null
  canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();yaw+=e.key==='ArrowLeft'?-.24:.24;draw()}}
- d.onclose=()=>d.remove()
+ const rotationBack=previewReturn(canvas,()=>yaw,v=>{yaw=v;draw()},()=>-.22)
+ d.onclose=()=>{rotationBack.cancel();d.remove()}
  q('button').onclick=()=>d.close()
  q('button:last-child').onclick=()=>{if(ready&&availableNode(n)){d.close();choose()}}
  document.body.append(d);d.showModal();draw()

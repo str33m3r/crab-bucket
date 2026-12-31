@@ -1,7 +1,7 @@
 const roomNames={shop:'Clamazon',clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
 function currency(amount){
  const token=$('coin').querySelector?.('svg')?.outerHTML||''
- return '<span class="dollars" aria-label="'+amount+' sand dollars">'+token+amount+'</span>'
+ return '<span class="dollars" aria-label="'+amount+' sand dollar'+(amount===1?'':'s')+'">'+token+amount+'</span>'
 }
 function mapStatus(){
  const {h,maxHP}=pair[0]

@@ -208,7 +208,7 @@ function diveToReef(dialog){
  }
  function reefFrame(now){
   if(!dialog.open)return
-  const delta=last==null?0:Math.max(0,Math.min(75,now-last));last=now
+  const delta=last==null?0:Math.max(0,Math.min(34,now-last));last=now
   time+=delta/1000
   const moving=leaving||progress<1
   progress=reduced.matches?(leaving?0:1):Math.max(0,Math.min(1,progress+delta*(leaving?(orbit?-1/3050:-1/1750):1/2050)))

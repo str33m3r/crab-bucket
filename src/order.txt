@@ -1,6 +1,7 @@
 diagnostics.js
 species.js
 runtime.js
+rotation.js
 props.js
 
 models.js

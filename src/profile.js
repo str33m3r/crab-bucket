@@ -566,7 +566,7 @@ const playerProfile=(()=>{
      draw()
     }
    })
-   let angle=0,drag=null,mesh,frame=0,returnFrame=0
+   let angle=0,drag=null,mesh,frame=0
    const im=pen.createImageData(400,305),depth=new Float32Array(400*305)
    function paintAvatar(){
     frame=0
@@ -586,25 +586,16 @@ const playerProfile=(()=>{
     pen.fillStyle=shade;pen.fillRect(-136,-136,272,272)
     pen.restore()
    }
-   function faceForward(){
-    if(drag)return
-    cancelAnimationFrame(returnFrame)
-    const start=performance.now(),from=Math.atan2(Math.sin(angle),Math.cos(angle))
-    function settle(now){
-     const t=Math.min(1,Math.max(0,(now-start)/300))
-     angle=from*(1-t)**3
-     if(!frame)frame=requestAnimationFrame(paintAvatar)
-     if(t<1)returnFrame=requestAnimationFrame(settle)
-    }
-    returnFrame=requestAnimationFrame(settle)
-   }
+   const facing=previewReturn(c,()=>angle,v=>{
+    angle=v
+    if(!frame)frame=requestAnimationFrame(paintAvatar)
+   })
    function turnBy(amount){
     angle=(angle+amount)%(2*Math.PI)
     if(!frame)frame=requestAnimationFrame(paintAvatar)
    }
    c.onpointerdown=e=>{
     if(drag||e.button!==0)return
-    cancelAnimationFrame(returnFrame)
     c.setPointerCapture(e.pointerId)
     drag={id:e.pointerId,x:e.clientX}
    }
@@ -613,13 +604,10 @@ const playerProfile=(()=>{
     turnBy((e.clientX-drag.x)*.018)
     drag.x=e.clientX
    }
-   c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;faceForward()}}
-   c.onblur=faceForward
-   c.onkeyup=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))faceForward()}
+   c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null}}
    c.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return
     e.preventDefault();e.stopPropagation()
-    cancelAnimationFrame(returnFrame)
     turnBy((e.key==='ArrowLeft'?-1:1)*Math.PI/12)
    }
    function draw(){
@@ -682,7 +670,7 @@ const playerProfile=(()=>{
    const dispose=()=>{
     stopTide()
     window.removeEventListener('resize',fitCard)
-    cancelAnimationFrame(returnFrame);cancelAnimationFrame(frame)
+    facing.cancel();cancelAnimationFrame(frame)
    }
    if(view)view.onclose=()=>{dispose();view.remove()}
    else disposeCard=dispose

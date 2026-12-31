@@ -126,7 +126,7 @@ function scatter(a,i,x){
   a.drops=[]
   for(const n of a.model){
    if(n.piece&&n.name!=='Boot L0')continue
-   const type=['Racing helmet','Boxing glove','Giant spoon','Dinner fork','Scallop','Boot L0','Pearl'].indexOf(n.name)
+   const type=n.name==='Fedora'?0:n.name==='Briefcase'?2:['Racing helmet','Boxing glove','Giant spoon','Dinner fork','Scallop','Boot L0','Pearl'].indexOf(n.name)
    if(type<0||!n.faces.length)continue
    const mid=meshCenter(n.faces),points=new Map()
    const centered=p=>{if(!points.has(p))points.set(p,sub(p,mid));return points.get(p)}

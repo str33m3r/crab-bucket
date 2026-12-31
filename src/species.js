@@ -254,7 +254,8 @@ function anatomy(index,key,stage,tools){
  }
  function foot(s,i,p){
   let dx=(tail?.58:horseshoe?.86:snow?1.34:index===2?1.48:1.22)*[.75,1,.96,.73][i],z=[.46,.16,-.29,-.69][i]
-  const tip=[s*dx,-p[1]+.04,z]
+  if(tools.coconutBoot)z+=[.23,.08,-.08,-.23][i]
+  const tip=[s*dx,-p[1]+(tools.coconutBoot?.14:.04),z]
   if(turtle){
    const f=tools.giant?1.44:1,end=[s*.73*Math.sqrt(f),-p[1]+.035,-.68*Math.sqrt(f)]
    sweep([0,0,0],end,[[0,.19],[.48,.37*f,.22*f],[.84,.26*f,.15*f],[1,.09*f,.08*f]],8,leg)
@@ -262,6 +263,13 @@ function anatomy(index,key,stage,tools){
   }
   const mid=[s*dx*.72,snow?.06:-.11,z*.73],a=[s*dx,-p[1]*.57,z]
   const r=tail?.076:index===6||index===7?.206:.133
+  if(tools.coconutBoot){
+   // A raised, tapered ankle disappears just inside the boot cuff.
+   a[1]=-p[1]+.64
+   chain([[0,0,0],mid,a,tip],[r,r*.88,.13,.075],leg)
+   dot3(mid,.18,'ffb83f')
+   return tip
+  }
   chain([[0,0,0],mid,a,tip],[r,r*1.04,r*.82,index===6?.12:.038],leg)
   if(snow||index===7||index===8||index===1){
    for(let q of [mid,a])dot3(q,r*1.12,snow?'f5fcff':index===7?'ffb83f':claw)

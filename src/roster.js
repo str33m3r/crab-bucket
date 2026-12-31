@@ -1,6 +1,6 @@
 // Shared logbook. Enemy stats come from the encounter calculator at level one.
 const fieldTraits={
- interest:['Compound Interest','Gain 5% Attack per 5 coins you carry when the fight starts, up to 30%.'],
+ interest:['Compound Interest','Gain 5% Attack per 5 Sand Dollars you carry when the fight starts, up to 30%.'],
  inkCloud:['Ink Cloud','Every 7 seconds, inflict 20% Blind and 20% Weakness for 2 seconds.'],
  crumble:['Crumbling Armor','Start with 80 Defense. Lose 10 Defense every 2 seconds.'],
  laser:['Laser Beam','Every third attack fires a laser for triple damage. Silence delays the charge.'],
@@ -94,10 +94,13 @@ function wildStats(e){
   ctx.putImageData(img,0,0)
   requestAnimationFrame(drawModel)
  }
+ let resetView,homeYaw
  function select(j){
+  resetView?.cancel()
   selected=j;zoom=1
   const e=tab&&fieldEnemies[j]
   yaw=e?.snail===12?-.93:e?.snail?-.64:j===4?-.91:j>=9&&j<15?-.68:-.26
+  homeYaw=yaw
   refresh()
  }
  function grid(t){
@@ -121,6 +124,7 @@ function wildStats(e){
   panel.innerHTML='<div class="rHead"><b>Species</b><nav><button data-list="0">Playable · 16</button><button data-list="1">Enemies · '+fieldEnemies.length+'</button></nav><button id="closeModels" aria-label="Close species">x</button></div><div class="rBody"><div class="rGrid"></div><div class="rDetail"><h2 id="speciesName"></h2><div id="fieldType"></div><div class="rScene"><canvas id="rosterCanvas" tabindex="0" aria-label="Drag or use arrow keys to rotate" width="690" height="476"></canvas></div><div class="rTools"><button id="modelKit"></button><button id="modelStage"></button><button id="changeLook">Reroll look</button></div><div id="fieldStats"></div><div id="fieldPowers"></div></div></div>'
   panel.showModal()
   const surface=$('rosterCanvas')
+  resetView=previewReturn(surface,()=>yaw,v=>yaw=v,()=>homeYaw)
   ctx=surface.getContext('2d');img=ctx.createImageData(surface.width,surface.height);z=new Float32Array(surface.width*surface.height)
   panel.querySelectorAll('[data-list]').forEach((b,i)=>b.onclick=()=>grid(i))
   grid(0)

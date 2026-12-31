@@ -1389,7 +1389,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #loot .fitContents.choicePage :is(.rewardMenu,.cornerSkip){top:1.9cqw}
 #loot .choicePage>.previewNumbers{position:absolute;bottom:2cqw;left:2%;width:96%;margin:0}
 #notice svg.crabFont{display:inline-block;height:1.65em;width:auto;vertical-align:middle}
-#loot .escapeScene .trophy strong{transform:translateY(-1.3cqw)}
+#loot .escapeScene .trophy strong{transform:translateY(-1.3cqw);height:6.25cqw;flex:none}
 .mutationRow.spentFossil{filter:grayscale(1);opacity:.52}
 #pack #tray #hint{flex:1 1 0;min-width:0;height:3.6cqw;overflow:auto;overflow-wrap:anywhere;align-content:center}
 #pack #tray #numbers{flex:0 0 100%}
@@ -1566,7 +1566,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #memorial.escaped .stones{pointer-events:auto}
 #memorial.escaped .spirit{bottom:12.7%}
 #memorial.escaped .spirit canvas{filter:none;animation:none}
-#memorial.escaped .nameplate{top:83%;color:#081737;text-shadow:0 .12cqw #fff1bb}
+#memorial.escaped .nameplate{top:83%;height:2.5cqw;display:grid;place-items:center;line-height:1;color:#081737;text-shadow:0 .12cqw #fff1bb}
 #memorial.escaped .summary{width:16%;left:42%}
 
  #memorial.book{background:linear-gradient(#07163344,#07163370);font-size:1.15cqw;text-align:center}
