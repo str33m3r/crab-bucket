@@ -1,0 +1,9 @@
+CRAB BUCKET    /    FRIENDS PLAYTEST    /    v{{VERSION}}
+
+Extract both files and open Crab Bucket.html in a current desktop browser.
+Choose PLAY, follow a connected path and equip items in the Sack.
+Attacks are automatic. Use consumables during a fight.
+
+This offline copy supports guest play. Keep the tab open for your run.
+Online profiles, synced stats, leaderboards and private messages require
+the hosted game at https://crabbucket.gg/. Guest runs do not sync.

@@ -1,4 +1,4 @@
-const roomNames={clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
+const roomNames={shop:'Clamazon',clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
 function currency(amount){
  const token=$('coin').querySelector?.('svg')?.outerHTML||''
  return '<span class="dollars" aria-label="'+amount+' sand dollars">'+token+amount+'</span>'
@@ -7,11 +7,15 @@ function mapStatus(){
  const {h,maxHP}=pair[0]
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
+function roomDescription(n){
+ const desc={shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • '+chestBonusPercent(n.floor)+'% chance of a third'}
+ return desc[n.room]
+}
 function roomInfo(n){
- const desc={clam:'Choose a free mutation',find:'One random item',choice:'Choose gear or a supply',locked:'Pay '+n.price+' sand dollars to choose an item'}
- return 'Floor '+n.floor+' · '+roomNames[n.room]+' · '+desc[n.room]+' · No battle'
+ return 'Floor '+n.floor+' · '+roomNames[n.room]+' · '+roomDescription(n)+' · No battle'
 }
 function enterTreasure(n){
+ if(n.room==='shop'){journey.shop={roll:0,sold:[]};savePrep();return showShop()}
  if(n.clam)journey.clam='room'
  else journey.chest={kind:n.room,price:n.price}
  savePrep()
@@ -22,32 +26,55 @@ function enterTreasure(n){
 function lockedRoom(){
  const {price}=journey.chest
  const canBuy=journey.cash>=price
- panelLoot('Locked Chest',canBuy?'Open the chest and choose one item.':'You need '+(price-journey.cash)+' more sand dollars.',
+ panelLoot('Locked Chest','Equipment + consumable · '+chestBonusPercent(journey.floor)+'% chance of a bonus item.'+(canBuy?'':' You need '+(price-journey.cash)+' more sand dollars.'),
  '<div class="chestLock">'+miniature('mapLock')+'<div>You have '+currency(journey.cash)+'</div><button data-pay-chest '+(canBuy?'':'disabled')+'>Open for '+currency(price)+'</button><button data-leave-chest>Skip</button></div>')
 }
 function payChest(){
- if(journey.offer||journey.cash<journey.chest.price)return
+ if(journey.chest?.kind!=='locked'||journey.offer||journey.cash<journey.chest.price)return
  journey.cash-=journey.chest.price
  openTreasure()
 }
 function openTreasure(){
  const chest=journey.chest
  chest.keys=chest.kind==='find'?[((journey.lootSeed>>>5)^journey.floor)&1?'gear':'supply']:['gear','supply']
- const {gear,supply}=floorOffer()
+ const {gear,supply,bonus}=floorOffer(chest.kind==='locked')
  journey.offer={gear,supply}
+ if(bonus){journey.offer.bonus=bonus;chest.keys.push('bonus')}
  checkpoint();showOffers()
 }
 function chestOffers(card){
  const {kind,keys}=journey.chest
+ if(kind==='locked'){
+  // Collect every reward that fits, including after resuming a partial chest.
+  const available=keys.find(key=>pickupSlot(journey.bag,journey.offer[key])!==-1)
+  if(available)return claim(available)
+  panelLoot('Sack Full','Choose a reward to replace an item · '+keys.length+' remaining',
+   '<div class="rewardBody"><div><div class="lootGrid">'+keys.map(k=>card(k,(k==='bonus'?'Bonus ':'')+(definitions[journey.offer[k]].Slot?'Equipment':'Consumable'))).join('')+'</div>'+
+   '<button class="skipLoot" data-leave-chest>Leave rest</button></div>'+inspectInventory()+'</div>')
+  return
+ }
  panelLoot(roomNames[kind],keys.length===1?'A surprise washed up on the sand.':'Take one item for the climb.',
  '<div class="rewardBody"><div><div class="lootGrid treasureGrid">'+keys.map(k=>card(k,k==='gear'?'Equipment':'Consumable')).join('')+'</div>'+
- (keys.includes('gear')?compareReward(journey.offer.gear):'')+'<button class="skipLoot" data-leave-chest>Skip</button></div>'+inspectInventory()+'</div>')
+ '<button class="skipLoot" data-leave-chest>Skip</button></div>'+inspectInventory()+'</div>')
 }
 function finishTreasure(){
+ const received=journey.chest?.received||[]
+ qualifyNextRun()
  delete journey.chest;delete journey.offer;discardOffer=null
  journey.floor++;journey.routePicked=false;journey.clam=false
  // No fight took place. Keep the prepared player, including temporary supplies.
  pair[0].maxHP=stats(journey.k,journey.bag).maxHP
  pair[0].h=journey.hp
  savePrep();$('loot').close();openPack();switchTab(false);showRoute()
+ if(received.length){
+  const note=document.createElement('div')
+  note.className='chestReceipt';note.setAttribute('role','status')
+  note.textContent='Collected'
+  for(const id of received){
+   const item=document.createElement('span')
+   item.innerHTML=icon(id);item.append(definitions[id].Name);note.append(item)
+  }
+  $('route').append(note)
+  setTimeout(()=>note.remove(),3000)
+ }
 }

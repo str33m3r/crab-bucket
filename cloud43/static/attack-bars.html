@@ -1,0 +1,114 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Crab Bucket · Snail &amp; Ham</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;font:700 16px system-ui;color:#fff7e2;background:radial-gradient(ellipse at top,#205671,#071631 85%)}main{width:min(96%,970px);padding:2rem 0;text-align:center}h1{margin:0 auto .4em;font-weight:1000;font-size:clamp(23px,4vw,40px);letter-spacing:-.04em}section{display:grid;grid-template-columns:1fr 1fr;gap:1em}canvas{width:100%;display:block}p{margin:.4em auto 1em;line-height:1.5;width:93%;color:#cfedff}a{display:inline-block;color:#081537;background:#ffde38;padding:.7em 1.35em;border-radius:12px;text-decoration:none;font-weight:1000;margin-top:1em}small{color:#ffde38;letter-spacing:.12em}@media(max-width:680px){section{grid-template-columns:1fr}article{max-width:460px;margin:auto}}</style>
+<main><small>CRAB BUCKET &nbsp; / &nbsp; v0.33.44</small><h1>ENEMY ATTACK BARS</h1><section>
+<article><canvas width=912 height=984 aria-label="Snail building shell charge and hiding"></canvas><p>After four direct hits, Snail hides for 1.5 seconds and takes half damage, rounded up.</p></article>
+<article><canvas width=912 height=984 aria-label="Ham building slam charge and ready for the next hit"></canvas><p>Ham’s third landed hit deals double damage and stuns for one second.</p></article></section><a href="index.html">PLAY CRAB BUCKET</a></main>
+<script>
+const min=Math.min,max=Math.max,journey=null,state='done',sim=0
+let g
+
+const navy='#06163b',cream='#fff7e2',gold='#ffdf14'
+function layer(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
+function poly(c,color,...pts){c.fillStyle=color;c.beginPath();for(let p of pts)c.lineTo(...p);c.closePath();c.fill()}
+function ellipse(c,x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
+function grad(c,y,h,...colors){let d=c.createLinearGradient(0,y,0,y+h);colors.forEach((s,i)=>d.addColorStop(i/(colors.length-1),s));return d}
+function box(x,y,w,h,r,col,stroke='',line=4){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=line;g.stroke()}}
+function label(txt,x,y,size,color=cream,outline=navy,width=6){
+ txt=String(txt).toUpperCase()
+ g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';g.font='1000 '+size+'px "Arial Black",Impact,system-ui,sans-serif'
+ if(outline){g.lineWidth=width;g.strokeStyle=outline;g.strokeText(txt,x,y)}
+ g.fillStyle=color;g.fillText(txt,x,y)
+}
+
+function encounterName(node){
+ if(node?.elite)return node.elite
+ if(node?.snail)return ['','Snail','Turbo Snail','Sea Slug','Island Snail','Urchin Snail','Frost Snail','Baron Bones','Baron Bones','Sea Urchin','Sir Puffs-a-Lot','Jam','Ham','Venom Urchin'][node.snail]
+ if(node?.playerCrab&&node.crabName)return cleanName(node.crabName)
+ return node?.visual===14?turtleStages[min(4,Math.floor((node.floor-1)/10))]+' Turtle':bodies[node?.visual]?.[0]||names[node?.k]
+}
+const nameTints=['#ffffff','#ffba61','#e4daff','#76c6ff','#ffc689','#bef5ff','#efaafa','#e1bb93','#ff7084','#ebd4ae','#ff9dcf','#86ef97','#ff867f','#88aaff','#c3eb72','#cc9eff']
+function rivalTint(index,form,elite){if(elite)return index===11?"#ffbc44":"#ff5166";return [null,'#ffffff','#ffab49','#bc91ff','#ffe36a','#62ffdb','#90eaff','#ff6575','#ff6575','#c89aff','#ffda49','#e7beff','#83ceef','#b9ff54'][form]||nameTints[index]||cream}
+function panel(a,i){
+ let x=i?980.95:31.05
+ box(x,16,428,216,32,navy,cream,4.5)
+ const name=a.snail?encounterName(a):a.look?.index===14?turtleStages[a.look.stage]+' Turtle':bodies[a.look?.index]?.[0]||names[a.k]
+ const rival=journey?.path?.at(-1)
+ const title=(!i&&journey?.crabName?journey.crabName:i&&(rival?.playerCrab||rival?.elite)?encounterName(rival):name).toUpperCase()
+ g.font='1000 43px "Arial Black",Impact,system-ui,sans-serif'
+ const extent=g.measureText(title)
+ const size=min(43,Math.floor(43*376/max(1,extent.width,(extent.actualBoundingBoxLeft||0)+(extent.actualBoundingBoxRight||0))))
+ label(title,x+214,50,size,i?rivalTint(a.model[0].species,a.snail,rival?.elite):nameTints[a.model[0].species]||cream,'#020920',6)
+ const fontSize=a.snail===11||a.next?.length===8?15:20
+ function meter(row,key,ratio,text,health=false){
+  const y=a.snail===3?106+row*63:a.snail?97+row*46:97+row*42
+
+  box(x+19,y-16,390,32,15,'#020d21',cream,3.5)
+  const width=384*min(1,max(0,ratio))
+  if(width)box(x+22,y-13,width,26,12,a.snail&&row===2?grad(g,y-13,26,'#a4ffff','#54e6ec','#27bacf'):health?grad(g,y-13,26,'#96ff11','#25ef06','#16ba0c'):grad(g,y-13,26,'#ffea33','#ffce00'))
+  const value=(key+' '+text.toUpperCase()).trim()
+  g.save()
+  g.font='1000 '+fontSize+'px "Arial Black",Impact,system-ui,sans-serif'
+  g.textBaseline='alphabetic';g.textAlign='left';g.lineJoin='round'
+  const m=g.measureText(value),cx=x+214+((m.actualBoundingBoxLeft||0)-(m.actualBoundingBoxRight||m.width))/2
+  const cy=y+((m.actualBoundingBoxAscent||15)-(m.actualBoundingBoxDescent||0))/2
+  g.lineWidth=5;g.strokeStyle='#04101c';g.strokeText(value,cx,cy)
+  g.fillStyle=cream;g.fillText(value,cx,cy);g.restore()
+ }
+ meter(0,'HP',a.h/a.maxHP,max(0,a.h)+'/'+a.maxHP,true)
+ if(a.snail===11){
+  for(const [slot,j] of [0,1,3,4,2].entries()){
+   const stun=j===2,bx=x+19+slot%2*198,by=118+Math.floor(slot/2)*29,bw=stun?390:192
+   const left=max(0,a.next[j]-max(0,sim)),w=(bw-4)*max(0,1-left/a.period[j])
+   box(bx,by,bw,24,10,'#020d21',cream,2)
+   if(w>1)box(bx+2,by+2,w,20,min(8,w/2),stun?'#ffbf20':'#ac76ef')
+   const txt=(stun?'STUN':'POISON '+(slot+1))+'  '+(Math.ceil(left)/10).toFixed(1)+'S'
+   g.save();g.font='1000 '+fontSize+'px "Arial Black",Impact,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle'
+   const metrics=g.measureText(txt)
+   label(txt,bx+bw/2+((metrics.actualBoundingBoxLeft||0)-(metrics.actualBoundingBoxRight||0))/2,by+12+((metrics.actualBoundingBoxAscent||0)-(metrics.actualBoundingBoxDescent||0))/2,fontSize,cream,'#020920',3);g.restore()
+  }
+ }else if(a.next.length===8){
+  for(let j=0;j<a.next.length;j++){
+   const left=x+19+(j%2)*198,top=117+Math.floor(j/2)*22
+   if(a.support?.[j])continue
+   const remaining=max(0,a.next[j]-max(0,sim))
+   const barLeft=a.shared?.[j]?x+19:left,barWidth=a.shared?.[j]?390:192
+   box(barLeft,top,barWidth,19,8,'#020d21',cream,1.8)
+   const w=(barWidth-4)*max(0,1-remaining/a.period[j])
+   if(w>1)box(barLeft+2,top+2,w,15,min(7,w/2),'#ffda19')
+   label((a.shared?.[j]?(j-j%2+1)+'+'+(j-j%2+2):j+1)+'   '+(a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'S'),barLeft+barWidth/2,top+10,fontSize,cream,'#020920',3)
+  }
+ }else for(let j=0;j<(a.singleAttack?1:2);j++){
+  if(a.support?.[j])continue
+  const remaining=max(0,a.next[j]-max(0,sim))
+  meter(a.singleAttack?1:a.shared?.[j]?1.5:j+1,a.singleAttack?'ATK':a.shared?.[j]?'2H':j?'R':'L',1-remaining/a.period[j],a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'s')
+ }
+ if(a.snail===9||a.snail===13||a.snail===10&&a.inflated)meter(2,'THORNS',1,'')
+ else if(a.snail===10)meter(2,'PUFF',min(1,2*(1-a.h/a.maxHP)),'@ 50% HP')
+ else if(a.snail===12)meter(2,'SLAM',a.charge/3,a.charge===2?'NEXT HIT':a.charge+'/3')
+
+ else if(a.snail&&a.snail!==3&&a.snail<9){
+  const left=a.hideEnd?max(0,a.hideEnd-sim):0
+  if(left>0)meter(2,'-50% DMG',min(1,left/15),(left/10).toFixed(1)+'S')
+  else meter(2,a.snail===5?'URCHIN':'SHELL',(a.taps||0)/4,(a.taps||0)+'/4')
+ }
+ if(!a.snail||a.snail===3||a.resolve||a.immune)box(x+19,a.snail?213:207,390,7,3,'#374972')
+ if(a.resolve||a.immune)box(x+19,a.snail?213:207,390*(a.immune?a.immune/30:a.resolve/40),7,3,a.immune?gold:'#64e4ff')
+ if(state!=='done'){
+ const statuses=statusList(a)
+ const columns=Math.max(8,Math.ceil(statuses.length/2)),step=(i?-1:1)*Math.min(55,376/Math.max(1,Math.min(columns,statuses.length)-1))
+ statuses.forEach(([type,value],j)=>{
+  g.save();g.translate(0,j>=columns?69:16)
+  drawStatus(x+(i?400:26)+step*(j%columns),type,value);g.restore()
+ })
+ }
+}
+// Effects own their display. Sources (items, gear or passives) never select HUD art.
+
+for(const [i,c] of [...document.querySelectorAll('canvas')].entries()){
+ g=c.getContext('2d');g.scale(2,2);g.translate(-967,0)
+ for(const phase of [0,1]){
+  const a={snail:i?12:1,model:[{species:0}],maxHP:i?120:44,h:i?102-phase*25:32-phase*12,period:[i?34:39],next:[phase?8:24],singleAttack:true,charge:phase+1,taps:2,hideEnd:phase?12:0}
+  panel(a,1);g.translate(0,244)
+ }
+}
+</script></html>

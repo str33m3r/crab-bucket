@@ -1,4 +1,5 @@
 function icon(id){
+ if(id==='star_pearl')return miniature(id)
  if(definitions[id]&&namedMeshes.has(id))return miniature(id)
  const effect=definitions[id]?.Effect
  if(effect&&timedTypes.includes(effect)){

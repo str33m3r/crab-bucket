@@ -1,5 +1,7 @@
 let dragging=null,scrollRaf=0,discardClick=false
 const slotAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-idx]')
+// The browser must not start a native image drag inside the Sack.
+$('cols').addEventListener('dragstart',e=>{if(e.target.closest('[data-idx]'))e.preventDefault()})
 function lookAt(x,y){
  const svg=$('peek'),matrix=svg.getScreenCTM()
  if(!matrix)return
@@ -13,7 +15,7 @@ function markDrop(d){
  let over=slotAt(d.x,d.y),b=currentBag(),j=over?Number(over.dataset.idx):-1
  if(d.over!==over)d.over?.classList.remove('over')
  d.over=over
- if(over&&j!==d.index&&accepts(b[d.index],j)&&(!b[j]||accepts(b[j],d.index)))over.classList.add('over')
+ if(over&&j!==d.index&&swap(b.slice(),d.index,j))over.classList.add('over')
 }
 function scrollPack(){
  let d=dragging
@@ -26,6 +28,7 @@ function stopCarry(e,commit=false){
  let d=dragging
  if(!d||(e&&d.pointer!==e.pointerId))return
  dragging=null
+ if(!commit||d.ghost)tappedSlot=null
  if(!d.ghost)return
  cancelAnimationFrame(scrollRaf)
  d.ghost.remove()
@@ -36,28 +39,29 @@ function stopCarry(e,commit=false){
 }
 window.addEventListener('pointerdown',e=>{
  if(!bagOpen||dragging||e.button!==0||!e.isPrimary)return
- let tile=e.target.closest('[data-idx]')
+ let tile=e.target.closest('#cols [data-idx]')
  if(!tile||!currentBag()[tile.dataset.idx])return
  dragging={pointer:e.pointerId,index:Number(tile.dataset.idx),tile,x:e.clientX,y:e.clientY}
 })
 window.addEventListener('pointermove',e=>{
  if(!bagOpen||!e.isPrimary)return
- lookAt(e.clientX,e.clientY)
+ if(e.pointerType==='mouse')lookAt(e.clientX,e.clientY)
  let d=dragging
  if(!d||e.pointerId!==d.pointer)return
  if(!d.ghost){
- if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return
+ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(e.pointerType==='touch'?11:6))return
  let b=currentBag(),id=b[d.index],w=d.tile.getBoundingClientRect().width
  $('tip').hidden=true
  $('compare').hidden=true
- d.tile.setPointerCapture(e.pointerId)
+ if(!d.tile.isConnected){stopCarry();return}
+ if(!d.tile.hasPointerCapture(e.pointerId))d.tile.setPointerCapture(e.pointerId)
  d.ghost=document.createElement('div');d.ghost.id='carry';d.ghost.innerHTML=icon(id)
  d.ghost.style.width=max(48,min(116,w))+'px';d.ghost.style.height=max(44,min(94,w*.84))+'px'
  document.body.append(d.ghost)
  for(let el of $('cols').querySelectorAll('[data-idx]')){
  let j=Number(el.dataset.idx)
  el.classList.toggle('origin',j===d.index)
- el.classList.toggle('match',j!==d.index&&accepts(id,j)&&(!b[j]||accepts(b[j],d.index)))
+ el.classList.toggle('match',j!==d.index&&swap(b.slice(),d.index,j))
  }
  $('hint').textContent=catalog[id][0]+' · Drop on a highlighted slot'
  scrollRaf=requestAnimationFrame(scrollPack)
@@ -69,6 +73,7 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',e=>stopCarry(e,true))
 window.addEventListener('pointercancel',e=>stopCarry(e))
 window.addEventListener('blur',()=>stopCarry())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCarry()})
 window.addEventListener('click',e=>{if(discardClick){e.stopImmediatePropagation();e.preventDefault()}},true)
 
 openPack()
@@ -77,3 +82,5 @@ if(document.documentElement?.hasAttribute?.('data-fresh')){
  if(!journey)startJourney(true)
  else openPack()
 }else showHome()
+
+ document.documentElement?.classList?.add("ready")

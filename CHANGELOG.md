@@ -1,3 +1,27 @@
+# Changelog
+
+## 0.33.73 — Balance milestone
+
+- Adjusted Shrimp and Baby Turtle starter stats and regular enemy scaling in zones 2–5. Added Baron healing and carried victory overheal into the next fight with OverShell.
+- Rebalanced equipment, mutations and consumables. Increased locked chest bonus odds by zone.
+
+### Maintenance review for the same version
+
+- Build one hosted site and one offline Friends ZIP from the same catalog, template and scripts.
+- Verify the original release files and gate publication on gameplay and account tests. No gameplay, artwork, account or save changes in the cleanup.
+
+## 0.33.72 — Player milestones
+
+Added achievements, badge showcases, animated beach portraits and Friends notifications.
+
+## 0.33.44–0.33.71 — Playtest highlights
+
+Introduced hosted accounts, Crab Cards, more equipment and Barons, saved run history, the Beach, Graveyard, Corallection, Bucket Bounties, Friends, private chat and all-time leaderboards. Added the landscape play prompt on mobile.
+
+## Earlier development
+
+The separate develop history contains the v0.33.31 checkpoint and earlier offline builds. See [release history](docs/release.md) for recovery points. The following original notes describe older builds and their retired tooling.
+
 ## 0.27.1 - Stable checkpoint
 Aligned victory earnings and skip currency, increased skip text contrast. Existing gear placement retained.
 ## 0.27.0

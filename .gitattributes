@@ -1,3 +1,9 @@
 * text=auto eol=lf
-archive/*.html -text
-dist/*.html -text
+*.png binary
+*.zip binary
+# Preserve the existing mixed endings in the audited account code.
+cloud43/server.mjs -text
+cloud43/pages-auth.mjs -text
+cloud43/migrations/*.sql -text
+cloud43/test.mjs -text
+src/intro.js -text
