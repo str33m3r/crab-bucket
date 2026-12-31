@@ -235,7 +235,8 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     sweep([0,-.33,1.09],[0,-1.06,1.01],[[0,.19],[.3,.105],[.82,.21],[1,.025]],5,'df2035')
     eyes(.494,.247,1.075,.26)
     for(const eye of nodes.slice(-2)){
-     const outward=rotation([0,Math.sign(eye.p[0])*.57,0])
+     eye.eyeYaw=Math.sign(eye.p[0])*.57
+     const outward=rotation([0,eye.eyeYaw,0])
      for(const point of new Set(eye.faces.flatMap(face=>face.slice(0,3))))point.splice(0,3,...outward(point))
     }
    }else if(form===16){
@@ -305,7 +306,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   }
   if(form===14){
    nodes[body].p=[0,1.86,0]
-   joint('Codfather',body,[0,0,0])
+   const core=joint('Codfather',body,[0,0,0])
    const r=.88,y=.77,skin='ae793c',dark='704128',lip='dbad60',cream='ffe4a6',ink='181729',gold='ffb700'
    sweep([0,0,-1.95],[0,0,1.32],[[0,.18,.21],[.22,.54,.54],[.45,r*.94,y*.96],[.63,r,y],[.79,r*.95,y*.93],[.94,r*.77,y*.73],[1,.49,.39]],14,skin)
    for(let f of n.faces){const h=(f[0][1]+f[1][1]+f[2][1])/3;if(h<-.27)f[3]=cream;else if(h>.53)f[3]=dark}
@@ -336,7 +337,9 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    looseProp('Fedora',start)
    for(const d of [-1,1]){
    const x=d*.386,h=.34
-   crabEyes(sweep,[x,h,1.16],.3)
+   joint(d<0?'Eye_L':'Eye_R',core,[x,h,1.16])
+   crabEyes(sweep,[0,0,0],.3)
+   n=nodes[core]
    rod([d*.07,h+.18,1.44],[d*.73,h+.41,1.29],.092,.125,ink)
    }
    return nodes
@@ -352,9 +355,15 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     }
    }
    if(puff){
-    gearShape('puffer_shell',{box,sweep,rod,pincer,tri})
+    // Only the combat model needs separate animated eyes. Keep the wearable intact.
+    function pufferEye(draw,[x,y,z],radius){
+     joint(x<0?'Eye_L':'Eye_R',core,[x*1.4,y*1.53,z*1.4])
+     crabEyes(draw,[0,0,0],radius)
+     n=nodes[core]
+    }
+    gearShape('puffer_shell',{box,sweep,rod,pincer,tri,pufferEye})
     sweep([0,0,-.56],[0,.08,-1.22],[[0,.18,.15],[.38,.075,.081],[.95,.115,.35],[1,.085,.32]],12,'ff7920')
-    for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+    for(const part of nodes.slice(core))for(const p of new Set(part.faces.flatMap(f=>f.slice(0,3)))){
      p[0]*=1.4;p[1]*=1.53;p[2]*=1.4
     }
    }else if(bell){
@@ -425,7 +434,8 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     }
     eyes(1.705,.09,1.14,.29)
     for(const eye of nodes.slice(-2)){
-     const outward=rotation([0,Math.sign(eye.p[0])*1.1,0])
+     eye.eyeYaw=Math.sign(eye.p[0])*1.1
+     const outward=rotation([0,eye.eyeYaw,0])
      for(const point of new Set(eye.faces.flatMap(face=>face.slice(0,3))))point.splice(0,3,...outward(point))
     }
    }

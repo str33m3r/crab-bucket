@@ -22,10 +22,18 @@ function deadModel(k,look=null){
  for(let n of m.filter(n=>n.name.startsWith('Eye_'))){
  let faces=n.faces.filter(f=>f[3]==='09090d'),pts=faces.flatMap(f=>f.slice(0,3)),center=mul(pts.reduce(add,[0,0,0]),1/pts.length)
  n.faces=n.faces.filter(f=>f[3]!=='09090d')
- for(let s of [-1,1]){let r=rotation([0,0,s*PI/4]);for(let f of faces)n.faces.push([...f.slice(0,3).map(p=>{let [x,y,z]=sub(p,center);return add(center,r([x*.32,y*1.52,z]))}),f[3]])}
+ // Form the X in the pupil plane, including the outward-facing shark eyes.
+ const yaw=n.eyeYaw||0,local=rotation([0,-yaw,0]),world=rotation([0,yaw,0])
+ for(const sign of [-1,1]){
+  const tilt=rotation([0,0,sign*PI/4])
+  for(const face of faces)n.faces.push([...face.slice(0,3).map(p=>{
+   const [x,y,z]=local(sub(p,center))
+   return add(center,world(tilt([x*.32,y*1.52,z])))
+  }),face[3]])
+ }
  }return m
 }
-function spirit(k,look=null){let m=unarmedModel(k,look);for(let n of m)for(let f of n.faces)if(f[3]!=='09090d'&&f[3]!=='ffffff')f[3]='b6ffff';return m}
+function spirit(k,look=null){let m=deadModel(k,look);for(let n of m)for(let f of n.faces)if(f[3]!=='09090d'&&f[3]!=='ffffff')f[3]='b6ffff';return m}
 function legKick(time){
  return recoil(time-1.21,.055,.17)+.72*recoil(time-1.51,.05,.16)
 }

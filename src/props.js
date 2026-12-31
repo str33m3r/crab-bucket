@@ -34,7 +34,7 @@ function bountyPoster(id,{box,sweep,tri}){
  for(const y of [-.65,-.78])box([0,y,.129],y===-.65?.64:.46,.028,.02,dark)
  for(const face of bountyRelief(+id.slice(9)))tri(...face)
 }
-function gearShape(id,{box,sweep,rod,pincer,tri},mounted=false){
+function gearShape(id,{box,sweep,rod,pincer,tri,pufferEye=crabEyes},mounted=false){
  function helix(scale=1,y=0,z=0){
   const p=(s,i)=>[scale*s*.56*cos(i*.34),y+scale*(i*.145-1),z+scale*s*.32*sin(i*.34)]
   for(let j=0;j<14;j++){
@@ -873,7 +873,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   }
   for(const s of [-1,1]){
    for(let j=0;j<3;j++)rod([s*.63,-.03,.24],[s*.95,-.18+j*.15,.31],.107,.023,'ff7420')
-   crabEyes(sweep,[s*.28,.145,.656],.154)
+   pufferEye(sweep,[s*.28,.145,.656],.154)
    for(let j=0;j<3;j++)gem(s*(.33+.081*j),-.057,.66-j*.055,.037,.037,'d77529')
    rod([s*.21,.46,.41],[s*.3,.7,.62],.095,.003,'ffe36e')
   }

@@ -21,11 +21,13 @@ const game=eval([
  section('function oceanPulse','function finishTick'),
  section('const bodies=[','function speciesTicket'),
  section('function bodyHeight','function passiveDescription'),
- section('function crabEyes','function shorePalm'),
+ section('function crabEyes','const $=id=>document'),
  section('function ovalMesh(sweep)','function urchinCore('),
+ section('function urchinCore(', 'function ease(x)'),
+ section('function unarmedModel','function legKick'),
  section('function rotation([x,y,z])','// Place the lowest visible point'),
  section('const namedMeshes=', 'const mutationMeshes='),
- '({render,build,stats,definitions,piratePieces,pirateBonuses,setBonusText,accessoryIDs,victoryPay,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
+ '({render,build,deadModel,spirit,stats,definitions,piratePieces,pirateBonuses,setBonusText,accessoryIDs,victoryPay,applyPower,healCrab,hatIDs,hurt,newShellIDs,footwearIDs,mythicGear,gearShape,gripPlan,tick,statLabel})'
 ].join('\n'))
 for(const id of [...game.mythicGear,...game.footwearIDs,...game.newShellIDs,...game.hatIDs,...game.accessoryIDs]){
  const r=game.definitions[id]
@@ -251,3 +253,27 @@ for(const [look,prop,count] of [
  if(count===2)assert.equal(dead.filter(n=>n.name.startsWith('Claw_')&&n.faces.length).length,2)
 }
 console.log('Baron props detach and Haymaker retains both claws')
+
+const fighters=[
+ ...Array.from({length:16},(_,index)=>({index,key:82})),
+ {index:11,elite:'Haymaker'},
+ ...Array.from({length:19},(_,i)=>({index:0,snail:i+1,key:82}))
+]
+for(const look of fighters){
+ const eyes=m=>m.filter(n=>n.name.startsWith('Eye_'))
+ const pupils=n=>n.faces.filter(f=>f[3]==='09090d')
+ const live=eyes(game.build(0,[],null,look))
+ assert.equal(live.length,look.snail===18?1:2,JSON.stringify(look))
+ for(const make of [game.deadModel,game.spirit]){
+  const defeated=eyes(make(0,look))
+  assert.equal(defeated.length,live.length)
+  for(const eye of defeated){
+   const pupil=pupils(live.find(n=>n.name===eye.name)),cross=pupils(eye)
+   assert(pupil.length>0)
+   assert.equal(cross.length,2*pupil.length)
+   assert(cross.every(face=>face.slice(0,3).flat().every(Number.isFinite)))
+   assert.notDeepEqual(cross.slice(0,pupil.length),cross.slice(pupil.length))
+  }
+ }
+}
+console.log('X eyes verified on all '+fighters.length+' fighter models and spirits')
