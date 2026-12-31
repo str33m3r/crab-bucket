@@ -5,9 +5,44 @@ function draw(){
  pair.forEach(fighter);impact();g.restore();hud()
  tuneBattle(performance.now()-start)
 }
-let pausedFrame=false,last=0
+// Keep the current dialog and run intact while a handheld device is upright.
+let pausedFrame=false,last=0,rotationBlocked=false
+if(matchMedia('(pointer: coarse)').matches||navigator.userAgentData?.mobile||(navigator.maxTouchPoints>0&&/Android|iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))){
+ const portrait=matchMedia('(orientation: portrait)')
+ let gate
+ function updateOrientation(){
+  rotationBlocked=portrait.matches
+  last=performance.now()
+  if(!rotationBlocked){gate?.close();return}
+  if(!gate){
+   gate=document.createElement('dialog')
+   gate.id='rotateDevice'
+   gate.setAttribute('aria-labelledby','rotateHeading')
+   gate.setAttribute('aria-describedby','rotateHelp')
+   gate.innerHTML='<div class="rotateLogo">'+crabFont('Crab Bucket')+'</div><div class="rotatePhone">'+miniature(null,build(0,[],null,{index:0,key:27,stage:1}),true)+'</div><h2 id="rotateHeading">ROTATE YOUR DEVICE</h2><p id="rotateHelp">PLAY IN LANDSCAPE MODE</p>'
+   gate.oncancel=e=>e.preventDefault()
+   document.body.append(gate)
+   // A delayed reward or account dialog may open during rotation.
+   new MutationObserver(changes=>{
+    if(rotationBlocked&&changes.some(({target})=>target!==gate&&target.matches('dialog[open]'))){
+     gate.close();gate.showModal()
+    }
+   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+  }
+  stopCarry()
+  if(!gate.open)gate.showModal()
+ }
+ window.addEventListener('keydown',e=>{
+  if(rotationBlocked){e.stopImmediatePropagation();if(!e.metaKey&&!e.ctrlKey)e.preventDefault()}
+ },true)
+ window.addEventListener('DOMContentLoaded',()=>{
+  portrait.addEventListener('change',updateOrientation)
+  updateOrientation()
+ },{once:true})
+}
 function frame(ms){
  requestAnimationFrame(frame)
+ if(rotationBlocked){last=ms;return}
  if($('home').open){walkBeach(ms);last=ms;return}
  if($('plunge').open){last=ms;return}
  if($('runMenu').open){last=ms;return}

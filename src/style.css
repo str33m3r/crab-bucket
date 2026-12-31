@@ -1918,3 +1918,17 @@ html body .playerHandle,html body #crew :is(.crewName,input,.chatBubble p){text-
 #pack .packTabs button:not([aria-pressed=true]),#loot .rewardTabs button[data-side]:not([aria-pressed=true]){background:#102950;color:ivory}
 #pack #tray button{border-radius:.7cqw}
 #ranks .place1.self b{box-shadow:0 0 0 .16cqw white}
+/* Portrait on touch devices is a pause screen, never a second layout. */
+#rotateDevice{outline:none;margin:auto;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:radial-gradient(ellipse at center,#14476b,#071737 72%);color:ivory;text-align:center;touch-action:none;overflow:hidden}
+#rotateDevice[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#rotateDevice::backdrop{background:#071737}
+body:has(#rotateDevice[open]){overflow:hidden}
+#rotateDevice .rotateLogo svg{width:min(74vw,46vh,410px);height:auto}
+#rotateDevice .rotatePhone{display:grid;place-items:center;width:min(40vw,26vh,215px);aspect-ratio:1.85;border:min(1.2vw,6px) solid ivory;border-radius:3.5vmin;background:#102950;margin:10vmin auto}
+#rotateDevice .rotatePhone svg{width:54%;height:auto}
+#rotateDevice h2{margin:0;color:#ffdf08;font:1000 min(7vw,4.6vh,36px)/1.2 system-ui}
+#rotateDevice p{margin:2vmin 0 0;font-size:min(4vw,2.8vh,20px)}
+@media(prefers-reduced-motion:no-preference){
+ #rotateDevice .rotatePhone{animation:turnPhone 3.4s ease-in-out infinite}
+ @keyframes turnPhone{0%,12%{transform:rotate(-90deg)}45%,85%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+}
