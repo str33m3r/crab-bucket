@@ -80,6 +80,7 @@ $('backHome').onclick=()=>$('titlePanel').close()
 $('home').onclick=e=>{
  const name=e.target.closest('button')?.dataset.panel
  if(!name)return
+ if(name==='Achievements')return playerProfile.showAchievements()
  if(name==='Leaderboards')return playerProfile.showBoard()
  if(name==='Friends')return playerProfile.openFriends()
  if(name==='Corallection')return openCorallection()

@@ -619,7 +619,7 @@ body:has(#route[open]){overflow:hidden}
 #home #homeCard #continueRun:disabled{background:#16264b;color:#95a6bb}
 #home #homeCard button:hover:enabled{filter:brightness(1.4)}
 #home #friends{font-size:1.9cqw;border-radius:1.5cqw;inset:1.7% 1.1% auto auto;width:16.3%;height:7.8%}
-#home #friends:before{content:'';background:#55f400;border-radius:50%;width:1.45cqw;height:1.45cqw;margin-right:.8cqw}
+#home #friends:before,#home #homeCard [data-new-badges]::after{content:'';background:#55f400;border-radius:50%;border:0;width:.78cqw;height:.78cqw;flex:none}
 #guestSand{position:absolute;z-index:-1;inset:75.8% 76% 0 0;background:linear-gradient(159deg,#ffc939,#ffca3c 57%,#fdc135 58%,#ffcd3f);clip-path:polygon(0 5%,44% 0,93% 2%,100% 56%,99% 100%,0 100%)}
 #home #walkers{z-index:0}
 #home #homeCard,#home #friends{z-index:1}
@@ -1279,7 +1279,7 @@ svg:has(>.traitMotion),svg:has(>.koStar){filter:drop-shadow(0 .14em .04em #01082
 #roster #fieldStats small{color:#97dfff;font-size:.98cqw}
 #home #friends,#home #rosterOpen{box-sizing:border-box;top:2%;height:3.5cqw;width:10.75cqw;font:1000 1.33cqw/1 system-ui;border:.16cqw solid ivory;background:#07173c;color:#fff5d2;border-radius:1cqw;padding:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
 #home #friends{right:2%;left:auto}
-#home #friends:before{width:.78cqw;height:.78cqw;margin-right:.42cqw}
+#home #friends:before{margin-right:.42cqw}
 #flap strong .crabFont{height:5.9cqw}
 #loot .clamazon #lootTitle .crabFont{height:6.05cqw}
 #loot .escapeScene .sunburst{inset:auto;width:260cqw;height:260cqw;margin:0;translate:-50% -50%;pointer-events:none}
@@ -1748,7 +1748,8 @@ html body #bountyPreview .bpsmall{font-size:1.5cqw;margin:.15cqw 0 1.4cqw;overfl
 #memorial:not(.escaped) .graveBounties div{display:flex;flex-direction:column-reverse;justify-content:center;background:#122c52;border:0;border-radius:.55cqw;font-size:.86cqw;gap:0;padding:.3cqw 0}
 #memorial .graveBounties b{font-size:1.2cqw;flex:none}
 #memorial .graveDetails p{margin:.4cqw 0}
-#home #friends[data-requests]:before{content:attr(data-requests);background:#ffdf10;color:#071737;display:grid;place-items:center;width:auto;min-width:1.6cqw;height:1.6cqw;padding:0 .2cqw;font-size:1.05cqw}
+#home #friends[data-requests]{background:#ffdf08;color:#081737;text-shadow:none;border-color:#ffdf08}
+#home #friends[data-requests]:before{background:#00892f}
 #crew,.friendCard{color:ivory;padding:0;text-align:center}
 #crew::backdrop,.friendCard::backdrop{background:#03102ab8;backdrop-filter:blur(4px)}
 #crew{width:min(94vw,110dvh,660px);max-width:none;max-height:95dvh;container-type:inline-size;background:#081738;border:3px solid #fff8de;border-radius:clamp(14px,2vw,26px);overflow:auto}
@@ -1931,4 +1932,48 @@ body:has(#rotateDevice[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
  #rotateDevice .rotatePhone{animation:turnPhone 3.4s ease-in-out infinite}
  @keyframes turnPhone{0%,12%{transform:rotate(-90deg)}45%,85%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+}
+#achievements{container-type:inline-size;width:min(88vw,154dvh,1140px);max-width:none;max-height:none;padding:0 min(2.2vw,3.85dvh,28px);overflow:hidden;background:linear-gradient(#102e52,#081634 65%);border:min(.3vw,.53dvh) solid ivory;border-radius:min(2vw,3.5dvh);color:ivory;text-align:center}
+#achievements::backdrop{background:#041636a6;backdrop-filter:blur(3px)}
+#achievements button{background:#102950;border:.2cqw solid ivory;box-shadow:none;border-radius:1cqw;font:900 1.6cqw/1.15 system-ui;padding:0;color:ivory}
+#achievements button:enabled:hover{filter:brightness(1.25);border-color:#ffdf08}
+#achievements .medalTitle{height:9cqw;display:grid;place-items:center}
+#achievements .medalTitle>svg{height:6cqw;width:56%}
+#achievements .crewClose{position:absolute;top:2cqw;right:2.6cqw;width:5cqw;height:5cqw;display:grid;place-items:center;background:#102c50;border:.357cqw solid #ffda23;border-radius:1.07cqw}
+#achievements .crewClose:focus-visible{outline:none;background:#235285}
+#achievements .crewClose svg{width:55%;height:55%;color:white}
+#achievements .medalCount{font-size:1.55cqw;color:#ffdf08;margin-bottom:1.5cqw}
+#achievements .medals{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+#achievements .medals button{display:flex;align-items:center;text-align:left;padding:1cqw;gap:1.2cqw;height:11cqw;position:relative;border-color:#537fa3}
+#achievements .medals button[aria-pressed=true]{border-color:#ffdf08;background:#183f65}
+#achievements .medals button:disabled{opacity:1;background:#0b2040;border-color:#233e60}
+#achievements .medallion,#achievements .pins button{display:grid;place-items:center;background:#ffcf38;border:.35cqw solid #ffe885;border-radius:50%;width:8cqw;height:8cqw}
+#achievements svg.meshIcon{width:100%;height:100%;display:block}
+#achievements button:disabled .medallion{background:#254569;border-color:#35577b}
+#achievements button:disabled .medallion svg{filter:brightness(0);opacity:.65}
+#achievements .goal{flex:1;display:grid;gap:.45cqw;color:#c1ddf5;font:800 1.26cqw/1.2 system-ui}
+#achievements .goal b{color:ivory;font-size:1.72cqw}
+#achievements .meter{background:#03132b;border-radius:1cqw;overflow:hidden;height:.75cqw}
+#achievements .meter>span{display:block;height:100%;background:#ffdf08}
+#achievements button:disabled .meter>span{background:#74c9ff}
+#achievements small{font-size:1.2cqw;letter-spacing:0;color:#bfdef8}
+#achievements .showcase,#achievements .pins{display:flex;align-items:center;gap:1cqw}
+#achievements .showcase{height:10cqw;font-size:1.65cqw}
+#achievements .pins button{width:6cqw;height:6cqw}
+#achievements .pins button:disabled{background:#102950;border:.2cqw dashed #84a6d0;opacity:1}
+#achievements [role=status]{flex:1;color:#c1ddf5;font-size:1.4cqw}
+#achievements .savePins{background:#ffdf08;color:#081737;border-color:#ffdf08;height:4.8cqw;width:15cqw}
+.unlockToast{position:fixed;inset:3vh 0 auto;margin:auto;display:flex;align-items:center;gap:1em;padding:.65em 1.2em;width:fit-content;max-width:85vw;background:#081737;border:2px solid gold;border-radius:1em;color:ivory;font:900 clamp(11px,1.35vw,20px) system-ui;pointer-events:none}
+.unlockToast svg{width:3em;height:3em}
+.unlockToast small{color:#ffdf08;font-size:.8em}
+#achievements .medals .ownedTick{display:none;position:absolute;right:.65cqw;top:.48cqw;width:2.65cqw;height:2.65cqw;pointer-events:none}
+#achievements .medals button[aria-pressed=true] .ownedTick{display:inline-flex}
+#home #homeCard [data-panel="Achievements"]{position:relative}
+#home #homeCard [data-new-badges]::after{content:"";position:absolute;top:50%;right:1.1cqw;transform:translateY(-50%);pointer-events:none}
+#achievements :is(.medallion,.pins button):has(.legacyGlint){background:linear-gradient(140deg,#fff5a8,#ffbf16 58%,#eba125);border-color:#fff2a7;box-shadow:inset 0 0 0 .2cqw #bd7409}
+
+.legacyGlint{transform-origin:151px 40px;fill:white;stroke:#ffbc24;stroke-width:3px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .legacyGlint{animation:badgeTwinkle 5.6s ease-in-out infinite}
+ @keyframes badgeTwinkle{0%,7%,25%,100%{opacity:0;transform:scale(.1) rotate(-35deg)}15%{opacity:1;transform:scale(1.2) rotate(0deg)}24%{opacity:0;transform:scale(.1) rotate(35deg)}}
 }

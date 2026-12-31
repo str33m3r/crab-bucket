@@ -62,14 +62,17 @@ const playerProfile=(()=>{
   loading=true;status='';draw()
   try{
    setup=await api('profile')
-   account=setup.player;friendCount(account?.incoming);presence()
+   if(account&&account.id===setup.player?.id)setup.player.unread=account.unread
+   account=setup.player;badgeIndicator();friendCount(account?.incoming);presence()
    if(!journey&&saveOwner!==(account?.id||null))selectCheckpoint(account?.id||null)
    if(account){
     for(const job of (read().jobs||[]).filter(j=>j.owner===account.id)){
      try{
       const result=await api(job.bounty?'bounty-result':'runs',{owner:job.owner,...job.row})
      if(job.row.crab&&!result.archived){status='Crab waiting to sync.';continue}
-      account.stats=result.stats
+      const before=account.stats
+      account.stats=result.stats;badgeIndicator()
+      announceBadges(before,result.stats)
       const state=read();state.jobs=(state.jobs||[]).filter(j=>j.owner!==job.owner||j.row.id!==job.row.id);write(state)
      }catch(err){
       if(err.reason==='409 conflict'){status='A different result was already saved for this run.';continue}
@@ -137,7 +140,7 @@ const playerProfile=(()=>{
  $('logoutPlayer').onclick=async()=>{
   if(loading||signingOut)return
   signingOut=true;draw()
-  try{await api('logout',{});account=null;lastPing=0;friendCount(0);setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
+  try{await api('logout',{});account=null;badgeIndicator();lastPing=0;friendCount(0);setup=null;selectCheckpoint(null);signingOut=false;window.google?.accounts?.id?.disableAutoSelect?.();await refresh()}
   catch{signingOut=false;status='Could not log out. Please retry.';draw()}
  }
  let lastPing=0,pinging=false
@@ -149,6 +152,7 @@ const playerProfile=(()=>{
    const result=await api('presence',{owner,list:!!crew?.open})
    if(account?.id!==owner)return
    lastPing=Date.now()
+   if(Number.isInteger(result.incoming))account.incoming=result.incoming
    if(result.unread){
     account.unread=result.unread;friendCount(account.incoming)
     if(crew?.open)crew.dispatchEvent(new CustomEvent('chatUnread',{detail:result.unread}))
@@ -394,14 +398,71 @@ const playerProfile=(()=>{
   document.body.append(view);view.showModal();view.onkeydown=e=>e.stopPropagation()
   renderCard(result,view)
  }
+ function beachPortrait(figure,dialog){
+  // Keep the tide separate from the draggable model and its contact shadow.
+  const scene=layer(600,576),ctx=scene.getContext('2d')
+  const portrait=layer(600,576),paint=portrait.getContext('2d')
+  portrait.className='cardTide'
+  portrait.setAttribute('aria-hidden','true')
+  figure.prepend(portrait)
+  ctx.scale(.8,.8);ctx.translate(-265,0)
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  let frame=0,last=0,time=6
+  function drawShore(){
+   shoreCamera(ctx,time,0,0,true)
+   ctx.save()
+   // Narrow, sunlit facets drift with the surface, below the horizon.
+   for(let i=0;i<22;i++){
+    const phase=i*13.7+time*(1.5+i%4*.21)
+    const light=Math.max(0,Math.sin(phase))**4
+    if(light<.04)continue
+    const x=272+i*137%740+9*Math.sin(phase*.45),y=335+i*47%112+3*Math.cos(phase*.61)
+    const w=(6+i%5*3)*light
+    ctx.globalAlpha=.85*light
+    poly(ctx,'#edffff',[x-w,y],[x,y-2.4],[x+w,y],[x+1,y+2.4])
+   }
+   // Follow the same shoreline vertices as the tidal screen.
+   const wash=Math.max(0,Math.sin((time-6)*.87))**2
+   if(wash>.001){
+    const edge=[],lip=[]
+    for(let i=6;i<=26;i++){
+     const x=i*42-36,y=480+10*Math.sin(i*.66+time*.83)+6*Math.sin(i*1.43-time)
+     edge.push([x,y+2])
+     lip.push([x,y+9+wash*(21+6*Math.sin(i*1.3+time))])
+    }
+    ctx.globalAlpha=.42*wash
+    poly(ctx,'#7ae6ed',...edge,...lip.slice().reverse())
+    ctx.globalAlpha=.92*wash
+    poly(ctx,'#faffff',...lip,...lip.map(([x,y])=>[x,y+4+2*Math.cos(x)]).reverse())
+   }
+   ctx.restore()
+   paint.drawImage(scene,0,0,600,420,0,0,600,338)
+   paint.drawImage(scene,0,420,600,156,0,338,600,238)
+  }
+  function tick(now){
+   if(!dialog.open||!figure.isConnected)return
+   frame=requestAnimationFrame(tick)
+   if(document.hidden||!dialog.matches(':modal')||$('achievements')?.open||$('rotateDevice')?.open){last=0;return}
+   if(last&&now-last<40)return
+   if(last)time+=Math.min(now-last,100)*.00085
+   last=now;drawShore()
+  }
+  function motion(){
+   cancelAnimationFrame(frame);last=0
+   if(!still.matches)frame=requestAnimationFrame(tick)
+  }
+  drawShore();motion()
+  still.addEventListener('change',motion)
+  return ()=>{cancelAnimationFrame(frame);still.removeEventListener('change',motion)}
+ }
  function renderCard(friend=null,view=null){
   const owner=friend?true:account?.id,displayName=friend?friend.username:account?(account.username||'Choose name'):'Guest'
   const current=(friend||account)?.card||{}
   const numbers=(friend||account)?.stats||empty()
-  const badges=[]
-  if(owner)badges.push('<span>'+badge(crabArt(0))+'Founding Crab</span>')
-  if(numbers.escapes)badges.push('<span>'+icon('star_pearl')+'First Escape</span>')
-  if(numbers.barons>=25)badges.push('<span>'+badge(crabArt(4))+'Baron Slayer</span>')
+  const badges=owner?showcase(current,numbers).map(id=>{
+   const m=milestone(id)
+   return '<span>'+medalArt(m)+m[1]+'</span>'
+  }):[]
   async function persist(card,name){
    if(!owner||friend)return
    if(account?.id!==owner)throw Error('Account changed')
@@ -410,7 +471,7 @@ const playerProfile=(()=>{
     account.username=result.username
    }
    await api('card',{owner,card})
-   account.card=card
+   account.card={...card,badges:account.card?.badges}
   }
   showCard()
   function showCard(){
@@ -423,17 +484,15 @@ const playerProfile=(()=>{
    const root=host.attachShadow({mode:'open'})
    root.innerHTML=`<style>
    *{box-sizing:border-box}article{text-transform:uppercase;width:730px;background:#fff1c7;border:5px solid #08173a;box-shadow:0 0 0 4px ivory,0 10px 0 4px #071636;border-radius:28px;overflow:hidden;color:#08173a;font:900 16px system-ui;text-align:left}
-   header,footer,section,aside{display:flex;align-items:center;justify-content:space-between}header{background:#091b44;padding:5px 20px;color:#ffdc32;letter-spacing:2px}header svg{height:61px}button{border:3px solid #091b44;background:#ffdf22;border-radius:14px;font:1000 15px system-ui;padding:7px 12px;color:#091b44;cursor:pointer;box-shadow:0 3px #091b44}header button{border-color:white;border-radius:50%;width:38px;height:38px;padding:0;font-size:22px}section{padding:20px;gap:22px}figure{margin:0;border-radius:20px;overflow:hidden;background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676);border:4px solid;position:relative;width:254px;height:244px;text-align:center}canvas{width:100%;display:block;position:relative}figure:before{content:'';position:absolute;width:65%;height:20px;background:#a7763d70;border-radius:100%;top:148px;left:17%}figure button{margin:0 3px}
-   main{flex:1}strong{text-transform:uppercase;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:14px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
+   header,footer,section,aside{display:flex;align-items:center;justify-content:space-between}header{background:#091b44;padding:5px 20px;color:#ffdc32;letter-spacing:2px}header svg{height:61px}button{border:3px solid #091b44;background:#ffdf22;border-radius:14px;font:1000 15px system-ui;padding:7px 12px;color:#091b44;cursor:pointer;box-shadow:0 3px #091b44}header button{border-color:white;border-radius:50%;width:38px;height:38px;padding:0;font-size:22px}section{padding:20px;gap:22px}figure{margin:0;border-radius:20px;overflow:hidden;background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676);border:4px solid;position:relative;width:254px;height:244px;text-align:center}canvas{width:100%;display:block;position:relative}figure button{margin:0 3px}
+   main{flex:1}strong{text-transform:uppercase;font-size:33px;font-weight:1000}aside{margin-bottom:16px}aside button{background:white;font-size:13px}summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}div{grid-column:span 2;background:#10254f;border-radius:13px;color:white;text-align:center;padding:10px 0;font-size:12px}div:nth-child(n+4){grid-column:span 3}b{display:block;color:#ffdf25;font-size:26px}footer{margin:0 20px;padding:14px 0;border-top:3px dashed #d3b575;font-size:12px}span{display:flex;align-items:center;gap:7px}span svg{width:49px;height:49px;background:#ffdb50;border:3px solid #12234a;border-radius:50%;padding:3px}small{letter-spacing:2px;color:#80521d}
    header svg{max-width:470px}header{height:89px;padding:10px 18px}header nav{display:flex;align-items:center;gap:16px}header nav .editCard{width:auto;border:none;font-size:13px;border-radius:12px;padding:0 12px;height:32px}
-   figure{background:#071738}figure:before{display:none}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid gold;outline-offset:-5px}canvas{touch-action:none;cursor:grab;user-select:none;height:193px;object-fit:contain}figure button{font-size:13px;padding:6px 17px}
+   figure .cardTide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid gold;outline-offset:-5px}canvas{touch-action:none;cursor:grab;user-select:none;height:193px;object-fit:contain}figure button{font-size:13px;padding:6px 17px}
    aside{letter-spacing:2px;font-size:15px}aside button{font-size:12px}
    article.winter{background:linear-gradient(125deg,#fff,#dcf4ff);border-color:#073939;box-shadow:0 0 0 4px #ffecb1,0 10px 0 4px #083d34}
    .winter header{background:repeating-linear-gradient(120deg,#ae1635 0 18px,#be203c 18px 36px);position:relative;border-bottom:4px solid #ffcf60}
    .winter header:after{content:'';position:absolute;bottom:-17px;left:0;width:100%;height:21px;background:radial-gradient(circle at 16px 8px,#fff7a8 2px,#ffb719 3px 5px,#673218 5px 6px,transparent 7px),radial-gradient(circle at 48px 8px,#ffada0 2px,#ed2743 3px 5px,#673218 5px 6px,transparent 7px),radial-gradient(ellipse at 16px 1px,#128265 0 55%,#07553f 56% 69%,transparent 70%);background-size:64px 21px,64px 21px,32px 16px;background-repeat:repeat-x}
    .winter section{padding-top:26px}.winter div{background:#084e45}.winter footer{border-color:#64a596}.winter small{color:#ae1635}.winter span svg{background:#fff5cd;border-color:#ad1834}
-   figure.beach{background:linear-gradient(#52cffa,#bdfaff 51%,#24caca 51%,#21b9cf 64%,#ffe598 64%,#f9c676)}
-   figure.frost{background:radial-gradient(circle at 15px 13px,white 1.5px,transparent 2px) 0 0/45px 52px,radial-gradient(circle at 9px 33px,#fff 1px,transparent 2px) 0 0/32px 44px,linear-gradient(#153873,#55bacf 62%,#ecffff 63%)}
    menu{margin:0 20px 14px;padding:12px 0 0;border-top:2px dashed #b6a77a}label{display:inline-block;width:33%;font-size:12px;padding:5px}select{display:block;width:100%;font:700 14px system-ui;border:2px solid #091b44;border-radius:8px;padding:6px;margin-top:4px}p{font-size:12px;text-transform:uppercase;margin:5px}
    #profileClose{display:grid;place-items:center;width:42px;height:42px;background:#102c50;border:3px solid #ffda23;color:white;border-radius:9px;box-shadow:none}#profileClose svg{width:55%;height:55%}#profileClose:hover{background:#205180;border-color:white}
    article{height:460px;position:relative}header{border-bottom:4px solid transparent}section,.winter section{height:282px;padding:19px 20px}figure{flex:none;display:grid;place-items:center}canvas{height:auto;width:100%}summary{grid-template-columns:repeat(3,1fr)}summary div:nth-child(n){grid-column:span 1;font-size:11px;padding:16px 0}aside{margin-bottom:14px}
@@ -441,15 +500,35 @@ const playerProfile=(()=>{
    menu{margin:0;padding:0;width:100%;text-align:left;border:none}menu label{display:inline-block;width:50%;padding:3px 5px;font-size:11px}select,input{margin-top:2px;font:700 14px system-ui;padding:5px 7px;height:32px;border:2px solid #091b44;background:white;color:#091b44;border-radius:8px;width:100%;display:block;text-transform:uppercase}
    menu[hidden],article.editing summary,article.editing aside,article.editing footer{display:none}article.editing main{display:flex;align-items:center;height:244px}
    address{position:absolute;bottom:0;left:20px;right:20px;height:79px;border-top:3px dashed #d3b575;display:flex;align-items:center;justify-content:flex-end;gap:12px;font-style:normal}address button{box-shadow:none}address button:first-child{background:white}
-   menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}menu>label:last-of-type{position:absolute;bottom:15px;left:20px;width:254px;z-index:1;padding:0}address{font-style:normal}
+   menu select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%23091744' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px}menu>label{padding:2px 5px;line-height:13px}menu select,menu input{height:29px;padding-top:3px;padding-bottom:3px}address{font-style:normal}
    aside{gap:8px}aside button{flex:1;box-shadow:none;border-radius:10px;background:#102950;color:ivory}aside button[aria-pressed=true]{background:#ffdf08;color:#081737}
+
+.legacyGlint{transform-origin:151px 40px;fill:white;stroke:#ffbc24;stroke-width:3px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .legacyGlint{animation:badgeTwinkle 5.6s ease-in-out infinite}
+ @keyframes badgeTwinkle{0%,7%,25%,100%{opacity:0;transform:scale(.1) rotate(-35deg)}15%{opacity:1;transform:scale(1.2) rotate(0deg)}24%{opacity:0;transform:scale(.1) rotate(35deg)}}
+}
+   footer span svg:has(.legacyGlint){border-color:#ce850e;background:linear-gradient(140deg,#fff5a8,#ffbf16 58%,#eba125)}
+   footer{position:relative}
+   footer .badgeLink{position:absolute;inset:3px -6px;width:calc(100% + 12px);height:calc(100% - 6px);padding:0;background:transparent;border:2px solid transparent;border-radius:10px;box-shadow:none}
+   footer .badgeLink:is(:hover,:focus-visible){background:#ffdf081a;border-color:#b27b18}
+   footer:has(.badgeLink) small{background:#ffdf08;color:#081737;border-radius:8px;padding:7px 9px;letter-spacing:0}
    button,select,option,input::placeholder{text-transform:uppercase}input{text-transform:none}
    </style><article><header><output>${crabFont(displayName)}</output><nav><button class="editCard" title="EDIT CRAB CARD" aria-label="Edit Crab Card">EDIT</button><button id="profileClose" aria-label="Close profile">${closeArt}</button></nav></header>
    <section><figure><canvas tabindex="0" aria-label="Rotate crab by dragging or using left and right arrows" title="DRAG TO ROTATE" width="400" height="305"></canvas></figure><main><aside>PLAYTEST STATS</aside>
    <summary>${['RUNS','ESCAPES','ESCAPE RATE','FIGHTS WON','MINI-BARONS','BARONS'].map((v,i)=>'<div><b>'+[numbers.runs,numbers.escapes,(numbers.runs?Math.round(numbers.escapes*100/numbers.runs):0)+'%',numbers.wins,numbers.miniBarons??0,numbers.barons][i]+'</b>'+v+'</div>').join('')}</summary></main></section>
-   <footer><small>BADGES</small>${badges.join('')||'<span>Sign in to earn Founding Crab</span>'}</footer></article>`
+   <footer><small>BADGES</small>${badges.join('')||(owner?'<span>No badges selected</span>':'<span>Sign in to earn Founding Crab</span>')}</footer></article>`
    const c=root.querySelector('canvas'),pen=c.getContext('2d'),buttons=root.querySelectorAll('button')
+   const stopTide=beachPortrait(root.querySelector('figure'),dialog)
    const article=root.querySelector('article'),menu=document.createElement('menu')
+   if(!friend){
+    const link=document.createElement('button')
+    link.className='badgeLink';link.title='OPEN ACHIEVEMENTS'
+    link.setAttribute('aria-label','Open achievements and choose badges')
+    link.setAttribute('aria-haspopup','dialog')
+    link.onclick=()=>showAchievements(true)
+    root.querySelector('footer').append(link)
+   }
    if(friend)buttons[0].remove()
    if(!owner){
     buttons[0].remove()
@@ -471,9 +550,9 @@ const playerProfile=(()=>{
    root.querySelector("main").append(menu);menu.hidden=true
    const slots=['Head','Shell','Legs','Claw','Claw','Accessory','Accessory']
    const options=slots.map(slot=>[null,...Object.keys(definitions).filter(id=>definitions[id].Slot===slot&&definitions[id].Grip!=='Colossal')])
-   const choices=[bodies.map(x=>x[0]),...options,['Navy','Shoreline','Snowfall']]
-   const vals=[current.species||0,...options.map((list,i)=>Math.max(0,list.indexOf(current.gear?.[i]))),current.bg||0]
-   menu.innerHTML=choices.map((list,i)=>'<label>'+['Species','Head','Shell','Legs','Left claw','Right claw','Accessory 1','Accessory 2','Background'][i]+'<select>'+list.map((id,j)=>'<option '+(i>0&&i<8&&id&&!canTest(id)&&!current.gear?.includes(id)?'disabled':'')+'>'+ (id===null?'None':definitions[id]?.Name||id)+(i>0&&i<8&&id&&!canTest(id)&&!current.gear?.includes(id)?' · Locked':'')+'</option>').join('')+'</select></label>').join('')
+   const choices=[bodies.map(x=>x[0]),...options]
+   const vals=[current.species||0,...options.map((list,i)=>Math.max(0,list.indexOf(current.gear?.[i])))]
+   menu.innerHTML=choices.map((list,i)=>'<label>'+['Species','Head','Shell','Legs','Left claw','Right claw','Accessory 1','Accessory 2'][i]+'<select>'+list.map((id,j)=>'<option '+(i>0&&i<8&&id&&!canTest(id)&&!current.gear?.includes(id)?'disabled':'')+'>'+ (id===null?'None':definitions[id]?.Name||id)+(i>0&&i<8&&id&&!canTest(id)&&!current.gear?.includes(id)?' · Locked':'')+'</option>').join('')+'</select></label>').join('')
    const picks=[...menu.querySelectorAll('select')]
    picks.forEach((el,i)=>{
     el.selectedIndex=vals[i]
@@ -494,7 +573,18 @@ const playerProfile=(()=>{
     const zoom=1.26/mesh[0].modelScale
     const pivot=mesh[1].p[1]-.01*305/(400/8.65*zoom*Math.cos(.12))
     render(mesh,400,305,im.data,depth,angle,.12,zoom,0,3,pivot)
+    // Follow the rendered feet across species, equipment and viewing angles.
+    let bottom=im.data.length-1
+    while(bottom>0&&im.data[bottom]<128)bottom-=4
+    const ground=Math.floor(bottom/1600)
     pen.putImageData(im,0,0)
+    pen.save()
+    pen.globalCompositeOperation='destination-over'
+    pen.translate(200,ground-7);pen.scale(1,.135)
+    const shade=pen.createRadialGradient(0,0,0,0,0,136)
+    shade.addColorStop(0,'#80421399');shade.addColorStop(.72,'#914c1a66');shade.addColorStop(1,'#914c1a00')
+    pen.fillStyle=shade;pen.fillRect(-136,-136,272,272)
+    pen.restore()
    }
    function faceForward(){
     if(drag)return
@@ -534,7 +624,6 @@ const playerProfile=(()=>{
    }
    function draw(){
    const k=vals[0],gear=choices.slice(1,8).map((a,i)=>a[vals[i+1]])
-   root.querySelector('figure').className=['','beach','frost'][vals[8]]
    mesh=build(0,gear,null,{index:k,key:27,stage:1})
    if(!frame)paintAvatar()
    }
@@ -565,7 +654,7 @@ const playerProfile=(()=>{
    }
    save.onclick=async()=>{
     if(saving||!username.reportValidity())return
-    const card={species:vals[0],gear:options.map((list,i)=>list[vals[i+1]]),bg:vals[8],skin:skin.selectedIndex}
+    const card={species:vals[0],gear:options.map((list,i)=>list[vals[i+1]]),bg:1,skin:skin.selectedIndex}
     saving=true
     const controls=[...root.querySelectorAll('button,select,input')]
     controls.forEach(el=>el.disabled=true)
@@ -591,6 +680,7 @@ const playerProfile=(()=>{
    }
    window.addEventListener('resize',fitCard)
    const dispose=()=>{
+    stopTide()
     window.removeEventListener('resize',fitCard)
     cancelAnimationFrame(returnFrame);cancelAnimationFrame(frame)
    }
@@ -617,6 +707,118 @@ const playerProfile=(()=>{
   if(!account&&!setup)throw Error('Account unavailable')
   if(!account)return null
   return api('history',{owner:account.id,escaped,before})
+ }
+ // The account service validates the same milestones before saving the showcase.
+ const milestones=[
+  ['founder','Founding Crab','Join the playtest','member',1,'crab'],
+  ['escape','First Escape','Escape the bucket','escapes',1,'star_pearl'],
+  ['baron','Baron Slayer','Defeat 25 Barons','barons',25,'mapBaron'],
+  ['fights','Claw & Order','Win 100 fights','wins',100,'mapBlade'],
+  ['mini','Shell Breaker','Beat 50 Mini-Barons','miniBarons',50,'mapSkull'],
+  ['hunter','Bounty Hunter','Win 10 bounties','bountyWins',10,'mapWanted0'],
+  ['revenge','Last Laugh','Earn 5 fallen crab wins','fallenWins',5,'pirate_hook'],
+  ['veteran','Old Salt','Finish 100 runs','runs',100,'mapBarrel'],
+  ['king','Rim Royalty','Escape 50 times','escapes',50,'king_crown']
+ ]
+ const progress=(m,s)=>m[3]==='member'?1:Math.min(s[m[3]]||0,m[4])
+ const earned=s=>milestones.filter(m=>progress(m,s)===m[4]).map(m=>m[0])
+ const milestone=id=>milestones.find(m=>m[0]===id)
+ function medalArt(m,unlocked=true){
+  if(m[5]!=='crab')return miniature(m[5])
+  const art=miniature(null,build(0,[],null,{index:0,key:27,stage:1}),true)
+  return unlocked?art.replace('</svg>','<path class="legacyGlint" d="M151 10 Q154 37 178 40 Q154 43 151 70 Q148 43 124 40 Q148 37 151 10Z"/></svg>'):art
+ }
+ function badgeIndicator(){
+  const btn=document.querySelector('#home [data-panel="Achievements"]')
+  const count=account?earned(account.stats).filter(id=>!account.seenBadges?.includes(id)).length:0
+  btn.toggleAttribute('data-new-badges',count>0)
+  btn.setAttribute('aria-label',count?'Achievements, '+count+' new':'Achievements')
+ }
+ function markViewed(player,ids){
+  if(!player||ids.every(id=>player.seenBadges?.includes(id)))return
+  player.seenBadges=ids
+  badgeIndicator()
+  // Only acknowledge badges visible when the page opened. A later sync retries on failure.
+  api('badges-seen',{owner:player.id,badges:ids}).catch(()=>{})
+ }
+ function showcase(card,s){
+  const available=earned(s)
+  return (card?.badges??available).filter(id=>available.includes(id)).slice(0,3)
+ }
+ function announceBadges(before,after){
+  const previous=earned(before),newIds=earned(after).filter(id=>!previous.includes(id))
+  if(!newIds.length)return
+  const toast=document.createElement('div')
+  toast.className='unlockToast';toast.setAttribute('role','status')
+  toast.innerHTML=medalArt(milestone(newIds[0]))+'<div><small>Achievement unlocked</small><br>'+newIds.map(id=>milestone(id)[1]).join(' · ')+'</div>'
+  if(toast.showPopover){toast.popover='manual';document.body.append(toast);toast.showPopover()}
+  else (document.querySelector('dialog[open]:last-of-type')||document.body).append(toast)
+  setTimeout(()=>toast.remove(),4200)
+ }
+ function showAchievements(fromCard=false){
+  const d=document.createElement('dialog')
+  d.id='achievements';d.setAttribute('aria-label','Achievements')
+  d.innerHTML='<div class="medalTitle">'+crabFont('Achievements')+'<button class="crewClose" aria-label="Close achievements">'+closeArt+'</button></div><div class="medalCount"></div><div class="medals"></div><div class="showcase"><b>Crab Card</b><div class="pins"></div><span role="status"></span><button class="savePins">Save</button></div>'
+  const q=s=>d.querySelector(s),grid=q('.medals'),pins=q('.pins'),status=q('[role=status]'),save=q('.savePins')
+  let saving=false
+  d.onkeydown=e=>e.stopPropagation()
+  d.oncancel=e=>{if(saving)e.preventDefault()}
+  q('.crewClose').onclick=()=>d.close()
+  d.onclose=()=>{
+   d.remove()
+   if(fromCard&&modal.open){
+    draw()
+    $('cardHost').firstElementChild?.shadowRoot?.querySelector('.badgeLink')?.focus({preventScroll:true})
+   }
+  }
+  document.body.append(d);d.showModal()
+  function display(){
+   if(!d.open)return
+   if(loading){status.textContent='Checking progress…';save.disabled=true;setTimeout(display,150);return}
+   const owner=account?.id,s=account?.stats||empty(),unlocked=owner?earned(s):[]
+   const selected=owner?showcase(account.card,s):[]
+   let saved=selected.join()
+   q('.medalCount').textContent=unlocked.length+' / '+milestones.length+' unlocked'
+   function paint(message){
+    pins.replaceChildren()
+    for(let i=0;i<3;i++){
+     const m=milestone(selected[i]),slot=document.createElement('button')
+     slot.disabled=!m;slot.innerHTML=m?medalArt(m):'+'
+     slot.setAttribute('aria-label',m?'Remove '+m[1]:'Empty badge slot')
+     slot.onclick=()=>toggle(m[0]);pins.append(slot)
+    }
+    for(const b of grid.children)b.setAttribute('aria-pressed',String(selected.includes(b.dataset.id)))
+    status.textContent=!owner?'Log in to earn badges.':message||(selected.length===3?'Remove a badge to swap it.':'Choose up to 3 badges.')
+    save.disabled=!!owner&&saved===selected.join()
+   }
+   function toggle(id){
+    if(saving)return
+    if(selected.includes(id))selected.splice(selected.indexOf(id),1)
+    else if(selected.length<3)selected.push(id)
+    else return paint('Remove a badge first.')
+    paint()
+   }
+   for(const m of milestones){
+    const [id,name,task,,goal]=m,b=document.createElement('button'),value=owner?progress(m,s):0
+    b.dataset.id=id;b.disabled=!unlocked.includes(id)
+    b.innerHTML='<span class="medallion">'+medalArt(m,!b.disabled)+'</span><span class="goal"><b>'+name+'</b><span>'+task+'</span><span class="meter"><span style="width:'+100*value/goal+'%"></span></span><small>'+value+' / '+goal+'</small></span>'+ownedMark(true,'Selected for Crab Card')
+    b.onclick=()=>toggle(id);grid.append(b)
+   }
+   paint()
+   markViewed(account,unlocked)
+   if(!owner)save.textContent='Log in'
+   save.onclick=async()=>{
+    if(!owner){d.close();if(!modal.open)button.click();$('loginPlayer').click();return}
+    saving=true;save.disabled=true;q('.crewClose').disabled=true;save.textContent='Saving…'
+    try{
+     const result=await api('showcase',{owner,badges:selected})
+     if(account?.id!==owner)return d.close()
+     account.card=result.card;cardKey=null;saved=selected.join();paint('Saved to Crab Card!')
+    }catch{paint('Could not save. Try again.')}
+    finally{saving=false;q('.crewClose').disabled=false;save.textContent='Save'}
+   }
+  }
+  display()
  }
  function showBoard(){
   const metrics={escapes:'Escapes',rate:'Escape Rate',wins:'Fights Won',miniBarons:'Mini-Barons Defeated',barons:'Barons Defeated',fallen:'Fallen Crab Wins',bounties:'Bounties Won',wanted:'Most Wanted'}
@@ -716,5 +918,5 @@ const playerProfile=(()=>{
   d.onclose=()=>{generation++;d.remove()}
   document.body.append(d);d.showModal();reload()
  }
- return {showBoard,openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
+ return {showAchievements,showBoard,openFriends,reportBounty,bounty:(owner,floors,skip,run)=>api("bounty",{owner,floors,skip,run}),record,history,unverified:()=>hosted&&!setup&&!account,owner:()=>account?.id||null}
 })()

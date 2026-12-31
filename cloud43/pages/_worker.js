@@ -33,6 +33,7 @@ function validHistory(c){
  const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x)
  return c&&text(c.name)&&text(c.killer)&&text(c.cause)&&Number.isInteger(c.visual)&&c.visual>=0&&c.visual<16&&Number.isInteger(c.key)&&typeof c.giant==='boolean'&&Number.isSafeInteger(c.date)&&c.date>0&&c.date<8640000000000000&&Array.isArray(c.gear)&&c.gear.length===(c.visual===15?28:7)&&c.gear.every(x=>x===null||key(x))&&Array.isArray(c.mutations)&&c.mutations.length<=128&&c.mutations.every(key)
 }
+const ensureSeen=db=>db.prepare('CREATE TABLE IF NOT EXISTS badges_seen(owner TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,badge TEXT NOT NULL,PRIMARY KEY(owner,badge))').bind().run()
 const ensureCards=db=>db.prepare('CREATE TABLE IF NOT EXISTS player_cards (owner TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, data TEXT NOT NULL)').bind().run()
 async function ensurePresence(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS presence (session TEXT PRIMARY KEY REFERENCES sessions(digest) ON DELETE CASCADE, seen INTEGER NOT NULL)').bind().run()
@@ -75,7 +76,9 @@ function accountServer(verify){
    const card=await db.prepare('SELECT data FROM player_cards WHERE owner=?').bind(owner).first()
    await ensureFriends(db)
    const {incoming}=await db.prepare('SELECT count(*) incoming FROM friendships WHERE (lo=? OR hi=?) AND sender<>? AND accepted=0').bind(owner,owner,owner).first()
-   return reply({player:{id:owner,incoming,card:card?JSON.parse(card.data):null,username:name?.username??null,stats:await stats(db,owner)}})
+   await ensureSeen(db)
+   const seen=await db.prepare('SELECT badge FROM badges_seen WHERE owner=?').bind(owner).all()
+   return reply({player:{id:owner,seenBadges:seen.results.map(r=>r.badge),incoming,card:card?JSON.parse(card.data):null,username:name?.username??null,stats:await stats(db,owner)}})
   }
   if(!clientId)return reply({player:null})
   const old=get(challenge),nonce=/^[a-f0-9-]{72}$/.test(old||'')?old:random()
@@ -83,7 +86,7 @@ function accountServer(verify){
   return reply({player:null,clientId,nonce})
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail(403)
- if(!['/api/login','/api/logout','/api/runs','/api/leaderboard','/api/history','/api/bounty','/api/bounty-result','/api/friends','/api/chat','/api/presence','/api/card','/api/username'].includes(path))return fail(404)
+ if(!['/api/login','/api/logout','/api/runs','/api/leaderboard','/api/showcase','/api/badges-seen','/api/history','/api/bounty','/api/bounty-result','/api/friends','/api/chat','/api/presence','/api/card','/api/username'].includes(path))return fail(404)
  if(path==='/api/logout'){
   if(hash)await db.prepare('DELETE FROM sessions WHERE digest=?').bind(hash).run()
   headers.append('Set-Cookie',cookie(cookieName,'',0))
@@ -185,9 +188,10 @@ function accountServer(verify){
   await db.prepare('INSERT INTO presence(session,seen) VALUES (?,?) ON CONFLICT(session) DO UPDATE SET seen=excluded.seen').bind(hash,now).run()
   await ensureFriends(db)
   const unread=(await db.prepare('SELECT DISTINCT f.link FROM friendships f JOIN friend_messages m ON m.link=f.link WHERE f.accepted=1 AND (f.lo=? OR f.hi=?) AND m.sender<>? AND m.seen=0').bind(owner,owner,owner).all()).results.map(r=>r.link)
-  if(body.list!==true)return reply({unread})
+  const {incoming}=await db.prepare('SELECT count(*) incoming FROM friendships WHERE (lo=? OR hi=?) AND sender<>? AND accepted=0').bind(owner,owner,owner).first()
+  if(body.list!==true)return reply({unread,incoming})
   const {results}=await db.prepare(`SELECT f.link FROM friendships f WHERE (f.lo=? OR f.hi=?) AND f.accepted=1 AND ${activeFriend}`).bind(owner,owner,owner,now,now-60000).all()
-  return reply({unread,online:results.map(r=>r.link)})
+  return reply({unread,incoming,online:results.map(r=>r.link)})
  }
  if(path==='/api/friends'){
   await ensureNames(db);await ensureFriends(db)
@@ -278,11 +282,28 @@ function accountServer(verify){
   const rows=results.slice(0,30).map(r=>({...JSON.parse(r.data),floor:r.floor,...(r.encounters?{defense:{encounters:r.encounters,victories:r.victories,rewards:r.rewards}}:{})}))
   return reply({rows,totals,next:results.length>30?results[29].seq:null})
  }
+ if(path==='/api/showcase'||path==='/api/badges-seen'){
+  const viewing=path==='/api/badges-seen'
+  const ids=body.badges
+  if(!Array.isArray(ids)||ids.length>(viewing?9:3)||new Set(ids).size!==ids.length||ids.some(k=>typeof k!=='string'))return fail(400)
+  const s=await stats(db,owner)
+  const allowed={founder:true,escape:s.escapes>=1,baron:s.barons>=25,fights:s.wins>=100,mini:s.miniBarons>=50,hunter:s.bountyWins>=10,revenge:s.fallenWins>=5,veteran:s.runs>=100,king:s.escapes>=50}
+  if(ids.some(k=>!Object.hasOwn(allowed,k)||!allowed[k]))return fail(400)
+  if(viewing){
+   await ensureSeen(db)
+   await db.prepare('INSERT OR IGNORE INTO badges_seen(owner,badge) SELECT ?,value FROM json_each(?)').bind(owner,JSON.stringify(ids)).run()
+   return reply({ok:true})
+  }
+  await ensureCards(db)
+  const initial={species:0,gear:Array(7).fill(null),bg:1,skin:0,badges:ids}
+  const saved=await db.prepare("INSERT INTO player_cards(owner,data) VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET data=json_set(player_cards.data,'$.badges',json_extract(excluded.data,'$.badges')) RETURNING data").bind(owner,JSON.stringify(initial)).first()
+  return reply({card:JSON.parse(saved.data)})
+ }
  if(path==='/api/card'){
   const {species,gear,bg,skin}=body.card||{}
   if(!Number.isInteger(species)||species<0||species>=16||![0,1,2].includes(bg)||![0,1].includes(skin)||!Array.isArray(gear)||gear.length!==7||gear.some(id=>id!==null&&(typeof id!=='string'||!/^[a-z0-9_]{1,60}$/.test(id))))return fail(400)
   await ensureCards(db)
-  await db.prepare('INSERT INTO player_cards(owner,data) VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET data=excluded.data').bind(owner,JSON.stringify({species,gear,bg,skin})).run()
+  await db.prepare('INSERT INTO player_cards(owner,data) VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET data=json_patch(player_cards.data,excluded.data)').bind(owner,JSON.stringify({species,gear,bg,skin})).run()
   return reply({ok:true})
  }
  if(path==='/api/username'){
