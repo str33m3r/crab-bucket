@@ -35,3 +35,15 @@ The old field guide identifies its own historical v0.33.44 snapshot. Its bytes a
 ## Rollback
 
 Keep the last known-good deployment and immutable release archive. After separate approval, use the previous verified Pages deployment or republish its exact archived site. Do not reset account data, change bindings, migrate saves or rewrite Git history to roll back a frontend.
+
+## Release tags and diagnostics
+
+The original branch names above describe the audit. Main is now the sole permanent branch. Verify the game and get explicit owner approval before removing anything, including merged branches.
+
+The first verified merge from 17d09f9 tags that already shipped baseline v0.33.73. Future manual releases check for an unused version and create vVERSION after deployment. If tagging fails after publishing, check the deployment SHA and retry just the tag job. Never move an existing tag.
+
+After deployment, filter Cloudflare Worker logs for crab-client-error. Confirm log collection and retention in Cloudflare before relying on historical results. The format is version, kind, line and column separated by colons. Inspect the exact tagged site HTML at that location. Promise rejections report zero coordinates. Treat reports as untrusted signals. This captures uncaught errors in the hosted page, with a maximum of three distinct reports per page load. It cannot detect tab termination or failures before the listener starts. No application database writes. Normal network metadata may be processed by Cloudflare.
+
+## Balance checks
+
+The fixed upgrade policy plays 50 seeded runs per species. Compare dist/balance.json and the Actions summary with tests/balance-baseline.json from v0.33.73. These are regression probes, not human player win rates. A change of at least two mean floors or four escapes in either direction for any species fails the check. Investigate before updating a baseline. Keep previous results and obtain approval for changes to balance or existing baselines.
