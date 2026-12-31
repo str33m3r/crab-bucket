@@ -1,28 +1,63 @@
-name: Publish Crab Bucket milestone
+name: Check and package Crab Bucket
+
 on:
+  pull_request:
   push:
-    branches: [publish-playtest]
-    tags: ['playtest-v*']
+    branches: [main, playtest]
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: 'To publish, enter the reviewed 40-character main commit SHA. Leave empty to test only.'
+        required: false
+        type: string
+
 permissions:
   contents: read
-concurrency: crab-bucket-production
+
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node cloud43/verify44.mjs && node cloud43/test.mjs && node testProfile43.cjs
-      - name: Deploy milestone to the existing production branch
+      - run: node tools/check.cjs
+      - name: Preserve the tested site and Friends ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: crab-bucket-${{ github.sha }}
+          path: |
+            dist/site/
+            dist/Crab-Bucket-Friends-v*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_sha == github.sha
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency: crab-bucket-production
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: crab-bucket-${{ github.sha }}
+          path: dist
+      - name: Publish only the verified website
         shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Add CLOUDFLARE_API_TOKEN under Actions secrets."; exit 1; }
-          project=crab-bucket-playtest
-          branch=$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$project" | jq -er '.result.production_branch | select(length > 0)')
-          npx --yes wrangler@4 pages deploy cloud43/pages --project-name="$project" --branch="$branch"
         env:
           CLOUDFLARE_ACCOUNT_ID: dacb0ad24d7dc17d59f5c52515cc0235
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s dist/site/index.html && test -s dist/site/_worker.js || exit 1
+          test -n "$CLOUDFLARE_API_TOKEN"
+          project=crab-bucket-playtest
+          branch=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$project" | jq -er '.result.production_branch | select(length > 0)')
+          npx --yes wrangler@4.177.0 pages deploy dist/site --project-name="$project" --branch="$branch" --commit-hash="$GITHUB_SHA"

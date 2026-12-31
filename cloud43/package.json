@@ -3,11 +3,5 @@
   "type": "module",
   "scripts": {
     "test": "node test.mjs"
-  },
-  "dependencies": {
-    "jose": "^6.0.0"
-  },
-  "devDependencies": {
-    "wrangler": "^4.0.0"
   }
 }

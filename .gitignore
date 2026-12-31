@@ -1,10 +1,15 @@
+/dist/
+/generated/
 node_modules/
 *.log
 *.tmp
 .DS_Store
 Thumbs.db
-
 *.inspect.ndjson
 check-masters-*/
-dist/Crab-Bucket-Preview.html
 ~$*.xlsx
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/

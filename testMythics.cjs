@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const html=fs.readFileSync('cloud43/pages/index.html','utf8')
+const html=fs.readFileSync('dist/site/index.html','utf8')
 const master=JSON.parse(html.split('const master=')[1].split(';\n')[0])
 function section(start,end){
  const i=html.indexOf(start),j=html.indexOf(end,i)

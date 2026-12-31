@@ -7,7 +7,7 @@ sqlite.exec(readFileSync(new URL('./migrations/0001_profiles.sql',import.meta.ur
 const DB={prepare(sql){const p=sqlite.prepare(sql);return{bind(...args){return{first:()=>p.get(...args),all:()=>({results:p.all(...args)}),run:()=>p.run(...args)}}}},batch:ops=>ops.map(x=>x.run())}
 const origin='https://unit.test'
 let nonce
-const srv=(await import('./pages/_worker.js')).default
+const srv=(await import('../dist/site/_worker.js')).default
 const {generateKeyPairSync,sign:signTest}=await import('node:crypto')
 const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048})
 globalThis.fetch=async()=>Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'sample',alg:'RS256',use:'sig'}]})

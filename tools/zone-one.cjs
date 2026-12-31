@@ -1,5 +1,5 @@
 const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8')
-const html=read('cloud43/pages/index.html'),master=JSON.parse(html.split('const master=')[1].split(';\n')[0])
+const html=read('dist/site/index.html'),master=JSON.parse(html.split('const master=')[1].split(';\n')[0])
 function part(file,a,b){
  const s=read('src/'+file+'.js'),i=s.indexOf(a),j=s.indexOf(b,i)
  if(i<0||j<i)throw Error(a)
@@ -155,7 +155,7 @@ function simulate(){
  }
  if(full){
   if(logs.length!==(trial==='turtle'?1:16)*N)throw Error('Incomplete results')
-  fs.writeFileSync(omit?'/private/tmp/crab-without-'+omit+'.json':before?'/private/tmp/crab-before.json':trial?'/private/tmp/crab-'+trial+'.json':upgrade?'/private/tmp/crab-current.json':'/private/tmp/crab-full.json',JSON.stringify(logs))
+  fs.writeFileSync(omit?'dist/crab-without-'+omit+'.json':before?'dist/crab-before.json':trial?'dist/crab-'+trial+'.json':upgrade?'dist/crab-current.json':'dist/crab-full.json',JSON.stringify(logs))
  }
 }
 function runSimulation(fn){

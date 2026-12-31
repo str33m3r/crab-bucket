@@ -1,6 +1,6 @@
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const html=fs.readFileSync('cloud43/pages/index.html','utf8')
+const html=fs.readFileSync('dist/site/index.html','utf8')
 const section=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>0&&j>i,a);return html.slice(i,j)}
 const master=JSON.parse(section('const master=',';\n').slice(13))
 const {min,max,abs}=Math,names=master.Fighters.map(f=>f.Name),rewardMutations=()=>Array(15),rollSpecies=()=>1

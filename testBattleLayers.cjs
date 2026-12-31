@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm')
-const html=fs.readFileSync('cloud43/pages/index.html','utf8')
+const html=fs.readFileSync('dist/site/index.html','utf8')
 const effects=fs.readFileSync('src/effects.js','utf8').trim()
 assert.ok(html.includes(effects))
 const env={
