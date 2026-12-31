@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.74 — Release checks (unreleased)
+
+- Add hosted error reporting, automated balance comparisons and release tagging.
+- Keep gameplay and account storage unchanged.
+
 ## 0.33.73 — Balance milestone
 
 - Adjusted Shrimp and Baby Turtle starter stats and regular enemy scaling in zones 2–5. Added Baron healing and carried victory overheal into the next fight with OverShell.

@@ -1,3 +1,4 @@
+diagnostics.js
 species.js
 runtime.js
 props.js

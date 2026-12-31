@@ -66,6 +66,13 @@ export function accountServer(verify){
  const get=name=>(req.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(name+'='))?.slice(name.length+1)
  if(url.protocol!=='https:'||req.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403)
  try{
+ if(path==='/api/crash'){
+   const report=req.headers.get('X-Crab-Error')||''
+   if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.body||
+      !/^\d{1,3}\.\d{1,3}\.\d{1,3}:(error|rejection):\d{1,7}:\d{1,7}$/.test(report))return fail(400)
+   console.warn('crab-client-error',report)
+   return new Response(null,{status:204,headers})
+ }
  const session=get(cookieName),hash=session?await digest(session):null
  const owner=hash?(await db.prepare('SELECT owner FROM sessions WHERE digest=? AND expires>?').bind(hash,now).first())?.owner:null
  if(path==='/api/profile'&&req.method==='GET'){

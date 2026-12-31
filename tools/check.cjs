@@ -50,3 +50,4 @@ for(const file of [...checks,'cloud43/test.mjs','cloud43/verify44.mjs']){
   run(file)
 }
 console.log('All '+(checks.length+2)+' suites passed')
+run('tools/balance.cjs')

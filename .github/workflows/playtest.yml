@@ -29,6 +29,7 @@ jobs:
         with:
           name: crab-bucket-${{ github.sha }}
           path: |
+            dist/balance.json
             dist/site/
             dist/Crab-Bucket-Friends-v*.zip
           if-no-files-found: error
@@ -49,6 +50,17 @@ jobs:
         with:
           name: crab-bucket-${{ github.sha }}
           path: dist
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+      - name: Check for an unused release version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat release-source/VERSION)
+          tags=$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/v$version")
+          test -z "$tags"
       - name: Publish only the verified website
         shell: bash
         env:
@@ -61,3 +73,25 @@ jobs:
           project=crab-bucket-playtest
           branch=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$project" | jq -er '.result.production_branch | select(length > 0)')
           npx --yes wrangler@4.177.0 pages deploy dist/site --project-name="$project" --branch="$branch" --commit-hash="$GITHUB_SHA"
+
+  tag:
+    needs: [verify, publish]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' &&
+      (needs.publish.result == 'success' ||
+       (github.event_name == 'push' && github.event.before == '17d09f98bd81df239f38d0b17d1426d5bfda949b'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.event.before || github.sha }}
+      - name: Record verified release without moving existing tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git push origin "HEAD:refs/tags/v$version"

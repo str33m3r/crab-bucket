@@ -15,3 +15,6 @@
 - Future unlockable Crab Card backgrounds to explore include Moonlight (stars and moon reflections), Volcanic (embers and lava), Winter (snow), Coral Reef (bubbles and fish), Pirate Cove (ships and lanterns), and Abyss (bioluminescent creatures). Keep Beach as the animated starter.
 - Reuse the Tidal Screen Friends dot for menu notifications. Use the shared solid green (#55f400) circle at .78cqw without an outline or shadow. Keep labels centered when a dot appears.
 - Place equipped and selected achievement checks in the upper-right corner using the existing green ownedTick artwork. Keep clear of the label without shifting content.
+
+## Development workflow
+Start from synchronized main on a short-lived feature branch. Open a pull request and require passing builds, gameplay, account and balance checks before merging. Keep main as the only permanent branch. Publish only with the owner's explicit approval. Before removing any files, features, assets, branches or release history, verify the game works, check recovery copies and ask the owner for explicit permission for that removal. Never automatically delete merged branches. Verify again after approved cleanup.

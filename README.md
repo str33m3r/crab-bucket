@@ -1,4 +1,4 @@
-# Crab Bucket v0.33.73
+# Crab Bucket v0.33.74
 
 Crab Bucket is a 50-floor auto-battler. [Play the hosted game](https://crabbucket.gg/) for accounts and online features. The Friends download is a self-contained guest game.
 
@@ -16,7 +16,7 @@ This builds both targets, extracts and verifies the ZIP, checks the current rele
 
 | Output | Use |
 |---|---|
-| `dist/Crab-Bucket-Friends-v0.33.73.zip` | Share this archive. Extract it before opening Crab Bucket.html. |
+| `dist/Crab-Bucket-Friends-v0.33.74.zip` | Share this archive. Extract it before opening Crab Bucket.html. |
 | `dist/friends/Crab Bucket.html` | Local guest preview. |
 | `dist/site/` | Cloudflare Pages output including the account Worker and historical guide pages. |
 
@@ -27,10 +27,14 @@ The website and Friends HTML differ only by the hosted account flag. Google sign
 - Edit the template, styles and scripts in `src/`. Register each script once in `src/order.txt`.
 - The release catalog is `data/catalog.json`. Keep existing IDs and the catalog revision stable because game storage depends on them. Runtime rules and some supplemental items live in `src/items.js`.
 - Account source is in `cloud43/server.mjs` and `cloud43/pages-auth.mjs`. The two static reference pages in `cloud43/static/` retain their original content and historical labels.
-- `VERSION` supplies the game and archive version. Keep the README and [changelog](CHANGELOG.md) in sync. The cleanup reuses the verified v0.33.73 bytes. For a future intentional release, increment VERSION, review the changes and retain its artifact and hashes.
+- `VERSION` supplies the game and archive version. Keep the README and [changelog](CHANGELOG.md) in sync. The verified cleanup baseline is v0.33.73. For a future intentional release, increment VERSION, review the changes and retain its artifact and hashes.
 - Generated files belong under `dist/`. The build refuses unexpected files in the two public output directories. Move unexpected files aside before retrying.
 - [Release and recovery](docs/release.md) covers publishing and history. Design notes under `docs/archive/` are historical. [New Game+](docs/new-game-plus.md) is a proposal.
 
 ## Deployment
 
 The proposed workflow checks pull requests and builds on pushes to main and playtest. Publishing requires a separate manual run on main with the exact reviewed commit SHA. Configure the production environment and protect its token before enabling publishing. See the [release checklist](docs/release.md).
+
+## Release checks
+
+The check command includes 800 simulated runs and writes dist/balance.json. GitHub Actions also displays changes by species. Hosted builds report limited error coordinates and rejection counts to the same site's Worker. Offline games send nothing. See [diagnostics and release tags](docs/release.md#release-tags-and-diagnostics).
