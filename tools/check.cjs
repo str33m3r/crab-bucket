@@ -35,8 +35,9 @@ try{
   fs.rmSync(tmp,{recursive:true,force:true})
 }
 // Pin the verified milestone without preventing intentionally versioned changes.
-if(version==='0.33.73'){
-  const manifest=JSON.parse(read('tests/milestone-0.33.73.json'))
+const snapshot='tests/milestone-'+version+'.json'
+if(fs.existsSync(snapshot)){
+  const manifest=JSON.parse(read(snapshot))
   assert.deepEqual(fs.readdirSync('dist/site').sort(),Object.keys(manifest).sort())
   for(const [file,expected] of Object.entries(manifest)){
     const actual=createHash('sha256').update(fs.readFileSync('dist/site/'+file)).digest('hex')

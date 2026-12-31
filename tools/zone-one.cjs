@@ -1,16 +1,34 @@
 const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8')
 const html=read('dist/site/index.html'),master=JSON.parse(html.split('const master=')[1].split(';\n')[0])
 function part(file,a,b){
- const s=read('src/'+file+'.js'),i=s.indexOf(a),j=s.indexOf(b,i)
+ const s=read('src/'+file+'.js'),i=s.indexOf(a),j=b===undefined?s.length:s.indexOf(b,i)
  if(i<0||j<i)throw Error(a)
  return s.slice(i,j)
 }
 const localStorage={getItem:()=>null},$=()=>({})
 let sim=0,recovery=null
 const swing=()=>0,beep=()=>{},cue=()=>{},build=()=>{},deadModel=build,spirit=build,ui=build,checkpoint=build,healingPalette=()=>['','','#55eeee']
-const source=[part('models','const {sin','function build('),read('src/species.js'),part('items','let seed=42','function swap('),part('comparison','function damageRate','function movesFor'),read('src/statuses.js'),part('routes','function floorNodes','function sandBackdrop'),part('combat','function hurt','for(let i of [0,1]){$'),part('combat','let clock=','function startAudio'),part('combat','function makeActor','var recovery=null'),part('combat','function roll()','function stopCall'),part('combat','function pop(','function ui()')].join('\n')
+// Use complete rule files wherever possible. Skip DOM and audio setup in the simulator.
+const source=[
+ part('models','const {sin','function build('),
+ read('src/species.js'),
+ part('items','let seed=42','function swap('),
+ part('comparison','function damageRate','function movesFor'),
+ read('src/statuses.js'),
+ read('src/routes.js'),
+ read('src/combat.js'),
+ part('battle-setup','let clock=','function startAudio'),
+ part('battle-setup','function makeActor','var recovery=null'),
+ part('battle-setup','function roll()'),
+ read('src/battle-tick.js')
+].join('\n')
 const historyFrames=[],captureFight=()=>{}
-const rewards=[part('clamazon','function shopStock','function tradeItem'),part('rewards','const runStats','function displayRun'),part('rewards','function victoryPay','function finishFloor'),part('routes','const mutationWeights','function offerMutation')].join('\n')
+const rewards=[
+ part('clamazon','function shopStock','function tradeItem'),
+ part('journey','const runStats','function displayRun'),
+ part('rewards','function victoryPay','function finishFloor'),
+ part('mutation-offers','const mutationWeights','function offerMutation')
+].join('\n')
 function simulate(){
  const N=Number(process.argv[2]||500)
  const upgrade=process.argv.includes('--upgrade')
