@@ -1,7 +1,7 @@
 // Stock is derived from the run and reroll number. Only sold positions need saving.
 function shopStock(){
  let seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,7919)^Math.imul(journey.shop.roll,65537))
- const items=Object.values(definitions),zone=currentZone()
+ const items=Object.values(definitions).filter(r=>r.baron==null),zone=currentZone()
  const draw=(test,count)=>{
   const pool=items.filter(r=>test(r)&&(!r.Slot||equipTargets(r.ID).length)),out=[]
   while(pool.length&&out.length<count){
@@ -33,6 +33,7 @@ function tradeItem(id,index,selling){
  bag[slot]=selling?null:id
  if(!selling)shop.sold.push(index)
  journey.cash+=selling?cost:-cost
+ if(selling)pair[0].barrier+=bankChainBarrier(cost)
  const fresh=stats(journey.k,bag),next=fresh.maxHP
  journey.hp=pair[0].h=Math.max(1,Math.min(next,journey.hp+next-old))
  pair[0].maxHP=next

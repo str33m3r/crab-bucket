@@ -41,6 +41,7 @@ function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  // Keep the same chain for both fighters. Each physical copy rolls once.
  // Silence locks consumables. Stun suppresses reactions except initial Resolve.
  if(a.h<=0||a.stun)return
+ if(event==='Block'&&a.gear?.slice(5,7).includes('ham_nail'))applyPower(i,{Effect:'Bleed',Power:1},chain)
  if(event==='Dodge'){
   if(a.gear?.[2]==='hermit_slippers')applyPower(i,{Effect:'Heal',Power:3},chain)
   if(a.gear?.[2]==='moon_boots'){

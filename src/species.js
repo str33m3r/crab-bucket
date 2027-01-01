@@ -69,7 +69,7 @@ function speciesBase(look){
 }
 function royalGear(seed){
  const bag=Array(7).fill(null)
- const pool=Object.keys(definitions).filter(id=>definitions[id].Rarity==='Legendary'&&definitions[id].Grip!=='Colossal'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
+ const pool=Object.keys(definitions).filter(id=>definitions[id].baron==null&&definitions[id].Rarity==='Legendary'&&definitions[id].Grip!=='Colossal'&&definitions[id].Slot&&catalog[id]?.[1].some(j=>j<7))
  if(pool.length){
   const id=pool[appearanceMix(seed)%pool.length]
   bag[catalog[id][1].find(j=>j<7)]=id
@@ -86,7 +86,7 @@ function enemyBag(k,node=journey?.path.at(-1),run=journey){
   const roll=i=>(appearanceMix(seed^Math.imul(i+1,0x9437))>>>0)
   const look=runLook({...run,floor,path:[node]},true)
   const limbs=oct?tentacles:[3,4],hand=limbs[roll(0)%limbs.length]
-  const pool=Object.keys(definitions).filter(id=>catalog[id]?.[1].some(j=>j<7))
+  const pool=Object.keys(definitions).filter(id=>definitions[id].baron==null&&catalog[id]?.[1].some(j=>j<7))
   function equip(slot,royal=false){
    if(bag[slot]||gripPlan(bag,look)?.support[tentacles.indexOf(slot)])return
    const choices=pool.filter(id=>{

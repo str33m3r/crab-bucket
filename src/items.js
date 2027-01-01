@@ -32,6 +32,22 @@ if(!master.Mutations.some(m=>m.ID==='gigantism'))master.Mutations.push({ID:'giga
 for(const p of master.MutationEffects)if(p['Mutation ID']==='toxic_touch'&&p.Trigger==='Hit')p.Chance=50
 const toxicRow=master.Mutations.find(m=>m.ID==='toxic_touch')
 if(toxicRow)toxicRow.Description='Hits have a 50% chance to poison for 2 damage per second for 3s.'
+// Keep the saved shell ID. New workbook rows are also added to older books on import.
+const signatureDrops={
+ baron_skull:[7,'Baron’s Skull','Shell',{Defense:12},'Up to +30 DEF as HP falls.','A head start.'],
+ puffer_shell:[10,'Sir Puffs’ Shell'],
+ jam_whip:[11,'Jam’s Whip','Claw',{Attack:5},'Poison for 2 per second for 3s. Every sixth hit stuns for 1s.','A sting operation.'],
+ ham_nail:[12,'Ham’s Nail','Accessory',{Attack:5},'Apply 1 Bleed on block.','Hammer sold separately.'],
+ cod_fedora:[14,'Codfather’s Fedora','Head',{Defense:8},'+30% victory Sand Dollars.','An offer you can wear.'],
+ cod_chain:[14,'Codfather’s Chain','Accessory',{HP:10},'Bank 1 Barrier per Sand Dollar earned for next fight, up to 20% HP.','Keep the change.'],
+ loan_case:[15,'Loan Shark’s Briefcase','Claw',{Attack:4},'+1 ATK on this claw per 10 Sand Dollars, up to +20.','Business is booming.'],
+ vicious_beak:[16,'Vicious Beak','Claw',{Attack:7},'25% chance to inflict 30% Blind for 2s.','Squid pro quo.'],
+ rock_claw:[17,'Rock Bottom’s Claw','Shell',{Defense:12},'+4 DEF per damaging hit taken, up to +24 this fight.','Solid investment.'],
+ cyclops_eye:[18,'Cyclops Eye','Shell',{Defense:10},'Every sixth landed hit fires a laser for an extra hit of damage.','Eye for an eye.'],
+ snapper_fang:[19,'Snapper’s Fang','Claw',{Attack:6,Crit:5},'Critical hits burn for 1% max HP per second for 3s.','A little bite to it.'],
+ snapper_knuckles:[19,'Snapper’s Knuckles','Claw',{Attack:6},'Every third hit burns for 1% max HP per second for 3s.','Knuckle sandwich, extra spicy.'],
+ haymaker_glove:[0,'Haymaker’s Glove','Claw',{Attack:7},'Every fourth hit deals double damage.','Signed, sealed, delivered.']
+}
 const starters=master.items
 const pearlPower=['star_pearl','Star Pearl','Mythic','Invincible','0','4','','','Four seconds of shell supremacy.']
 if(!starters.Consumables[1].some(r=>r[0]==='star_pearl'))starters.Consumables[1].push(pearlPower)
@@ -66,6 +82,14 @@ function importRows(data){
  for(const weapon of heavyGear)if(!data.Equipment.some(r=>r.ID===weapon.ID)){
   const row=Object.fromEntries(starters.Equipment[0].map(k=>[k,'']))
   data.Equipment.push({...row,Slot:'Claw',Model:'fork',...weapon,Attack:String(weapon.Attack),Interval:String(weapon.Interval),row:data.Equipment.length+3})
+ }
+ for(const [ID,[boss,Name,Slot,stats,effect,Flavor]] of Object.entries(signatureDrops)){
+  let row=data.Equipment.find(r=>r.ID===ID)
+  if(!row){
+   row={...Object.fromEntries(starters.Equipment[0].map(k=>[k,''])),ID,Slot,Model:models[Slot][0],...stats,Flavor,row:data.Equipment.length+3}
+   data.Equipment.push(row)
+  }
+  row.Name=Name;row.Rarity='Legendary';row.baron=boss;row.signatureEffect=effect
  }
  // Restore membership for old catalogs. Special combat and reward effects live outside workbook stat columns.
  for(const row of data.Equipment)if(piratePieces.has(row.ID))row.Set=pirateSet
@@ -278,6 +302,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   if(limb>=0){
    if(species!=null&&b[i]==='lunch_tray')shields[limb]=true
    atk[limb]+=r.Attack
+   if(r.ID==='loan_case')atk[limb]+=Math.min(20,Math.floor((cash||0)/10))
    if(r.Interval){
     // Each limb inherits its species cadence relative to an unarmed Crab.
     const relative=species==null?1:d[limb]/(master.Combat[0]['Interval (s)']*10)

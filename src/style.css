@@ -1673,6 +1673,8 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #loot .bountyPage .lootCard{min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;font-size:1.16cqw}
 #loot .bountyPage .lootCard>svg{flex:none;height:7cqw}
 #loot .bountyPage .lootCard .statLine{line-height:1.25}
+#loot .bountyPage .lootCard[data-claim="drop"]{justify-content:safe center;gap:.7cqw;font-size:1.4cqw}
+#loot .bountyPage .lootCard[data-claim="drop"]>svg{height:13cqw}
 #loot .bountyPage .cornerSkip{width:14cqw}
 #loot .bountyPage>p{height:1.65cqw;line-height:1.65cqw}
 #loot .fitContents.bountyPage{padding-top:4cqw;padding-bottom:12cqw}

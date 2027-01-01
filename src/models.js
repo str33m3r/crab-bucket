@@ -34,6 +34,92 @@ function runLook(run,rival=false){
  if(node?.playerCrab&&node.guest&&node.floor===run.floor)return {index:node.visual,key:node.guest.key,giant:node.guest.giant,stage:min(4,Math.floor((run.floor-1)/10))}
  return bodies[node?.visual]&&node.floor===run.floor?{key,index:node.visual,elite:node.elite,stage:min(4,Math.floor((run.floor-1)/10))}:key
 }
+// Shared local meshes. Every mounted instance gets its own vertices before fitting.
+const signatureMeshes=new Map()
+function signatureMesh(id){
+ if(!signatureMeshes.has(id))signatureMeshes.set(id,makeSignatureMesh(id))
+ const copies=new Map()
+ function clone(v){
+  if(!copies.has(v))copies.set(v,v.slice())
+  return copies.get(v)
+ }
+ return signatureMeshes.get(id).map(([a,b,c,color])=>[clone(a),clone(b),clone(c),color])
+}
+function makeSignatureMesh(id){
+ const tau=2*PI
+ const sample=snail=>build(0,[],null,{index:0,snail,key:82})
+ const part=(snail,name)=>sample(snail).find(n=>n.name===name).faces
+ const detail=(snail,name)=>{const n=sample(snail).find(n=>n.name===name);return n.faces.slice(n.detailStart)}
+ const map=(faces,fn)=>faces.map(([a,b,c,color])=>[fn(a),fn(b),fn(c),color])
+ if(id==='baron_skull')return part(7,'Whorl')
+ if(id==='rock_claw')return map(detail(17,'Rival_17'),([x,y,z])=>[1.32*(x-1.34),y-.62,z-1.15])
+ if(id==='ham_nail')return map(detail(12,'Hammer'),([x,y,z])=>[x-.52,y-.22,z-1.09])
+ if(id==='cod_fedora')return map(part(14,'Fedora'),([x,y,z])=>[x,y-.77*.84,z-.13])
+ if(id==='loan_case')return map(part(15,'Briefcase'),([x,y,z])=>[-z-.44,y+.86,x-1.57])
+ if(id==='cyclops_eye'){
+  const star=sample(18)
+  return star.find(n=>n.name==='Rival_18').faces.concat(map(star.find(n=>n.name==='Eye_Cyclops').faces,([x,y,z])=>[x*1.39,y*1.39,z*1.39+.61]))
+ }
+ function lathe(f,rows,N,fn=(x,y,z)=>[x,y,z]){
+ let prev
+ for(const [y,r,c,x=0,z=0,d=r] of rows){
+ let next=Array.from({length:N},(_,i)=>[x+r*sin(tau*i/N),y,z+d*cos(tau*i/N)]).map(p=>fn(...p))
+ if(prev)next.forEach((p,i)=>{let j=(i+1)%N;f.push([prev[i],prev[j],p,c],[p,prev[j],next[j],c])})
+ prev=next}}
+ if(id==='cod_chain'||id==='boss_chain'){
+ const chain=[],point=(i,r)=>[.87*sin(i),.16-.39*cos(i),.96*cos(i)]
+ function surface(n,m,fn,color){
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+ let a=fn(i,j),b=fn(i+1,j),c=fn(i+1,j+1),d=fn(i,j+1)
+ chain.push([a,b,c,color],[a,c,d,color])}}
+ for(let k=0;k<26;k++)if(id==='cod_chain'||k<=5||k>=21)surface(8,5,(i,j)=>{
+ let a=i*tau/8,b=j*tau/5,t=k*tau/26,r=.092+.034*cos(b),u=sin(a)*r,v=.034*sin(b),q=k%2?.88:-.32,h=u*cos(q)-v*sin(q),z=u*sin(q)+v*cos(q),p=point(t+cos(a)*(r+.065))
+ return [p[0]+z*sin(t),p[1]+h,p[2]+z*cos(t)]},k%2?'ffb410':'ffda38')
+ function disk(x,y,z,w,h,d,q,color){
+ surface(16,5,(i,j)=>{let a=tau*i/16,r=[0,.88,1,1,.88,0][j],u=w*r*cos(a),v=h*r*sin(a);return [x+u*cos(q)+v*sin(q),y+u*sin(q)-v*cos(q)-.34,z+d*[1,1,.55,-.55,-1,-1][j]+1.05]},color)}
+ disk(0,0,0,.26,.26,.064,0,'ffbd0a')
+ disk(0,0,.064,.209,.209,.013,0,'ffdf47')
+ for(let i=0;i<5;i++){let q=i*tau/5;disk(.101*sin(q),-.101*cos(q),.077,.029,.071,.008,q,'aa5400')}
+  return id==='cod_chain'?chain:map(chain,([x,y,z])=>[x*1.04,y-.49,z+.36])
+ }
+ if(id==='vicious_beak'){
+  const beak=[]
+ lathe(beak,[[-.49,0],[-.47,.37,'150e28'],[-.32,.41,'7023b0'],[-.23,.42,'1b102c'],[-.07,.48,'9a41d3'],[0,.46,'fa2489'],[.05,0,'421354']],10,(x,y,z)=>[x,-z,y])
+ for(let s of [-1,1])lathe(beak,[[0,.4],[.23,.42,'eb8b07'],[.52,.32,'ffbe0e'],[.82,.16,'ffcf20'],[1.06,0,'ffe050']],8,(x,y,z)=>[x,s*(.2+.23*y-.45*y*y+z*.5),y*(s>0?1:.82)])
+  for(const f of beak.slice(-48))[f[0],f[1]]=[f[1],f[0]]
+  return beak
+ }
+ if(id==='snapper_fang'){
+  const knife=[]
+ lathe(knife,[[-.98,0],[-.94,.145,'ed4823'],[-.83,.16,'ffb41c'],[-.8,.103,'771929'],[-.25,.11,'a6201c'],[-.22,.275,'ffb51e'],[-.14,.3,'cd2815'],[-.065,.21,'fa5922'],[-.035,.2,'ffbe3c'],[.34,.19,'ffe8ae',.01],[.72,.13,'fff2cb',.09],[1.14,0,'fffbee',.32]],9)
+  return knife
+ }
+ if(id==='jam_whip'){
+ const whip=[]
+ lathe(whip,[[-.97,0],[-.91,.14,'ffc544'],[-.81,.14,'67329c'],[-.79,.105,'422062'],[-.25,.105,'622c99'],[-.22,.16,'ffb20c'],[-.14,.16,'ffdf68'],[-.1,.145,'ae75ff']],10)
+ let prev
+ function curve(t){return [.96*(1-cos(t*4.26))+.18*sin(6.28*t),-.11+1.22*sin(4.26*t)+.13*t,.24*t]}
+ for(let i=0;i<=56;i++){
+ const t=i/56,[x,y,z]=curve(t),p=curve(t+.001),a=Math.atan2(p[1]-y,p[0]-x),r=.147*(1-t)**.77
+ const next=Array.from({length:9},(_,j)=>[x+sin(a)*r*sin(j*tau/9),y-cos(a)*r*sin(j*tau/9),z+r*cos(j*tau/9)])
+ if(prev)next.forEach((v,j)=>{let k=(j+1)%9,c=t>.85?'ffcf36':t>.62?'7231c2':t>.33?'9554dc':'ba89ff';whip.push([prev[j],prev[k],v,c],[v,prev[k],next[k],c])})
+ if(i%4===2&&t<.75)lathe(whip,[[0,r*.5],[.035,r*.53,'f3dfff'],[.04,r*.27,'fff0fc'],[.025,0,'7a3494']],8,(u,v,w)=>[x+u,y-w,z+r*.86+v])
+ prev=next}
+  return whip
+ }
+ if(id==='snapper_knuckles'){
+  const f=[]
+  for(let s of [-1,1]){
+  const rows=[[.11,.17],[.11,.265,'971623'],[.08,.3,'ffbd20'],[-.07,.3,'e78809'],[-.11,.26,'ae2512'],[-.11,.17,'91211b'],[.11,.17,'771121']]
+  lathe(f,rows,12,(x,y,z)=>[x+s*.265,z,y])
+  }
+  lathe(f,[[.19,0],[.22,.53,'ac2516'],[.32,.56,'d32316'],[.37,.48,'ffb62d'],[.37,0,'cf3011']],10,(x,y,z)=>[x,y,z*.28])
+  for(let j=0;j<3;j++){
+  let k=j-1,h=.57-.075*Math.abs(k)
+  lathe(f,[[0,.13],[.3,.111,'f63515'],[.52,.084,'ff9117'],[1,0,'fff1c6']],7,(x,y,z)=>[x+k*.365+k*y*.062,.34+y*h,z])}
+  return f
+ }
+}
 function build(k,gear=[],isolated=null,look=null){
  // Boss silhouettes are identical in battle, portraits and the field guide.
  if(!isolated&&(look?.elite||[7,8,10,11,12,14,15,16,17,18,19].includes(look?.snail))){
@@ -61,11 +147,15 @@ function build(k,gear=[],isolated=null,look=null){
    }
   }
  }
- function boxingGlove(s){
+ function boxingGlove(s,gold=false){
  const oval=ovalMesh(sweep)
 sweep([0,0,-.22],[0,0,.27],[[0,.28,.28,'480e16'],[.025,.392],[.23,.41],[.49,.42,.42,white],[1,.46]],18,'da221b')
 oval([0,.045,.61],.61,.6,.635,'f12721')
 oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
+ if(gold){
+  const palette={f12721:'ffb209',ca1817:'db7711',da221b:'242038',ffffff:'ffde61'}
+  for(const f of n.faces)f[3]=palette[f[3]]||f[3]
+ }
  }
  function fitBoot(){
   if(!coconutBoot)return
@@ -76,11 +166,26 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  function prop(id,slot,parent,origin,flip=false){
   joint(['Racing helmet','Scallop','Boot L0','Dinner fork','Giant spoon','Pearl','Pearl'][slot],parent,origin)
   n.slot=slot;n.prop=id
-  if(id==='glove'||id==='pinch_hitter'){
-   boxingGlove(1)
+  if(id==='glove'||id==='pinch_hitter'||id==='haymaker_glove'){
+   boxingGlove(1,id==='haymaker_glove')
    for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
     const [x,y,z]=p
     p[0]=.96*x+.28*z;p[1]=.96*z-.28*x;p[2]=-y
+   }
+  }else if(signatureDrops[id]&&id!=='puffer_shell'){
+   n.faces=signatureMesh(id)
+   if(!isolated){
+    const fit={
+     baron_skull:([x,y,z])=>[x*.395,y*.36,z*.36],
+     rock_claw:([x,y,z])=>[x*.57,y*.54,z*.55],
+     cyclops_eye:([x,y,z])=>[x*.31,y*.31,z*.31],
+     cod_fedora:([x,y,z])=>a.oct?[x*.79,y*.72,z*.64]:[x,y*1.1,z*.77],
+     ham_nail:([x,y,z])=>[(slot===5?-1:1)*(x*1.32+y*.14),y*1.18,z*.85]
+    }[id]
+    if(fit)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))p.splice(0,3,...fit(p))
+    if(id==='ham_nail'&&slot===5)for(const f of n.faces)[f[0],f[1]]=[f[1],f[0]]
+    if(slot===1)n.p=[0,id==='cyclops_eye'?.01:-.22,chest+.11]
+    if(id==='cod_fedora'&&!a.turtle)n.p[2]-=.14
    }
   }else gearShape(id,{box,sweep,rod,pincer,tri})
   if(!isolated&&id==='roller_skates'){
@@ -284,6 +389,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
      rod([d*.3,.13,.75],[d*.41,1.09,1.06],.113,.087,'df8a4b')
      const x=d*1.34,y=d===1?.32:.06,m=d===1?1.37:.77
      rod([d*.66,-.18,.5],[x,y,.96],.21,.17,rust)
+     if(d===1)n.detailStart=n.faces.length
      stone(x,y,1,.51*m,.45*m,.48*m,clay)
      for(const a of [-1,1]){
       const p=x+m*a*.228
@@ -319,12 +425,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
    oval([0,-.34,1.34],.68,.165,.32,lip)
    oval([0,-.1,1.26],.59,.108,.19,skin)
    for(const d of [-1,1])sweep([d*.02,.015,1.46],[d*.81,-.18,1.32],[[0,.06],[.33,.15],[.76,.1],[1,.016]],8,'44261c')
-   for(let j=-8;j<=8;j++){
-   let a=j*.168
-   oval([r*.98*sin(a),-.19-.48*cos(a),.18+1.04*cos(a)],.112,.107,.099,j%2?gold:'ffdc43')
-   }
-   oval([0,-.8,1.26],.227,.237,.069,'d68a00')
-   oval([0,-.794,1.303],.185,.188,.053,'ffdd38')
+   n.faces.push(...signatureMesh('boss_chain'))
   
    const start=n.faces.length
    const hat='20212b',band='d42124'
@@ -422,6 +523,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     }
     sweep([0,.44,-.21],[0,1.42,-.89],[[0,.15,.51],[.45,.11,.29],[1,.016]],6,back)
     // A galvanized nail driven into the hammerhead.
+    n.detailStart=n.faces.length
     const nailBase=[.52,.22,1.09],nailEnd=[.805,1.18,1.43]
     sweep(nailBase,nailEnd,[[0,.076],[.81,.076],[.85,.09,.09,'728699'],[.86,.236,.236,'536476'],[.89,.261,.261,'8ca5bd'],[.975,.261,.261,'cedde9'],[1,.23,.23,'f6fcff']],10,'b7cbdd')
     // The stamped cross sits flush with the cap in nail-local coordinates.
@@ -589,6 +691,16 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
  }
  for(const jewel of nodes.filter(v=>v.name==='Pearl'&&v.slot>=5)){
   const side=jewel.slot===5?-1:1
+  if(jewel.prop==='cod_chain'){
+   const layer=jewel.slot===6&&ids[5]==='cod_chain'?1:0
+   jewel.p=[0,(a.turtle?-.38:0)+layer*.18,0]
+   const front=chest+(ids[1]?.45:.12)+layer*.06
+   for(const p of new Set(jewel.faces.flatMap(f=>f.slice(0,3)))){
+    p[0]*=W*1.05;p[2]*=p[2]>0?front/.96:1
+   }
+   continue
+  }
+  if(jewel.prop==='ham_nail'){seatPad(jewel,side);jewel.p[1]-=.09;continue}
   const tilt=rotation([-1.23,side*.12,-side*.46])
   jewel.p=add(jewel.p,[side*.025,a.turtle?.23:a.horseshoe?.14:.105,-.16])
   seatPad(jewel,side)
@@ -654,9 +766,12 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  const big=s===a.major
  const natural=index===1?(big?1.59:.65):index===7||a.lob?(big?1.24:.93):(a.shrimp||a.mantis)?.69:a.snow?.84:index===2?.82:1
  const size=look?.giant?(index===1&&big?2.25:Math.max(1.36,natural*1.42)):natural
- const slot=s===1?3:4,item=gear[slot],replacement=ids[slot]==='mantis_gauntlet'||ids[slot]==='pirate_hook',gloved=replacement||(look?.elite==='Haymaker'&&!look.defeated)||item==='glove'
+ const slot=s===1?3:4,item=gear[slot],replacement=ids[slot]==='mantis_gauntlet'||ids[slot]==='pirate_hook',gloved=replacement||ids[slot]==='haymaker_glove'||ids[slot]==='vicious_beak'||(look?.elite==='Haymaker'&&!look.defeated)||item==='glove'
  const arm=joint('Arm_Grip_'+side,body,a.turtle?a.socket(s,true):a.oct?[s*W*.54,-.24,.28]:[s*W*.73,-.05,.27])
  const hand=ids[slot]==="lunch_tray"?[s*.39,a.oct?-.30:-.21,1.19]:a.oct&&gloved?[s*.38,-.42,1.48]:a.oct?[s*.21,(item||specialGear.has(ids[slot]))?-.20:-.74,1.23]:[s*((index===1&&big?1.21:a.lob?1.17:a.turtle?1.11:.97)-W*.73),a.turtle?(item||specialGear.has(ids[slot])?-.32:-.99):-.24,a.lob?1.21:a.turtle?1.19:.96]
+ const heldDrop=ids[slot],pinch=heldDrop==='loan_case',rings=heldDrop==='snapper_knuckles'
+ const signatureGrip=pinch||rings||heldDrop==='jam_whip'||heldDrop==='snapper_fang'
+ if(pinch)hand[1]+=.35
  if(ids[slot]==='pirate_hook'){hand[0]+=s*.24;hand[1]-=.06}
  if(look?.elite==='Haymaker')hand.splice(0,3,s*.54,.04,.96)
  if(paired){
@@ -759,7 +874,11 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
  }else if(!gloved){
   // Opposing tips curl across the handle, leaving visible shaft above and below.
   const point=(d,e,z)=>[s*(.78*d+.626*e)*size,(.626*d-.78*e)*size,z*size*1.42]
-  pincer(s,held,a,point)
+  if(signatureGrip){
+   // Turn the pincers around a vertical handle or pinch a horizontal case handle.
+   pincer(s,false,a,(d,e,z)=>pinch?[s*d*size,-e*size*(.93-.74*max(0,z)),z*size*1.42]:[s*e*size,d*size,z*size*1.42])
+   grip.splice(0,3,0,0,(pinch?.535:rings?.44:.49)*size)
+  }else pincer(s,held,a,point)
  }
  const mount=a.oct?[s*.3,-.31,.49]:a.turtle?mul(hand,.43):add(mul(elbow,.84),mul(hand,.16))
  const gearParent=joint('Socket_Grip_'+side,tray?arm:claw,tray?mount:grip)
@@ -796,7 +915,23 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
   }
   continue
  }
- if(specialGear.has(ids[slot])){
+ if(signatureGrip||heldDrop==='vicious_beak'){
+  prop(heldDrop,slot,gearParent,[0,0,0],s<0)
+  let scale=a.oct||a.turtle?.86:rings?size:min(1.15,.8+.2*size)
+  if(heldDrop==='jam_whip')scale=a.oct?.68:min(.89,.92/max(1,a.size*size**.55))
+  for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
+   const [x,y,z]=p
+   let q
+   if(pinch)q=[x*1.05,y*.94+max(0,y-.365)*.85-.727,z*.94]
+   else if(rings)q=[x,y*.16-z*.99+.015,(y*.99+z*.16)/max(1,size)]
+   else if(heldDrop==='snapper_fang')q=[.91*x+s*.24*(y+.51),.91*(y+.51)-s*.24*x,z]
+   else if(heldDrop==='jam_whip')q=[x*.69,y*.82+.43,z+s*.22*x]
+   else q=[x,y,z+.16]
+   p.splice(0,3,...mul(q,scale))
+  }
+  continue
+ }
+ if(specialGear.has(ids[slot])&&heldDrop!=='haymaker_glove'){
   prop(ids[slot],slot,gearParent,[0,0,0],s<0)
   if(tray){
    const basis=p=>pointOnTray(reach*.55-s*p[0]+.13,p[1]-.13,gap+p[2])
@@ -817,7 +952,7 @@ joint('Boxing glove',gearParent,[0,0,0])
 // Orient the cuff bore on the terminal forearm axis.
 const axis=unit(a.oct?[0,0,1]:a.turtle?hand:sub(hand,elbow))
 const lateral=unit(cross([0,1,0],axis)),up=cross(axis,lateral)
-boxingGlove(s)
+boxingGlove(s,heldDrop==='haymaker_glove'||look?.elite==='Haymaker')
 for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3)))){
  const [x,y,z]=p
  for(let i=0;i<3;i++)p[i]=x*lateral[i]+y*up[i]+z*axis[i]
@@ -842,7 +977,7 @@ prev=next}
 if(s<0)mirror(n)
 continue}
  }
- if(a.tail&&(gear[0]==='hat'||(hatIDs.has(ids[0])&&ids[0]!=='diving_goggles'))){
+ if(a.tail&&(gear[0]==='hat'||((hatIDs.has(ids[0])||ids[0]==='cod_fedora')&&ids[0]!=='diving_goggles'))){
  for(const part of nodes)if(part.name.startsWith('Antenna_')){
   part.p[2]=1.02
   for(const q of new Set(part.faces.flatMap(f=>f.slice(0,3)))){

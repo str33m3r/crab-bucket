@@ -1,0 +1,69 @@
+{
+  "runsPerSpecies": 50,
+  "results": {
+    "Crab": {
+      "meanFloor": 20.78,
+      "escapes": 4
+    },
+    "Fiddler Crab": {
+      "meanFloor": 24.42,
+      "escapes": 5
+    },
+    "Ghost Crab": {
+      "meanFloor": 28.64,
+      "escapes": 11
+    },
+    "Blue Crab": {
+      "meanFloor": 28,
+      "escapes": 12
+    },
+    "Hermit Crab": {
+      "meanFloor": 20.96,
+      "escapes": 2
+    },
+    "Snow Crab": {
+      "meanFloor": 20.22,
+      "escapes": 4
+    },
+    "Land Crab": {
+      "meanFloor": 23.68,
+      "escapes": 4
+    },
+    "Coconut Crab": {
+      "meanFloor": 25.46,
+      "escapes": 6
+    },
+    "King Crab": {
+      "meanFloor": 30.76,
+      "escapes": 4
+    },
+    "Horseshoe Crab": {
+      "meanFloor": 21.36,
+      "escapes": 2
+    },
+    "Shrimp": {
+      "meanFloor": 22.96,
+      "escapes": 8
+    },
+    "Mantis Shrimp": {
+      "meanFloor": 22.02,
+      "escapes": 4
+    },
+    "Lobster": {
+      "meanFloor": 21.92,
+      "escapes": 3
+    },
+    "Blue Lobster": {
+      "meanFloor": 21.92,
+      "escapes": 3
+    },
+    "Turtle": {
+      "meanFloor": 14,
+      "escapes": 4
+    },
+    "Octopus": {
+      "meanFloor": 23.02,
+      "escapes": 4
+    }
+  }
+}

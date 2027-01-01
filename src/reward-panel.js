@@ -4,7 +4,7 @@ function panelLoot(title,note,body){
  if(modal.querySelector('.rewardBody .lootCard')){
   const frame=modal.querySelector('.fitContents'),skip=frame.querySelector('[data-claim="skip"],[data-pass-clam],[data-leave-chest]')
   frame.classList.add('choicePage')
-  if(journey.offer?.rival)frame.classList.add('bountyPage')
+  if(journey.offer?.rival||journey.offer?.signature)frame.classList.add('bountyPage')
   if(skip){skip.classList.add('cornerSkip');frame.appendChild(skip)}
   attachStats(modal)
  }
@@ -69,7 +69,7 @@ function showOffers(){
   return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(ownedMark(journey.bag.includes(id)))+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><span>'+itemLines(id)+'</span></button>'
  }
  if(journey.chest)return chestOffers(card)
- if(o.huntKeys?.length)return panelLoot('Claim Bounty','Pick one piece of equipment · Victory rewards follow',
+ if(o.huntKeys?.length)return panelLoot(o.signature?'Baron Drop':'Claim Bounty',o.signature?'Bonus equipment · Victory rewards follow':'Pick one piece of equipment · Victory rewards follow',
   '<div class="rewardBody"><div><div class="lootGrid">'+o.huntKeys.map(key=>card(key,'Equipment')).join('')+'</div><button class="skipLoot" data-claim="skip">Skip</button></div>'+inspectInventory()+'</div>')
  panelLoot(o.lucky?'Lucky Tide · 2× Sand Dollars!':'Victory!',journey.hp+' HP'+(journey.healed?' <span class="recovered">(+'+journey.healed+')</span>':'')+(journey.preFight?.barrier?' +'+journey.preFight.barrier+' BARRIER':'')+' · Pick one reward and <span class="rewardPay">earn '+currency(o.pay)+'</span>',
  '<div class="rewardBody"><div><div class="lootGrid">'+card('gear','Equipment')+card('supply','Consumable')+
@@ -115,7 +115,7 @@ function claim(key,position){
   }
  }
  if(hunting){
-  if(key!=='skip')playerProfile.reportBounty(journey,true,true)
+  if(!o.signature&&key!=='skip')playerProfile.reportBounty(journey,true,true)
   for(const id of o.huntKeys)delete o[id]
   delete o.huntKeys
   checkpoint();showOffers();return
@@ -130,7 +130,7 @@ function claim(key,position){
  }
  if(journey.chest)return finishTreasure()
  const cash=key==='skip'?o.pay*2:o.pay
- journey.cash+=cash;delete journey.offer;discardOffer=null
+ journey.cash+=cash;bankChainBarrier(cash);delete journey.offer;discardOffer=null
  if(journey.floor>=10*master.Zones.length){
   if(!rewardMutations().length)return summary(true)
   journey.clam='final';checkpoint();return offerMutation()
