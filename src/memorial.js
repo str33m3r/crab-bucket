@@ -9,9 +9,10 @@ function showGraves(escaped=false){
  const ctx=q('.scene').getContext('2d')
  if(!escaped){
   const sky=graveSky()
-  moonlitShore(ctx,sky)
+  const waves=moonlitShore(ctx,sky)
+  waves(6)
   graveStone(q('.stones').getContext('2d'),640,542,314,-.095)
-  beachPan(page,sky)
+  beachPan(page,sky,waves)
  }
  let updateBeach=()=>{}
  let selected,tab='Stats',rows=[],cursor,sequence=0
@@ -26,11 +27,12 @@ function showGraves(escaped=false){
   return build(0,a.gear,null,{index:a.visual,key:a.key,giant:a.giant,stage:Math.min(4,Math.floor((a.floor-1)/10))})
  }
  const tile=layer(540,390),pen=tile.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
+ let fit
  let mesh,angle=0,drag,turned=false,frame=0
  const facing=previewReturn(spirit,()=>angle,v=>{angle=v;paint()},()=>-.13)
  function paint(){
   frame=0
-  render(mesh,540,390,img.data,depth,angle,.14,1.24/mesh[0].modelScale,0,3,mesh[1].p[1])
+  render(mesh,540,390,img.data,depth,angle,.14,fit.zoom,0,3,fit.center)
   if(escaped)groundPreview(pen,img,mesh,angle,.79)
   else pen.putImageData(img,0,0)
  }
@@ -144,6 +146,7 @@ function showGraves(escaped=false){
   const floor=document.createElement('small');floor.textContent='Floor '+a.floor
   plate.append(title);if(!escaped)plate.append(floor)
   facing.cancel();mesh=graveModel(a);angle=-.13
+  fit=escaped?beachFit(mesh):{center:mesh[1].p[1],zoom:1.24/mesh[0].modelScale}
   cancelAnimationFrame(frame);paint()
   spirit.hidden=false;spirit.replaceChildren(tile)
   details()
@@ -246,14 +249,14 @@ function showGraves(escaped=false){
       w=slots[i]={tile,pen,img:pen.createImageData(160,120),depth:new Float32Array(19200)}
      }
      const changed=w.crab!==a
-     if(changed){w.crab=a;w.model=graveModel(a)}
+     if(changed){w.crab=a;w.model=graveModel(a);w.fit=beachFit(w.model,true)}
      const size=105+rank*22
      w.bounds={x,y:y-size*.24,size}
      sand.globalAlpha=roaming.length>6?Math.min(1,i===slot?(nextSwap-elapsed)*2:i===previous?(elapsed-nextSwap+3)*2:1):1
      // During travel reuse the rendered tile between steps, keeping camera work light.
      if(changed||!panning||now-w.drawn>=100){
       const heading=(lane?1:-1)*.62*cos(phase)
-      render(w.model,160,120,w.img.data,w.depth,heading,.16,1.18/w.model[0].modelScale,elapsed+i,5,w.model[1].p[1])
+      render(w.model,160,120,w.img.data,w.depth,heading,.16,w.fit.zoom,elapsed+i,5,w.fit.center)
       groundPreview(w.pen,w.img,w.model,heading,.9)
       w.drawn=now
      }

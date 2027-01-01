@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.33.75 — Beach and Baron polish (unreleased)
+## 0.33.76 — Shoreline polish
+
+- Fit hats and tall species on the Beach, restore full opacity and animate slow Graveyard waves.
+- Sample up to five escaped crabs behind the Tidal screen's foreground crab.
+- Use Consumables consistently and raise the PvE multiplier from 1.03 to 1.06.
+
+## 0.33.75 — Beach and Baron polish
 
 - Give Codfather and Sir Puffs X eyes on defeat and align X eyes on sideways-facing sharks.
 - Ground Beach walkers, stabilize escape labels and smooth scene changes.

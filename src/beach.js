@@ -1,16 +1,67 @@
+// Fit the whole equipped silhouette once per selection, across all camera angles.
+function beachFit(nodes,walking=false){
+ const origins=[],pitch=walking?.16:.14,vertical=cos(pitch),depth=sin(pitch)
+ let low=Infinity,high=-Infinity,radius=0
+ for(const node of nodes){
+  const origin=add(origins[node.parent]||[0,0,0],node.p)
+  origins.push(origin)
+  const rotate=node.pitch?rotation([node.pitch,0,0]):null
+  for(const point of new Set(node.faces.flatMap(f=>f.slice(0,3)))){
+   const [x,y,z]=add(origin,rotate?rotate(point):point)
+   const r=Math.hypot(x,z)
+   radius=Math.max(radius,r)
+   high=Math.max(high,y*vertical+r*depth)
+   low=Math.min(low,y*vertical-r*depth)
+  }
+ }
+ const scale=540/8.65
+ return {center:(low+high)/(2*vertical),zoom:Math.min((walking?1.18:1.24)/nodes[0].modelScale,(walking?4.8:284/scale)/(high-low),4.1/radius)}
+}
 // Keep a separate victory record so later loadout changes never dress an old winner.
 const escapeKey='crab-bucket-escapees-v1'
 let guest=null
 let escapees=[],walkers=[],beachTime=-1
-let beachOwner=null
+let beachOwner=null,visitors=[]
+// Sample without replacement once per visit, independently of run and loot seeds.
+function sampleVisitors(pool,random=Math.random){
+ const limit=Math.min(5,pool.length)
+ if(!limit)return []
+ const count=1+Math.floor(random()*limit),chosen=new Set()
+ for(let i=pool.length-count;i<pool.length;i++){
+  const pick=Math.floor(random()*(i+1))
+  chosen.add(chosen.has(pick)?i:pick)
+ }
+ return Array.from(chosen,i=>pool[i])
+}
+function drawVisitors(ctx,t){
+ const count=visitors.length
+ for(let i=0;i<count;i++){
+  const lane=i>>1,side=i%2,period=10+lane*.84,phase=t/period+i*.37
+  const saved=visitors[i]
+  let w=walkers[i]
+  if(w?.saved!==saved){
+   const tile=layer(284,216),pen=tile.getContext('2d')
+   w=walkers[i]={saved,model:build(saved.k,saved.gear,null,saved.look),tile,pen,img:pen.createImageData(284,216),depth:new Float32Array(284*216)}
+   w.fit=beachFit(w.model,true)
+  }
+  const wave=cos(phase*2*PI),stride=sin(phase*2*PI)
+  const x=(side?1219:221)+(side?-1:1)*wave*68,y=(side?(count<3?718:628+lane*47):615+lane*24)+9*sin(phase*4*PI)
+  const scale=side?(count<3?1.02:.69+lane*.053):.65
+  const heading=(side?1:-1)*(.12+.57*stride)
+  render(w.model,284,216,w.img.data,w.depth,heading,.16,w.fit.zoom,t+i,5,w.fit.center)
+  groundPreview(w.pen,w.img,w.model,heading,.9)
+  ctx.drawImage(w.tile,x-142*scale,y-194*scale,284*scale,216*scale)
+ }
+}
 function loadEscapees(owner){
  if(beachOwner===owner)return
- beachOwner=owner;escapees=[];walkers=[]
+ beachOwner=owner;escapees=[];walkers=[];visitors=[];staticBeach=false
  if(!owner)return
  try{
   const saved=JSON.parse(localStorage.getItem(escapeKey+'-'+owner)||'[]')
   if(Array.isArray(saved))escapees=saved.filter(x=>x&&names[x.k]&&Array.isArray(x.gear))
  }catch{}
+ visitors=sampleVisitors(escapees)
 }
 function recordEscape(){
  if(!journey.fresh||!journey.profileOwner)return
@@ -85,6 +136,7 @@ function qualifyNextRun(){
 function openBeach(){
  $('rosterOpen').textContent='Species'
  rimSeed=rimTicket();chosenBody=rollSpecies(rimSeed);climber=null
+ visitors=sampleVisitors(escapees)
  walkers=[];beachTime=-1;staticBeach=false;gazePoint=null
  const label=$('clearedCount')
  label.textContent=escapees.length?escapees.length+(escapees.length===1?' escapee':' escapees'):''
@@ -104,6 +156,7 @@ function walkBeach(ms){
  titleWater(t)
  ctx.clearRect(0,0,1440,810)
  climb(t)
+ drawVisitors(ctx,t)
  if(!guest){
   const layerCrab=layer(300,226),pen=layerCrab.getContext('2d')
   guest={model:build(3,[],null,27),tile:layerCrab,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
@@ -113,7 +166,7 @@ function walkBeach(ms){
  render(guest.model,300,226,guest.img.data,guest.depth,.56*cos(phase),.14,1.17,t,5)
  guest.pen.putImageData(guest.img,0,0)
  ctx.drawImage(guest.tile,x-150,y-193-2*(1-cos(t*16)))
- if(!escapees.length){
+ if(!visitors.length){
   if(!guest.friend){
    const tile=layer(300,226),pen=tile.getContext('2d')
    guest.friend={model:build(1,[],null,82),tile,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
@@ -126,24 +179,7 @@ function walkBeach(ms){
   ctx.drawImage(friend.tile,fx-150,fy-193-2*(1-cos(t*16+8)))
   return
  }
- const count=min(escapees.length,8)
- for(let i=0;i<count;i++){
-  const lane=i>>1,side=i%2,period=10+lane*.84,phase=t/period+i*.37
-  const idx=(escapees.length-1-i-(escapees.length>8?Math.floor(t/12)*8%escapees.length:0)+escapees.length*2)%escapees.length
-  const saved=escapees[idx]
-  let w=walkers[i]
-  if(w?.id!==saved.id){
-   const tile=layer(284,216),pen=tile.getContext('2d')
-   w=walkers[i]={id:saved.id,model:build(saved.k,saved.gear,null,saved.look),tile,pen,img:pen.createImageData(284,216),depth:new Float32Array(284*216)}
-  }
-  const wave=cos(phase*2*PI),stride=sin(phase*2*PI)
-  const x=(side?1219:221)+(side?-1:1)*wave*68,y=(side?(count<3?718:628+lane*47):615+lane*24)+9*sin(phase*4*PI)
-  const scale=side?(count<3?1.02:.69+lane*.053):.65
-  ellipse(ctx,x,y,75*scale,11*scale,'#7b47196b')
-  render(w.model,284,216,w.img.data,w.depth,(side?1:-1)*(.12+.57*stride),.16,1,t+i,5)
-  w.pen.putImageData(w.img,0,0)
-  ctx.drawImage(w.tile,x-142*scale,y-(174+4*abs(sin(t*8+i)))*scale,284*scale,216*scale)
- }
+
 }
 
 const crabLetters={"3":"M0 1L25 0L30 5V15L25 20L30 24V35L25 40H0V31H20V24H8V16H20V9H0Z","C":"M0 21L10 1L30 -8L51 0L45 11L42 9L39 13L34 10L31 16L25 14L22 20L14 21L22 23L25 28L30 25L34 29L39 25L46 34L29 41L14 36L7 41Z","R":"M0 40V1L21 0L29 6V19L23 24L32 37L20 41L11 26V40ZM11 10V18L18 17V10Z","A":"M0 40L8 1L24 0L33 39L21 40L20 33H12L11 40ZM13 24H19L16 10Z","B":"M0 40V1L21 0L29 6V16L25 20L31 24V34L24 40ZM11 9V16H18V9ZM11 24V31H19V24Z","U":"M0 0L11 1V28L15 31L19 28V0L30 1V32L22 40H8L0 33Z","K":"M0 40V0H11V15L21 0L32 3L20 20L32 37L20 41L11 26V40Z","E":"M0 39V1H26V10H11V16H23V24H11V30H27V40Z","T":"M0 0H32V11H22V40H10V11H0Z","S":"M31 1L30 11H12V15L26 17L31 22V34L25 40H0V30H20V26L6 24L0 18V7L7 0Z","L":"M0 0H11V30H29V40H0Z","M":"M0 40V0H10L16 15L22 0H32V40H22V21L16 33L10 21V40Z","Z":"M0 0H30V9L13 30H31V40H0V31L17 10H0Z","O":"M0 7L7 0H25L32 7V33L25 40H7L0 33ZM11 10V30H21V10Z","N":"M0 40V0H10L22 21V0H32V40H22L10 20V40Z","D":"M0 40V0H22L31 9V31L22 40ZM11 10V30H20V10Z","G":"M30 0L29 10H11V30H21V25H16V17H31V34L25 40H7L0 33V7L7 0Z","V":"M0 0H11L16 27L21 0H32L23 40H9Z","Y":"M0 0H12L16 13L21 0H33L22 24V40H11V24Z","P":"M0 40V0H24L31 7V21L24 27H11V40ZM11 9V18H20V9Z","!":"M0 0H12L10 26H2ZM1 30H11V40H1Z"}

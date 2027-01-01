@@ -112,17 +112,17 @@ function rimView(rise,dive){
  const zoom=1+1.16*approach+3.6*dive
  return {pitch,zoom,cy:91+170*approach+99*over-522*cos(pitch)*zoom*dive}
 }
-function shoreCamera(c,time,rise,dive,beachOnly=false){
+function shoreCamera(c,time,rise,dive,beachOnly=false,nightSand=null){
  const {pitch,zoom,cy}=rimView(rise,dive),scale=cos(pitch)
  const project=(x,y,z)=>[640+x*zoom,cy+(y*scale+z*sin(pitch))*zoom]
  function facet(color,...v){poly(c,color,...v);c.closePath();c.lineWidth=1.1;c.strokeStyle=color;c.stroke()}
  const tint=(triplet,k)=>'rgb('+triplet.map(x=>Math.round(x*k)).join(',')+')'
  const ring=(i,r,y)=>project(cos(PI*i/16)*r,y,sin(PI*i/16)*r)
  const sky=grad(c,0,410,'#298de9','#5ed6ff','#defaff')
- c.fillStyle=sky;c.fillRect(0,0,1280,720)
+ if(!nightSand){c.fillStyle=sky;c.fillRect(0,0,1280,720)}
  if(rise<1||dive<.19){
   c.save()
-  for(let j=0;j<6;j++){
+  if(!nightSand)for(let j=0;j<6;j++){
    const x=(time*(6+j%3*3)+[120,349,918,1145,651,1441][j])%1660-70
    const y=[116,233,76,176,260,268][j]+6*sin(time*.57+j),size=[1,.66,.69,1.12,.8,.5][j]
    for(const [dx,dy,r] of [[-68,12,44],[64,4,56],[0,-18,78],[-27,17,49]]){
@@ -146,17 +146,17 @@ function shoreCamera(c,time,rise,dive,beachOnly=false){
    })
    if(prev)for(let i=1;i<row.length;i++){
     const k=1+row[i][2]*.011
-    const blue=[15+j*3,124+j*13,202+j*4]
+    const blue=nightSand?[15+j*1.44,57+j*6,121+j*2.4]:[15+j*3,124+j*13,202+j*4]
     facet(tint(blue,k),prev[i-1],prev[i],row[i])
     facet(tint(blue,k*.94),prev[i-1],row[i],row[i-1])
-    if(row[i][2]>j*1.23)facet('#c1ffff',row[i-1],row[i],[row[i][0]-30,row[i][1]+3])
+    if(row[i][2]>j*1.23)facet(nightSand?'#657698':'#c1ffff',row[i-1],row[i],[row[i][0]-30,row[i][1]+3])
    }
    prev=row
   }
   const edge=Array.from({length:34},(_,i)=>[i*42-36,480+10*sin(i*.66+time*.83)+6*sin(i*1.43-time)])
-  facet('#edffff',...edge,[1320,744],[-50,744])
+  facet(nightSand?'#7a7699':'#edffff',...edge,[1320,744],[-50,744])
   c.save();c.beginPath();edge.forEach(([x,y])=>c.lineTo(x,y+9+3*cos(x)));c.lineTo(1320,744);c.lineTo(-50,744);c.clip()
-  c.drawImage(plainShore,0,0,1280,720);c.restore()
+  c.drawImage(nightSand||plainShore,0,0,1280,720);c.restore()
   if(beachOnly){c.restore();return}
   ellipse(c,668,652,324,48,'#9e591d66')
   c.restore()

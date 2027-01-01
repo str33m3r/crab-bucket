@@ -71,22 +71,21 @@ function graveSky(){
  return sky
 }
 function moonlitShore(ctx,sky){
- shoreCamera(ctx,6,0,0,true)
  ctx.fillStyle=grad(ctx,0,322,'#030928','#182254','#655a9c')
  ctx.fillRect(0,0,1280,322)
  ctx.drawImage(sky,-100,-418)
- // Recolor the actual tidal mesh, including the foam and sand boundary.
- const surface=ctx.getImageData(0,322,1280,398),p=surface.data
+ // Tint the sand once and reuse the daytime wave geometry at a slower pace.
+ const sand=layer(1280,720),pen=sand.getContext('2d')
+ pen.drawImage(plainShore,0,0,1280,720)
+ const surface=pen.getImageData(0,450,1280,270),p=surface.data
  for(let i=0;i<p.length;i+=4){
-  const water=p[i+2]>p[i]
-  p[i]=water?8+p[i]*.48:p[i]*.35
-  p[i+1]*=water?.46:.4
-  p[i+2]=water?p[i+2]*.6:66+p[i+2]*.51
+  p[i]*=.35;p[i+1]*=.4;p[i+2]=66+p[i+2]*.51
  }
- ctx.putImageData(surface,0,322)
+ pen.putImageData(surface,0,450)
+ return time=>shoreCamera(ctx,time,0,0,true,sand)
 }
 // The reflection follows the rotating moon rather than the scrolling sand.
-function lunarPath(ctx,turn){
+function lunarPath(ctx,turn,time=0){
  const angle=(1-turn)*PI
  const height=144*cos(angle)-210*sin(angle)
  if(height<=0)return
@@ -94,14 +93,14 @@ function lunarPath(ctx,turn){
  ctx.globalAlpha=ease(height/85)
  ctx.translate(210*cos(angle)+144*sin(angle)-210,0)
  for(let i=0;i<32;i++){
-  const y=325+i*4.7,x=850+sin(i*7.6)*(12+i*1.55),w=12+13*cos(i*3.5)+i*.76
+  const y=325+i*4.7,x=850+sin(i*7.6+time*.8)*(12+i*1.55),w=12+13*cos(i*3.5+time)+i*.76
   poly(ctx,i%3?'#87d9ff80':'#fff8ccbc',[x-w,y],[x+w,y-1],[x+w*.38,y+2+i*.05])
  }
  ctx.restore()
 }
 // Move one beach-width along the shoreline. Scrubbing the same timeline
 // backwards keeps the shore, sunset and stones aligned on the return trip.
-function beachPan(page,sky){
+function beachPan(page,sky,waves){
  const scene=page.querySelector('.scene'),stones=page.querySelector('.stones')
  const slide=layer(1280,720),c=slide.getContext('2d')
  const shore=layer(1280,720);shore.getContext('2d').drawImage(scene,0,0)
@@ -110,6 +109,17 @@ function beachPan(page,sky){
  const extension=layer(1280,720),day=extension.getContext('2d')
  const clouds=layer(1280,322),bucket=layer(1280,720)
  let position=0,frame=0,back=false,last
+ let waveTime=6
+ function tide(now){
+  if(!page.open||back||reduced.matches)return
+  if(now-last>=50){
+   waveTime+=Math.min(now-last,100)*.00032
+   last=now
+   waves(waveTime)
+   lunarPath(scene.getContext('2d'),1,waveTime-6)
+  }
+  frame=requestAnimationFrame(tide)
+ }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function prepare(){
   // Separate the bucket and clouds once per trip using the same camera and time.
@@ -155,7 +165,7 @@ function beachPan(page,sky){
   c.globalAlpha=1-ease(turn/.62);c.drawImage(clouds,-640,-322)
   c.globalAlpha=ease(turn/.42);c.rotate(PI);c.drawImage(sky,-740,-740)
   c.restore()
-  c.globalAlpha=1;lunarPath(c,turn);c.drawImage(bucket,-x,0)
+  c.globalAlpha=1;lunarPath(c,turn,waveTime-6);c.drawImage(bucket,-x,0)
   c.drawImage($('walkers'),-x,0,1280,720)
   c.drawImage(stones,1280-x,0)
   slide.style.opacity=String(ease(t/.1))
@@ -163,7 +173,11 @@ function beachPan(page,sky){
  }
  function finish(){
   if(back){page.close();return}
-  if(sky)lunarPath(scene.getContext('2d'),1)
+  if(sky){
+   lunarPath(scene.getContext('2d'),1)
+   last=performance.now()
+   if(!reduced.matches)frame=requestAnimationFrame(tide)
+  }
   slide.hidden=true;page.classList.remove('panning')
   page.style.removeProperty('--arrival')
  }
@@ -185,6 +199,10 @@ function beachPan(page,sky){
  }
  function leave(){
   if(back)return
+  if(sky&&position===1){
+   waves(waveTime)
+   shore.getContext('2d').drawImage(scene,0,0)
+  }
   back=true;cancelAnimationFrame(frame);start()
  }
  page.oncancel=e=>{e.preventDefault();leave()}
