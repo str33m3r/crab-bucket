@@ -211,7 +211,7 @@ function rolled(id,itemSeed=seed){
  return r
 }
 const chosenMutations=master.Fighters.map(()=>new Set())
-// Preserve indices 7–21 for the shared Sack and combat items in every save.
+// Preserve indices 7–21 for the shared Sack and consumables in every save.
 const tentacles=[3,4,22,23,24,25,26,27]
 const isOcto=(run=journey)=>!!run?.speciesRun&&run.visual===15
 const equipped=i=>i<7||i>=22

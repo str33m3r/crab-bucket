@@ -1565,7 +1565,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #memorial .shorePan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #memorial.escaped .stones{pointer-events:auto}
 #memorial.escaped .spirit{bottom:12.7%}
-#memorial.escaped .spirit canvas{filter:none;animation:none}
+#memorial.escaped .spirit canvas{filter:none;animation:none;opacity:1}
 #memorial.escaped .nameplate{top:83%;height:2.5cqw;display:grid;place-items:center;line-height:1;color:#081737;text-shadow:0 .12cqw #fff1bb}
 #memorial.escaped .summary{width:16%;left:42%}
 

@@ -100,15 +100,15 @@ const foeStats=eval(section('const baronsMight=', 'function baseFoeStats')+'\nfo
 for(let floor=1;floor<=50;floor++){
  const zone=Math.floor((floor-1)/10)
  const regular=foeStats(0,floor,{floor})
- assert.equal(regular.maxHP,[93,89,83,79,74][zone])
- assert.deepEqual(regular.atk,[[21,20,19,18,16][zone],1,0])
+ assert.equal(regular.maxHP,[95,91,86,82,76][zone])
+ assert.deepEqual(regular.atk,[[21,20,19,18,17][zone],1,0])
  for(const node of [{elite:'Ham'},{playerCrab:true}]){
   const exempt=foeStats(0,floor,{floor,...node})
-  assert.equal(exempt.maxHP,node.playerCrab?90:93)
+  assert.equal(exempt.maxHP,node.playerCrab?90:95)
   assert.deepEqual(exempt.atk,[node.playerCrab?20:21,1,0])
  }
  const baron=foeStats(0,floor,{floor,elite:'Ham',baron:true})
- assert.equal(baron.maxHP,121)
+ assert.equal(baron.maxHP,124)
  assert.deepEqual(baron.atk,[23,1,0])
 }
 assert.equal(master.Combat.find(r=>r.Species==='Turtle').HP,85)

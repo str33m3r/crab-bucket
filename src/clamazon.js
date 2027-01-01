@@ -225,7 +225,7 @@ function showShop(selling=false,delivery=''){
   info.hidden=false;info.scrollTop=0
   info.style.setProperty('--tone',rarityColors[r.Rarity])
   info.innerHTML='<button id="closeTrade" aria-label="Close">×</button><b class="itemName">'+r.Name+ownedMark(bag.includes(id))+'</b><small>'+(r.Slot||'Consumable')+' · '+rarityTag(r.Rarity)+'</small>'+itemLines(id)+
-   (!selling&&r.Slot?compareReward(id,cash-price):selling?'<small>'+ (equipped(i)?slotLabel(i):i>=19?'Combat item':'In sack')+'</small>':'')+
+   (!selling&&r.Slot?compareReward(id,cash-price):selling?'<small>'+ (equipped(i)?slotLabel(i):i>=19?'Consumable':'In sack')+'</small>':'')+
    '<button id="trade" '+(blocked?'disabled':'')+'>'+(blocked||((selling?'Sell ':'Buy ')+currency(price)))+'</button>'
   $('closeTrade').onclick=()=>{clear();btn.blur()}
   $('trade').onclick=()=>{if(active===i&&scene.isConnected&&tradeItem(id,i,selling))showShop(selling,selling?'':id)}

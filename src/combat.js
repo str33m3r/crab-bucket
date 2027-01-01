@@ -39,7 +39,7 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='At
 function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  let a=pair[i]
  // Keep the same chain for both fighters. Each physical copy rolls once.
- // Silence locks combat items. Stun suppresses reactions except initial Resolve.
+ // Silence locks consumables. Stun suppresses reactions except initial Resolve.
  if(a.h<=0||a.stun)return
  if(event==='Dodge'){
   if(a.gear?.[2]==='hermit_slippers')applyPower(i,{Effect:'Heal',Power:3},chain)

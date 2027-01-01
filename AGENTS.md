@@ -17,7 +17,9 @@
 - Place equipped and selected achievement checks in the upper-right corner using the existing green ownedTick artwork. Keep clear of the label without shifting content.
 
 ## Development workflow
-Start from synchronized main on a short-lived feature branch. Open a pull request and require passing builds, gameplay, account and balance checks before merging. Keep main as the only permanent branch. Publish only with the owner's explicit approval. Before removing any files, features, assets, branches or release history, verify the game works, check recovery copies and ask the owner for explicit permission for that removal. Never automatically delete merged branches. Verify again after approved cleanup.
+Start from synchronized main on a short-lived feature branch. Open a pull request and require passing builds, gameplay, account and balance checks before merging. Keep main as the only permanent branch. The owner has approved publishing completed, tested game updates to crabbucket.gg by default. Verify the live version and guest gameplay after publishing. Hold drafts and any changes the owner asks to keep local. Before removing any files, features, assets, branches or release history, verify the game works, check recovery copies and ask the owner for explicit permission for that removal. Never automatically delete merged branches. Verify again after approved cleanup.
 
 ## 360° model previews
 Use previewReturn from src/rotation.js on every interactive model. Rotate freely while held, then return to that model's starting yaw via the shortest arc over 300 ms on release, cancellation, blur or arrow key release. Cancel the return on renewed input and respect reduced motion. Keep pinch zoom independent. Anchor walking and standing crabs to the sand using their visible footprint.
+
+Use “Consumable” and “Consumables” for the item category in all player-facing copy.
