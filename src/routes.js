@@ -73,7 +73,7 @@ function availableNode(n){
  const last=journey.path.at(-1)
  return !journey.routePicked&&n.floor===journey.floor&&(!last||linked(last,n))
 }
-const baronsMight={hp:30,attack:10}
+const baronsMight={hp:40,attack:15}
 function applyBaronsMight(foe){
  if(foe.mutations.includes('elite'))return
  foe.mutations.push('elite')
