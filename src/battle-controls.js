@@ -14,7 +14,9 @@ function ui(){
 $('go').onclick=()=>{
  if(replay)return finishReplay()
  if(state==='done')reset()
- if(state==='ready'){if(journey)savePrep();remember('item',pair[0].gear);for(let i of [0,1])$('s'+i).disabled=true;state='live';elapsed=-180;sim=-2.8}
+ if(state==='ready'){if(journey)savePrep();remember('item',pair[0].gear);for(let i of [0,1])$('s'+i).disabled=true;state='live';elapsed=-180;sim=-2.8
+  if(journey?.path.at(-1)?.baron&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pair[1].entrance=1
+ }
  else state=state==='live'?'paused':'live'
  $('go').textContent=state==='live'?'Pause':'Resume';ui()
 }

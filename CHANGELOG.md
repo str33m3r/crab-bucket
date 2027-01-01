@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.80 — Baron encounters
+
+- Introduce each zone Baron in its signature color before combat. Reduced motion skips the entrance.
+- Show eligible bonus equipment and odds on the map. Link each Baron to its signature items and their collection status in Corallection.
+- Combat stats, drop rates and defeat animations are unchanged.
+
 ## 0.33.79 — Stronger Barons
 
 - Increased the Raid Boss bonus from +30% HP and +10% ATK to +40% HP and +15% ATK. Mini-Barons, ordinary encounters, bounties and drop rates are unchanged.

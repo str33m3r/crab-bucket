@@ -237,7 +237,12 @@ function fighter(a,i){
   g.restore()
  }
  a.beamTargetX=x
- if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
+ if(a.entrance){
+  const scale=1+.13*sin(PI*ease((1-a.entrance)/.83))
+  g.save();g.translate(x,574);g.scale(scale,scale);g.translate(-x,-574)
+  sprite(a,i,x,0)
+  g.restore()
+ }else if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
  if(dead&&fall>0){if(!a.floating)sand(x);else if(a.release)sand(x,soulTime(i)+.84,true);scatter(a,i,x)}
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
  if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#b760ffbc')

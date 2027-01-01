@@ -65,6 +65,14 @@ function openCorallection(){
   previewReturn(c,()=>yaw,v=>{yaw=v;draw()},()=>-.31)
   box.append(c);make(box,'small','','↔ 360°');draw()
  }
+ function openDrop(id){
+  current=1;filter=''
+  const position=groups[1].findIndex(item=>item.id===id)
+  index=Math.floor(position/16)
+  show()
+  const tile=grid.querySelectorAll('.codexTile')[position%16]
+  tile.click();tile.focus({preventScroll:true})
+ }
  function inspect(x,b){
   cancelAnimationFrame(pending);pending=0
   for(const el of grid.querySelectorAll('.codexTile'))el.classList.toggle('pick',el===b)
@@ -72,11 +80,19 @@ function openCorallection(){
   card.scrollTop=0
   const isCreature=current===0||!!x.enemy
   card.classList.toggle('speciesCard',isCreature)
+  const drops=current===5?baronDrops(x.enemy):[]
+  card.classList.toggle('baronCard',drops.length>0)
+  const source=current===1?definitions[x.id].baron:null
   const locked=x.known===false&&!x.seen
-  const title=make(card,'strong','',locked?'???':x.name)
+  const title=make(card,'strong','',locked&&source==null?'???':x.name)
   if(title.textContent.length>15)title.style.fontSize=Math.max(1,22/title.textContent.length)+'cqw'
   if(!isCreature){
   const kind=make(card,'em','',locked?'Undiscovered':[x.tier,x.kind].filter(Boolean).join(' · '))
+  if(source!=null){
+   const owner=source===0?'Haymaker':encounterName({snail:source})
+   kind.textContent=(locked?'Locked':x.tier)+' · From '+owner
+   kind.title=owner.toUpperCase()+' · '+x.kind.toUpperCase()
+  }
   kind.style.color=rarityColors[x.tier]||'#9fd1fa'
   }
   const box=make(card,'div','hero')
@@ -117,6 +133,17 @@ function openCorallection(){
      return btn
     })
     buttons[0].click()
+   }
+   if(drops.length){
+    const list=make(card,'div','signatureList')
+    const total=drops.filter(r=>canTest(r.ID)).length
+    make(list,'small','','Signature drops · '+total+'/'+drops.length)
+    for(const r of drops){
+     const btn=action(list,'','',()=>openDrop(r.ID))
+     const label=drops.length>1?r.Name.split('’s ').at(-1):r.Name
+     btn.innerHTML=icon(r.ID)+'<span>'+label+'</span>'+ownedMark(canTest(r.ID),'Collected')
+     btn.setAttribute('aria-label',r.Name+(canTest(r.ID)?' collected':' uncollected'))
+    }
    }
    return
   }

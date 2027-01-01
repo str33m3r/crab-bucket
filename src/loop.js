@@ -69,6 +69,11 @@ function frame(ms){
  clock+=dt/1000
  let wasDone=state==='done'
  if(state==='live'){
+ // Keep the entrance independent of fight speed and out of the replay buffer.
+ if(pair[1].entrance){
+  pair[1].entrance=max(0,pair[1].entrance-dt/1050)
+  draw();return
+ }
  elapsed+=dt*rate
  while(elapsed>=100&&state==='live'&&!recovery){elapsed-=100;tick();if(recovery){draw();return}captureFight();fx=fx.filter(f=>t-f.start<12)}
  }

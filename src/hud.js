@@ -105,12 +105,23 @@ function statusList(a){
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
   ['Haste',a.ramp||a.frenzyCount?hasteBonus(a):seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
+function drawBaronEntrance(node,remaining){
+ const tint=rivalTint(node.visual,node.snail,node.elite)
+ const appear=ease((1-remaining)/.17)
+ g.save()
+ g.globalAlpha=appear*ease(remaining/.18)
+ g.translate(720,596+10*(1-appear))
+ label('BUCKET BARON',0,-44,24,gold,navy,8)
+ punchText(encounterName(node),55,['#fffce7',tint,tint,tint,navy])
+ g.restore()
+}
 function hud(){
  const logo=document.querySelector('main header h1')
  if(logo&&(logo.style.visibility==='hidden')!==screening)logo.style.visibility=screening?'hidden':''
  pair.forEach(panel)
  if(journey){box(619,134,202,44,14,navy,cream,3);label('FLOOR '+journey.floor,720,157,27,cream,'#00091f',4)}
 
+ if(state==='live'&&pair[1].entrance)drawBaronEntrance(journey.path.at(-1),pair[1].entrance)
  if(state==='paused'||state==='done'&&endAge>1.35||screening){
  let msg=state==='paused'?'PAUSED':state==='live'?'CRAB CAM':pair.every(a=>a.h<=0)?'TWO CRABS, ONE GRAVE':pair[0].h>0?'VICTORY!':'DEFEAT'
  if(state==='done'&&!screening&&!replay){
