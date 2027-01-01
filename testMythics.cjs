@@ -277,3 +277,46 @@ for(const look of fighters){
  }
 }
 console.log('X eyes verified on all '+fighters.length+' fighter models and spirits')
+
+// Signature drops use the existing fighter sockets, including Octopus rear arms.
+{
+ const drops=Object.values(game.definitions).filter(r=>r.baron!=null)
+ assert.equal(drops.length,13)
+ let fits=0
+ for(const {ID,Slot} of drops){
+  const icon=game.build(0,[],ID)[0]
+  assert(icon.faces.length&&icon.faces.every(f=>f.slice(0,3).flat().every(Number.isFinite)),ID)
+  for(let index=0;index<16;index++){
+   const slots={Head:[0],Shell:[1],Claw:index===15?[3,4,22,23,24,25,26,27]:[3,4],Accessory:[5,6]}[Slot]
+   for(const giant of [false,true])for(const stage of index===14?[0,1,2,3,4]:[0]){
+    const gear=Array(index===15?28:7).fill(null)
+    for(const j of slots)gear[j]=ID
+    const model=game.build(0,gear,null,{index,key:82,giant,stage})
+    for(const j of slots){
+     const mesh=model.find(n=>n.slot===j||ID==='haymaker_glove'&&n.name==='Boxing glove'&&model[n.parent]?.name==='Socket_Grip_'+(j===3?'L':'R'))
+     assert(mesh?.faces.length&&mesh.p.every(Number.isFinite)&&mesh.faces.every(f=>f.slice(0,3).flat().every(Number.isFinite)),ID+' '+index+' '+j)
+     fits++
+    }
+   }
+  }
+ }
+ const colors=m=>m.flatMap(n=>n.faces.map(f=>f[3]))
+ assert(colors(game.build(0,[],null,{index:11,elite:'Haymaker'})).includes('ffb209'))
+ assert(colors(game.build(0,[],'glove')).includes('f12721'))
+ console.log(fits,'signature socket and mesh checks passed')
+}
+;[a,b]=start('haymaker_glove')
+assert.deepEqual(Array.from({length:4},hit),[100,100,100,200])
+;[a,b]=start('jam_whip');b.stun=0
+for(let j=0;j<6;j++)hit()
+assert(b.stun&&b.poison.length)
+;[a,b]=start('snapper_fang');a.crit=1;hit();assert.equal(b.burn.length,3)
+;[a,b]=start('snapper_knuckles');hit();hit();assert.equal(b.burn.length,0);hit();assert.equal(b.burn.length,3)
+;[a,b]=start();a.gear[1]='cyclops_eye'
+assert.deepEqual(Array.from({length:6},hit),[100,100,100,100,100,200])
+;[a,b]=start();b.gear[1]='rock_claw'
+for(let j=0;j<8;j++)hit()
+assert.equal(b.rockDefense,24)
+;[a,b]=start();b.gear[1]='baron_skull';b.h=5000;assert.equal(hit(),87)
+;[a,b]=start();b.gear[5]='ham_nail';a.bleed=0;b.blocks=[{chance:100,amount:1,slot:3}];hit();assert.equal(a.bleed,1)
+console.log('Baron drop hit, crit, block, defense and stun triggers passed')

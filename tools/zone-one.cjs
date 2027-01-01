@@ -159,6 +159,7 @@ function simulate(){
       journey.hp=Math.min(pair[0].maxHP,pair[0].h+amount)
      }
      const o=floorOffer()
+     if(o.drop)equip(o.drop)
      if(!(journey.hp<player().maxHP*.75&&takeHeal(o.supply))&&!equip(o.gear)){
       for(const [key,gain] of [[o.stat,o.gain],[o.extra,1]])if(key){
        journey.stats[key]=(journey.stats[key]||0)+gain
@@ -166,6 +167,7 @@ function simulate(){
       }
      }
      journey.cash+=o.pay
+     bankChainBarrier(o.pay)
     }
    }
    console.log(old?'Prior':'Local',bodies[i][0],reached.filter((_,k)=>!full||k%10===0).join(' '))

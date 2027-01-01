@@ -63,6 +63,7 @@ async function readBook(file){
 
 function details(id){
  let r=definitions[id],lines=[itemStatLabel(id)]
+ if(r.signatureEffect)lines.push(r.signatureEffect)
  if(mythicGear.has(id)||id==='hermit_slippers'||id==='moon_boots'||id==='puffer_shell'||id==='chef_hat'||id==='diving_goggles'||id==='four_leaf_kelp'||id==='electric_eel')lines.push(id==='electric_eel'?'Static Shock • Stun for 1s every 6 hits.':r.Flavor)
  if(r.Set)lines.push(r.Set+' • '+book.Sets.filter(s=>s.Set===r.Set).map(setBonusText).join(', '))
  for(const p of book.Passives)if(p.Item===id){

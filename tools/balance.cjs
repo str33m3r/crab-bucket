@@ -20,7 +20,7 @@ for(const [species,g] of groups){
   assert.equal(g.seeds.size,n)
   results[species]={meanFloor:g.floors/n,escapes:g.escapes}
 }
-const path='tests/balance-0.33.76.json'
+const path='tests/balance-0.33.78.json'
 const report={runsPerSpecies:n,results}
 fs.writeFileSync('dist/balance.json',JSON.stringify(report,null,2)+'\n')
 if(process.argv.includes('--record')){

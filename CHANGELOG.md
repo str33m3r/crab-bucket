@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.78 — Baron equipment
+
+- Added 13 signature Legendary drops across 11 Barons, including the existing Pufferfish shell as Sir Puffs’ Shell. Existing saves keep its ID and effect.
+- Optional bonus before normal rewards, 10% per Mini-Baron and 30% per Baron. A boss with two items rolls one. Octopus only receives weapons.
+- Matched Haymaker’s gloves and Codfather’s necklace to their drops. Regular Boxing Gloves stay red.
+
 ## 0.33.77 — Tidal visitors
 
 - Pick a new foreground visitor from all playable species when the Tidal screen opens. Keep the run species and escaped visitor pool independent.

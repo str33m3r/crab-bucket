@@ -111,8 +111,11 @@ function tick(){
  const hits=counts[j]=(counts[j]||0)+1
  const pierce=weapon==='mantis_gauntlet'&&hits%5===0
  const power=a.atk[j]*(laser?3:1)*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
- const guard=1+b.def*(1-strength(b,'Armor Break')/100)/100
+ const shell=b.gear?.[1]
+ const defenseBonus=shell==='baron_skull'?Math.floor(30*(1-Math.max(0,b.h)/b.maxHP)):shell==='rock_claw'?(b.rockDefense||0):0
+ const guard=1+(b.def+defenseBonus)*(1-strength(b,'Armor Break')/100)/100
  let damage=Math.round(Math.max(0,power*(crit?(a.critMultiplier??2):1)*(pierce?2:1)-blocked)/(pierce?1:guard))
+ if(weapon==='haymaker_glove'&&hits%4===0){damage*=2;pop(i,'UPPERCUT','#ffcf32')}
  const priorHP=b.h
  const slam=a.snail===12&&!a.silence&&++a.charge===3
  if(slam){
@@ -121,6 +124,23 @@ function tick(){
  let actual=hurt(1-i,damage,crit?'#ffcf32':'#fff6dc',false,false,false,laser?'Laser beam':slam?'Slam':crit?'Critical hit':'Attack')
  if(slam&&actual&&b.h>0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
  if(crit&&actual){fx.at(-1).msg+='!';fx.at(-1).crit=true;shake=10}
+ if(shell==='rock_claw'&&actual)b.rockDefense=Math.min(24,(b.rockDefense||0)+4)
+ if(b.h>0&&a.h>0){
+  if(weapon==='jam_whip'){
+   applyPower(i,{Effect:'Poison',Power:2,Seconds:3},chain)
+   if(hits%6===0)applyPower(i,{Effect:'Stun',Power:0,Seconds:1},chain)
+  }
+  if(weapon==='vicious_beak'&&roll()<.25)applyPower(i,{Effect:'Blind',Power:30,Seconds:2},chain)
+  if((weapon==='snapper_fang'&&crit)||(weapon==='snapper_knuckles'&&hits%3===0))
+   applyPower(i,{Effect:'Burn',Power:1,Seconds:3},chain)
+  if(a.gear?.[1]==='cyclops_eye'){
+   a.eyeHits=((a.eyeHits||0)+1)%6
+   if(!a.eyeHits){
+    a.laserAt=t
+    hurt(1-i,Math.round(power/guard),'#ff2355',false,true,false,'Laser beam')
+   }
+  }
+ }
  if(a.snail===19&&actual>0&&b.h>0&&!a.silence){
   a.scorchHits=((a.scorchHits||0)+1)%3
   if(!a.scorchHits)applyPower(i,{Effect:'Burn',Power:1,Seconds:3},chain)

@@ -52,7 +52,11 @@ function resumeJourney(){
  journey=saved;identifyRun(journey);journey.guest=validateGuest(journey.guest)
  grantStarter(journey)
 
- if(journey.offer&&!journey.chest&&!journey.offer.rival)journey.offer=floorOffer()
+ if(journey.offer&&!journey.chest&&!journey.offer.rival&&!journey.offer.signature){
+  const refreshed=floorOffer()
+  // Keep existing saves from rolling a new bonus on resume.
+  if(!refreshed.signature)journey.offer=refreshed
+ }
  if(journey.chest&&journey.offer?.gear&&isOcto()&&definitions[journey.offer.gear]?.Slot!=='Claw')journey.offer.gear=floorOffer().gear
 
  seed=saved.seed;$('seed').textContent='Seed '+seed

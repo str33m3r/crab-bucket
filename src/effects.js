@@ -72,8 +72,8 @@ function sprite(a,i,x,move,ghost=false){
  g.scale(1+.105*whack-.05*hop,1-.14*whack+.065*hop)
  if(a.cold)g.filter='brightness(1.38) grayscale(1) sepia(1) saturate(4) hue-rotate(155deg)'}
  g.drawImage(surface,-415,-302,830,604)
- if(!ghost&&!fall&&a.snail===18){
-  const p=a.model.find(n=>n.name==='Eye_Cyclops')?.pupil
+ if(!ghost&&!fall&&(a.snail===18||a.gear?.[1]==='cyclops_eye')){
+  const p=a.model.find(n=>n.name==='Eye_Cyclops'||n.prop==='cyclops_eye')?.pupil
   if(p){
    const x=p[0]*830,y=p[1]*604
    const matrix=g.getTransform()
@@ -236,26 +236,27 @@ function fighter(a,i){
   }
   g.restore()
  }
- if(!i&&pair[1]?.snail===18)a.beamTargetX=x
+ a.beamTargetX=x
  if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
  if(dead&&fall>0){if(!a.floating)sand(x);else if(a.release)sand(x,soulTime(i)+.84,true);scatter(a,i,x)}
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
  if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#b760ffbc')
 }
 function impact(){
- const cyclops=pair[1]
- if(cyclops?.snail===18&&cyclops.laserOrigin&&sim>=cyclops.laserAt&&sim-cyclops.laserAt<4.6){
+ for(const [i,cyclops] of pair.entries()){
+ if(cyclops?.laserOrigin&&sim>=cyclops.laserAt&&sim-cyclops.laserAt<4.6){
   const [x,y]=cyclops.laserOrigin,u=(sim-cyclops.laserAt)/4.6
-  const target=pair[0].evade===cyclops.laserAt?542:488
+  const target=pair[1-i].evade===cyclops.laserAt?542:488
   g.save()
   const m=g.getTransform(),start=new DOMPoint(x,y).matrixTransform(m.inverse())
   g.globalAlpha=1-u*u;g.lineCap='round'
   for(const [width,color] of [[67,'#fe13693d'],[40,'#f80250'],[24,'#ff8036'],[12,'#fffde2']]){
-   g.beginPath();g.moveTo(start.x,start.y);g.lineTo(pair[0].beamTargetX??394,target)
+   g.beginPath();g.moveTo(start.x,start.y);g.lineTo(pair[1-i].beamTargetX??(i?394:1046),target)
    g.strokeStyle=color;g.lineWidth=width*(1-.73*u);g.stroke()
   }
   ellipse(g,start.x,start.y,22,22,'#fff9b4')
   g.restore()
+ }
  }
  for(let f of fx){
  let age=(sim-f.start)/10;if(age<0||age>1)continue 

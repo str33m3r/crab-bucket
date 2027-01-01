@@ -30,7 +30,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
  const vector=([x,y,z])=>[X[0]*x+Y[0]*y+Z[0]*z,X[1]*x+Y[1]*y+Z[1]*z,X[2]*x+Y[2]*y+Z[2]*z]
  const O=add(o,vector(add(carry?sub(n.p,nodes[1].p):n.p,offset))),I=vector(rot([1,0,0])),J=vector(rot([0,1,0])),K=vector(rot([0,0,1]))
  trans.push([O,I,J,K])
- if(n.name==='Eye_Cyclops'){
+ if(n.name==='Eye_Cyclops'||n.prop==='cyclops_eye'){
   n.pupil=[(O[0]+K[0]*.408)*scale/w,.01-(O[1]+K[1]*.408)*scale/h]
  }
  const stamp=++projectionId

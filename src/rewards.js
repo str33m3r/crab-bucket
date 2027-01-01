@@ -3,7 +3,7 @@ function victoryPay(base,bag,random){
  const coins=slots.filter(id=>id==='gold_doubloon').length
  const kelp=slots.filter(id=>id==='four_leaf_kelp').length
  const lucky=kelp>0&&random()<kelp*.1
- const total=base+Math.ceil(base*(coins*10+piratePayBonus(bag))/100)
+ const total=base+Math.ceil(base*(coins*10+piratePayBonus(bag)+(bag[0]==='cod_fedora'?30:0))/100)
  return {pay:total*(lucky?2:1),lucky}
 }
 function floorOffer(locked=false){
@@ -15,7 +15,7 @@ function floorOffer(locked=false){
  const rival=!locked&&!journey.chest&&node?.playerCrab?node.guest:null
  const weight=k=>rival&&k==='Common'?zone[k]/2:zone[k]
  function item(gear,exclude){
-  const pool=Object.values(definitions).filter(r=>r.ID!==exclude&&!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
+  const pool=Object.values(definitions).filter(r=>r.baron==null&&r.ID!==exclude&&!!r.Slot===gear&&(!gear||r.Grip!=="Colossal"||equipTargets(r.ID).length)&&(!gear||!isOcto()||r.Slot==="Claw"))
   const elite=gear&&!locked&&journey.path?.at(-1)?.elite
   const tiers=rarityOrder.filter(k=>(!elite||k!=='Common')&&pool.some(r=>r.Rarity===k))
   let roll=random()*tiers.reduce((sum,k)=>sum+weight(k),0)
@@ -37,6 +37,16 @@ function floorOffer(locked=false){
  const extra=journey.mutations.includes('starter_jack_of_all_trades')?pick(valid.length?valid:['HP']):null
  const payout=victoryPay(base+Math.floor(random()*(2*spread+1))-spread,journey.bag,random)
  const offer={gear,supply,stat,extra,gain:zone[stat],...payout}
+ // Roll after the regular offer, so a bonus never changes its contents.
+ if(!locked&&!journey.chest&&!rival&&node?.elite&&random()<(node.baron?.30:.10)){
+  const owner=node.elite==='Haymaker'?0:node.snail
+  const options=Object.values(definitions).filter(r=>r.baron===owner&&owner!=null&&(!isOcto()||r.Slot==='Claw'))
+  if(options.length){
+   offer.signature=true
+   offer.huntKeys=['drop']
+   offer.drop=pick(options).ID
+  }
+ }
  if(rival){
   offer.rival=true
   offer.pay=Math.ceil(offer.pay*1.5)
@@ -83,7 +93,18 @@ function awardHeart(){
  player.heartBarrier=shell?overhealBarrier(shell,healingPower(player,amount)-player.heartHeal):0
  if(player.heartBarrier)player.barrier+=player.heartBarrier
 }
+function bankChainBarrier(amount){
+ if(!journey.bag.slice(5,7).includes('cod_chain'))return 0
+ const cap=Math.floor(stats(journey.k,journey.bag).maxHP*.2)
+ const gain=Math.min(amount,Math.max(0,cap-(journey.chainBank||0)))
+ if(gain<=0)return 0
+ journey.chainBank=(journey.chainBank||0)+gain
+ const buffs=journey.preFight??={caffeine:0,barrier:0,timed:{}}
+ buffs.barrier+=gain
+ return gain
+}
 function saveVictoryHealth(){
+ delete journey.chainBank
  const player=pair[0]
  journey.healed=player.heartHeal||0
  journey.hp=player.h
