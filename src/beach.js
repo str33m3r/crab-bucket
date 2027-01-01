@@ -133,7 +133,17 @@ function qualifyNextRun(){
  if(rimTicket()===journey.appearanceSeed)storeTicket()
  journey.rolledNext=true
 }
+// Cosmetic only. Skip the previous visitor without rerolling the player's rim ticket.
+function tidalSpecies(previous,count,random=Math.random){
+ const skip=Number.isInteger(previous)&&previous>=0&&previous<count&&count>1
+ const index=Math.floor(random()*(count-Number(skip)))
+ return skip&&index>=previous?index+1:index
+}
 function openBeach(){
+ const index=tidalSpecies(guest?.index,bodies.length)
+ const model=build(0,[],null,{index,key:Math.floor(Math.random()*4294967296)})
+ const tile=layer(300,226),pen=tile.getContext('2d')
+ guest={index,model,fit:beachFit(model,true),tile,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
  $('rosterOpen').textContent='Species'
  rimSeed=rimTicket();chosenBody=rollSpecies(rimSeed);climber=null
  visitors=sampleVisitors(escapees)
@@ -157,19 +167,15 @@ function walkBeach(ms){
  ctx.clearRect(0,0,1440,810)
  climb(t)
  drawVisitors(ctx,t)
- if(!guest){
-  const layerCrab=layer(300,226),pen=layerCrab.getContext('2d')
-  guest={model:build(3,[],null,27),tile:layerCrab,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
- }
  const phase=t*.63,x=214+85*sin(phase),y=758+9*cos(2*phase)
- ellipse(ctx,x,y,103,12,'#93541899')
- render(guest.model,300,226,guest.img.data,guest.depth,.56*cos(phase),.14,1.17,t,5)
- guest.pen.putImageData(guest.img,0,0)
- ctx.drawImage(guest.tile,x-150,y-193-2*(1-cos(t*16)))
+ const heading=.56*cos(phase)
+ render(guest.model,300,226,guest.img.data,guest.depth,heading,.14,guest.fit.zoom,t,5,guest.fit.center)
+ groundPreview(guest.pen,guest.img,guest.model,heading,.86)
+ ctx.drawImage(guest.tile,x-150,y-194)
  if(!visitors.length){
   if(!guest.friend){
    const tile=layer(300,226),pen=tile.getContext('2d')
-   guest.friend={model:build(1,[],null,82),tile,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
+   guest.friend={model:build(guest.index===1?3:1,[],null,82),tile,pen,img:pen.createImageData(300,226),depth:new Float32Array(300*226)}
   }
   const friend=guest.friend
   const fx=1226-68*sin(phase),fy=732+9*sin(phase*2)

@@ -20,3 +20,11 @@ for(const target of ['site/index.html','friends/Crab Bucket.html']){
  assert(!/combat items?\b/i.test(html))
 }
 console.log('Visitor sampling, foreground draw order and consumable labels passed')
+const pick=eval('('+source.slice(source.indexOf('function tidalSpecies'),source.indexOf('function openBeach'))+')')
+for(const previous of [undefined,...Array.from({length:16},(_,i)=>i)]){
+ const eligible=Array.from({length:16},(_,i)=>i).filter(i=>i!==previous)
+ assert.deepEqual(eligible.map((_,i)=>pick(previous,16,()=>(i+.5)/eligible.length)),eligible)
+}
+assert.equal(pick(0,1,()=>.99),0)
+assert(!walk.includes('tidalSpecies('))
+console.log('All foreground species reachable without immediate repeats or per-frame rerolls')
