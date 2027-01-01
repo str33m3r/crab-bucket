@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.77 — Tidal visitors
+
+- Pick a new foreground visitor from all playable species when the Tidal screen opens. Keep the run species and escaped visitor pool independent.
+
 ## 0.33.76 — Shoreline polish
 
 - Fit hats and tall species on the Beach, restore full opacity and animate slow Graveyard waves.
