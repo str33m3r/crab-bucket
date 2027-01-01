@@ -12,6 +12,10 @@ require('./tools/zone-one.cjs')(function(){
   const node={floor:10,elite:owner?encounterName({snail:owner}):'Haymaker',snail:owner,baron:true}
   journey.path=[node]
   const found=new Set()
+  const preview=baronDrops(node)
+  assert.equal(baronDropChance(node),.30)
+  assert.equal(baronDropChance({...node,baron:false}),.10)
+  assert.deepEqual(baronDrops(node,true),preview.filter(r=>r.Slot==='Claw'))
   for(let j=0;j<100;j++){
    journey.lootSeed=appearanceMix(231+j)
    const offer=floorOffer()
@@ -34,6 +38,7 @@ require('./tools/zone-one.cjs')(function(){
    journey.visual=0
    assert(!floorOffer(true).drop)
   }
+  assert.deepEqual(found,new Set(preview.map(r=>r.ID)))
   assert.deepEqual(found,new Set(all.filter(id=>definitions[id].baron===owner)))
  }
  assert(!shopStock().flat().some(id=>all.includes(id)))

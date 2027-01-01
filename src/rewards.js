@@ -6,6 +6,12 @@ function victoryPay(base,bag,random){
  const total=base+Math.ceil(base*(coins*10+piratePayBonus(bag)+(bag[0]==='cod_fedora'?30:0))/100)
  return {pay:total*(lucky?2:1),lucky}
 }
+function baronDropChance(node){return node.baron?.30:.10}
+function baronDrops(node,onlyWeapons=false){
+ const owner=node.elite==='Haymaker'?0:node.snail
+ if(owner==null)return []
+ return Object.values(definitions).filter(r=>r.baron===owner&&(!onlyWeapons||r.Slot==='Claw'))
+}
 function floorOffer(locked=false){
  let n=(journey.lootSeed^Math.imul(journey.floor,2654435761))>>>0
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
@@ -38,9 +44,8 @@ function floorOffer(locked=false){
  const payout=victoryPay(base+Math.floor(random()*(2*spread+1))-spread,journey.bag,random)
  const offer={gear,supply,stat,extra,gain:zone[stat],...payout}
  // Roll after the regular offer, so a bonus never changes its contents.
- if(!locked&&!journey.chest&&!rival&&node?.elite&&random()<(node.baron?.30:.10)){
-  const owner=node.elite==='Haymaker'?0:node.snail
-  const options=Object.values(definitions).filter(r=>r.baron===owner&&owner!=null&&(!isOcto()||r.Slot==='Claw'))
+ if(!locked&&!journey.chest&&!rival&&node?.elite&&random()<baronDropChance(node)){
+  const options=baronDrops(node,isOcto())
   if(options.length){
    offer.signature=true
    offer.huntKeys=['drop']

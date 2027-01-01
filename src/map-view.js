@@ -26,7 +26,13 @@ function showRoute(){
   const entry=fieldEnemies.find(e=>n.snail?e.snail===n.snail:n.elite&&e.elite===n.elite)
   const traits=entry?entry.traits.map(id=>fieldTrait(id)[0]):[master.Combat[n.visual]?.Passive].filter(Boolean)
   if(s.mutations.includes('elite'))traits.push(fieldTrait('elite')[0])
-  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / SPD',hand(0))+stat('R · ATK / SPD',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join('<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
+  scout.innerHTML=stat('Floor '+n.floor,'<span style="color:'+rivalTint(n.visual,n.snail,n.elite)+'">'+encounterName(n)+'</span>')+stat('HP',s.maxHP)+stat('DPS',damageRate(s).toFixed(1))+stat('Defense',s.def)+(n.snail?stat('ATK',n.snail===11?'5 × '+s.atk[0]+' / 3.2s · 6.4s':hand(0)):stat('L · ATK / SPD',hand(0))+stat('R · ATK / SPD',hand(1)))+stat('Crit',Math.round(s.crit*100)+'%')+stat('Dodge',Math.round(s.dodge*100)+'%')+stat('Mutations',traits.join(n.elite?' · ':'<br>'))+(n.recover?'<span class="healNote">+'+(pair[0].species===6?31:25)+' HP after victory</span>':'')
+  if(n.elite){
+   if(n.snail)scout.children[4].style.gridColumn='span 2'
+   const drops=baronDrops(n,isOcto())
+   const heading=drops.length?Math.round(baronDropChance(n)*100)+'% bonus drop'+(drops.length>1?' · one of two':''):'No compatible drop · Octopus'
+   scout.innerHTML+='<section class="dropPreview"><strong>'+heading+'</strong>'+drops.map(r=>'<span>'+icon(r.ID)+r.Name+'</span>').join('')+'</section>'
+  }
  }
  if(!route.open)route.showModal()
  const popup=$('scout')
