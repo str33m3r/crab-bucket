@@ -19,6 +19,7 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='At
  }
  if(a.h>0&&n>=a.h)a.deathCause=reflected?'Reflected damage':cause
  a.h-=n
+ if(a.enrageAt&&!a.enraged&&a.h>0&&a.h*100<=a.maxHP*a.enrageAt)enrage(a)
  if(a.snail===10&&!a.inflated&&a.h>0&&a.h<=a.maxHP/2){
   a.inflated=true;a.inflateAt=t
   pop(i,'PUFF UP','#ffb922')
@@ -35,6 +36,29 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='At
  if(n&&!periodic&&hasTrait(a,'starter_undercurrent')&&a.ramp)changeRamp(a,Math.ceil(a.ramp/2))
  pop(i,n?'-'+n:'BLOCK',color)
  return n
+}
+function enrage(a){
+ a.enraged=true
+ a.enragedAt=t
+ if(a.snail===7||a.snail===8)a.bonesThorns=true
+ else if(!a.snail||a.snail===11){
+  const prior=speedFactor(a)
+  a.rageSpeed=a.snail===11?30:25
+  scaleTimers(a,prior/speedFactor(a))
+ }else if(a.snail===12)a.charge=Math.min(1,a.charge)
+ else if(a.snail===18)a.beamCount=Math.min(1,(a.beamCount||0)%3)
+ else if(a.snail===17){
+  a.def+=40
+  if(a.initialDefense!=null)a.initialDefense+=40
+ }else if(a.snail===15){
+  a.atk=a.atk.map(n=>Math.round(n*(100+2*a.bonus)/(100+a.bonus)))
+  a.bonus*=2
+ }else if(a.snail===14||a.snail===16){
+  // Carry the completed fraction of the current cooldown into the faster cycle.
+  const normal=a.snail===14?80:70
+  a.pulsePeriod=a.snail===14?50:40
+  a.pulseStart=t-Math.floor((t%normal)*a.pulsePeriod/normal)
+ }
 }
 function trigger(i,event,chain=new Set(),hand=-1,excess=0){
  let a=pair[i]
@@ -131,7 +155,7 @@ function applyPower(i,p,chain=new Set()){
 function locked(i){
  const a=pair[i]
  a.poison=a.poison.filter(x=>{if(x>t)return true;hurt(i,a.venom,'#b760ff',true,false,false,'Poison');return false})
- a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100),'#ff9933',true,false,false,'Burn');return false})
+ a.burn=a.burn.filter(x=>{if(x>t)return true;hurt(i,Math.ceil(a.maxHP*a.fire/100)*(pair[1-i].snail===19&&pair[1-i].enraged?2:1),'#ff9933',true,false,false,'Burn');return false})
  if(a.quiet)a.quiet--
  if(a.silence){a.silentTime++;if(!--a.silence){a.quiet=20;a.silentTime=0}}
  if(a.immune)a.immune--

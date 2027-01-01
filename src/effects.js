@@ -78,7 +78,7 @@ function sprite(a,i,x,move,ghost=false){
    const x=p[0]*830,y=p[1]*604
    const matrix=g.getTransform()
    a.laserOrigin=[matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f]
-   if(a.beamCount%3===2&&!a.silence&&a.h>0){
+   if((a.enraged?a.beamCount%2===1:a.beamCount%3===2)&&!a.silence&&a.h>0){
     const u=1-min(1,max(0,(a.next[0]-sim)/a.period[0]))
     ellipse(g,x,y,8+14*u,8+14*u,'#ff1659aa')
     ellipse(g,x,y,3+8*u,3+8*u,'#ffefad')
@@ -243,6 +243,16 @@ function fighter(a,i){
   sprite(a,i,x,0)
   g.restore()
  }else if(!dead||!a.floating||endAge<5.46)sprite(a,i,x,dancing?2:state==='ready'?0:1)
+ if(!dead&&a.enraged&&sim>=a.enragedAt&&sim-a.enragedAt<12){
+  const age=sim-a.enragedAt
+  g.save()
+  if(!shoeMotion?.matches&&age<6){
+   const glow=g.createRadialGradient(x,470,10,x,470,220)
+   glow.addColorStop(0,'#ff263498');glow.addColorStop(1,'#ff123000')
+   g.globalAlpha=1-age/6;g.fillStyle=glow;g.fillRect(x-220,250,440,440)
+  }
+  g.restore()
+ }
  if(dead&&fall>0){if(!a.floating)sand(x);else if(a.release)sand(x,soulTime(i)+.84,true);scatter(a,i,x)}
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
  if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#b760ffbc')
