@@ -179,7 +179,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
      baron_skull:([x,y,z])=>[x*.395,y*.36,z*.36],
      rock_claw:([x,y,z])=>[x*.57,y*.54,z*.55],
      cyclops_eye:([x,y,z])=>[x*.31,y*.31,z*.31],
-     cod_fedora:([x,y,z])=>[x,y*1.1,z*.77],
+     cod_fedora:([x,y,z])=>a.oct?[x*.79,y*.72,z*.64]:[x,y*1.1,z*.77],
      ham_nail:([x,y,z])=>[(slot===5?-1:1)*(x*1.32+y*.14),y*1.18,z*.85]
     }[id]
     if(fit)for(const p of new Set(n.faces.flatMap(f=>f.slice(0,3))))p.splice(0,3,...fit(p))
@@ -923,7 +923,7 @@ gearShape('hat',{box,sweep,rod,pincer,tri})
    const [x,y,z]=p
    let q
    if(pinch)q=[x*1.05,y*.94+max(0,y-.365)*.85-.727,z*.94]
-   else if(rings)q=[x,y*.16-z*.99+.015,y*.99+z*.16]
+   else if(rings)q=[x,y*.16-z*.99+.015,(y*.99+z*.16)/max(1,size)]
    else if(heldDrop==='snapper_fang')q=[.91*x+s*.24*(y+.51),.91*(y+.51)-s*.24*x,z]
    else if(heldDrop==='jam_whip')q=[x*.69,y*.82+.43,z+s*.22*x]
    else q=[x,y,z+.16]
