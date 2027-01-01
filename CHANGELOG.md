@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.79 — Stronger Barons
+
+- Increased the Raid Boss bonus from +30% HP and +10% ATK to +40% HP and +15% ATK. Mini-Barons, ordinary encounters, bounties and drop rates are unchanged.
+
 ## 0.33.78 — Baron equipment
 
 - Added 13 signature Legendary drops across 11 Barons, including the existing Pufferfish shell as Sir Puffs’ Shell. Existing saves keep its ID and effect.

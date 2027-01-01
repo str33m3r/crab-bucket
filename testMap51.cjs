@@ -105,11 +105,14 @@ for(let floor=1;floor<=50;floor++){
  for(const node of [{elite:'Ham'},{playerCrab:true}]){
   const exempt=foeStats(0,floor,{floor,...node})
   assert.equal(exempt.maxHP,node.playerCrab?90:95)
+  assert.deepEqual(exempt.mutations,[])
   assert.deepEqual(exempt.atk,[node.playerCrab?20:21,1,0])
  }
  const baron=foeStats(0,floor,{floor,elite:'Ham',baron:true})
- assert.equal(baron.maxHP,124)
- assert.deepEqual(baron.atk,[23,1,0])
+ assert.equal(baron.maxHP,134)
+ assert.deepEqual(baron.atk,[24,1,0])
+ assert.deepEqual(baron.mutations,['elite'])
+ assert.deepEqual(regular.mutations,[])
 }
 assert.equal(master.Combat.find(r=>r.Species==='Turtle').HP,85)
 assert.deepEqual(master.Turtle.map(r=>r.HP),[85,95,125,165,220])
