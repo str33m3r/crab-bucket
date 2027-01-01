@@ -29,6 +29,10 @@ function panel(a,i){
   box(x+19,y-16,390,32,15,'#020d21',cream,3.5)
   const width=384*min(1,max(0,ratio))
   if(width)box(x+22,y-13,width,26,12,a.snail&&row===2?grad(g,y-13,26,'#a4ffff','#54e6ec','#27bacf'):health?grad(g,y-13,26,'#96ff11','#25ef06','#16ba0c'):grad(g,y-13,26,'#ffea33','#ffce00'))
+  if(health&&a.enrageAt&&!a.enraged){
+   const mark=x+22+384*a.enrageAt/100
+   for(const offset of [-14,14])box(mark-4,y+offset-4,8,8,2,'#ed283e',cream,2)
+  }
   const value=(key+' '+text.toUpperCase()).trim()
   g.save()
   g.font='1000 '+fontSize+'px "Arial Black",Impact,system-ui,sans-serif'
@@ -68,16 +72,17 @@ function panel(a,i){
  }
  if(a.snail===9||a.snail===13||a.snail===10&&a.inflated)meter(2,'THORNS',1,'')
  else if(a.snail===10)meter(2,'PUFF',min(1,2*(1-a.h/a.maxHP)),'@ 50% HP')
- else if(a.snail===15)meter(2,'INTEREST',a.bonus/30,'+'+a.bonus+'% ATK')
- else if(a.snail===16)meter(2,'INK',(t%70)/70,((70-t%70)/10).toFixed(1)+'S')
+ else if(a.snail===15)meter(2,'INTEREST',a.bonus/(a.enraged?60:30),'+'+a.bonus+'% ATK')
+ else if(a.snail===16||a.snail===14){
+  const period=a.pulsePeriod||(a.snail===16?70:80),elapsed=(t-(a.pulseStart||0))%period
+  meter(2,a.snail===16?'INK':'BARRIER',elapsed/period,((period-elapsed)/10).toFixed(1)+'S')
+ }
  else if(a.snail===17)meter(2,'ARMOR',a.def/80,Math.round(a.def)+' DEF')
  else if(a.snail===19)meter(2,'BURN',(a.scorchHits||0)/3,(a.scorchHits||0)+'/3')
- else if(a.snail===18){
-  const charge=(a.beamCount||0)%3
-  meter(2,'LASER',charge/3,charge===2?'NEXT HIT':charge+'/3')
+ else if(a.snail===18||a.snail===12){
+  const hits=a.enraged?2:3,laser=a.snail===18,charge=laser?(a.beamCount||0)%hits:a.charge
+  meter(2,laser?'LASER':'SLAM',charge/hits,charge===hits-1?'NEXT HIT':charge+'/'+hits)
  }
- else if(a.snail===14)meter(2,'BARRIER',(t%80)/80,((80-t%80)/10).toFixed(1)+'S')
- else if(a.snail===12)meter(2,'SLAM',a.charge/3,a.charge===2?'NEXT HIT':a.charge+'/3')
 
  else if(a.snail&&a.snail!==3&&a.snail<9){
   const left=a.hideEnd?max(0,a.hideEnd-sim):0
@@ -99,9 +104,9 @@ function panel(a,i){
 function statusList(a){
  const seconds=n=>Math.ceil(n/10)
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
- const permanent=a.inflated||a.snail===9||a.snail===13||a.snail===5
+ const permanent=a.bonesThorns||a.inflated||a.snail===9||a.snail===13||a.snail===5
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
- return [['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
+ return [['Enraged',a.enraged?Infinity:0],['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
   ['Haste',a.ramp||a.frenzyCount?hasteBonus(a):seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
@@ -119,6 +124,14 @@ function hud(){
  const logo=document.querySelector('main header h1')
  if(logo&&(logo.style.visibility==='hidden')!==screening)logo.style.visibility=screening?'hidden':''
  pair.forEach(panel)
+ const enemy=pair[1],age=sim-enemy.enragedAt
+ if(enemy.enraged&&enemy.h>0&&age>=0&&age<12&&state!=='done'){
+  g.save()
+  g.globalAlpha=min(1,(12-age)/4)
+  g.translate(1220,337-(shoeMotion?.matches?0:age*2))
+  punchText('ENRAGED!',50,'red')
+  g.restore()
+ }
  if(journey){box(619,134,202,44,14,navy,cream,3);label('FLOOR '+journey.floor,720,157,27,cream,'#00091f',4)}
 
  if(state==='live'&&pair[1].entrance)drawBaronEntrance(journey.path.at(-1),pair[1].entrance)

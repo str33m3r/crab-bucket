@@ -4,7 +4,7 @@ function strength(a,key){return a.timed[key]?.[0].power||0}
 // d already includes permanent speed. Apply only the change in total rate.
 function hasteBonus(a){
  const perHit=hasTrait(a,'starter_undercurrent')?2:hasTrait(a,'starter_frenzy')?1:0
- return (a.ramp||0)*perHit+(a.frenzyCount||0)+(a.caffeine?25:0)+strength(a,'Haste')
+ return (a.rageSpeed||0)+(a.ramp||0)*perHit+(a.frenzyCount||0)+(a.caffeine?25:0)+strength(a,'Haste')
 }
 function speedFactor(a){
  const permanent=100+(a.speedBonus||0),extra=hasteBonus(a)

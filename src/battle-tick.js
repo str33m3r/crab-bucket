@@ -11,7 +11,7 @@ function changeRamp(a,count){
 }
 function thornDamage(a){
  const defense=(a.def||0)*(1-(a.timed?strength(a,'Armor Break'):0)/100)
- return Math.max(1,Math.floor(defense/10))
+ return Math.max(1,Math.floor(defense/10))*(a.snail===10&&a.enraged?2:1)
 }
 function shoreHit(i,chain,hand){
  const a=pair[i],b=pair[1-i]
@@ -20,7 +20,7 @@ function shoreHit(i,chain,hand){
   else if((a.snail===11||a.snail===3)&&roll()<.25)applyPower(i,{Effect:'Poison',Power:2,Seconds:3},chain)
   if(a.snail===6&&++a.iceHits%3===0)applyPower(i,{Effect:'Freeze',Power:0,Seconds:1},chain)
  }
- if((b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
+ if((b.bonesThorns||b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
  if(b.snail===13&&a.h>0)applyPower(1-i,{Effect:'Poison',Power:1,Seconds:2},chain)
 }
 function speciesHit(i,crit,chain=new Set()){
@@ -61,7 +61,7 @@ function restoreFossil(a,i){
 }
 function oceanPulse(a,i){
  if(t>0&&a.h>0){
-  if(a.snail===16&&!a.silence&&!a.cold&&!a.stun&&t%70===0){
+  if(a.snail===16&&!a.silence&&!a.cold&&!a.stun&&(t-(a.pulseStart||0))%(a.pulsePeriod||70)===0){
    pop(i,'INK CLOUD','#cc95ff')
    for(const Effect of ['Blind','Weakness'])applyPower(i,{Effect,Power:20,Seconds:2})
   }
@@ -71,7 +71,7 @@ function oceanPulse(a,i){
   }
 
  }
- if(a.snail===14&&a.h>0&&!a.silence&&t>0&&t%80===0){
+ if(a.snail===14&&a.h>0&&!a.silence&&t>0&&(t-(a.pulseStart||0))%(a.pulsePeriod||80)===0){
   applyPower(i,{Effect:'Barrier',Power:Math.round(a.maxHP*.15)})
  }
  if(!t||t%30||a.h<=0||a.h>=a.maxHP)return
@@ -99,7 +99,7 @@ function tick(){
  // Carry sub-tick progress across attacks so small bonuses accumulate.
  a.next[j]=Math.max(t-1,x)+a.period[j]
  const chain=new Set()
- const laser=a.snail===18&&!a.silence&&((a.beamCount=(a.beamCount||0)+1)%3===0)
+ const laser=a.snail===18&&!a.silence&&((a.beamCount=(a.beamCount||0)+1)%(a.enraged?2:3)===0)
  if(laser)a.laserAt=t
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
@@ -117,7 +117,7 @@ function tick(){
  let damage=Math.round(Math.max(0,power*(crit?(a.critMultiplier??2):1)*(pierce?2:1)-blocked)/(pierce?1:guard))
  if(weapon==='haymaker_glove'&&hits%4===0){damage*=2;pop(i,'UPPERCUT','#ffcf32')}
  const priorHP=b.h
- const slam=a.snail===12&&!a.silence&&++a.charge===3
+ const slam=a.snail===12&&!a.silence&&++a.charge>=(a.enraged?2:3)
  if(slam){
   a.charge=0;damage*=2;shake=10
  }
@@ -171,7 +171,7 @@ function tick(){
  }
  trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
- if(actual&&a.h>0&&(b.h>0||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)
+ if(actual&&a.h>0&&(b.h>0||b.bonesThorns||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)
  if(actual)trigger(1-i,'Hurt',chain)
  if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff',false,false,false,'Thorns'))trigger(i,'Hurt',chain)
  

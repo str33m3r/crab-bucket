@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.81 — Enraged Barons
+
+- Zone 3, 4 and 5 Barons gain a signature power at 25%, 50% and 75% HP respectively. Mini-Barons and the first two zones are unchanged.
+- Mark the threshold on the HP bar and show a red alert and persistent status when it triggers.
+
 ## 0.33.80 — Baron encounters
 
 - Introduce each zone Baron in its signature color before combat. Reduced motion skips the entrance.

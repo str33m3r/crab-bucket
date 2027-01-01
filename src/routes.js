@@ -90,7 +90,10 @@ function foeStats(k,floor,node=journey.path.at(-1),run=journey){
  }
  const foe=baseFoeStats(k,floor,node,run)
  foe.maxHP=Math.max(1,Math.round(foe.maxHP*.9))
- if(node?.baron)applyBaronsMight(foe)
+ if(node?.baron){
+  applyBaronsMight(foe)
+  if(floor>20)foe.enrageAt=Math.min(75,25*(Math.ceil(floor/10)-2))
+ }
  else if(!node?.elite&&!node?.playerCrab){
   const factor=regularEnemyFactor(floor)
   if(factor<1){

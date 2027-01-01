@@ -3,7 +3,12 @@ function effectArt(type,g){
  g.save();g.lineJoin=g.lineCap='round'
  function path(d,c,w=0){const p=new Path2D(d);if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke(p)}else{g.fillStyle=c;g.fill(p)}}
  function shape(d,c){path(d,c);path(d,ink,4)}
- if(type==='Chill'){
+ if(type==='Enraged'){
+  shape('M-18 5L-17 -11L-10 -5L-3 -22L6 -12L9 -4L16 -13L19 4L13 15L0 21L-13 15Z','#ed223b')
+  path('M-12 9L-5 1L0 -12L8 2L13 10L0 18Z','#ff9025')
+  shape('M-13 0L-3 5L-5 10L-11 8Z',white)
+  shape('M13 0L3 5L5 10L11 8Z',white)
+ }else if(type==='Chill'){
   const dot=(x,y,r,color)=>ellipse(g,x,y,r,r,color)
   dot(-2,2,18.9,ink)
   dot(-2,2,15.3,'#7ee7ff')
@@ -39,7 +44,7 @@ function statusArt(type,g=screenCanvas.getContext('2d')){
  if(type==='Living Fossil')return drawLivingFossil(g)
  g.save()
  const outline=4
- if(type==='Chill'||type==='Invulnerable'||type==='Invincible'){
+ if(type==='Enraged'||type==='Chill'||type==='Invulnerable'||type==='Invincible'){
   effectArt(type,g)
  }else if(type==='Dodge'){
   const arrow=new Path2D('M-20 19Q-20 -12 2 -12V-21L22 -6L2 9V0Q-10 -1 -15 19Z')
