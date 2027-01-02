@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.88 — Sea Witch
+
+- Give the Sea Witch a rounded violet body and keep the witch hat as her only outfit in Mystery encounters and Corallection.
+
 ## 0.33.87 — Mystery animations
 
 - Reveal each encounter with a short entrance. The Black Pearl floats and the Sea Witch curls her tentacles beside a bubbling cauldron and glowing staff.
