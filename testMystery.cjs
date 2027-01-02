@@ -92,7 +92,13 @@ require('./tools/zone-one.cjs')(function(){
  assert.equal(journey.bag[3],'fork')
  assert.equal(journey.bag[4],'forged-fork')
  assert.equal(rolled('forged-fork').Attack,rolled('fork').Attack+2)
- assert.equal(definitions['forged-fork'].Rarity,'Rare')
+ for(const [id,bonus,cost] of [['fork',2,5],['spoon',3,10],['glove',4,15]]){
+  const key='forged-'+id
+  assert.equal(definitions[key].Rarity,definitions[id].Rarity)
+  assert.equal(catalog[key][2],definitions[id].Rarity)
+  assert.equal(rolled(key).Attack,rolled(id).Attack+bonus)
+  assert.equal(definitions[key].forgeCost,cost)
+ }
  assert.ok(!Object.keys(definitions).includes('forged-fork'))
  assert.ok(!pearlEquipment().some(r=>r.baseID))
  assert.deepEqual(forgeOptions().map(o=>o.slot),[3])
@@ -106,7 +112,7 @@ require('./tools/zone-one.cjs')(function(){
  enter('smith')
  choose('forge','forged-glove')
  assert.equal(journey.cash,5)
- assert.equal(definitions[journey.bag[27]].Rarity,'Legendary')
+ assert.equal(definitions[journey.bag[27]].Rarity,'Epic')
  assert.equal(forgeOptions().length,0)
  console.log('Blacksmith routes, matching weapons, saved selection, single spend and Octopus upgrades passed')
  console.log('Mystery routes, compatibility, HP costs, native mutations, single trades and casino checkpoints passed')

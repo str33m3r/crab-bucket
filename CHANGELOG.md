@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.90 — Blacksmith
+
+- Forging adds flat Attack and keeps the original weapon rarity, including on previously forged weapons. Prices and bonuses are unchanged.
+
 ## 0.33.89 — Blacksmith
 
 - New runs can meet the lobster Blacksmith on optional Mystery paths. Upgrade one equipped Common, Rare or Epic claw weapon by one tier for 5, 10 or 15 Sand Dollars and gain 2, 3 or 4 Attack respectively. Each weapon can be forged once.
