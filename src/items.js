@@ -151,10 +151,10 @@ function importRows(data){
  for(const row of Object.values(defs)){
   const tier=['Common','Rare','Epic'].indexOf(row.Rarity)
   if(row.Slot!=='Claw'||tier<0||row.baron!=null)continue
-  const ID='forged-'+row.ID,Rarity=['Rare','Epic','Legendary'][tier]
-  const upgraded={...row,ID,Rarity,baseID:row.ID,Attack:row.Attack+2+tier,forgeCost:5*(tier+1)}
+  const ID='forged-'+row.ID
+  const upgraded={...row,ID,baseID:row.ID,Attack:row.Attack+2+tier,forgeCost:5*(tier+1)}
   Object.defineProperty(defs,ID,{value:upgraded})
-  Object.defineProperty(newCatalog,ID,{value:[row.Name,[3,4],Rarity,statLabel(upgraded)]})
+  Object.defineProperty(newCatalog,ID,{value:[row.Name,[3,4],row.Rarity,statLabel(upgraded)]})
  }
  data.Sets.push(...pirateBonuses)
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)

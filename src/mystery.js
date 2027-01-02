@@ -43,7 +43,7 @@ function showMystery(spin=false,enter=false){
    const rows=options.map(({slot,item})=>'<button data-mystery="select" data-value="'+slot+'" aria-pressed="'+(slot===c.selected)+'">'+icon(item.ID)+'<span>'+slotLabel(slot)+' · '+item.Name+'</span></button>').join('')
    const r=pick.item,base=definitions[r.baseID]
    info=card('Equipped','<div class="dealList">'+rows+'</div>')+
-    card('Upgrade once',prize(icon(r.ID),r.Name,base.Rarity+' → <em style="color:'+rarityColors[r.Rarity]+'">'+r.Rarity+'</em><br>Attack '+rolled(r.baseID).Attack+' → '+rolled(r.ID).Attack+'<div class="forgeBill">Cost '+currency(r.forgeCost)+' Balance '+currency(journey.cash)+'</div>'))
+    card('Upgrade once',prize(icon(r.ID),r.Name,'<b>+'+(r.Attack-base.Attack)+' Attack</b>Attack '+rolled(r.baseID).Attack+' → '+rolled(r.ID).Attack+'<div class="forgeBill">Cost '+currency(r.forgeCost)+' Balance '+currency(journey.cash)+'</div>'))
    actions=(journey.cash>=r.forgeCost?button('forge','Upgrade',r.ID,true):'<button disabled>Too costly</button>')+leave
   }else info='No weapon available.'
  }else if(c.kind==='pearl'){
