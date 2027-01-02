@@ -257,7 +257,27 @@ function fighter(a,i){
  if(dead&&(!a.floating||a.release)&&endAge>soulTime(i)&&endAge<soulTime(i)+2.23)sprite(a,i,x,0,true)
  if(!done&&a.poison.length)for(let j=0;j<7;j++)ellipse(g,x+sin(j*9)*110,546-(clock*108+j*48)%192,8,8,'#b760ffbc')
 }
+function drawBarrage(a,target){
+ const age=sim-a.barrageAt
+ if(age<0||age>=6)return
+ const start=a.beamTargetX??1046,end=target.beamTargetX??394
+ for(let j=0;j<3;j++){
+  const u=(age-j)/4
+  if(u<0||u>=1)continue
+  g.save()
+  g.translate(start+(end-start)*u,465+(j-1)*108*sin(PI*u))
+  if(!shoeMotion?.matches)g.rotate(2*PI*u+j*.6)
+  g.lineJoin='round'
+  const bone=new Path2D('M-20 -7L-24 -15L-33 -16L-39 -9L-35 0L-39 9L-33 16L-24 15L-20 7L20 7L24 15L33 16L39 9L35 0L39 -9L33 -16L24 -15L20 -7Z')
+  g.strokeStyle=navy;g.lineWidth=8;g.stroke(bone)
+  g.fillStyle='#fff5d7';g.fill(bone);g.clip(bone)
+  g.fillStyle='#c9996b';g.fill(new Path2D('M-41 1L-25 9L-20 2L22 2L29 9L41 1V18H-41Z'))
+  g.fillStyle='white';g.fill(new Path2D('M-37 -8L-31 -15L-24 -12L-29 -6ZM-19 -6H20L-8 -2Z'))
+  g.restore()
+ }
+}
 function impact(){
+ if(pair[1]?.barrageAt!=null)drawBarrage(pair[1],pair[0])
  for(const [i,cyclops] of pair.entries()){
  if(cyclops?.laserOrigin&&sim>=cyclops.laserAt&&sim-cyclops.laserAt<4.6){
   const [x,y]=cyclops.laserOrigin,u=(sim-cyclops.laserAt)/4.6

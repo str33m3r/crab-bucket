@@ -29,11 +29,27 @@ require('./tools/zone-one.cjs')(function(){
   assert(!a.enraged)
  }
  for(const snail of [7,8]){
-  fight(snail);hurt(1,50);shoreHit(0,new Set(),0)
-  assert.equal(pair[0].h,999)
+  const a=fight(snail)
+  hurt(1,50);shoreHit(0,new Set(),0)
+  const p=pair[0]
+  assert.equal(p.h,1000)
+  p.def=0;p.blocks=[];a.atk[0]=30
+  for(let j=1;j<=3;j++){
+   a.next[0]=t;tick()
+   assert.equal(a.barrageCharge,j%3)
+  }
+  assert.equal(a.barrageAt,3)
+  p.def=100
+  const prior=p.h
+  while(t<=9)tick()
+  assert.equal(p.h,prior-15)
  }
- let a=fight(10)
- hurt(1,50);assert(a.inflated);assert.equal(thornDamage(a),2)
+ let a=fight(10,50)
+ shoreHit(0,new Set(),0);assert.equal(pair[0].h,999)
+ hurt(1,25);assert(!a.inflated);assert.equal(thornDamage(a),2)
+ shoreHit(0,new Set(),0);assert.equal(pair[0].h,997)
+ hurt(1,25);assert(a.inflated);assert.equal(thornDamage(a),2)
+ a=fight(10,50,false);hurt(1,50);assert(a.inflated);assert.equal(thornDamage(a),1)
  for(const snail of [0,11]){
   a=fight(snail)
   const periods=a.period.slice()

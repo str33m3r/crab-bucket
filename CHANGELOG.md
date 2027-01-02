@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.82 — Bone Barrage
+
+- Enraged Baron Bones fires three bones every third attack. Each carries one-third of his ATK before defense. The combat panel shows the charge.
+- Sir Puffs-a-Lot starts with Thorns, deals double Thorns damage while Enraged and still inflates at half HP.
+
 ## 0.33.81 — Enraged Barons
 
 - Zone 3, 4 and 5 Barons gain a signature power at 25%, 50% and 75% HP respectively. Mini-Barons and the first two zones are unchanged.

@@ -40,7 +40,7 @@ function hurt(i,value,color,periodic=false,burst=false,reflected=false,cause='At
 function enrage(a){
  a.enraged=true
  a.enragedAt=t
- if(a.snail===7||a.snail===8)a.bonesThorns=true
+ if(a.snail===7||a.snail===8)a.barrageCharge=0
  else if(!a.snail||a.snail===11){
   const prior=speedFactor(a)
   a.rageSpeed=a.snail===11?30:25

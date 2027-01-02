@@ -70,8 +70,9 @@ function panel(a,i){
   const remaining=max(0,a.next[j]-max(0,sim))
   meter(a.singleAttack?1:a.shared?.[j]?1.5:j+1,a.singleAttack?'ATK':a.shared?.[j]?'2H':j?'R':'L',1-remaining/a.period[j],a.shields?.[j]?'BLOCK':(Math.ceil(remaining)/10).toFixed(1)+'s')
  }
- if(a.snail===9||a.snail===13||a.snail===10&&a.inflated)meter(2,'THORNS',1,'')
- else if(a.snail===10)meter(2,'PUFF',min(1,2*(1-a.h/a.maxHP)),'@ 50% HP')
+ if(a.snail===9||a.snail===13||a.snail===10)meter(2,'THORNS',1,a.enraged?'2X':'')
+
+ else if(a.barrageCharge!=null&&!(sim<a.hideEnd))meter(2,'BONE BARRAGE',a.barrageCharge/3,a.barrageCharge===2?'NEXT HIT':a.barrageCharge+'/3')
  else if(a.snail===15)meter(2,'INTEREST',a.bonus/(a.enraged?60:30),'+'+a.bonus+'% ATK')
  else if(a.snail===16||a.snail===14){
   const period=a.pulsePeriod||(a.snail===16?70:80),elapsed=(t-(a.pulseStart||0))%period
@@ -104,7 +105,7 @@ function panel(a,i){
 function statusList(a){
  const seconds=n=>Math.ceil(n/10)
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
- const permanent=a.bonesThorns||a.inflated||a.snail===9||a.snail===13||a.snail===5
+ const permanent=a.snail===10||a.snail===9||a.snail===13||a.snail===5
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
  return [['Enraged',a.enraged?Infinity:0],['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],

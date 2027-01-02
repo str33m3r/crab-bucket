@@ -20,7 +20,7 @@ function shoreHit(i,chain,hand){
   else if((a.snail===11||a.snail===3)&&roll()<.25)applyPower(i,{Effect:'Poison',Power:2,Seconds:3},chain)
   if(a.snail===6&&++a.iceHits%3===0)applyPower(i,{Effect:'Freeze',Power:0,Seconds:1},chain)
  }
- if((b.bonesThorns||b.inflated||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.inflated?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
+ if((b.snail===10||b.snail===9||b.snail===13||b.snail===5)&&hurt(i,thornDamage(b),b.snail===10?'#ffb922':'#db81ff',false,true,false,'Thorns'))trigger(i,'Hurt',chain)
  if(b.snail===13&&a.h>0)applyPower(1-i,{Effect:'Poison',Power:1,Seconds:2},chain)
 }
 function speciesHit(i,crit,chain=new Set()){
@@ -60,6 +60,11 @@ function restoreFossil(a,i){
  pop(i,'REVIVED!','#84ff71')
 }
 function oceanPulse(a,i){
+ const target=pair[1-i]
+ // The three bones land one tick apart, even if Bones has since tucked in.
+ if(a.barrageAt!=null&&t>=a.barrageAt+4&&t<=a.barrageAt+6&&a.h>0&&target.h>0){
+  if(hurt(1-i,Math.round(a.bonePower/defenseFactor(target)),'#fff6dc',false,true,false,'Bone Barrage'))trigger(1-i,'Hurt')
+ }
  if(t>0&&a.h>0){
   if(a.snail===16&&!a.silence&&!a.cold&&!a.stun&&(t-(a.pulseStart||0))%(a.pulsePeriod||70)===0){
    pop(i,'INK CLOUD','#cc95ff')
@@ -79,6 +84,11 @@ function oceanPulse(a,i){
  if(!count)return
  const gain=healCrab(a,Math.max(1,Math.round(a.maxHP*.02*count)))
  if(gain){pop(i,'+'+gain,'#66ffbb');trigger(i,'Heal')}
+}
+function defenseFactor(b){
+ const shell=b.gear?.[1]
+ const bonus=shell==='baron_skull'?Math.floor(30*(1-Math.max(0,b.h)/b.maxHP)):shell==='rock_claw'?(b.rockDefense||0):0
+ return 1+(b.def+bonus)*(1-strength(b,'Armor Break')/100)/100
 }
 function tick(){
  if(!t){trigger(0,'Start');trigger(1,'Start')}
@@ -101,6 +111,11 @@ function tick(){
  const chain=new Set()
  const laser=a.snail===18&&!a.silence&&((a.beamCount=(a.beamCount||0)+1)%(a.enraged?2:3)===0)
  if(laser)a.laserAt=t
+ if(a.barrageCharge!=null&&!a.silence&&++a.barrageCharge===3){
+  a.barrageCharge=0
+  a.barrageAt=t
+  a.bonePower=a.atk[j]*(1-strength(a,'Weakness')/100)/3
+ }
  const guaranteed=a.boo;a.boo=false
  if(strength(a,'Blind')&&roll()*100<strength(a,'Blind')){pop(i,'MISS');return}
  if(!b.stun&&roll()<b.dodge){if(hasTrait(b,'starter_boo'))b.boo=true;cue('Dodge');pop(1-i,'DODGE');trigger(1-i,'Dodge',chain);if(b.species==null&&b.k===2&&roll()<.5&&!(a.moonUntil>t||a.invincibleUntil>t)){a.h-=5;if(a.h<=0)a.deathCause='Riposte';pop(i,'-5 RIPOSTE')}return}
@@ -112,8 +127,7 @@ function tick(){
  const pierce=weapon==='mantis_gauntlet'&&hits%5===0
  const power=a.atk[j]*(laser?3:1)*(a.snail===14&&!a.silence&&b.h<b.maxHP*.3?1.25:1)*(hasTrait(a,'starter_undercurrent')?1+(a.ramp||0)*.02:1)*(1-strength(a,'Weakness')/100)
  const shell=b.gear?.[1]
- const defenseBonus=shell==='baron_skull'?Math.floor(30*(1-Math.max(0,b.h)/b.maxHP)):shell==='rock_claw'?(b.rockDefense||0):0
- const guard=1+(b.def+defenseBonus)*(1-strength(b,'Armor Break')/100)/100
+ const guard=defenseFactor(b)
  let damage=Math.round(Math.max(0,power*(crit?(a.critMultiplier??2):1)*(pierce?2:1)-blocked)/(pierce?1:guard))
  if(weapon==='haymaker_glove'&&hits%4===0){damage*=2;pop(i,'UPPERCUT','#ffcf32')}
  const priorHP=b.h
@@ -171,7 +185,7 @@ function tick(){
  }
  trigger(i,'Hit',chain,j);if(crit)trigger(i,'Crit',chain,j)
  if(!a.stun&&a.h>0)speciesHit(i,crit,chain)
- if(actual&&a.h>0&&(b.h>0||b.bonesThorns||b.snail===5||b.inflated||b.snail===9||b.snail===13))shoreHit(i,chain,j)
+ if(actual&&a.h>0&&(b.h>0||b.snail===10||b.snail===5||b.snail===9||b.snail===13))shoreHit(i,chain,j)
  if(actual)trigger(1-i,'Hurt',chain)
  if(actual&&!b.stun&&strength(b,'Thorns')&&hurt(i,thornDamage(b),'#db81ff',false,false,false,'Thorns'))trigger(i,'Hurt',chain)
  
