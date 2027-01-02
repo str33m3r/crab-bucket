@@ -76,5 +76,5 @@ require('./tools/zone-one.cjs')(function(){
  a=fight(17);a.def=10;hurt(1,50);hurt(1,1);assert.equal(a.def,50)
  fight(19);applyPower(1,{Effect:'Burn',Power:1,Seconds:3});hurt(1,50)
  t=11;locked(0);assert.equal(pair[0].h,980)
- console.log('Enraged thresholds, exclusions and all 11 Baron powers passed')
+ console.log('High Tide thresholds, exclusions and all 11 Baron powers passed')
 })
