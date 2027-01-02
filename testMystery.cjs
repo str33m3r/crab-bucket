@@ -4,8 +4,8 @@ require('./tools/zone-one.cjs')(function(){
  const source=require('node:fs').readFileSync('src/mystery.js','utf8')
  const savePrep=()=>{},finishTreasure=()=>{delete journey.chest},remember=()=>{}
  const showMystery=()=>{},$=()=>({querySelector:()=>null})
- const {enter,choose}=eval(source.slice(0,source.indexOf('function showMystery'))+
-  source.slice(source.indexOf('function chooseMystery'))+'\n;({enter:enterMystery,choose:chooseMystery})')
+ const {enter,choose,salvage}=eval(source.slice(0,source.indexOf('function showMystery'))+
+  source.slice(source.indexOf('function chooseMystery'))+'\n;({enter:enterMystery,choose:chooseMystery,salvage:finishSalvage})')
  const special=new Set(['witch','casino','pearl'])
  const start=(visual=0)=>({mysteryVersion:1,fresh:true,speciesRun:true,visual,k:0,lootSeed:160,stats:{},hp:60,cash:20,bag:Array(visual===15?28:22).fill(null),mutations:[starterId(visual),'heavyweight'],floor:1,path:[]})
  const seen=new Set()
@@ -114,6 +114,42 @@ require('./tools/zone-one.cjs')(function(){
  assert.equal(journey.cash,5)
  assert.equal(definitions[journey.bag[27]].Rarity,'Epic')
  assert.equal(forgeOptions().length,0)
+ // Only new routes get Shipwreck. A player must always have an alternative.
+ let found=false
+ for(let seed=0;seed<200;seed++){
+  journey=start()
+  journey.lootSeed=seed
+  journey.mysteryVersion=2
+  assert(!floorNodes(1).some(n=>n.room==='wreck'))
+  journey.mysteryVersion=3
+  const row=floorNodes(1)
+  if(row.some(n=>n.room==='wreck')){
+   found=true
+   assert.ok(row.some(n=>!n.mystery))
+  }
+ }
+ assert.ok(found)
+ for(const visual of [0,15]){
+  journey=start(visual)
+  journey.hp=2
+  enter('wreck')
+  const {finds}=journey.chest
+  assert.equal(journey.offer.supply,finds[0])
+  assert.ok(finds.slice(1).every(id=>definitions[id].Slot&&equipTargets(id).length))
+  journey.chest.rolls=[0,34,64]
+  for(const [i,chance] of [0,35,65].entries()){
+   journey=JSON.parse(JSON.stringify(journey))
+   const c=journey.chest
+   assert.equal(c.chance,chance)
+   assert.equal(c.received.length,i)
+   salvage(c,finds[i])
+   assert.equal(journey.hp,i===0?2:1)
+   assert.equal(pair[0].h,journey.hp)
+  }
+  assert.deepEqual(journey.chest.received,finds)
+  assert.ok(!journey.offer)
+ }
+ console.log('Shipwreck compatibility, loot, risk and HP floor passed')
  console.log('Blacksmith routes, matching weapons, saved selection, single spend and Octopus upgrades passed')
  console.log('Mystery routes, compatibility, HP costs, native mutations, single trades and casino checkpoints passed')
 })

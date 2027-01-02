@@ -733,6 +733,55 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   part('PearlOrb',[0,0,.13],()=>sweep([0,-.715,.13],[0,.651,.13],rings,12,'201c32'))
   break
  }
+ case 'mapWreck':{
+  const wood='9d4826',oak='d37938',dark='562b25',ink='1b1c38',ivory='ffedbc'
+  // Two broken halves sit at different angles, exposing the ribs.
+  for(const s of [-1,1]){
+   const hull=(x,y,z)=>[s*(x+.12),y+x*(s>0?.29:.17),z]
+   for(let j=0;j<4;j++){
+    const y=-.91+j*.135,w=.73+j*.085
+    sweep(hull(j%2?.015:-.09,y,0),hull(w,y,0),[[0,.33,.076],[.58,.39,.076],[1,.19,.076]],8,[dark,wood,oak,wood][j])
+   }
+   rod(hull(.01,-.42,.29),hull(1.06,-.42,.19),.053,.046,'ffb633')
+   for(const x of [.32,.69]){
+    const [a,b]=hull(x,-.61,0)
+    rod([a,b,.35],[a,b,.422],.092,.092,gold)
+    rod([a,b,.42],[a,b,.434],.064,.064,ink)
+   }
+   rod(hull(.06,-.48,0),hull(.21,-.16,0),.048,.032,dark)
+  }
+  rod([.85,-.28,0],[1.43,.14,0],.056,.028,oak)
+  rod([-.56,-.52,0],[-.28,1.24,0],.069,.043,wood)
+  rod([-1.07,.82,.02],[.4,.58,.02],.046,.05,oak)
+  rod([-.96,.79,0],[-1,-.23,0],.014,.014,dark)
+  rod([.38,.57,0],[.83,-.23,0],.014,.014,dark)
+  // Billowed sail with an uneven torn hem.
+  const cloth=(a,b,c,d,col)=>{
+   tri(a,b,c,col);tri(c,d,a,col);tri(c,b,a,col);tri(a,d,c,col)
+  }
+  const sail=(i,v)=>[-.88+i*.148-.16*v,.76-i*.024-v*(.69+(i%3)*.075),.08+.23*sin(PI*v)]
+  for(let i=0;i<8;i++){
+   const color=i%2?'ffedbd':'eac892'
+   cloth(sail(i,0),sail(i+1,0),sail(i+1,.52),sail(i,.52),color)
+   cloth(sail(i,.52),sail(i+1,.52),sail(i+1,i===5?.65:1),sail(i,i===3?.62:1),color)
+  }
+  part('Flag',[-.31,1.03,0],()=>{
+   cloth([-.32,1.24,0],[.49,1.18,0],[.43,.75,0],[-.37,.82,0],ink)
+   for(const s of [-1,1])rod([.04-s*.18,.85,.028],[.04+s*.18,1.12,.028],.018,.018,ivory)
+   panel([.04,1.04,.06],.134,.101,.029,ivory)
+   box([.04,.932,.06],.08,.048,.025,ivory)
+   for(const s of [-1,1])box([.04+s*.061,1.034,.1],.031,.033,.012,ink)
+  })
+  // Treasure spilling from the split in the hull.
+  gem(.07,-.975,.17,.83,.148,'efbc6b')
+  for(let i=0;i<15;i++){
+   const x=.105*(i%5)-.19,y=-.94+.088*Math.floor(i/5),z=.74-.14*Math.floor(i/5)
+   rod([x,y,z],[x,y+.046,z],.091,.093,i%2?'ffd721':'ff9f0b')
+  }
+  gem(.31,-.75,.64,.105,.13,'00ebbe')
+  gem(-.22,-.82,.77,.09,.112,'f53262')
+  break
+ }
  case 'mapSmith':{
   const red='ed441e',orange='ff7029',iron='34435b',steel='8397b4',brass='ffbd39'
   // Segmented tail, leather apron and brass rivets.

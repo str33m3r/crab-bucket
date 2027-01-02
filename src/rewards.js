@@ -12,8 +12,8 @@ function baronDrops(node,onlyWeapons=false){
  if(owner==null)return []
  return Object.values(definitions).filter(r=>r.baron===owner&&(!onlyWeapons||r.Slot==='Claw'))
 }
-function floorOffer(locked=false){
- let n=(journey.lootSeed^Math.imul(journey.floor,2654435761))>>>0
+function floorOffer(locked=false,lootSeed=journey.lootSeed){
+ let n=(lootSeed^Math.imul(journey.floor,2654435761))>>>0
  const random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
  const pick=arr=>arr[Math.floor(random()*arr.length)]
  const zone=currentZone()

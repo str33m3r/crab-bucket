@@ -155,6 +155,8 @@ function animateDeal(c,effect,enter){
    if(rolling&&ms>=1000){rolling=false;spinning(false)}
    pieces.Lever.pitch=rolling&&ms<470?1.86*sin(PI*ms/470)**2:0
    if(burst&&t>=1)burst(t-1,yaw)
+  }else if(c.kind==='wreck'){
+   if(!still)pieces.Flag.roll=.055*sin(3*t)
   }else if(pieces.Hammer){
    const swing=.5+.5*cos((t-firstHit)*3.6)
    pieces.Hammer.roll=still?0:.18-1.73*Math.pow(swing,7)

@@ -1,9 +1,37 @@
 // Hidden nodes use the treasure checkpoint so a reload never redraws a deal.
-const mysteryModels={smith:'mapSmith',pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
+const mysteryModels={wreck:'mapWreck',smith:'mapSmith',pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
+// Resolve risk only when the item actually fits or replacement is confirmed.
+function salvageOffer(c){
+ const i=c.received.length
+ if(i===3){delete journey.offer;return}
+ const key=i?'gear':'supply',item=c.finds[i]
+ c.keys=[key]
+ journey.offer={[key]:item}
+ const maxHP=stats(journey.k,journey.bag).maxHP
+ c.chance=[0,35,65][i]
+ c.loss=Math.min(journey.hp-1,Math.ceil(maxHP*[0,.15,.25][i]))
+}
+function finishSalvage(c,id){
+ const i=c.received.length
+ c.damage=c.rolls[i]<c.chance?c.loss:0
+ journey.hp=Math.max(1,journey.hp-c.damage)
+ c.received.push(id)
+ remember('seen',[id])
+ salvageOffer(c)
+ pair[0].maxHP=stats(journey.k,journey.bag).maxHP
+ pair[0].h=journey.hp
+ savePrep()
+ showMystery('salvaged')
+}
 function enterMystery(kind){
  const seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x34c3a1))
  const c=journey.chest={kind,event:true}
- if(kind==='smith'){
+ if(kind==='wreck'){
+  c.received=[]
+  c.finds=[0,1,2].map(i=>floorOffer(true,appearanceMix(seed+i))[i?'gear':'supply'])
+  c.rolls=[3,4,5].map(i=>appearanceMix(seed+i)%100)
+  salvageOffer(c)
+ }else if(kind==='smith'){
   c.selected=forgeOptions().find(o=>o.item.forgeCost<=journey.cash)?.slot
  }else if(kind==='pearl'){
   const pool=pearlEquipment()
@@ -31,7 +59,15 @@ function showMystery(effect=null,enter=false){
  const card=(heading,content)=>'<div class="dealCard"><small>'+heading+'</small>'+content+'</div>'
  const prize=(art,name,details)=>'<div class="dealPrize">'+art+'<strong>'+name+'</strong></div><div class="dealDetails" tabindex="0">'+details+'</div>'
  let quote,info='',actions=leave
- if(c.kind==='smith'){
+ if(c.kind==='wreck'){
+  const count=c.received.length,done=count===3
+  const id=c.finds[done?2:count],item=definitions[id]
+  quote=count?definitions[c.received[count-1]].Name+' salvaged · '+(c.damage?'Lost '+c.damage+' HP':'No damage'):'One crab’s wreck is another crab’s treasure.'
+  const risk=done?'All three items collected':c.loss?c.chance+'% chance to lose '+c.loss+' HP':'No damage risk'
+  info=card(done?'Final find':'Salvage '+(count+1)+' of 3',prize(icon(id),item.Name,'<div>'+rarityTag(item.Rarity)+'</div>'+itemLines(id)))+
+   card(done?'Wreck cleared':'Risk',prize(statIcon('HP'),journey.hp+' HP','<b>'+risk+'</b>'+(done?'':count?'Leave with your finds anytime':'First find is safe')))
+  actions=done?button('leave','Continue','',true):button('salvage','Salvage',count,true)+leave
+ }else if(c.kind==='smith'){
   quote='Strike while the iron is hot.'
   const options=forgeOptions(),pick=options.find(o=>o.slot===c.selected)
   if(c.forged){
@@ -89,12 +125,24 @@ function showMystery(effect=null,enter=false){
  }
  const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
  panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
+ // Ignore an accidental double tap before the next risk can be read.
+ if(effect==='salvaged'){
+  const next=$('loot').querySelector('[data-mystery="salvage"]')
+  if(next){
+   next.disabled=true
+   setTimeout(()=>{next.disabled=false},450)
+  }
+ }
  animateDeal(c,effect,enter)
 }
 function chooseMystery(action,value){
  const c=journey.chest
  let effect=null
  if(action==='leave'&&!c.pot)return finishTreasure()
+ if(c.kind==='wreck'){
+  if(action==='salvage'&&journey.offer&&Number(value)===c.received.length)return claim(c.keys[0])
+  return
+ }
  if(c.kind==='pearl'&&action==='take'&&journey.offer)return claim('gear')
  if(c.kind==='smith'&&!c.forged){
   const options=forgeOptions()

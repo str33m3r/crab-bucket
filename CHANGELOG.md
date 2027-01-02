@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.94 — Shipwreck
+
+- New runs can discover Shipwreck on optional Mystery paths. Salvage a safe consumable and up to two equipment pieces. Preview each find and its HP risk before committing.
+- Inspect the broken pirate ship in Corallection.
+
 ## 0.33.93 — Crab Casino
 
 - Swap the reel markings for gold sand dollars, red crab claws and purple scallop shells in the encounter and Corallection.
