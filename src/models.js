@@ -187,7 +187,11 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
     if(slot===1)n.p=[0,id==='cyclops_eye'?.01:-.22,chest+.11]
     if(id==='cod_fedora'&&!a.turtle)n.p[2]-=.14
    }
-  }else gearShape(id,{box,sweep,rod,pincer,tri})
+  }else gearShape(id,{box,sweep,rod,pincer,tri,part:look?.dealMotion?(name,pivot,draw)=>{
+   const start=n.faces.length
+   draw()
+   ;(n.parts??=[]).push({name,pivot,start,end:n.faces.length})
+  }:undefined})
   if(!isolated&&id==='roller_skates'){
    // Turn the skate's toe toward the crab's front and seat the wheels on the ground.
    for(const p of new Set(n.faces.flatMap(face=>face.slice(0,3)))){
@@ -268,6 +272,16 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   n.faces=n.faces.map(([a,b,c,k])=>[a,b,c].map(p=>mul(sub(p,center),scale)).concat(k))
   n.p=[0,1.98,0]
   if(isolated==='mapCasino')for(let j=-1;j<=1;j++)nodes.push(casinoDrum(j,center,scale))
+  // Split only encounter previews into movable joints, preserving the bounds
+  // and static meshes used for inventory and Corallection.
+  if(n.parts){
+   for(const part of n.parts.reverse()){
+    const p=mul(sub(part.pivot,center),scale)
+    const faces=n.faces.splice(part.start,part.end-part.start).map(([a,b,c,k])=>[sub(a,p),sub(b,p),sub(c,p),k])
+    nodes.push({name:part.name,parent:0,p,faces})
+   }
+   n.propScale=scale;n.propCenter=center
+  }
   return nodes
  }
  const plan=gripPlan(ids,look)

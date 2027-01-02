@@ -37,7 +37,14 @@ function bountyPoster(id,{box,sweep,tri}){
  for(const y of [-.65,-.78])box([0,y,.129],y===-.65?.64:.46,.028,.02,dark)
  for(const face of bountyRelief(+id.slice(9)))tri(...face)
 }
-function gearShape(id,{box,sweep,rod,pincer,tri,pufferEye=crabEyes},mounted=false){
+function gearShape(id,{box,sweep,rod,pincer,tri,part=(_name,_pivot,draw)=>draw(),pufferEye=crabEyes},mounted=false){
+ function sandDollar(payout){
+  sweep([0,.04,.12],[0,.04,.48],payout?[[0,.49],[.2,.56],[.8,.56],[1,.5,.5,'fff3cd']]:[[0,.51],[.65,.57],[1,.5]],12,payout?'ffdca3':gold)
+  for(let i=0;i<5;i++){
+   const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
+   sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,payout?'794321':'904217')
+  }
+ }
  function helix(scale=1,y=0,z=0){
   const p=(s,i)=>[scale*s*.56*cos(i*.34),y+scale*(i*.145-1),z+scale*s*.32*sin(i*.34)]
   for(let j=0;j<14;j++){
@@ -723,7 +730,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    const r=Math.max(.004,.683*sin(i*PI/10))
    return [(1-cos(i*PI/10))/2,r,r,color]
   })
-  sweep([0,-.715,.13],[0,.651,.13],rings,12,'201c32')
+  part('PearlOrb',[0,0,.13],()=>sweep([0,-.715,.13],[0,.651,.13],rings,12,'201c32'))
   break
  }
  case 'mapSeaWitch':{
@@ -731,10 +738,12 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   const violet='a14dd3',ink='311749',jade='28efcc'
   for(let i=0;i<8;i++){
    const a=i*PI/4,p=(r,y,bend=0)=>[r*cos(a)-bend*sin(a),y,r*sin(a)+bend*cos(a)]
-   rod(p(.12,-.41),p(.66,-.88),.25,.17,'69329f')
-   rod(p(.66,-.88),p(1,-.82,.12),.17,.115,violet)
-   rod(p(1,-.82,.12),p(1.09,-.56,.23),.115,.058,'d578ed')
-   rod(p(1.09,-.56,.23),p(1.01,-.47,.25),.058,.015,'ffd0ed')
+   part('Curl'+i,p(.12,-.41),()=>{
+    rod(p(.12,-.41),p(.66,-.88),.25,.17,'69329f')
+    rod(p(.66,-.88),p(1,-.82,.12),.17,.115,violet)
+    rod(p(1,-.82,.12),p(1.09,-.56,.23),.115,.058,'d578ed')
+    rod(p(1.09,-.56,.23),p(1.01,-.47,.25),.058,.015,'ffd0ed')
+   })
   }
   sweep([0,-.72,0],[0,.25,0],[[0,.7],[.12,.74],[.7,.44],[1,.4]],12,ink)
   hoop(0,-.62,0,.72,.034,.08,gold)
@@ -755,11 +764,12 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   gem(.69,.993,0,.086,.12,gold)
   rod([-.78,-.99,.74],[-1.06,.57,.74],.055,.07,'773d31')
   for(const s of [-1,1])rod([-1.055,.5,.74],[-1.09+s*.21,.75,.74],.07,.035,gold)
-  gem(-1.1,.82,.74,.18,.25,jade)
+  part('Crystal',[-1.1,.82,.74],()=>gem(-1.1,.82,.74,.18,.25,jade))
   sweep([.39,-1.02,1],[.39,-.45,1],[[0,.3],[.35,.53],[.72,.54],[1,.44]],12,'262348')
   hoop(.39,-.45,1,.49,.046,.097,'ed9843')
   rod([.39,-.48,1],[.39,-.423,1],.4,.4,jade)
-  for(const [x,y,r] of [[.2,-.33,.09],[.51,-.27,.075],[.34,-.12,.048]])gem(x,y,1,r,r,jade)
+  for(const [i,[x,y,r]] of [[.2,-.33,.09],[.51,-.27,.075],[.34,-.12,.048]].entries())
+   part('Bubble'+i,[x,y,1],()=>gem(x,y,1,r,r,jade))
   break
  }
  case 'mapCasino':{
@@ -768,12 +778,14 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   panel([-.1,.07,.62],.74,.39,.04,navy)
   for(let j=-1;j<=1;j++){
    const x=j*.48-.1
-   gem(x,.71,.54,.078,.078,gold)
+   part('Lamp'+(j+1),[x,.71,.54],()=>gem(x,.71,.54,.078,.078,gold))
   }
   box([-.1,-.65,.56],.39,.085,.04,navy)
   rod([.72,-.26,0],[.99,-.26,0],.14,.14,gold)
-  rod([.95,-.26,0],[.95,.52,0],.065,.065,steel)
-  gem(.95,.56,0,.18,.19,red)
+  part('Lever',[.95,-.26,0],()=>{
+   rod([.95,-.26,0],[.95,.52,0],.065,.065,steel)
+   gem(.95,.56,0,.18,.19,red)
+  })
   break
  }
  case 'mapMystery':
@@ -831,6 +843,9 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    tri(a,b,[0,0,-.26],'971435')
   }
   break}
+ case 'dealDollar':
+  sandDollar(true)
+  break
  case 'mapShop':
  case 'mapClam':{
   const shop=id==='mapShop',outer=shop?'51aff5':'52c979',inner='ffc9df'
@@ -860,13 +875,8 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    valve(upper,.45,0,profile,upper?(shop?'52b0f6':'53ca7a'):outer)
    valve(upper,.012,-.045,[[0,.932,.654],[1,.875,.603]],upper?inner:'ffc9de',true)
   }
-  if(shop){
-   sweep([0,.04,.12],[0,.04,.48],[[0,.51],[.65,.57],[1,.5]],12,gold)
-   for(let i=0;i<5;i++){
-    const pt=r=>[sin(i*2*PI/5)*r,.04+cos(i*2*PI/5)*r,.49]
-    sweep(pt(.07),pt(.405),[[0,.025],[.6,.09],[1,.012]],5,'904217')
-   }
-  }else helix(.49,.23,.34)
+  if(shop)sandDollar(false)
+  else helix(.49,.23,.34)
   break}
  case 'mapBaron':
  case 'mapSkull':{

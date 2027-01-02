@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.87 — Mystery animations
+
+- Reveal each encounter with a short entrance. The Black Pearl floats and the Sea Witch curls her tentacles beside a bubbling cauldron and glowing staff.
+- Pull the Crab Casino lever, light up the machine and bounce 3D Sand Dollars from the payout slot on a win. Odds and rewards are unchanged.
+- Skip the animations with reduced motion. Resuming an encounter does not replay the entrance or payout.
+
 ## 0.33.86 — Moonstone and Mystery panels
 
 - Set the Black Pearl in a Moonstone shell and show the equipment details beside the HP cost.

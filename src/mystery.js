@@ -20,9 +20,9 @@ function enterMystery(kind){
   c.wins=[1,2,3].map(i=>appearanceMix(seed+i)<0x80000000)
  }
  savePrep()
- showMystery()
+ showMystery(false,true)
 }
-function showMystery(spin=false){
+function showMystery(spin=false,enter=false){
  const c=journey.chest
  const button=(action,label,value='',active=false)=>'<button data-mystery="'+action+'" data-value="'+value+'" class="'+(active?'dealAccept':'')+'">'+label+'</button>'
  const leave=button('leave','Leave')
@@ -72,7 +72,7 @@ function showMystery(spin=false){
  }
  const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
  panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
- animateDeal(c,spin)
+ animateDeal(c,spin,enter)
 }
 function chooseMystery(action,value){
  const c=journey.chest
