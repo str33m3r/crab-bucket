@@ -1283,8 +1283,8 @@ svg:has(>.traitMotion),svg:has(>.koStar){filter:drop-shadow(0 .14em .04em #01082
 #flap strong .crabFont{height:5.9cqw}
 #loot .clamazon #lootTitle .crabFont{height:6.05cqw}
 #loot .escapeScene .sunburst{inset:auto;width:260cqw;height:260cqw;margin:0;translate:-50% -50%;pointer-events:none}
-#loot :is(.choicePage,:has(>.mysteryDeal)) .rewardMenu,#loot .choicePage .cornerSkip{position:absolute;top:1cqw;display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;min-height:0;height:3.48cqw;box-sizing:border-box;width:auto;padding:0 1.24cqw;line-height:1;font-size:1.33cqw;margin:0;border-radius:.77cqw;float:none}
-#loot :is(.choicePage,:has(>.mysteryDeal)) .rewardMenu{left:2cqw}
+#loot :is(.choicePage,:has(>:is(.mysteryDeal,.swapDeal))) .rewardMenu,#loot .choicePage .cornerSkip{position:absolute;top:1cqw;display:inline-flex;align-items:center;justify-content:center;gap:.5cqw;min-height:0;height:3.48cqw;box-sizing:border-box;width:auto;padding:0 1.24cqw;line-height:1;font-size:1.33cqw;margin:0;border-radius:.77cqw;float:none}
+#loot :is(.choicePage,:has(>:is(.mysteryDeal,.swapDeal))) .rewardMenu{left:2cqw}
 #loot .choicePage .cornerSkip{right:2cqw}
 #loot .choicePage .cornerSkip .rewardPay{display:inline-flex;gap:.35em;align-items:center}
 #pack .roomCoast,#loot .clamazon .roomCoast{position:absolute;display:block;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;clip-path:none;box-shadow:none;border:none;max-width:none}
@@ -1361,7 +1361,7 @@ html body main #openPack[hidden]{display:none!important} #loot .rewardTraits .fx
 #loot .escapeScene{gap:.15cqw}
 #loot .escapeScene .honors{margin:.19cqw 0}
 #loot .escapeScene #lootTitle .crabFont{height:6.6cqw}
-#loot .escapeScene button{padding:.58cqw 3.5cqw}
+#loot .escapeScene button{padding:.58cqw 3.5cqw;border:.23cqw solid #fff6de}
 
 #home #profileOpen{position:absolute;inset:2% auto auto 2%;z-index:2;width:10.75cqw;height:3.5cqw;border:.16cqw solid ivory;background:#07173c;color:#fff5d2;border-radius:1cqw;padding:0;box-shadow:none;display:flex;align-items:center;justify-content:center;font:1000 1.33cqw/1 system-ui}
 #home #profileOpen:is(:hover,.keyPick){background:#ffda23;color:#07173c}
@@ -1389,7 +1389,7 @@ html body :is(#leave,#dismiss,#closeModels,#backHome,#doneCatalog,#quickClose,#c
 #loot .fitContents.choicePage :is(.rewardMenu,.cornerSkip){top:1.9cqw}
 #loot .choicePage>.previewNumbers{position:absolute;bottom:2cqw;left:2%;width:96%;margin:0}
 #notice svg.crabFont{display:inline-block;height:1.65em;width:auto;vertical-align:middle}
-#loot .escapeScene .trophy strong{transform:translateY(-1.3cqw);height:6.25cqw;flex:none}
+#loot .escapeScene .trophy strong{transform:translateY(-7.3cqw);height:6.25cqw;flex:none}
 .mutationRow.spentFossil{filter:grayscale(1);opacity:.52}
 #pack #tray #hint{flex:1 1 0;min-width:0;height:3.6cqw;overflow:auto;overflow-wrap:anywhere;align-content:center}
 #pack #tray #numbers{flex:0 0 100%}
@@ -1999,10 +1999,10 @@ body:has(#rotateDevice[open]){overflow:hidden}
 #loot .mysteryDeal{display:grid;grid-template-columns:37% 63%;grid-template-rows:29cqw 5cqw;align-items:center;width:100%;text-transform:uppercase}
 .dealArt{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#16467988,transparent)}
 .dealArt canvas{width:28cqw;height:28cqw}
-#loot .fitContents:has(>.mysteryDeal) h2{display:grid;place-items:center;height:6.5cqw;margin:.3cqw 0}
-#loot .mysteryDeal button{white-space:nowrap}
-#loot .fitContents:has(>.mysteryDeal) .crabFont{height:6.3cqw;max-width:70cqw}
-#loot .fitContents:has(>.mysteryDeal) p{font-size:1.56cqw;margin:.45cqw 0;color:#cbe9ff}
+#loot .fitContents:has(>:is(.mysteryDeal,.swapDeal)) h2{display:grid;place-items:center;height:6.5cqw;margin:.3cqw 0}
+#loot :is(.mysteryDeal,.swapDeal) button{white-space:nowrap}
+#loot .fitContents:has(>:is(.mysteryDeal,.swapDeal)) .crabFont{height:6.3cqw;max-width:70cqw}
+#loot .fitContents:has(>:is(.mysteryDeal,.swapDeal)) p{font-size:1.56cqw;margin:.45cqw 0;color:#cbe9ff}
 .mysteryDeal .dealInfo{grid-area:1/2}
 .mysteryDeal.rolling .dealInfo,.mysteryDeal.rolling .dealActions{visibility:hidden}
 .mysteryDeal.rolling::after{content:"SPINNING…";grid-area:1/2;color:#ffda23;font:1000 2.3cqw system-ui}
@@ -2019,7 +2019,7 @@ body:has(#rotateDevice[open]){overflow:hidden}
 .pearl .dealCard:first-child .dealDetails{font-size:1.65cqw;margin-top:.4cqw}
 .pearl .dealCard:first-child strong{color:#ff8887}
 .dealList,.dealActions{display:flex;align-items:center;gap:.68cqw}
-.dealList{flex-direction:column;margin-block:auto;max-height:20cqw;padding:.15cqw 0;gap:.6cqw;scroll-snap-type:y proximity}
+.dealList{flex-direction:column;margin-block:0;max-height:20cqw;padding:.15cqw 0;gap:.6cqw;scroll-snap-type:y proximity}
 .dealActions{grid-column:1/-1;justify-content:center}
 .casinoInfo{grid-template-rows:6.4cqw 10.5cqw 4.3cqw;gap:1.35cqw}
 .dealBalance .dealRule{background:#527199;width:.2cqw;height:3cqw;margin:0 1.55cqw}
@@ -2031,13 +2031,24 @@ body:has(#rotateDevice[open]){overflow:hidden}
 #loot .dealInfo .dollars{font:1000 2.45cqw/1 system-ui;background:none;padding:0;gap:.6cqw;color:#fff6de}
 .dealInfo .dollars svg{width:3.65cqw;height:3.65cqw}
 .dealNote{align-self:center}
-#loot .mysteryDeal button{background:#102c50;color:#fff6de;border:.23cqw solid #fff6de;border-radius:.75cqw;width:16cqw;height:4cqw;flex:none;padding:.25cqw;font:950 1.38cqw/1 system-ui;text-transform:uppercase;box-shadow:none}
+#loot :is(.mysteryDeal,.swapDeal) button{background:#102c50;color:#fff6de;border:.23cqw solid #fff6de;border-radius:.75cqw;width:16cqw;height:4cqw;flex:none;padding:.25cqw;font:950 1.38cqw/1 system-ui;text-transform:uppercase;box-shadow:none}
 #loot .dealList button{display:grid;place-items:center;width:98%;height:4.55cqw;scroll-snap-align:start;position:relative;padding-inline:3.15cqw;white-space:normal;line-height:1.06;text-wrap:balance}
 #loot .dealList button svg{position:absolute;left:.4cqw;width:2.8cqw;height:2.8cqw}
-#loot .mysteryDeal :is(.dealAccept,[aria-pressed=true]){background:#ffda23;color:#102c50}
-#loot .mysteryDeal button:enabled:is(:focus-visible,:hover){border-color:#ffda23;background:#175579;color:white}
-#loot .fitContents:has(>.mysteryDeal){position:relative;padding-inline:3cqw}
+#loot :is(.mysteryDeal,.swapDeal) :is(.dealAccept,[aria-pressed=true]){background:#ffda23;color:#102c50}
+#loot :is(.mysteryDeal,.swapDeal) button:enabled:is(:focus-visible,:hover){border-color:#ffda23;background:#175579;color:white}
+#loot .fitContents:has(>:is(.mysteryDeal,.swapDeal)){position:relative;padding-inline:3cqw}
 .dealInfo .statLine+.statLine::before{content:" · ";color:#ffda23}
 
 #loot .dealList button span{font:inherit;color:inherit}
 #loot .dealDetails span{font:inherit}
+
+.swapDeal{grid-template-columns:40% 1fr 1fr;align-items:center;margin:1.5cqw auto 0}
+.swapSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:.6cqw}
+#loot .swapSlots button{display:grid;place-items:center;width:100%;height:8.1cqw}
+#loot .swapSlots button svg{width:7cqw;height:7cqw}
+#loot .swapSlots button[aria-pressed=true]{border-color:#ffda23;background:#ffda23}
+.swapDeal .dealCard{min-width:0}
+.swapDeal .dealPrize{margin:0;font-size:1.65cqw}
+.swapDeal .dealDetails{font-size:1.4cqw}
+.swapOut>b{margin-block:auto;color:#b9dcff}
+#loot .swapDeal button:disabled{opacity:.45}

@@ -57,10 +57,16 @@ $('loot').onclick=e=>{
  }
  if(!journey.offer)return
  if(data.claim)return claim(data.claim)
- if('back' in data)return showOffers()
+ if('cancelReplace' in data)return showOffers()
  if(data.replace&&discardOffer){
-  const j=Number(data.replace)
-  if(confirm(('Discard '+definitions[journey.bag[j]].Name+' for no Sand Dollars and take '+definitions[journey.offer[discardOffer]].Name+'?').toUpperCase()))claim(discardOffer,j)
+  const panel=btn.closest('.swapDeal')
+  for(const cell of panel.querySelectorAll('[data-replace]'))cell.setAttribute('aria-pressed',String(cell===btn))
+  panel.querySelector('.swapOut').innerHTML=swapCard('Discard',journey.bag[Number(data.replace)])
+  panel.querySelector('[data-confirm-replace]').disabled=false
+ }
+ if('confirmReplace' in data&&discardOffer){
+  const selected=btn.closest('.swapDeal').querySelector('[aria-pressed=true]')
+  if(selected)claim(discardOffer,Number(selected.dataset.replace))
  }
 }
 
@@ -82,15 +88,11 @@ function showEscape(run,win=true){
  const canvas=card.querySelector('canvas'),pen=canvas.getContext('2d'),img=pen.createImageData(540,390),depth=new Float32Array(540*390)
  const model=build(run.k,gear,null,look),still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const start=performance.now()
- const burst=card.querySelector('.sunburst'),label=card.querySelector('.trophy strong')
+ const burst=card.querySelector('.sunburst')
  let crop
  function aim(){
   const a=canvas.getBoundingClientRect(),b=card.getBoundingClientRect()
   if(!b.width||!b.height)return
-  if(!win&&crop){
-   const visibleHalf=crop[3]*min(a.width/704,a.height/400)
-   label.style.transform='translateY(-'+max(0,label.offsetTop-canvas.offsetTop-canvas.offsetHeight/2-visibleHalf-10)+'px)'
-  }
   burst.style.left=100*(a.left+a.width/2-b.left)/b.width+'%'
   burst.style.top=100*(a.top+a.height/2-b.top)/b.height+'%'
  }
@@ -110,8 +112,7 @@ function showEscape(run,win=true){
    // Keep the body on axis even when one claw holds a long weapon.
    const cx=270,cy=(top+bottom)/2
    const zoom=min(333/max(1,cx-left,right-cx),370/max(1,bottom-top),5)
-   crop=[cx,cy,zoom,(bottom-cy)*zoom]
-   aim()
+   crop=[cx,cy,zoom]
   }
   const [cx,cy,z]=crop
   tc.putImageData(img,0,0);pen.clearRect(0,0,704,400)

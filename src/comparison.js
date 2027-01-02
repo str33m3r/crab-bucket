@@ -172,6 +172,11 @@ function fitControl(bar,host,options,offset,redraw){
  btn.title=('Previewing '+label+'. Switch comparison slot without equipping.'+(bar===$('numbers')?' Alt / Ctrl + right-click to equip here.':'')).toUpperCase()
  bar.switchFit=cycle=>redraw(cycle?(offset+1)%options.length:offset)
 }
+// Keep valid claw previews in equipment order even when the right claw hits harder.
+function previewOrder(a,b){
+ const left=tentacles.indexOf(a.slots[0]),right=tentacles.indexOf(b.slots[0])
+ return left>=0&&right>=0?left-right:damageRate(b.after)-damageRate(a.after)
+}
 function gearForecast(k,b,index,dest,offset=0){
  if(!definitions[b[index]]?.Slot)return null
  if(dest==null&&equipped(index)){
@@ -183,7 +188,7 @@ function gearForecast(k,b,index,dest,offset=0){
   const copy=b.slice()
   return swap(copy,index,j)?[{slots:[j],after:stats(k,copy),note:equipped(j)?'Equip · '+slotLabel(j):'Unequip · '+slotLabel(index)}]:[]
  })
- changes.sort((a,b)=>damageRate(b.after)-damageRate(a.after))
+ changes.sort(previewOrder)
  return changes.length?{...changes[(offset+Number(alternateFit))%changes.length],options:changes}:null
 }
 function previewSack(index,dest,offset=0){

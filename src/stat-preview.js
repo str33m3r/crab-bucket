@@ -13,7 +13,7 @@ function attachStats(modal){
  function draw(btn,trade,offset=0){
   let options=trade?.options||[]
   function fitFor(id,cash){
-   options=previewFits(id,cash).sort((a,b)=>damageRate(b.after)-damageRate(a.after))
+   options=previewFits(id,cash).sort(previewOrder)
    return options[(offset+Number(alternateFit))%options.length]
   }
   const {claim,evolve}=btn?.dataset||{}
