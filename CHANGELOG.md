@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.93 — Crab Casino
+
+- Swap the reel markings for gold sand dollars, red crab claws and purple scallop shells in the encounter and Corallection.
+
 ## 0.33.92 — Mystery titles
 
 - Give Blacksmith a molten orange title and keep Crab Casino gold.

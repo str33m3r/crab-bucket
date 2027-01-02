@@ -1,23 +1,43 @@
 // Six faces per reel. The machine and its three joints share the same
 // normalization as the other models in Corallection.
 function casinoDrum(index,center,scale){
- const {node,strip}=shopMesh()
+ const {node,strip,face}=shopMesh()
  node.parent=0
  node.p=mul(sub([index*.48-.1,.07,.64],center),scale)
  for(let k=0;k<6;k++){
   const turn=rotation([k*PI/3,0,0])
   const point=(x,y,z)=>turn(mul([x,y,z],scale))
-  const panel=(x,y,w,h,z,color,slant=0)=>strip(
-   point(x-w-slant,y-h,z),point(x+w-slant,y-h,z),
-   point(x+w+slant,y+h,z),point(x-w+slant,y+h,z),color)
-  panel(0,0,.213,.21,.364,'fff4d9')
+  strip(point(-.213,-.21,.364),point(.213,-.21,.364),
+   point(.213,.21,.364),point(-.213,.21,.364),'fff4d9')
+  // Flat, low-poly reel art. Work in hundredths of a model unit.
+  const mark=(x,y,z=.37)=>point(x*.01,y*.01,z)
   if(k%3===0){
-   panel(0,.106,.134,.038,.369,'ed2442')
-   panel(.017,-.032,.046,.11,.37,'ed2442',.073)
+   const radial=(a,r,z)=>mark(r*sin(a),r*cos(a),z)
+   for(let i=0;i<12;i++){
+    const a=i*PI/6,b=a+PI/6
+    face(mark(0,0),radial(a,15),radial(b,15),'ffbb21')
+    strip(radial(a,15),radial(a,17),radial(b,17),radial(b,15),'b85e0e')
+   }
+   for(let i=0;i<5;i++){
+    const a=i*2*PI/5
+    strip(radial(a,1.5,.376),radial(a-.36,8,.376),radial(a,14,.376),radial(a+.36,8,.376),'753518')
+   }
   }else if(k%3===1){
-   strip(point(-.14,0,.37),point(0,.16,.37),point(.14,0,.37),point(0,-.16,.37),'009eae')
+   // Two curved fingers with a cream gap between the tips.
+   const palm=mark(-2,-6)
+   const edge=[[-13,-8],[-16,1],[-14,10],[-6,17],[7,17],[-2,9],[-3,2],[6,4],[15,12],[16,2],[11,-7],[3,-12],[-6,-13]]
+   const rim=edge.map(p=>mark(...p))
+   rim.forEach((p,i)=>face(palm,p,rim[(i+1)%rim.length],i<5?'ee273b':'c71436'))
+   strip(mark(-11,-9),mark(-4,-13),mark(-7,-18),mark(-15,-14),'a91630')
   }else{
-   for(const y of [-.066,.066])panel(0,y,.142,.042,.37,'7735bc')
+   const hinge=mark(0,-14)
+   for(let i=-2;i<=2;i++){
+    const tip=(j,r)=>mark(r*sin(j*.47),-14+r*cos(j*.47))
+    const peak=tip(i,30-2*i*i)
+    face(hinge,tip(i-.5,26-2*(i-.5)**2),peak,'7031ab')
+    face(hinge,peak,tip(i+.5,26-2*(i+.5)**2),'b369e9')
+   }
+   strip(mark(-7,-16),mark(7,-16),mark(4,-11),mark(-4,-11),'692396')
   }
  }
  return node
