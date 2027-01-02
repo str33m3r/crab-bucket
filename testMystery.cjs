@@ -1,0 +1,78 @@
+// Exercise actual map and decision code without DOM, audio or account traffic.
+require('./tools/zone-one.cjs')(function(){
+ const assert=require('node:assert/strict')
+ const source=require('node:fs').readFileSync('src/mystery.js','utf8')
+ const savePrep=()=>{},finishTreasure=()=>{delete journey.chest},remember=()=>{}
+ const showMystery=()=>{},$=()=>({querySelector:()=>null})
+ const {enter,choose}=eval(source.slice(0,source.indexOf('function showMystery'))+
+  source.slice(source.indexOf('function chooseMystery'))+'\n;({enter:enterMystery,choose:chooseMystery})')
+ const special=new Set(['witch','casino','pearl'])
+ const start=(visual=0)=>({mysteryVersion:1,fresh:true,speciesRun:true,visual,k:0,lootSeed:160,stats:{},hp:60,cash:20,bag:Array(visual===15?28:22).fill(null),mutations:[starterId(visual),'heavyweight'],floor:1,path:[]})
+ const seen=new Set()
+ for(let seed=0;seed<500;seed++){
+  journey=start()
+  journey.lootSeed=appearanceMix(seed)
+  const zone=new Set()
+  for(const floor of [1,4,7]){
+   journey.floor=floor
+   const prev=floor===1?[null]:floorNodes(floor-1)
+   const rooms=new Set()
+   for(const last of prev){
+    journey.path=last?[last]:[]
+    const row=floorNodes(floor).filter(availableNode)
+    for(const n of row.filter(n=>special.has(n.room))){
+     assert(n.mystery&&row.length>=2)
+     rooms.add(n.room)
+     delete journey.mysteryVersion
+     assert(!floorNodes(floor).some(node=>special.has(node.room)))
+     journey.mysteryVersion=1
+    }
+   }
+   for(const room of rooms){assert(!zone.has(room));zone.add(room);seen.add(room)}
+  }
+ }
+ assert.deepEqual(seen,special)
+ for(let visual=0;visual<16;visual++){
+  journey=start(visual)
+  if(!pearlEquipment().length){
+   assert.equal(visual,15)
+   for(let i=0;i<200;i++){journey.lootSeed=i;assert.notEqual(specialMystery(1),'pearl')}
+   continue
+  }
+  enter('pearl')
+  const item=definitions[journey.offer.gear]
+  assert.equal(item.Rarity,'Legendary')
+  assert(item.baron==null&&equipTargets(item.ID).length)
+  const before=stats(0,journey.bag).maxHP
+  assert(Math.abs(journey.chest.after-before*.8)<=1)
+  choose('leave')
+  assert.deepEqual(journey.stats,{})
+ }
+ journey=start()
+ pair=[{h:60}]
+ enter('witch')
+ const gifts=journey.chest.gifts.slice()
+ assert.equal(new Set(gifts).size,2)
+ assert(gifts.every(id=>!journey.mutations.includes(id)))
+ const native=starterId(0)
+ choose('select',native)
+ assert(!journey.chest.selected)
+ journey.chest.selected='heavyweight'
+ choose('trade')
+ journey=JSON.parse(JSON.stringify(journey))
+ choose('trade')
+ assert.deepEqual(journey.mutations,[native,...gifts])
+ for(const wins of [0,1,2,3]){
+  journey=start()
+  enter('casino')
+  journey.chest.wins=[0,1,2].map(i=>i<wins)
+  choose('bet','0');choose('bet','0')
+  assert.equal(journey.cash,15)
+  journey=JSON.parse(JSON.stringify(journey))
+  for(let i=1;i<wins;i++)choose('bet',String(i))
+  if(wins)choose('cash')
+  else{choose('bet','1');choose('leave')}
+  assert.equal(journey.cash,15+(wins?5*2**wins:0))
+ }
+ console.log('Mystery routes, compatibility, HP costs, native mutations, single trades and casino checkpoints passed')
+})

@@ -53,9 +53,10 @@ assert.deepEqual(page.rows[0],{...crab,floor:39})
 assert.equal((await call('history',next,{owner,before:page.next})).result.rows.length,3)
 assert.equal((await call('history',next,{owner,escaped:true})).result.rows.length,1)
 assert.equal((await call('history',b,{owner:(await call('profile',b)).result.player.id})).result.rows.length,0)
-const miniRun={...row,id:'mini-run',crab:{...crab,statBonuses:{Attack:4,Speed:2.5},sandDollars:35,miniBarons:4}}
+const miniRun={...row,id:'mini-run',crab:{...crab,statBonuses:{Attack:4,Speed:2.5,PearlCost:19},sandDollars:35,miniBarons:4}}
 await call('runs',next,{...miniRun,crab:{...crab,miniBarons:11}},400)
 await call('runs',next,{...miniRun,crab:{...miniRun.crab,statBonuses:{Attack:-1}}},400)
+await call('runs',next,{...miniRun,crab:{...miniRun.crab,statBonuses:{PearlCost:-1}}},400)
 await call('runs',next,miniRun)
 assert.deepEqual((await call('history',next,{owner,escaped:true})).result.rows[0],{...miniRun.crab,floor:50})
 await call('runs',next,miniRun)

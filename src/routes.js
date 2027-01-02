@@ -13,6 +13,12 @@ function floorNodes(floor){
   let kind=mystery?['clam','find','choice','locked',null,null,null][event]:col>0&&col<8&&j===slot?room:null
   // One shop per zone, on an optional branch between the Mini-Barons.
   if(col===5&&j===(slot+2)%lanes.length)kind='shop'
+  // Trades and wagers belong on optional forks. Keep the usual encounter
+  // when this is the only path from the previous node.
+  if(mystery&&journey.mysteryVersion&&floor===journey.floor&&!journey.routePicked){
+   const last=journey.path.at(-1)
+   if(!last||lanes.some(other=>other!==lane&&linked(last,{floor,lane:other})))kind=specialMystery(floor)||kind
+  }
   if(floor===1&&kind==='locked')kind='choice'
   if(kind==='clam'&&floor>=journey.floor){
    const left=rewardMutations().length
@@ -58,9 +64,26 @@ function floorNodes(floor){
   return {floor,lane,mystery,visual,k:visual<names.length?visual:0,room:kind,clam:kind==='clam',price:kind==='locked'?[8,12,16,20,25][Math.floor((floor-1)/10)]:0,recover:mystery?event===5:!kind&&col>0&&col<8&&j===((h>>>4)%lanes.length)}
  })
 }
+// Three tickets spaced by a third of the wheel. No event spans two tickets.
+function specialMystery(floor){
+ const zone=Math.floor((floor-1)/10),slot=((floor-1)%10)/3
+ const ticket=(appearanceMix(journey.lootSeed^Math.imul(zone+1,0x57ba71))+33*slot)%100
+ if(ticket<5&&pearlEquipment().length)return 'pearl'
+ if(ticket>=12&&ticket<22&&journey.mutations.length>1&&rewardMutations().length>=2&&witchOptions().length)return 'witch'
+ if(ticket>=25&&ticket<35&&journey.cash>=5)return 'casino'
+ return null
+}
+function pearlEquipment(){
+ return Object.values(definitions).filter(r=>r.Slot&&r.Rarity==='Legendary'&&r.baron==null&&equipTargets(r.ID).length)
+}
+function witchOptions(){
+ const native=starterId(journey.visual)
+ return allMutations().filter(m=>m.ID!==native&&journey.mutations.includes(m.ID)&&
+  (m.ID!=='gigantism'||gripPlan(journey.bag,{...runLook(journey),giant:false})))
+}
 function linked(a,b){
  if(b.floor!==a.floor+1)return false
- if(b.floor%10===1||floorNodes(a.floor).length===1||floorNodes(b.floor).length===1)return true
+ if(b.floor%10===1||b.floor%10===0)return true
  if(a.lane===1||b.lane===1)return abs(a.lane-b.lane)<.74
  const step=a.floor%10,pattern=appearanceMix(journey.lootSeed^Math.floor((a.floor-1)/10)^0x71a13)
  if(step===6+(pattern&1)){

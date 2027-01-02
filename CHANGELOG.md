@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.84 — Mystery encounters
+
+- Fresh runs can discover the Black Pearl, Sea Witch and Sunken Casino behind purple nodes. Each can appear once per zone. Existing saves retain their routes.
+- Trade max HP for Legendary equipment, exchange a non-native mutation for two new ones, or risk Sand Dollars over three rounds. Choices persist through checkpoints.
+- Inspect the three new models in Corallection.
+
 ## 0.33.83 — High Tide
 
 - Renamed the Enraged Baron phase to High Tide in combat and Corallection. All triggers and abilities are unchanged.

@@ -285,6 +285,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  let atk=[f.Left,f.Right],bonus={},counts={},blocks=[],abilities=[]
  const inc=(stat,x)=>bonus[stat]=(bonus[stat]||0)+x
  if(player&&journey?.k===k)Object.assign(bonus,runBonus)
+ if(bonus.PearlCost)inc('HP',-bonus.PearlCost)
  if(player)for(const p of master.MutationEffects){
   if(!(journey?.k===k?traits.includes(p['Mutation ID']):chosenMutations[k].has(p['Mutation ID'])))continue
   if(p.Effect==='Buying Power')inc('Attack',Math.floor((cash||0)/p.Power))

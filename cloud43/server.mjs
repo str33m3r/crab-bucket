@@ -28,7 +28,7 @@ async function ensureHistory(db){
 function validHistory(c){
  if(c?.sandDollars!==undefined&&(!Number.isSafeInteger(c.sandDollars)||c.sandDollars<0))return false
  const bonuses=c?.statBonuses
- if(bonuses!==undefined&&(!bonuses||typeof bonuses!=='object'||Array.isArray(bonuses)||Object.entries(bonuses).some(([k,v])=>!['Attack','Defense','HP','Speed','Dodge','Crit'].includes(k)||!Number.isFinite(v)||v<0)))return false
+ if(bonuses!==undefined&&(!bonuses||typeof bonuses!=='object'||Array.isArray(bonuses)||Object.entries(bonuses).some(([k,v])=>!['Attack','Defense','HP','Speed','Dodge','Crit','PearlCost'].includes(k)||k==='PearlCost'&&(!Number.isSafeInteger(v)||v>10000)||!Number.isFinite(v)||v<0)))return false
  const text=x=>typeof x==='string'&&x.length<=80&&!/[<>&"\x00-\x1f]/.test(x)
  const key=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x)
  return c&&text(c.name)&&text(c.killer)&&text(c.cause)&&Number.isInteger(c.visual)&&c.visual>=0&&c.visual<16&&Number.isInteger(c.key)&&typeof c.giant==='boolean'&&Number.isSafeInteger(c.date)&&c.date>0&&c.date<8640000000000000&&Array.isArray(c.gear)&&c.gear.length===(c.visual===15?28:7)&&c.gear.every(x=>x===null||key(x))&&Array.isArray(c.mutations)&&c.mutations.length<=128&&c.mutations.every(key)
