@@ -1996,19 +1996,27 @@ body:has(#rotateDevice[open]){overflow:hidden}
 }
 
 /* Mystery encounters share the standard loot frame. */
-#loot .mysteryDeal{display:grid;grid-template-columns:34% 66%;grid-template-rows:22cqw 5cqw;align-items:center;width:100%;text-transform:uppercase}
-.dealArt svg{width:18cqw;height:18cqw}
+#loot .mysteryDeal{display:grid;grid-template-columns:40% 60%;grid-template-rows:28cqw 5cqw;align-items:center;width:100%;text-transform:uppercase}
+.dealArt{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#16467988,transparent)}
+.dealArt canvas{width:28cqw;height:28cqw}
+#loot .fitContents:has(>.mysteryDeal) h2{display:grid;place-items:center;height:6.5cqw;margin:.3cqw 0}
+#loot .mysteryDeal button{white-space:nowrap}
+#loot .fitContents:has(>.mysteryDeal) .crabFont{height:6.3cqw;max-width:70cqw}
+#loot .fitContents:has(>.mysteryDeal) p{font-size:1.56cqw;margin:.45cqw 0;color:#cbe9ff}
+.mysteryDeal .dealInfo{grid-area:1/2}
+.mysteryDeal.rolling .dealInfo,.mysteryDeal.rolling .dealActions{visibility:hidden}
+.mysteryDeal.rolling::after{content:"SPINNING…";grid-area:1/2;color:#ffda23;font:1000 2.3cqw system-ui}
 .dealInfo,.dealList{display:flex;flex-direction:column;align-items:center;gap:.7cqw}
-.dealInfo{font:850 1.4cqw/1.2 system-ui;max-height:22cqw;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.dealInfo{font:850 1.78cqw/1.2 system-ui;max-height:26cqw;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .dealInfo strong,.dealPrize{color:#ffda23}
-.dealInfo span{font:750 1.16cqw/1.24 system-ui}
+.dealInfo span{font:750 1.49cqw/1.24 system-ui}
 .dealPrize,.dealActions,#loot .dealList button{display:flex;align-items:center;justify-content:center;gap:.8cqw}
 .dealPrize svg,.dealList svg{width:3cqw;height:3cqw}
 .dealActions{grid-column:1/-1}
 .dealList{width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 #loot .mysteryDeal button{background:#102c50;color:#fff6de;border:.23cqw solid #fff6de;border-radius:.75cqw;width:16cqw;height:4cqw;flex:none;padding:.25cqw;font:950 1.38cqw/1 system-ui;text-transform:uppercase;box-shadow:none}
-#loot .dealList button{width:90%;height:3.8cqw}
+#loot .dealList button{width:90%;height:3.48cqw}
 #loot .mysteryDeal :is(.dealAccept,[aria-pressed=true]){background:#ffda23;color:#102c50}
 #loot .mysteryDeal button:enabled:is(:focus-visible,:hover){border-color:#ffda23;background:#175579;color:white}
-#loot .fitContents:has(>.mysteryDeal){position:relative}
+#loot .fitContents:has(>.mysteryDeal){position:relative;padding-inline:3cqw}
 .dealInfo .statLine{display:block}

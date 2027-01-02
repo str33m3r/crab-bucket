@@ -22,7 +22,7 @@ function enterMystery(kind){
  savePrep()
  showMystery()
 }
-function showMystery(){
+function showMystery(spin=false){
  const c=journey.chest
  const button=(action,label,value='',active=false)=>'<button data-mystery="'+action+'" data-value="'+value+'" class="'+(active?'dealAccept':'')+'">'+label+'</button>'
  const leave=button('leave','Leave')
@@ -62,7 +62,9 @@ function showMystery(){
    if(c.round<3&&(c.round||journey.cash>=5))actions=button('bet',c.round?'Double':'Play for 5',c.round,!c.round)+actions
   }
  }
- panelLoot(roomNames[c.kind],quote,'<div class="mysteryDeal"><div class="dealArt">'+miniature(mysteryModels[c.kind])+'</div><div class="dealInfo">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
+ const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
+ panelLoot(title,quote,'<div class="mysteryDeal"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
+ animateDeal(c,spin)
 }
 function chooseMystery(action,value){
  const c=journey.chest
@@ -90,6 +92,6 @@ function chooseMystery(action,value){
   c.pot=c.wins[c.round++]?(c.pot||5)*2:0
  }
  checkpoint()
- showMystery()
+ showMystery(action==='bet')
  if(action==='select')$('loot').querySelector('[aria-pressed=true]')?.focus()
 }

@@ -267,6 +267,7 @@ oval([-.38*s,-.19,.38],.315,.31,.365,'ca1817')
   const scale=3.75/max(...points.map(p=>max(...sub(p,center).map(abs)))) 
   n.faces=n.faces.map(([a,b,c,k])=>[a,b,c].map(p=>mul(sub(p,center),scale)).concat(k))
   n.p=[0,1.98,0]
+  if(isolated==='mapCasino')for(let j=-1;j<=1;j++)nodes.push(casinoDrum(j,center,scale))
   return nodes
  }
  const plan=gripPlan(ids,look)

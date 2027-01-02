@@ -94,6 +94,7 @@ function scallop(open,parcel=false){
  }
  return [node]
 }
+function deliveryClam(open){return scallop(open,true)}
 function shopKeeper(canvas){
  const draw=shopCanvas(canvas)
  const crab=build(0,[],null,{index:0,key:21,merchant:true})
@@ -177,7 +178,7 @@ function setupMarket(scene,delivery){
   const bounce=Math.max(0,1-Math.abs(t-748)/88)
   wing.style.transform='translate('+(-310*(1-land))+'%,'+(-265*(1-land)-58*sin(PI*land)-bounce*7)+'%) rotate('+(-24*(1-land))+'deg)'
   if(t<=1140||!wing.dataset.open){
-   draw(scallop(open,true),2.34,0,.39,.34)
+   draw(deliveryClam(open),2.34,0,.39,.34)
    if(open===1)wing.dataset.open='1'
   }
   const r=wing.getBoundingClientRect()
