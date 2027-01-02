@@ -29,7 +29,7 @@ function shellStrip(id){
 }
 function trailArt(n){
  if(n.playerCrab&&!n.mystery)return miniature('mapWanted'+n.visual)
- const id=n.mystery?'mapMystery':n.floor%10===0?'mapBaron':n.room==='shop'?'mapShop':n.clam?'mapClam':n.room==='find'?'mapBarrel':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade'
+ const id=n.mystery?'mapMystery':mysteryModels[n.room]|| (n.floor%10===0?'mapBaron':n.room==='shop'?'mapShop':n.clam?'mapClam':n.room==='find'?'mapBarrel':n.room?(n.price?'mapLock':'mapChest'):n.recover?'mapHeart':n.elite?'mapSkull':'mapBlade')
  if(id==='mapShop'||id==='mapClam')return shellStrip(id)
  let art=miniature(id)
  if(id==='mapBaron'||id==='mapBlade')art=art.replace('</svg>','<path class="'+(id==='mapBaron'?'crownFlash':'bladeFlash')+'" fill="#fff" stroke="#ffe88c" stroke-width="3" d="M0 -30L6 -6 26 0 6 6 0 30 -6 6 -26 0 -6 -6Z"/></svg>')

@@ -6,7 +6,7 @@ const currentZone=()=>master.Zones[zoneIndex()]
 function chestBonusPercent(floor){
  return [33,40,50,60,75][Math.floor((floor-1)/10)]??33
 }
-const statText=(key,n)=>'+'+n+(['Speed','Dodge','Crit'].includes(key)?'% ':' ')+runStats[key]
+const statText=(key,n)=>key==='PearlCost'?'-'+n+' HP (Black Pearl)':'+'+n+(['Speed','Dodge','Crit'].includes(key)?'% ':' ')+runStats[key]
 let discardOffer=null,runSaved=true
 function displayRun(){
  $('fresh').textContent=journey?'Map':'Fresh Run'
@@ -62,6 +62,7 @@ function resumeJourney(){
  seed=saved.seed;$('seed').textContent='Seed '+seed
  prepareFloor()
  if(journey.shop)return showShop()
+ if(journey.chest?.event)return showMystery()
  if(journey.chest&&!journey.offer)lockedRoom();else if(journey.offer)showOffers();else if(journey.clam)offerMutation();else if(!journey.routePicked)showRoute()
 }
 function prepareFloor(){
@@ -97,6 +98,7 @@ function startJourney(fresh,appearanceSeed){
  journey={profileOwner:playerProfile.owner(),speciesRun:fresh&&Number.isInteger(appearanceSeed),appearanceSeed,visual:fresh?chosenBody:0,escapeId:Date.now()+'-'+Math.random(),k,rival,originalPlayer,fresh,path:[],routePicked:false,originalRival:rival,seed,lootSeed:Math.floor(Math.random()*4294967296),bag:fresh?Array(22).fill(null):bagFor(k).slice(),mutations:fresh?[]:[...chosenMutations[k]],stats:{},floor:1,cash:0,hp:fresh?master.Fighters[0].HP:stats(k,bagFor(k)).maxHP}
  if(journey.speciesRun){
   grantStarter(journey)
+  journey.mysteryVersion=1
   journey.lootSeed=appearanceMix(appearanceSeed^0x5be19021)
   if(isOcto())journey.bag.push(...Array(6).fill(null))
   if(journey.mutations.includes('starter_royal_inheritance'))journey.bag.splice(0,7,...royalGear(appearanceSeed))

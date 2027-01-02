@@ -33,6 +33,9 @@ function openCorallection(){
  for(const [id,name,copy] of [['mapBlade','Combat','Defeat an enemy to earn rewards.'],['mapHeart','Heart','Win the fight to restore up to 25 HP.'],['mapMystery','Mystery','Discover a random encounter.'],['mapBarrel','Washed Ashore','Find a random piece of equipment or a consumable.'],['mapChest','Treasure','Open a treasure chest.'],['mapLock','Locked Treasure','Spend Sand Dollars to unlock the chest.'],['mapShop','Clamazon','Spend Sand Dollars on equipment and consumables.'],['mapClam','Darwin’s Clam','Choose a mutation.'],['mapWanted0','Bucket Bounty','Defeat a fallen player crab to claim a piece of its equipment before choosing your victory reward.'],['mapSkull','Mini-Baron','Face a stronger opponent.'],['mapBaron','Baron','Defeat the zone Baron to advance.']]){
   groups[7].push({id,name,copy,kind:'Map node',art:()=>miniature(id),model:()=>build(0,[],id)})
  }
+ for(const [room,id] of Object.entries(mysteryModels)){
+  groups[7].push({id,name:roomNames[room],copy:roomDescription({room}),kind:'Mystery',art:()=>miniature(id),model:()=>build(0,[],id)})
+ }
  const collected=a=>a.filter(x=>x.known).length
  const track=groups.flat().filter(x=>x.known!==undefined)
  const pct=Math.round(100*collected(track)/Math.max(1,track.length))

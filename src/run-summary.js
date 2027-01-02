@@ -41,6 +41,7 @@ $('loot').onclick=e=>{
  }
  if(data.inspect!==undefined){inspectSlot(e);return}
  if('return' in data)return leaveJourney()
+ if(journey.chest?.event&&data.mystery)return chooseMystery(data.mystery,data.value)
  if(journey.chest&&'payChest' in data)return payChest()
  if(journey.chest&&'leaveChest' in data)return finishTreasure()
  if('passClam' in data&&journey.clam==='room')return finishTreasure()

@@ -1,6 +1,6 @@
 function panelLoot(title,note,body){
  const modal=$('loot')
- modal.innerHTML='<div class="fitContents">'+(journey.offer||journey.clam?'<button data-run-menu class="rewardMenu">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?bucketBiome().name+' · Floor '+(journey.floor-1)+' cleared':bucketBiome().name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body+'</div>'
+ modal.innerHTML='<div class="fitContents">'+(journey.offer||journey.clam||journey.chest?.event?'<button data-run-menu class="rewardMenu">MENU</button>':'')+'<div class="lootTag">'+(journey.clam==='zone'?bucketBiome().name+' · Floor '+(journey.floor-1)+' cleared':bucketBiome().name+' · Floor '+journey.floor)+'</div><h2 id="lootTitle">'+title+'</h2><p>'+note+'</p>'+body+'</div>'
  if(modal.querySelector('.rewardBody .lootCard')){
   const frame=modal.querySelector('.fitContents'),skip=frame.querySelector('[data-claim="skip"],[data-pass-clam],[data-leave-chest]')
   frame.classList.add('choicePage')
@@ -68,6 +68,7 @@ function showOffers(){
   remember('seen',[id])
   return '<button class="lootCard" data-claim="'+key+'"><small>'+title+'</small>'+icon(id)+'<b>'+r.Name+(ownedMark(journey.bag.includes(id)))+'</b><strong style="color:'+rarityColors[r.Rarity]+'">'+(r.Slot?r.Slot+' · ':'')+rarityTag(r.Rarity)+'</strong><span>'+itemLines(id)+'</span></button>'
  }
+ if(journey.chest?.event)return showMystery()
  if(journey.chest)return chestOffers(card)
  if(o.huntKeys?.length)return panelLoot(o.signature?'Baron Drop':'Claim Bounty',o.signature?'Bonus equipment · Victory rewards follow':'Pick one piece of equipment · Victory rewards follow',
   '<div class="rewardBody"><div><div class="lootGrid">'+o.huntKeys.map(key=>card(key,'Equipment')).join('')+'</div><button class="skipLoot" data-claim="skip">Skip</button></div>'+inspectInventory()+'</div>')
@@ -97,6 +98,11 @@ function claim(key,position){
   const j=position??pickupSlot(journey.bag,o[key])
   if(j===-1)return chooseDiscard(key)
   if(!Number.isInteger(j)||!canPlace(journey.bag,o[key],j)||(position!==undefined&&(j<7||j>=19)))return
+  if(journey.chest?.kind==='pearl'){
+   journey.stats.PearlCost=(journey.stats.PearlCost||0)+journey.chest.cost
+   journey.hp=Math.min(journey.hp,stats(journey.k,journey.bag).maxHP)
+   journey.chest.received=[o[key]]
+  }
   const oldMax=stats(journey.k,journey.bag).maxHP
   journey.bag[j]=o[key];name=definitions[o[key]].Name
   if(j<7||j>=19){
