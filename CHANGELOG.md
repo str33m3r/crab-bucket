@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.85 — Crab Casino and Mystery artwork
+
+- Rename Sunken Casino to Crab Casino. Animate the reels using the saved result.
+- Set the Black Pearl in the Clamazon delivery shell and give the Sea Witch a staff and cauldron.
+- Use larger animated models, fixed controls and colorful Crab Bucket lettering for all three encounters. Reduced motion skips the animations.
+
 ## 0.33.84 — Mystery encounters
 
 - Fresh runs can discover the Black Pearl, Sea Witch and Sunken Casino behind purple nodes. Each can appear once per zone. Existing saves retain their routes.

@@ -30,7 +30,7 @@ satchel.js
 backpack.js
 comparison.js
 workshop.js
-rooms.js mystery.js
+rooms.js mystery-art.js mystery.js
 routes.js map-art.js map-bounties.js map-view.js mutation-offers.js
 
 
