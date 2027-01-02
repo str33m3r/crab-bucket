@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.95 — Cursed Idol and Buried Treasure
+
+- New runs can encounter Bone Pincer at the Cursed Idol. Trade 10 max HP for +2 Attack for the rest of the run.
+- Pick one of three islands in Buried Treasure and dig up 5, 10 or 20 Sand Dollars.
+- Shipwreck has a more detailed pirate ship and new salvage animations.
+
 ## 0.33.94 — Shipwreck
 
 - New runs can discover Shipwreck on optional Mystery paths. Salvage a safe consumable and up to two equipment pieces. Preview each find and its HP risk before committing.

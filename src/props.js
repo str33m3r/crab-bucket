@@ -37,6 +37,19 @@ function bountyPoster(id,{box,sweep,tri}){
  for(const y of [-.65,-.78])box([0,y,.129],y===-.65?.64:.46,.028,.02,dark)
  for(const face of bountyRelief(+id.slice(9)))tri(...face)
 }
+function baronSkull(sweep){
+  const bone='fff0c9',ink='341f22'
+  sweep([0,-.43,0],[0,1.04,0],[[0,.53,.32],[.07,.74,.48],[.16,.88,.59],[.29,.97,.66],[.45,1,.69],[.6,.976,.68],[.74,.913,.64],[.85,.79,.559],[.94,.61,.436],[1,.32,.23]],16,bone)
+  for(let s of [-1,1]){
+   sweep([s*.405,.27,.46],[s*.405,.25,.755],[[0,.33,.32],[.84,.322,.305],[1,.288,.267]],10,ink)
+  }
+  // Taper each tooth into the same ivory cheek plane.
+  for(let i=-1;i<=1;i++){
+   const z=.232-.052*abs(i)
+   sweep([i*.34,-.72+.055*abs(i),z],[i*.34,-.20,z],[[0,.175,.224],[.12,.209,.267],[.54,.241,.29],[1,.26,.27]],4,bone)
+  }
+  sweep([0,-.224,.63],[0,.013,.716],[[0,.152,.09],[1,.026,.035]],5,ink)
+}
 function gearShape(id,{box,sweep,rod,pincer,tri,part=(_name,_pivot,draw)=>draw(),pufferEye=crabEyes},mounted=false){
  function sandDollar(payout){
   sweep([0,.04,.12],[0,.04,.48],payout?[[0,.49],[.2,.56],[.8,.56],[1,.5,.5,'fff3cd']]:[[0,.51],[.65,.57],[1,.5]],12,payout?'ffdca3':gold)
@@ -733,8 +746,97 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   part('PearlOrb',[0,0,.13],()=>sweep([0,-.715,.13],[0,.651,.13],rings,12,'201c32'))
   break
  }
+ case 'mapDigPalm':
+ case 'mapDigCoral':
+ case 'mapDigAnchor':{
+  const sand='ffd072',red='ee322a'
+  sweep([0,-.64,0],[0,-.26,0],[[0,.99,.74],[.26,1.22,.9,'16a7c0'],[.4,1.15,.84,'83f4ed'],[.45,1.04,.79,'fff8cd'],[.68,.96,.73,'d2883f'],[1,.74,.58]],14,sand)
+  part('DigMark',[0,-.26,.29],()=>{
+   for(const s of [-1,1])rod([-.25,-.243,.29+s*.21],[.25,-.243,.29-s*.21],.054,.054,red)
+  })
+  for(const s of [-1,1]){
+   for(let i=0;i<3;i++)rod([s*(.71-.09*i),-.35,.22*i],[s*(.71-.09*i),-.24,.22*i],.11,.06,i===1?'ffe9ab':'bc793a')
+  }
+  if(id==='mapDigPalm'){
+   for(let i=0;i<6;i++){
+    const x=t=>-.33-.13*sin(t*.62)
+    rod([x(i),-.28+i*.16,-.22],[x(i+1),-.1+i*.16,-.22],.136-i*.009,.11-i*.009,i%2?'b75822':'de8427')
+   }
+   part('Fronds',[-.26,.64,-.22],()=>{
+    for(let i=0;i<7;i++){
+     const a=i*PI*2/7,c=i%2?'6bcd31':'1d9c53'
+     const pt=(r,y)=>[-.26+r*cos(a),y,-.22+r*sin(a)]
+     sweep(pt(0,.64),pt(.45,.83),[[0,.05],[1,.19,.088]],5,c)
+     sweep(pt(.45,.83),pt(.86,.49),[[0,.19,.088],[1,.006]],5,c)
+    }
+    for(const s of [-1,1])rod([-.26+s*.108,.6,-.14],[-.26+s*.108,.52,.01],.13,.105,'8f431e')
+   })
+  }else if(id==='mapDigCoral'){
+   for(const s of [-1,1]){
+    const x=.31*s,h=s<0?.85:.47,col=s<0?'ff5064':'ff902e'
+    rod([x,-.28,-.25],[x,h,-.25],.149,.091,col)
+    for(const d of [-1,1]){
+     const y=h-(d===s?.44:.65),end=x+d*.256
+     rod([x,y,-.25],[end,y+.16,-.25],.1,.092,col)
+     rod([end,y+.12,-.25],[end,y+.39,-.25],.102,.065,col)
+    }
+   }
+  }else{
+   part('Mooring',[0,-.21,-.26],()=>{
+    const steel='819cc0'
+    ring(0,.77,-.26,.16,.16,.06,gold)
+    rod([0,-.21,-.26],[0,.67,-.26],.098,.077,steel)
+    box([0,.46,-.26],.43,.062,.07,gold)
+    for(const s of [-1,1]){
+     rod([0,-.16,-.26],[s*.51,.036,-.26],.11,.08,steel)
+     rod([s*.48,0,-.26],[s*.62,.288,-.26],.165,.006,steel)
+    }
+   })
+  }
+  break
+ }
+ case 'mapIdol':{
+  const ivory='ffe5ac',bone='ad794a',ink='16132b',glow='79ff39'
+  const ball=(x,y,z,w,h,d,c)=>sweep([x,y-h,z],[x,y+h,z],[[0,.25*w,.25*d],[.2,.82*w,.82*d],[.5,w,d],[.8,.82*w,.82*d],[1,.25*w,.25*d]],10,c)
+  const disc=(y,w,h,c)=>sweep([0,y-h,0],[0,y+h,0],[[0,w],[.72,w],[1,w*.9]],10,c)
+  const gem=(x,y,z,w,c)=>sweep([x,y-w,z],[x,y+w,z],[[0,.001],[.5,.77*w,.52*w],[1,.001]],5,c)
+  const chain=(pts,c)=>pts.slice(1).forEach(([x,y,z,w],k)=>sweep(pts[k].slice(0,3),[x,y,z],[[0,pts[k][3]],[1,w]],7,c))
+  disc(-.99,.92,.09,ink);disc(-.88,.86,.044,bone);disc(-.79,.756,.065,ink)
+  for(let m=-3;m<=3;m++)gem(.75*sin(.445*m),-.778,.75*cos(.445*m),.061,glow)
+  part('Skull',[0,0,0],()=>{
+   ball(0,-.056,0,.738,.548,.47,ivory)
+   box([0,-.395,.26],.372,.157,.152,ivory)
+   for(const s of [-1,1]){
+    for(let m=0;m<3;m++){
+     const u=.74+.13*m,z=.38-.34*m
+     chain([[s*.39,-.295,z*.6,.119],[s*u,-.27+m*.055,z,.093],[s*(u+.124),-.696+m*.038,z+.086,.014]],m%2?bone:ivory)
+    }
+    ball(s*.283,.001,.406,.237,.212,.109,ink)
+    rod([s*.062,.089,.506],[s*.534,.275,.344],.067,.092,ivory)
+    rod([s*.414,.295,0],[s*.702,.587,0],.159,.008,ivory)
+   }
+   gem(0,-.188,.479,.102,ink)
+   gem(0,.402,.31,.157,bone)
+  })
+  part('Grin',[0,-.481,.424],()=>{
+   for(let m=-2;m<=2;m++)box([m*.138,-.481,.424],.021,.093,.018,ink)
+  })
+  part('Emerald',[0,.402,.37],()=>gem(0,.402,.37,.101,glow))
+  for(const s of [-1,1]){
+   part('Socket'+s,[s*.283,.001,.52],()=>gem(s*.283,.001,.52,.108,glow))
+   const pt=(u,v,w=0)=>[s*(.98+u*cos(.17)+v*sin(.17)),.18+v*cos(.17)-u*sin(.17),w]
+   part('IdolClaw'+s,pt(0,0),()=>{
+    chain([[s*.49,-.19,-.08,.138],[s*1.014,-.071,-.108,.118],[s*.98,.18,0,.136]],bone)
+    ball(...pt(0,0),.287,.265,.235,ivory)
+    chain([[...pt(.133,.07),.166],[...pt(.197,.315),.112],[...pt(.082,.55),.01]],ivory)
+    gem(...pt(0,-.015,.232),.084,glow)
+   })
+   part('Thumb'+s,pt(0,0),()=>chain([[...pt(-.123,.048),.141],[...pt(-.207,.234),.087],[...pt(-.14,.398),.009]],bone))
+  }
+  break
+ }
  case 'mapWreck':{
-  const wood='9d4826',oak='d37938',dark='562b25',ink='1b1c38',ivory='ffedbc'
+  const wood='9d4826',oak='d37938',dark='562b25',ink='090b19',ivory='ffedbc'
   // Two broken halves sit at different angles, exposing the ribs.
   for(const s of [-1,1]){
    const hull=(x,y,z)=>[s*(x+.12),y+x*(s>0?.29:.17),z]
@@ -751,7 +853,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    rod(hull(.06,-.48,0),hull(.21,-.16,0),.048,.032,dark)
   }
   rod([.85,-.28,0],[1.43,.14,0],.056,.028,oak)
-  rod([-.56,-.52,0],[-.28,1.24,0],.069,.043,wood)
+  rod([-.56,-.52,0],[-.23,1.55,0],.069,.043,wood)
   rod([-1.07,.82,.02],[.4,.58,.02],.046,.05,oak)
   rod([-.96,.79,0],[-1,-.23,0],.014,.014,dark)
   rod([.38,.57,0],[.83,-.23,0],.014,.014,dark)
@@ -760,26 +862,30 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
    tri(a,b,c,col);tri(c,d,a,col);tri(c,b,a,col);tri(a,d,c,col)
   }
   const sail=(i,v)=>[-.88+i*.148-.16*v,.76-i*.024-v*(.69+(i%3)*.075),.08+.23*sin(PI*v)]
-  for(let i=0;i<8;i++){
-   const color=i%2?'ffedbd':'eac892'
-   cloth(sail(i,0),sail(i+1,0),sail(i+1,.52),sail(i,.52),color)
-   cloth(sail(i,.52),sail(i+1,.52),sail(i+1,i===5?.65:1),sail(i,i===3?.62:1),color)
-  }
-  part('Flag',[-.31,1.03,0],()=>{
-   cloth([-.32,1.24,0],[.49,1.18,0],[.43,.75,0],[-.37,.82,0],ink)
-   for(const s of [-1,1])rod([.04-s*.18,.85,.028],[.04+s*.18,1.12,.028],.018,.018,ivory)
-   panel([.04,1.04,.06],.134,.101,.029,ivory)
-   box([.04,.932,.06],.08,.048,.025,ivory)
-   for(const s of [-1,1])box([.04+s*.061,1.034,.1],.031,.033,.012,ink)
+  part('Sail',[-.88,.76,.08],()=>{
+   for(let i=0;i<8;i++){
+    const color=i%2?'ffedbd':'eac892'
+    cloth(sail(i,0),sail(i+1,0),sail(i+1,.52),sail(i,.52),color)
+    cloth(sail(i,.52),sail(i+1,.52),sail(i+1,i===5?.65:1),sail(i,i===3?.62:1),color)
+   }
   })
-  // Treasure spilling from the split in the hull.
-  gem(.07,-.975,.17,.83,.148,'efbc6b')
-  for(let i=0;i<15;i++){
-   const x=.105*(i%5)-.19,y=-.94+.088*Math.floor(i/5),z=.74-.14*Math.floor(i/5)
-   rod([x,y,z],[x,y+.046,z],.091,.093,i%2?'ffd721':'ff9f0b')
-  }
-  gem(.31,-.75,.64,.105,.13,'00ebbe')
-  gem(-.22,-.82,.77,.09,.112,'f53262')
+  part('Flag',[-.29,1.15,0],()=>{
+   cloth([-.24,1.51,0],[.71,1.47,0],[.68,.8,0],[-.36,.84,0],ink)
+   const notch=[.81,1.15,-.04],join=[.695,1.135,0]
+   cloth([.71,1.47,0],[1.03,1.51,-.09],notch,join,ink)
+   cloth(join,notch,[.99,.81,-.08],[.68,.8,0],ink)
+   const emblemX=.33,emblemY=1.155
+   for(const s of [-1,1]){
+    const a=[emblemX+s*.339,emblemY+.2,.026],b=[emblemX-s*.339,emblemY-.2,.026]
+    rod(a,b,.028,.028,ivory)
+    for(const p of [a,b])for(const d of [-1,1])gem(p[0]+d*.017,p[1]+s*d*.025,p[2],.035,.035,ivory)
+   }
+   // Flatten the actual Baron skull into a raised emblem on the pennant.
+   const stamp=([x,y,z])=>[emblemX+.24*x,emblemY-.03+.24*y,.073+.106*z]
+   baronSkull((a,b,rings,n,color)=>sweep(stamp(a),stamp(b),
+    rings.map(([t,r,h])=>[t,.24*r,(a[2]===b[2]?.106:.24)*h]),n,color))
+  })
+  gem(.07,-.975,.15,.87,.125,'efbc6b')
   break
  }
  case 'mapSmith':{
@@ -964,17 +1070,7 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
   break}
  case 'mapBaron':
  case 'mapSkull':{
-     const bone='fff0c9',jaw='ffdfaa',ink='341f22'
-  sweep([0,-.43,0],[0,1.04,0],[[0,.53,.32],[.07,.74,.48],[.16,.88,.59],[.29,.97,.66],[.45,1,.69],[.6,.976,.68],[.74,.913,.64],[.85,.79,.559],[.94,.61,.436],[1,.32,.23]],16,bone)
-  for(let s of [-1,1]){
-   sweep([s*.405,.27,.46],[s*.405,.25,.755],[[0,.33,.32],[.84,.322,.305],[1,.288,.267]],10,ink)
-  }
-  // Taper each tooth into the same ivory cheek plane.
-  for(let i=-1;i<=1;i++){
-   const z=.232-.052*abs(i)
-   sweep([i*.34,-.72+.055*abs(i),z],[i*.34,-.20,z],[[0,.175,.224],[.12,.209,.267],[.54,.241,.29],[1,.26,.27]],4,bone)
-  }
-  sweep([0,-.224,.63],[0,.013,.716],[[0,.152,.09],[1,.026,.035]],5,ink)
+  baronSkull(sweep)
   if(id==='mapBaron'){
    sweep([0,.80,0],[0,1.06,0],[[0,.78,.69],[.22,.846,.744],[.75,.846,.744],[1,.79,.69]],16,gold)
    // Single crown band with joined peaks and a ruby.
