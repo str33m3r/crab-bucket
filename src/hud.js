@@ -107,7 +107,7 @@ function statusList(a){
  const remaining=queue=>queue.length?seconds(queue[queue.length-1]-t+1):0
  const permanent=a.snail===10||a.snail===9||a.snail===13||a.snail===5
  const ready=(a.species===9||a.look?.index===9||hasTrait(a,'starter_living_fossil'))&&!a.revived&&!(a===pair[0]&&journey?.revived)
- return [['Enraged',a.enraged?Infinity:0],['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
+ return [['High Tide',a.enraged?Infinity:0],['Living Fossil',ready?1:0],['Thorns',permanent?Infinity:0],['Invulnerable',seconds((a.moonUntil||0)-t)],['Invincible',seconds((a.invincibleUntil||0)-t)],['Resolve',seconds(a.immune)],['Freeze',seconds(a.cold)],['Poison',remaining(a.poison)],['Burn',remaining(a.burn)],
   ['Chill',a.chill],['Bleed',a.bleed],['Stun',seconds(a.stun)],['Silence',seconds(a.silence)],
   ['Haste',a.ramp||a.frenzyCount?hasteBonus(a):seconds(Math.max(a.caffeine||0,(a.timed.Haste||[]).reduce((n,d)=>n+d.ticks,0)))],['Barrier',a.barrier],...Object.entries(a.timed).filter(([key])=>key!=='Haste'&&!(permanent&&key==='Thorns')).map(([key,queue])=>[key,seconds(queue.reduce((n,d)=>n+d.ticks,0))])].filter(([,value])=>value>0)
 }
@@ -130,7 +130,7 @@ function hud(){
   g.save()
   g.globalAlpha=min(1,(12-age)/4)
   g.translate(1220,337-(shoeMotion?.matches?0:age*2))
-  punchText('ENRAGED!',50,'red')
+  punchText('HIGH TIDE!',50,'red')
   g.restore()
  }
  if(journey){box(619,134,202,44,14,navy,cream,3);label('FLOOR '+journey.floor,720,157,27,cream,'#00091f',4)}

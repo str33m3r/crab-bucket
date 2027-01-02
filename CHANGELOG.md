@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.83 — High Tide
+
+- Renamed the Enraged Baron phase to High Tide in combat and Corallection. All triggers and abilities are unchanged.
+
 ## 0.33.82 — Bone Barrage
 
 - Enraged Baron Bones fires three bones every third attack. Each carries one-third of his ATK before defense. The combat panel shows the charge.
