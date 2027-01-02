@@ -22,9 +22,9 @@ function enterMystery(kind){
   c.wins=[1,2,3].map(i=>appearanceMix(seed+i)<0x80000000)
  }
  savePrep()
- showMystery(false,true)
+ showMystery(null,true)
 }
-function showMystery(spin=false,enter=false){
+function showMystery(effect=null,enter=false){
  const c=journey.chest
  const button=(action,label,value='',active=false)=>'<button data-mystery="'+action+'" data-value="'+value+'" class="'+(active?'dealAccept':'')+'">'+label+'</button>'
  const leave=button('leave','Leave')
@@ -89,10 +89,11 @@ function showMystery(spin=false,enter=false){
  }
  const title=crabFont(roomNames[c.kind],['smith','casino'].includes(c.kind)?'gold':c.kind)
  panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
- animateDeal(c,spin,enter)
+ animateDeal(c,effect,enter)
 }
 function chooseMystery(action,value){
  const c=journey.chest
+ let effect=null
  if(action==='leave'&&!c.pot)return finishTreasure()
  if(c.kind==='pearl'&&action==='take'&&journey.offer)return claim('gear')
  if(c.kind==='smith'&&!c.forged){
@@ -101,6 +102,7 @@ function chooseMystery(action,value){
   if(action==='forge'){
    const item=options.find(o=>o.slot===c.selected)?.item
    if(!item||item.ID!==value||item.forgeCost>journey.cash)return
+   effect='forge'
    journey.cash-=item.forgeCost
    journey.bag[c.selected]=c.forged=item.ID
   }
@@ -126,6 +128,6 @@ function chooseMystery(action,value){
   c.pot=c.wins[c.round++]?(c.pot||5)*2:0
  }
  checkpoint()
- showMystery(action==='bet')
+ showMystery(action==='bet'?'spin':effect)
  if(action==='select')$('loot').querySelector('[aria-pressed=true]')?.focus()
 }
