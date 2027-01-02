@@ -339,7 +339,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
  atk=atk.map(n=>Math.max(0,n+(bonus.Attack||0))*(100+treasury)/100*weight)
  shields.forEach((v,i)=>{if(v)atk[i]=0})
  support.forEach((v,i)=>{if(v)atk[i]=0})
- return {support,shared,species,starter,mutations,critMultiplier:2*(1+(bonus['Critical Damage']||0)/100),victoryHeal:bonus['Victory Heal']||0,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,Math.round((f.HP+(bonus.HP||0))*weight)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
+ return {support,shared,species,starter,mutations,critMultiplier:2*(1+(bonus['Critical Damage']||0)/100),victoryHeal:bonus['Victory Heal']||0,venomBonus:bonus.Venom||0,speedBonus:bonus.Speed||0,shields,d,atk,blocks,abilities,maxHP:Math.max(1,Math.round((f.HP+(bonus.HP||0))*weight)-(bonus.IdolCost||0)),def:Math.max(0,f.Defense+(bonus.Defense||0)),crit:Math.min(1,f.Crit/100+(bonus.Crit||0)/100),dodge:Math.min(species==null ? .95 : player ? 1 : .75,f.Dodge/100+(bonus.Dodge||0)/100)}
 }
 function accepts(id,i,run=journey){return i>=7&&i<19||!!id&&equipTargets(id,run).includes(i)}
 function swap(b,i,j){

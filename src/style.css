@@ -1997,6 +1997,14 @@ body:has(#rotateDevice[open]){overflow:hidden}
 
 /* Mystery encounters share the standard loot frame. */
 #loot .mysteryDeal{display:grid;grid-template-columns:37% 63%;grid-template-rows:29cqw 5cqw;align-items:center;width:100%;text-transform:uppercase}
+#loot .buried .dealInfo{grid-area:1/1/2/-1;grid-template-columns:repeat(3,1fr)}
+#loot .buried .dealInfo .dealCard{width:100%;height:26cqw;gap:0;justify-content:center;border-radius:1.3cqw;padding:0}
+#loot .buried .dealCard canvas{width:23.4cqw;height:18cqw}
+#loot .buried .dealCard strong{display:grid;place-items:center;height:4cqw;color:#ffda23;font:950 1.75cqw system-ui}
+#loot .buried .dealCard.found{border-color:#ffda23;background:#175579}
+#loot .buried .dealCard.found small{color:#ffda23}
+#loot .buried:not(.digging) .dealCard.missed{opacity:.62}
+#loot .buried.digging :is(.dealCard strong,.dealActions){visibility:hidden}
 .dealArt{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#16467988,transparent)}
 .dealArt canvas{width:28cqw;height:28cqw}
 #loot .fitContents:has(>:is(.mysteryDeal,.swapDeal)) h2{display:grid;place-items:center;height:6.5cqw;margin:.3cqw 0}

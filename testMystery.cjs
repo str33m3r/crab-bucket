@@ -114,6 +114,80 @@ require('./tools/zone-one.cjs')(function(){
  assert.equal(journey.cash,5)
  assert.equal(definitions[journey.bag[27]].Rarity,'Epic')
  assert.equal(forgeOptions().length,0)
+ journey=start()
+ journey.mutations.pop()
+ journey.stats={PearlCost:stats(0,journey.bag).maxHP-10}
+ enter('idol')
+ choose('curse')
+ assert.equal(journey.stats.Attack,undefined)
+ assert.equal(stats(0,journey.bag).maxHP,10)
+ const orders=new Set()
+ let digFound=false
+ for(let seed=0;seed<200;seed++){
+  journey={...start(),lootSeed:seed,mysteryVersion:4}
+  assert(!floorNodes(1).some(n=>n.room==='buried'))
+  journey.mysteryVersion=5
+  const row=floorNodes(1)
+  if(row.some(n=>n.room==='buried')){
+   digFound=true
+   assert(row.some(n=>!n.mystery))
+  }
+  enter('buried')
+  const {hauls}=journey.chest
+  orders.add(hauls.join(','))
+  assert.deepEqual([...hauls].sort((a,b)=>a-b),[5,10,20])
+  choose('dig','3')
+  assert.equal(journey.cash,20)
+  if(seed%4!==3){
+   const i=seed%4
+   choose('dig',String(i))
+   journey=JSON.parse(JSON.stringify(journey))
+   choose('dig',String((i+1)%3))
+   assert.equal(journey.chest.dug,i)
+   assert.equal(journey.cash,20+hauls[i])
+  }
+  const balance=journey.cash
+  choose('leave')
+  assert.equal(journey.cash,balance)
+ }
+ assert(digFound)
+ assert.equal(orders.size,6)
+ console.log('Buried Treasure routes, all six orders and single payout passed')
+ let idolFound=false
+ for(let seed=0;seed<200;seed++){
+  journey={...start(),lootSeed:seed,mysteryVersion:3}
+  assert(!floorNodes(1).some(n=>n.room==='idol'))
+  journey.mysteryVersion=4
+  const row=floorNodes(1)
+  if(row.some(n=>n.room==='idol')){
+   idolFound=true
+   assert(row.some(n=>!n.mystery))
+  }
+ }
+ assert(idolFound)
+ for(const visual of [0,15]){
+  journey=start(visual)
+  journey.stats={Attack:3,PearlCost:5}
+  if(!visual)journey.mutations.pop()
+  const before=stats(0,journey.bag)
+  journey.hp=visual?1:before.maxHP
+  enter('idol')
+  choose('leave')
+  assert.deepEqual(journey.stats,{Attack:3,PearlCost:5})
+  enter('idol')
+  const {after,cost}=journey.chest
+  assert.equal(cost,10)
+  assert.equal(after,before.maxHP-10)
+  choose('curse')
+  journey=JSON.parse(JSON.stringify(journey))
+  choose('curse')
+  assert.deepEqual(journey.stats,{Attack:5,PearlCost:5,IdolCost:cost})
+  const result=stats(0,journey.bag)
+  assert.equal(result.maxHP,after)
+  assert.equal(journey.hp,visual?1:after)
+  assert(result.atk.every((a,i)=>a>before.atk[i]))
+ }
+ console.log('Cursed Idol routes, decline, HP cap, Attack and single trade passed')
  // Only new routes get Shipwreck. A player must always have an alternative.
  let found=false
  for(let seed=0;seed<200;seed++){

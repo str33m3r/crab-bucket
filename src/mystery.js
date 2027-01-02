@@ -1,5 +1,5 @@
 // Hidden nodes use the treasure checkpoint so a reload never redraws a deal.
-const mysteryModels={wreck:'mapWreck',smith:'mapSmith',pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
+const mysteryModels={buried:'mapDigPalm',idol:'mapIdol',wreck:'mapWreck',smith:'mapSmith',pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
 // Resolve risk only when the item actually fits or replacement is confirmed.
 function salvageOffer(c){
  const i=c.received.length
@@ -26,7 +26,18 @@ function finishSalvage(c,id){
 function enterMystery(kind){
  const seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x34c3a1))
  const c=journey.chest={kind,event:true}
- if(kind==='wreck'){
+ if(kind==='buried'){
+  c.hauls=[5,10,20]
+  for(let i=2;i>0;i--){
+   const j=appearanceMix(seed+i)%(i+1)
+   ;[c.hauls[i],c.hauls[j]]=[c.hauls[j],c.hauls[i]]
+  }
+ }else if(kind==='idol'){
+  c.before=stats(journey.k,journey.bag).maxHP
+  c.cost=10
+  c.attack=2
+  c.after=c.before-c.cost
+ }else if(kind==='wreck'){
   c.received=[]
   c.finds=[0,1,2].map(i=>floorOffer(true,appearanceMix(seed+i))[i?'gear':'supply'])
   c.rolls=[3,4,5].map(i=>appearanceMix(seed+i)%100)
@@ -59,7 +70,29 @@ function showMystery(effect=null,enter=false){
  const card=(heading,content)=>'<div class="dealCard"><small>'+heading+'</small>'+content+'</div>'
  const prize=(art,name,details)=>'<div class="dealPrize">'+art+'<strong>'+name+'</strong></div><div class="dealDetails" tabindex="0">'+details+'</div>'
  let quote,info='',actions=leave
- if(c.kind==='wreck'){
+ if(c.kind==='buried'){
+  const dug=c.dug!==undefined
+  const digging=effect==='dig'&&!shoeMotion?.matches
+  quote=dug?'You found '+c.hauls[c.dug]+' Sand Dollars! · Balance '+journey.cash:'Pick one spot to dig · Find 5, 10 or 20 Sand Dollars'
+  const spots=['Palm','Coral','Anchor'].map((name,i)=>{
+   const picked=c.dug===i
+   const label=dug?currency(c.hauls[i]):'Dig here'
+   const content='<small>'+name+'</small><canvas width="260" height="200" aria-hidden="true"></canvas><strong>'+label+'</strong>'
+   return dug?'<div class="dealCard '+(picked?'found':'missed')+'">'+content+'</div>':
+    '<button class="dealCard" data-mystery="dig" data-value="'+i+'">'+content+'</button>'
+  }).join('')
+  actions=dug?button('leave','Continue','',true):leave
+  panelLoot(crabFont(roomNames[c.kind],c.kind),digging?'Digging…':quote,'<div class="mysteryDeal buried'+(digging?' digging':'')+'"><div class="dealInfo">'+spots+'</div><div class="dealActions">'+actions+'</div></div>')
+  animateDig(c,digging,quote)
+  return
+ }else if(c.kind==='idol'){
+  quote=c.traded?'The idol has taken its share.':'A little less shell. A little more claw.'
+  if(c.after>0&&c.after<c.before){
+   info=card(c.traded?'Sacrificed':'You give',prize(statIcon('HP'),(c.before-c.after)+' max HP','Max HP　'+c.before+' → '+c.after))+
+    card(c.traded?'Gained':'You get',prize(statIcon('Attack'),'+'+c.attack+' Attack','For the rest of this run'))
+   actions=c.traded?button('leave','Continue','',true):button('curse','Accept','',true)+leave
+  }else info='Not enough max HP.'
+ }else if(c.kind==='wreck'){
   const count=c.received.length,done=count===3
   const id=c.finds[done?2:count],item=definitions[id]
   quote=count?definitions[c.received[count-1]].Name+' salvaged · '+(c.damage?'Lost '+c.damage+' HP':'No damage'):'One crab’s wreck is another crab’s treasure.'
@@ -138,13 +171,30 @@ function showMystery(effect=null,enter=false){
 function chooseMystery(action,value){
  const c=journey.chest
  let effect=null
- if(action==='leave'&&!c.pot)return finishTreasure()
+ if(action==='leave'&&!c.pot){
+  const panel=c.kind==='idol'&&!c.traded&&$('loot').querySelector('.mysteryDeal.idol')
+  if(panel?.dismissIdol)return panel.dismissIdol()
+  return finishTreasure()
+ }
  if(c.kind==='wreck'){
   if(action==='salvage'&&journey.offer&&Number(value)===c.received.length)return claim(c.keys[0])
   return
  }
  if(c.kind==='pearl'&&action==='take'&&journey.offer)return claim('gear')
- if(c.kind==='smith'&&!c.forged){
+ if(c.kind==='buried'){
+  if(action!=='dig'||c.dug!==undefined||!['0','1','2'].includes(value))return
+  c.dug=Number(value)
+  journey.cash+=c.hauls[c.dug]
+  effect='dig'
+ }else if(c.kind==='idol'){
+  if(action!=='curse'||c.traded||!(c.after>0&&c.after<c.before))return
+  journey.stats.IdolCost=(journey.stats.IdolCost||0)+c.cost
+  journey.stats.Attack=(journey.stats.Attack||0)+c.attack
+  pair[0].maxHP=c.after
+  pair[0].h=journey.hp=Math.min(journey.hp,c.after)
+  c.traded=true
+  effect='curse'
+ }else if(c.kind==='smith'&&!c.forged){
   const options=forgeOptions()
   if(action==='select'&&options.some(o=>o.slot===Number(value)))c.selected=Number(value)
   if(action==='forge'){
