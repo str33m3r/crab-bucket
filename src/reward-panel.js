@@ -135,6 +135,10 @@ function claim(key,position){
   delete o.huntKeys
   checkpoint();showOffers();return
  }
+ if(journey.chest?.kind==='wreck'&&key!=='skip'){
+  discardOffer=null
+  return finishSalvage(journey.chest,o[key])
+ }
  if(journey.chest?.kind==='locked'&&key!=='skip'){
   const received=journey.chest.received??=[]
   received.push(o[key])

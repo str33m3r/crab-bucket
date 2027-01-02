@@ -68,6 +68,7 @@ function floorNodes(floor){
 function specialMystery(floor){
  const zone=Math.floor((floor-1)/10),slot=((floor-1)%10)/3
  const ticket=(appearanceMix(journey.lootSeed^Math.imul(zone+1,0x57ba71))+33*slot)%100
+ if(journey.mysteryVersion>=3&&ticket>=56&&ticket<66)return 'wreck'
  if(journey.mysteryVersion>=2&&ticket>=40&&ticket<52&&forgeOptions().some(o=>o.item.forgeCost<=journey.cash))return 'smith'
  if(ticket<5&&pearlEquipment().length)return 'pearl'
  if(ticket>=12&&ticket<22&&journey.mutations.length>1&&rewardMutations().length>=2&&witchOptions().length)return 'witch'
