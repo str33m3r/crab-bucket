@@ -63,7 +63,31 @@ function lightDeal(ctx,light){
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=strength
  ctx.fillStyle=halo;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);ctx.restore()
 }
-function animateDeal(c,spin,enter){
+// Draw short ballistic streaks from the projected metal, following the camera.
+function forgeSparks(ctx,[x,y],age,upgrade){
+ ctx.save()
+ ctx.globalCompositeOperation='lighter'
+ ctx.lineCap='round'
+ for(let i=0;i<(upgrade?34:11);i++){
+  const t=age-(i%5)*.012,life=(upgrade?.55:.32)+i%4*.047
+  if(t<0||t>=life)continue
+  const angle=.23+(i*2.39996)%2.68,speed=(upgrade?232:148)+i%7*19
+  const vx=cos(angle)*speed,vy=sin(angle)*speed
+  const px=x+vx*t,py=y-vy*t+420*t*t
+  if(py>y+18)continue
+  const tail=Math.min(t,.032)
+  ctx.globalAlpha=1-(t/life)**2
+  ctx.lineWidth=(upgrade?3.8:2.7)*(1-t/life)
+  ctx.strokeStyle=['#ff7014','#ffb021','#ffeb83'][i%3]
+  ctx.beginPath()
+  ctx.moveTo(px,py)
+  ctx.lineTo(px-vx*tail,py+(vy-840*t)*tail)
+  ctx.stroke()
+ }
+ ctx.restore()
+}
+function animateDeal(c,effect,enter){
+ const spin=effect==='spin',upgrade=effect==='forge'
  const panel=$('loot').querySelector('.mysteryDeal'),canvas=panel.querySelector('canvas')
  const model=build(0,[],mysteryModels[c.kind],{dealMotion:true}),draw=shopCanvas(canvas)
  const casino=c.kind==='casino',still=shoeMotion?.matches
@@ -78,6 +102,12 @@ function animateDeal(c,spin,enter){
    lights.push(n.light)
   }
  }
+ const heat=pieces.Ingot
+ if(heat){
+  heat.light={color:'#ff670b',radius:40,strength:.48}
+  lights.push(heat.light)
+ }
+ const period=2*PI/3.6,firstHit=upgrade?.23:period/2
  let last=-100,rolling=spin&&!still
  function spinning(on){
   panel.classList.toggle('rolling',on)
@@ -89,7 +119,10 @@ function animateDeal(c,spin,enter){
   if(!still)requestAnimationFrame(frame)
   const ms=now-start,t=still?0:ms/1000
   const reveal=enter&&!still?Math.max(0,1-t/.42)**3:0
-  if(now-last<(rolling||reveal||burst&&t<3.6?15:40))return
+  const age=t<firstHit?-1:(t-firstHit)%period
+  const big=upgrade&&t<firstHit+period
+  const sparks=heat&&!still&&age>=0&&age<(big?.76:.53)
+  if(now-last<(sparks||rolling||reveal||burst&&t<3.6?15:40))return
   last=now
   const yaw=-.21+.105*sin(t*1.55)-.48*reveal
   if(casino){
@@ -103,7 +136,13 @@ function animateDeal(c,spin,enter){
    pieces.Lever.pitch=rolling&&ms<470?1.86*sin(PI*ms/470)**2:0
    if(burst&&t>=1)burst(t-1,yaw)
   }else if(pieces.Hammer){
-   pieces.Hammer.roll=still?0:.18-1.73*Math.pow(.5-.5*cos(t*3.6),7)
+   const swing=.5+.5*cos((t-firstHit)*3.6)
+   pieces.Hammer.roll=still?0:.18-1.73*Math.pow(swing,7)
+   if(!still){
+    const flash=age<0?0:Math.exp(-age*6)
+    heat.light.strength=.46+.05*sin(t*5)+flash*(big?.49:.35)
+    heat.light.radius=39+flash*(big?46:24)
+   }
   }else if(!still&&pieces.PearlOrb){
    const orb=pieces.PearlOrb
    orb.p[1]=orb.rest[1]+scale*(.24+.11*sin(t*2.1))*(1-reveal)
@@ -121,7 +160,9 @@ function animateDeal(c,spin,enter){
   }
   const zoom=(c.kind==='pearl'?1.02:.94)*(1-.24*reveal)
   draw(model,zoom,yaw,c.kind==='pearl'?.34:casino?.1:.16,1.98+.12*sin(t*2)+reveal)
-  for(const light of lights)lightDeal(canvas.getContext('2d'),light)
+  const ctx=canvas.getContext('2d')
+  for(const light of lights)lightDeal(ctx,light)
+  if(sparks)forgeSparks(ctx,heat.light.xy,age,big)
  }
  frame(start)
 }

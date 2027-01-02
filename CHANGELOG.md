@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.91 — Blacksmith sparks
+
+- The ingot glows and sends up orange sparks on each hammer strike, with a larger burst on purchase. Reduced motion keeps a steady glow.
+
 ## 0.33.90 — Blacksmith
 
 - Forging adds flat Attack and keeps the original weapon rarity, including on previously forged weapons. Prices and bonuses are unchanged.

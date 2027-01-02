@@ -1,4 +1,4 @@
-# Crab Bucket v0.33.90
+# Crab Bucket v0.33.91
 
 Crab Bucket is a 50-floor auto-battler. [Play the hosted game](https://crabbucket.gg/) for accounts and online features. The Friends download is a self-contained guest game.
 
@@ -16,7 +16,7 @@ This builds both targets, extracts and verifies the ZIP, checks the current rele
 
 | Output | Use |
 |---|---|
-| `dist/Crab-Bucket-Friends-v0.33.90.zip` | Share this archive. Extract it before opening Crab Bucket.html. |
+| `dist/Crab-Bucket-Friends-v0.33.91.zip` | Share this archive. Extract it before opening Crab Bucket.html. |
 | `dist/friends/Crab Bucket.html` | Local guest preview. |
 | `dist/site/` | Cloudflare Pages output including the account Worker and historical guide pages. |
 
