@@ -64,7 +64,7 @@ function shopMesh(){
 }
 // Bowl and lid share the rear hinge. Each lobe has a recessed valley,
 // a raised spine, a pale lip and a deeper coral exterior.
-function scallop(open,parcel=false){
+function scallop(open,parcel=false,palette){
  const {node,strip,face}=shopMesh()
  for(const top of [false,true]){
   const angle=top?open*1.72:0
@@ -84,17 +84,17 @@ function scallop(open,parcel=false){
    // Match radial samples and diagonals so the outer shell stays behind the lining.
    const profile=parcel?[[0,0],[.32,.32],[.67,.36],[.87,.17],[.938,.062],[.976,.012],[1,.04],[.976,.19],[.938,.31],[.87,.43],[.67,.63],[.32,.52],[0,0]]:[[0,0],[.32,.32],[.67,.36],[.87,.17],[.938,.062],[.976,.012],[1,.04],[.976,.19],[.88,.38],[.62,.63],[.28,.46],[0,0]]
    const row=profile.map(([r,h])=>point(r,height*(h+ridge*r*(1-r)*(parcel?.15:.35))))
-   const colors=['ff99b9','ffb3ce','ffc9df','ffe1ef','85ceff','c4edff','79caff','51aff5','348fe1','2469ba','235598']
+   const colors=palette||['ff99b9','ffb3ce','ffc9df','ffe1ef','85ceff','c4edff','79caff','51aff5','348fe1','2469ba','235598']
    if(prev)for(let j=1;j<row.length;j++){
     if(parcel&&j>6)strip(prev[j],prev[j-1],row[j-1],row[j],colors[Math.min(j-1,10)])
-    else strip(prev[j-1],prev[j],row[j],row[j-1],parcel&&j===5?'ffe1ef':colors[j-1])
+    else strip(prev[j-1],prev[j],row[j],row[j-1],parcel&&j===5?colors[3]:colors[j-1])
    }
    prev=row
   }
  }
  return [node]
 }
-function deliveryClam(open){return scallop(open,true)}
+function deliveryClam(open,palette){return scallop(open,true,palette)}
 function shopKeeper(canvas){
  const draw=shopCanvas(canvas)
  const crab=build(0,[],null,{index:0,key:21,merchant:true})

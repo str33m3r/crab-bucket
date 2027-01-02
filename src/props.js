@@ -717,10 +717,13 @@ box([0,1.55,.94],.93,.094,.23,cobalt)
 
 
  case 'mapBlackPearl':{
-  for(const [a,b,c,color] of deliveryClam(.89)[0].faces)tri(a,b,c,color)
-  sweep([0,-.72,.13],[0,.63,.13],[[0,.08],[.1,.39],[.27,.57],[.45,.665],[.62,.65,.65,'201c48'],[.79,.54,.54,'393073'],[.93,.33,.33,'6658aa'],[1,.08,.08,'99c8ff']],16,'151328')
-  gem(-.22,.32,.655,.097,.073,'c8fcff')
-  gem(-.07,.4,.62,.039,.036,rim)
+  const moonstone=['80a5d4','a4c0ea','c2dafa','e1f1ff','f7fbff','ffffff','83a5db','5f7eba','465a98','37437e','222b59']
+  for(const [a,b,c,color] of deliveryClam(.92,moonstone)[0].faces)tri(a,b,c,color)
+  const rings=['100f1a','100f1a','13111d','191624','1e1a2c','242138','292641','302d48','373550','43415f','4a4865'].map((color,i)=>{
+   const r=Math.max(.004,.683*sin(i*PI/10))
+   return [(1-cos(i*PI/10))/2,r,r,color]
+  })
+  sweep([0,-.715,.13],[0,.651,.13],rings,12,'201c32')
   break
  }
  case 'mapSeaWitch':{

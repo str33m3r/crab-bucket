@@ -26,44 +26,52 @@ function showMystery(spin=false){
  const c=journey.chest
  const button=(action,label,value='',active=false)=>'<button data-mystery="'+action+'" data-value="'+value+'" class="'+(active?'dealAccept':'')+'">'+label+'</button>'
  const leave=button('leave','Leave')
+ const card=(heading,content)=>'<div class="dealCard"><small>'+heading+'</small>'+content+'</div>'
+ const prize=(art,name,details)=>'<div class="dealPrize">'+art+'<strong>'+name+'</strong></div><div class="dealDetails" tabindex="0">'+details+'</div>'
  let quote,info='',actions=leave
  if(c.kind==='pearl'){
   quote='The sea always takes its cut.'
   const id=journey.offer?.gear
   if(id){
-   info='<b>Trade 20% max HP for Legendary equipment</b><strong>Max HP '+pair[0].maxHP+' → '+c.after+'</strong><div class="dealPrize">'+icon(id)+definitions[id].Name+'</div><span>'+itemLines(id)+'</span>'
+   const r=definitions[id]
+   info=card('You give',prize(statIcon('HP'),'20% max HP','Max HP　'+pair[0].maxHP+' → '+c.after))+
+    card('You get',prize(icon(id),r.Name,'<b>'+r.Rarity+' · '+r.Slot+'</b>'+itemLines(id)))
    actions=button('take','Trade HP','',true)+leave
   }else info='No compatible equipment available.'
  }else if(c.kind==='witch'){
   quote='One little change. Twice the trouble.'
   if(c.traded){
-   info='<b>New mutations</b>'+c.gifts.map(id=>{
+   info=c.gifts.map(id=>{
     const m=allMutations().find(row=>row.ID===id)
-    return '<div class="dealPrize">'+mutationLogo(id)+displayName(m.Name)+'</div><span>'+m.Description+'</span>'
+    return card('New mutation',prize(mutationLogo(id),displayName(m.Name),m.Description))
    }).join('')
    actions=button('leave','Continue','',true)
   }else{
    const options=witchOptions()
-   info='<b>Give up one mutation for two random ones</b><span>Your starting mutation stays with you.</span>'
    if(options.length&&c.gifts.length===2){
-    info+='<div class="dealList">'+options.map(m=>'<button data-mystery="select" data-value="'+m.ID+'" aria-pressed="'+(c.selected===m.ID)+'">'+mutationLogo(m.ID)+displayName(m.Name)+'</button>').join('')+'</div>'
+    const rows=options.map(m=>'<button data-mystery="select" data-value="'+m.ID+'" aria-pressed="'+(c.selected===m.ID)+'">'+mutationLogo(m.ID)+'<span>'+displayName(m.Name)+'</span></button>').join('')
+    info=card('Give one','<div class="dealList">'+rows+'</div>')+
+     card('Receive two',prize(miniature('starter_adaptive_evolution'),'Random mutations','Both are new'))
     actions=(c.selected?button('trade','Trade','',true):'<button disabled>Trade</button>')+leave
-   }else info+='No trade available.'
+   }else info='No trade available.'
   }
  }else{
   quote='Feeling lucky, little pincher?'
-  info='<b>You have '+currency(journey.cash)+'</b>'
-  if(c.round&&!c.pot)info+='<strong>The house wins</strong><span>You lost your 5 Sand Dollar stake.</span>'
-  else{
-   info+='<strong>'+(c.round?'Pot '+currency(c.pot):'Stake '+currency(5))+'</strong>'
-   if(c.round<3)info+='<span>50% chance to double. Lose the pot on a miss.<br>Up to 3 rounds · Maximum payout 40 Sand Dollars</span>'
-   else info+='<span>Three wins! Collect your prize.</span>'
+  const lost=c.round&&!c.pot
+  const steps=[10,20,40].map((amount,i)=>{
+   const state=lost&&i===c.round-1?'lost':i<c.round?'won':!lost&&i===c.round?'next':''
+   return '<div class="'+state+'"><small>'+(state==='lost'?'Lost':state==='won'?'Won':'Win')+' '+(i+1)+'</small>'+currency(amount)+'</div>'
+  }).join('')
+  const note=lost?'The house wins<br>You lost your 5 Sand Dollar stake.':c.round===3?'Three wins!<br>Collect your prize.':'50% to double or lose the pot<br>Cash out after any win'
+  info='<div class="dealBalance">Balance '+currency(journey.cash)+'<div class="dealRule"></div>'+(c.round?'Pot '+currency(c.pot):'Stake '+currency(5))+'</div>'+
+   '<div class="dealSteps">'+steps+'</div><div class="dealNote">'+note+'</div>'
+  if(!lost){
    actions=c.round?button('cash','Cash out','',true):leave
    if(c.round<3&&(c.round||journey.cash>=5))actions=button('bet',c.round?'Double':'Play for 5',c.round,!c.round)+actions
   }
  }
  const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
- panelLoot(title,quote,'<div class="mysteryDeal"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
+ panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
  animateDeal(c,spin)
 }
 function chooseMystery(action,value){

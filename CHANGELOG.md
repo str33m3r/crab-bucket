@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.86 — Moonstone and Mystery panels
+
+- Set the Black Pearl in a Moonstone shell and show the equipment details beside the HP cost.
+- Center Sea Witch mutation names and show each side of the trade in its own panel.
+- Show the stake, balance and three payouts in Crab Casino. No changes to the odds or rewards.
+
 ## 0.33.85 — Crab Casino and Mystery artwork
 
 - Rename Sunken Casino to Crab Casino. Animate the reels using the saved result.
