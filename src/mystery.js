@@ -87,7 +87,7 @@ function showMystery(effect=null,enter=false){
    if(c.round<3&&(c.round||journey.cash>=5))actions=button('bet',c.round?'Double':'Play for 5',c.round,!c.round)+actions
   }
  }
- const title=crabFont(roomNames[c.kind],['smith','casino'].includes(c.kind)?'gold':c.kind)
+ const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
  panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
  animateDeal(c,effect,enter)
 }

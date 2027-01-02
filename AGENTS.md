@@ -23,3 +23,6 @@ Start from synchronized main on a short-lived feature branch. Open a pull reques
 Use previewReturn from src/rotation.js on every interactive model. Rotate freely while held, then return to that model's starting yaw via the shortest arc over 300 ms on release, cancellation, blur or arrow key release. Cancel the return on renewed input and respect reduced motion. Keep pinch zoom independent. Anchor walking and standing crabs to the sand using their visible footprint.
 
 Use “Consumable” and “Consumables” for the item category in all player-facing copy.
+
+## Mystery encounter titles
+Give each Mystery encounter a distinct title gradient in crabFont. Keep the shared dark outline and 3D lettering. Use moonstone blue for The Black Pearl, lavender for Sea Witch, jackpot gold for Crab Casino and molten orange for Blacksmith.

@@ -192,7 +192,7 @@ const crabLetters={"3":"M0 1L25 0L30 5V15L25 20L30 24V35L25 40H0V31H20V24H8V16H2
 function crabFont(name,theme='crab'){
  const glyph=crabLetters
  const more={'?':'0220608285575838365453333404 39595c3c',J:'50808c0c0606363959',Q:'20828a8c6c5a2c0c0200 33535838',X:'0030455080658c5c473c0c25',W:'002026445660808c6c483c0c',Z:'0080833859898c0c0933',"-":'05858707',"'":'20604323',".":'39595c3c'}
- const colors=({pearl:['#e2ffff','#65d6ff','#b2f5ff','#284eb3'],witch:['#ffc6fd','#c074ff','#fcaaff','#682398'],gold:['#ffed58','#ffad08','#fff9bc','#b05408'],green:['#baff54','#55ed6b','#12c294','#065558'],red:['#ff9c66','#ff412d','#e51447','#700d33'],sand:['#fffce7','#ffe6a0','#fffae3','#e19439'],crab:['#ff912f','#ff5920','#fff0b9','#97202b']})[theme]||['#ff912f','#ff5920','#fff0b9','#97202b']
+ const colors=({pearl:['#e2ffff','#65d6ff','#b2f5ff','#284eb3'],smith:['#FFD078','#FF8A24','#D83B15','#84260f'],witch:['#ffc6fd','#c074ff','#fcaaff','#682398'],gold:['#ffed58','#ffad08','#fff9bc','#b05408'],green:['#baff54','#55ed6b','#12c294','#065558'],red:['#ff9c66','#ff412d','#e51447','#700d33'],sand:['#fffce7','#ffe6a0','#fffae3','#e19439'],crab:['#ff912f','#ff5920','#fff0b9','#97202b']})[theme]||['#ff912f','#ff5920','#fff0b9','#97202b']
  const id='crab-font-'+(++crabFont.count)+'-fill',letters=name.toUpperCase().replace(/[<>&"]/g,'')
  let x=6,edge='',face=''
  for(const ch of letters){

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.92 — Mystery titles
+
+- Give Blacksmith a molten orange title and keep Crab Casino gold.
+
 ## 0.33.91 — Blacksmith sparks
 
 - The ingot glows and sends up orange sparks on each hammer strike, with a larger burst on purchase. Reduced motion keeps a steady glow.
