@@ -102,6 +102,8 @@ function animateDeal(c,spin,enter){
    if(rolling&&ms>=1000){rolling=false;spinning(false)}
    pieces.Lever.pitch=rolling&&ms<470?1.86*sin(PI*ms/470)**2:0
    if(burst&&t>=1)burst(t-1,yaw)
+  }else if(pieces.Hammer){
+   pieces.Hammer.roll=still?0:.18-1.73*Math.pow(.5-.5*cos(t*3.6),7)
   }else if(!still&&pieces.PearlOrb){
    const orb=pieces.PearlOrb
    orb.p[1]=orb.rest[1]+scale*(.24+.11*sin(t*2.1))*(1-reveal)

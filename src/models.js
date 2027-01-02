@@ -126,8 +126,8 @@ function build(k,gear=[],isolated=null,look=null){
   look={...look,key:82,standard:true,stage:0}
   gear=[]
  }
- const ids=gear
- gear=gear.map((id,i)=>specialGear.has(id)?null:skin(id))
+ const ids=gear.map(id=>definitions[id]?.baseID||id)
+ gear=ids.map((id,i)=>specialGear.has(id)?null:skin(id))
  function pincer(s,held,a,point){
   // Each half of the palm tapers continuously into a curved finger.
   for(const sign of [-1,1]){

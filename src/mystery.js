@@ -1,9 +1,11 @@
 // Hidden nodes use the treasure checkpoint so a reload never redraws a deal.
-const mysteryModels={pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
+const mysteryModels={smith:'mapSmith',pearl:'mapBlackPearl',witch:'mapSeaWitch',casino:'mapCasino'}
 function enterMystery(kind){
  const seed=appearanceMix(journey.lootSeed^Math.imul(journey.floor,0x34c3a1))
  const c=journey.chest={kind,event:true}
- if(kind==='pearl'){
+ if(kind==='smith'){
+  c.selected=forgeOptions().find(o=>o.item.forgeCost<=journey.cash)?.slot
+ }else if(kind==='pearl'){
   const pool=pearlEquipment()
   if(pool.length){
    const hp=stats(journey.k,journey.bag).maxHP
@@ -29,7 +31,22 @@ function showMystery(spin=false,enter=false){
  const card=(heading,content)=>'<div class="dealCard"><small>'+heading+'</small>'+content+'</div>'
  const prize=(art,name,details)=>'<div class="dealPrize">'+art+'<strong>'+name+'</strong></div><div class="dealDetails" tabindex="0">'+details+'</div>'
  let quote,info='',actions=leave
- if(c.kind==='pearl'){
+ if(c.kind==='smith'){
+  quote='Strike while the iron is hot.'
+  const options=forgeOptions(),pick=options.find(o=>o.slot===c.selected)
+  if(c.forged){
+   const r=definitions[c.forged]
+   info=card('Forged',prize(icon(r.ID),r.Name,'<div>'+rarityTag(r.Rarity)+'</div>'+itemLines(r.ID)))+
+    card('Balance',prize(currency(journey.cash),'Sand Dollars','One upgrade per weapon'))
+   actions=button('leave','Continue','',true)
+  }else if(pick){
+   const rows=options.map(({slot,item})=>'<button data-mystery="select" data-value="'+slot+'" aria-pressed="'+(slot===c.selected)+'">'+icon(item.ID)+'<span>'+slotLabel(slot)+' · '+item.Name+'</span></button>').join('')
+   const r=pick.item,base=definitions[r.baseID]
+   info=card('Equipped','<div class="dealList">'+rows+'</div>')+
+    card('Upgrade once',prize(icon(r.ID),r.Name,base.Rarity+' → <em style="color:'+rarityColors[r.Rarity]+'">'+r.Rarity+'</em><br>Attack '+rolled(r.baseID).Attack+' → '+rolled(r.ID).Attack+'<div class="forgeBill">Cost '+currency(r.forgeCost)+' Balance '+currency(journey.cash)+'</div>'))
+   actions=(journey.cash>=r.forgeCost?button('forge','Upgrade',r.ID,true):'<button disabled>Too costly</button>')+leave
+  }else info='No weapon available.'
+ }else if(c.kind==='pearl'){
   quote='The sea always takes its cut.'
   const id=journey.offer?.gear
   if(id){
@@ -70,7 +87,7 @@ function showMystery(spin=false,enter=false){
    if(c.round<3&&(c.round||journey.cash>=5))actions=button('bet',c.round?'Double':'Play for 5',c.round,!c.round)+actions
   }
  }
- const title=crabFont(roomNames[c.kind],c.kind==='casino'?'gold':c.kind)
+ const title=crabFont(roomNames[c.kind],['smith','casino'].includes(c.kind)?'gold':c.kind)
  panelLoot(title,quote,'<div class="mysteryDeal '+c.kind+'"><div class="dealArt"><canvas width="352" height="352" aria-hidden="true"></canvas></div><div class="dealInfo '+(c.kind==='casino'?'casinoInfo':'tradeInfo')+'">'+info+'</div><div class="dealActions">'+actions+'</div></div>')
  animateDeal(c,spin,enter)
 }
@@ -78,7 +95,16 @@ function chooseMystery(action,value){
  const c=journey.chest
  if(action==='leave'&&!c.pot)return finishTreasure()
  if(c.kind==='pearl'&&action==='take'&&journey.offer)return claim('gear')
- if(c.kind==='witch'&&!c.traded){
+ if(c.kind==='smith'&&!c.forged){
+  const options=forgeOptions()
+  if(action==='select'&&options.some(o=>o.slot===Number(value)))c.selected=Number(value)
+  if(action==='forge'){
+   const item=options.find(o=>o.slot===c.selected)?.item
+   if(!item||item.ID!==value||item.forgeCost>journey.cash)return
+   journey.cash-=item.forgeCost
+   journey.bag[c.selected]=c.forged=item.ID
+  }
+ }else if(c.kind==='witch'&&!c.traded){
   const options=witchOptions()
   if(action==='select'&&options.some(m=>m.ID===value))c.selected=value
   else if(action==='trade'&&options.some(m=>m.ID===c.selected)&&c.gifts.length===2){

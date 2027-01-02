@@ -74,5 +74,40 @@ require('./tools/zone-one.cjs')(function(){
   else{choose('bet','1');choose('leave')}
   assert.equal(journey.cash,15+(wins?5*2**wins:0))
  }
+ journey=start()
+ journey.mysteryVersion=2
+ journey.bag[3]=journey.bag[4]='fork'
+ const route=()=>Array.from({length:300},(_,i)=>{journey.lootSeed=i;return specialMystery(1)}).includes('smith')
+ assert.ok(route())
+ journey.cash=4
+ assert.ok(!route())
+ journey.cash=5
+ enter('smith')
+ choose('select','4')
+ journey=JSON.parse(JSON.stringify(journey))
+ choose('forge','forged-glove')
+ assert.equal(journey.cash,5)
+ choose('forge','forged-fork')
+ assert.equal(journey.cash,0)
+ assert.equal(journey.bag[3],'fork')
+ assert.equal(journey.bag[4],'forged-fork')
+ assert.equal(rolled('forged-fork').Attack,rolled('fork').Attack+2)
+ assert.equal(definitions['forged-fork'].Rarity,'Rare')
+ assert.ok(!Object.keys(definitions).includes('forged-fork'))
+ assert.ok(!pearlEquipment().some(r=>r.baseID))
+ assert.deepEqual(forgeOptions().map(o=>o.slot),[3])
+ journey.cash=15
+ choose('select','3')
+ choose('forge','forged-fork')
+ assert.equal(journey.cash,15)
+ journey=start(15)
+ journey.bag[27]='glove'
+ journey.bag[3]='poseidon_trident'
+ enter('smith')
+ choose('forge','forged-glove')
+ assert.equal(journey.cash,5)
+ assert.equal(definitions[journey.bag[27]].Rarity,'Legendary')
+ assert.equal(forgeOptions().length,0)
+ console.log('Blacksmith routes, matching weapons, saved selection, single spend and Octopus upgrades passed')
  console.log('Mystery routes, compatibility, HP costs, native mutations, single trades and casino checkpoints passed')
 })

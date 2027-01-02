@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.89 — Blacksmith
+
+- New runs can meet the lobster Blacksmith on optional Mystery paths. Upgrade one equipped Common, Rare or Epic claw weapon by one tier for 5, 10 or 15 Sand Dollars and gain 2, 3 or 4 Attack respectively. Each weapon can be forged once.
+- Preview the upgrade before spending and inspect the animated encounter model in Corallection.
+
 ## 0.33.88 — Sea Witch and inventory polish
 
 - Give the Sea Witch a rounded violet body and keep the witch hat as her only outfit in Mystery encounters and Corallection. Align trade choices under Give One.

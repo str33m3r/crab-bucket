@@ -1,4 +1,4 @@
-const roomNames={pearl:'The Black Pearl',witch:'Sea Witch',casino:'Crab Casino',shop:'Clamazon',clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
+const roomNames={smith:'Blacksmith',pearl:'The Black Pearl',witch:'Sea Witch',casino:'Crab Casino',shop:'Clamazon',clam:'Darwin’s Clam',find:'Washed Ashore',choice:'Treasure Chest',locked:'Locked Chest'}
 function currency(amount){
  const token=$('coin').querySelector?.('svg')?.outerHTML||''
  return '<span class="dollars" aria-label="'+amount+' sand dollar'+(amount===1?'':'s')+'">'+token+amount+'</span>'
@@ -8,7 +8,7 @@ function mapStatus(){
  return '<div class="mapVitals"><div role="meter" aria-label="Crab HP" aria-valuemin="0" aria-valuemax="'+maxHP+'" aria-valuenow="'+h+'"><i style="width:'+100*h/maxHP+'%"></i><strong>HP　'+h+' / '+maxHP+'</strong></div>'+'<div class="playerRate"><small>DPS</small> '+damageRate(stats(journey.k,journey.bag)).toFixed(1)+'</div>'+currency(journey.cash)+'</div>'
 }
 function roomDescription(n){
- const desc={pearl:'Trade 20% max HP for Legendary equipment',witch:'Exchange one mutation for two new ones',casino:'Risk 5 Sand Dollars to win up to 40',shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • '+chestBonusPercent(n.floor)+'% chance of a third'}
+ const desc={smith:'Upgrade one equipped weapon by one rarity tier for Sand Dollars. Once per weapon.',pearl:'Trade 20% max HP for Legendary equipment',witch:'Exchange one mutation for two new ones',casino:'Risk 5 Sand Dollars to win up to 40',shop:'Buy, sell and reroll items',clam:'Choose a free mutation',find:'One random item',choice:'Choose equipment or a consumable',locked:'Pay '+n.price+' sand dollars for 2 items • '+chestBonusPercent(n.floor)+'% chance of a third'}
  return desc[n.room]
 }
 function roomInfo(n){
