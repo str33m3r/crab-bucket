@@ -203,7 +203,7 @@ function showGraves(escaped=false){
  if(escaped){
   const sand=q('.stones').getContext('2d'),slots=[]
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let lastDraw=-Infinity,elapsed=0,dirty=true,roaming=[],nextSwap=14,slot=0,previous=-1
+  let lastDraw=-Infinity,elapsed=0,dirty=true,roaming=[]
   function hit(e){
    const r=sand.canvas.getBoundingClientRect()
    const x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height
@@ -217,8 +217,8 @@ function showGraves(escaped=false){
    if(b){b.click();b.scrollIntoView({block:'nearest'})}
   }
   function refreshWalkers(){
-   roaming=rows.filter(a=>a!==selected)
-   nextSwap=elapsed+14;slot=0;previous=-1;slots.length=Math.min(slots.length,roaming.length)
+   roaming=rows.slice(0,6)
+   slots.length=Math.min(slots.length,roaming.length)
    dirty=true
   }
   function stroll(now){
@@ -233,12 +233,7 @@ function showGraves(escaped=false){
      shoreCamera(ctx,lastOcean,0,0,true);ctx.restore()
     }
     sand.clearRect(0,0,1280,720)
-    const count=Math.min(6,roaming.length)
-    if(roaming.length>6&&elapsed>=nextSwap){
-     roaming.push(roaming[slot]);roaming[slot]=roaming.splice(6,1)[0]
-     previous=slot;slot=(slot+1)%6;nextSwap=elapsed+3
-    }
-    for(let i=0;i<count;i++){
+    for(let i=0;i<roaming.length;i++){
      const lane=i%2,rank=i>>1
      const phase=elapsed/(2.1+.17*i)+i*1.7
      const x=640+(lane?1:-1)*(224+42*sin(phase)),y=519+rank*72+10*cos(2*phase)
@@ -252,7 +247,6 @@ function showGraves(escaped=false){
      if(changed){w.crab=a;w.model=graveModel(a);w.fit=beachFit(w.model,true)}
      const size=105+rank*22
      w.bounds={x,y:y-size*.24,size}
-     sand.globalAlpha=roaming.length>6?Math.min(1,i===slot?(nextSwap-elapsed)*2:i===previous?(elapsed-nextSwap+3)*2:1):1
      // During travel reuse the rendered tile between steps, keeping camera work light.
      if(changed||!panning||now-w.drawn>=100){
       const heading=(lane?1:-1)*.62*cos(phase)

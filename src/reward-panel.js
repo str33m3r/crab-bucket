@@ -77,10 +77,19 @@ function showOffers(){
  '<button class="lootCard" data-claim="stat"><small>Stat</small>'+statIcon(o.stat)+'<b>'+statText(o.stat,o.gain)+'</b>'+(o.extra?'<small>Jack of All Trades · '+statText(o.extra,1)+'</small>':'')+'</button></div>'+
  ''+'<button class="skipLoot" data-claim="skip"><span class="rewardPay">Skip · '+currency(2*o.pay)+' TOTAL</span></button></div>'+inspectInventory()+'</div>')
 }
+function swapCard(label,id){
+ const item=definitions[id]
+ return '<small>'+label+'</small><div class="dealPrize">'+icon(id)+'<strong>'+item.Name+'</strong></div>'+
+  '<div class="dealDetails" tabindex="0"><div style="color:'+rarityColors[item.Rarity]+'">'+rarityTag(item.Rarity)+'</div>'+itemLines(id)+'</div>'
+}
 function chooseDiscard(key){
  discardOffer=key
- panelLoot('SACK Full','Choose an item to replace with '+definitions[journey.offer[key]].Name+'. Discards pay nothing.',
- '<div class="discardGrid">'+journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'">'+icon(id)+'<b>'+definitions[id].Name+'</b><span>'+itemLines(id)+'</span></button>').join('')+'</div><button data-back aria-label="Close replacement options">×</button>')
+ const cells=journey.bag.slice(7,19).map((id,j)=>'<button data-replace="'+(7+j)+'" aria-pressed="false" aria-label="'+definitions[id].Name.toUpperCase()+'">'+icon(id)+'</button>').join('')
+ panelLoot(crabFont('Replace Item','gold'),'Sack full · Choose an item to discard for no Sand Dollars',
+  '<div class="swapDeal dealInfo"><div class="swapSlots">'+cells+'</div>'+
+  '<div class="dealCard swapOut" aria-live="polite"><small>Discard</small><b>Select an item</b></div>'+
+  '<div class="dealCard">'+swapCard('Take',journey.offer[key])+'</div>'+
+  '<div class="dealActions"><button data-cancel-replace>Back</button><button data-confirm-replace class="dealAccept" disabled>Replace</button></div></div>')
 }
 function pickupSlot(bag,id){
  return equipTargets(id).find(j=>!bag[j]&&canPlace(bag,id,j))??bag.findIndex((v,j)=>!v&&j>=7&&j<19)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.88 — Sea Witch and inventory polish
+
+- Give the Sea Witch a rounded violet body and keep the witch hat as her only outfit in Mystery encounters and Corallection. Align trade choices under Give One.
+- Preview both items and confirm replacements in a full Sack. Compare the left claw first and hold Alt or Ctrl for the right.
+- Anchor end-of-run names and match Tidal Screen borders. Keep the six most recent escapees walking on the Beach independently of the selected crab.
+
 ## 0.33.87 — Mystery animations
 
 - Reveal each encounter with a short entrance. The Black Pearl floats and the Sea Witch curls her tentacles beside a bubbling cauldron and glowing staff.
