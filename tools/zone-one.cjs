@@ -55,7 +55,7 @@ function simulate(){
    for(let j=0;j<N;j++){
     seed=appearanceMix(97007+j)>>>0
     const bag=Array(i===15?28:22).fill(null)
-    journey={mysteryVersion:1,fresh:true,visual:i,k:0,seed,appearanceSeed:seed,speciesRun:true,lootSeed:appearanceMix(seed^0x5be19021),bag,stats:{},cash:0,mutations:[],floor:1,path:[]}
+    journey={mysteryVersion:2,fresh:true,visual:i,k:0,seed,appearanceSeed:seed,speciesRun:true,lootSeed:appearanceMix(seed^0x5be19021),bag,stats:{},cash:0,mutations:[],floor:1,path:[]}
     grantStarter(journey)
     if(i===8)bag.splice(0,7,...royalGear(seed))
     const player=()=>stats(0,bag)
@@ -109,7 +109,7 @@ function simulate(){
      journey.path.push(node);journey.routePicked=true
      if(node.room){
       // This strategy avoids mysteries and declines optional trades.
-      if(['witch','pearl','casino'].includes(node.room))continue
+      if(['witch','pearl','casino','smith'].includes(node.room))continue
       if(node.clam){
        evolve(f)
       }else if(node.room!=='shop'&&journey.cash>=node.price){

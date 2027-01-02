@@ -2052,3 +2052,9 @@ body:has(#rotateDevice[open]){overflow:hidden}
 .swapDeal .dealDetails{font-size:1.4cqw}
 .swapOut>b{margin-block:auto;color:#b9dcff}
 #loot .swapDeal button:disabled{opacity:.45}
+
+.smith .dealDetails em{font-style:normal}
+.smith .forgeBill{display:flex;justify-content:center;align-items:center;gap:.55cqw;margin-top:.7cqw}
+#loot .smith .forgeBill .dollars{font-size:1.6cqw;gap:.25cqw}
+.smith .forgeBill svg{width:2.15cqw;height:2.15cqw}
+.smith .dealPrize>svg{width:7cqw;height:7cqw}

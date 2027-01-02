@@ -68,10 +68,17 @@ function floorNodes(floor){
 function specialMystery(floor){
  const zone=Math.floor((floor-1)/10),slot=((floor-1)%10)/3
  const ticket=(appearanceMix(journey.lootSeed^Math.imul(zone+1,0x57ba71))+33*slot)%100
+ if(journey.mysteryVersion>=2&&ticket>=40&&ticket<52&&forgeOptions().some(o=>o.item.forgeCost<=journey.cash))return 'smith'
  if(ticket<5&&pearlEquipment().length)return 'pearl'
  if(ticket>=12&&ticket<22&&journey.mutations.length>1&&rewardMutations().length>=2&&witchOptions().length)return 'witch'
  if(ticket>=25&&ticket<35&&journey.cash>=5)return 'casino'
  return null
+}
+function forgeOptions(){
+ return tentacles.flatMap(slot=>{
+  const item=definitions['forged-'+journey.bag[slot]]
+  return item?[{slot,item}]:[]
+ })
 }
 function pearlEquipment(){
  return Object.values(definitions).filter(r=>r.Slot&&r.Rarity==='Legendary'&&r.baron==null&&equipTargets(r.ID).length)

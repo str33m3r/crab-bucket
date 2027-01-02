@@ -8,7 +8,7 @@ try{
 function remember(kind,ids){
  if(!journey||!journey.fresh)return
  const pending=journey.discoveries??=[]
- for(const id of ids)if(id&&!pending.includes(kind+':'+id))pending.push(kind+':'+id)
+ for(const id of ids)if(id&&!pending.includes(kind+':'+(definitions[id]?.baseID||id)))pending.push(kind+':'+id)
 }
 function bankDiscoveries(run){
  if(!run?.fresh)return
@@ -146,6 +146,16 @@ function importRows(data){
   seen.add(m.ID)
   m.Name=displayName(m.Name)
  }
+ // Hyphens are reserved outside workbook IDs. Keep forged copies out of
+ // random drops, shop stock and the collection's item count.
+ for(const row of Object.values(defs)){
+  const tier=['Common','Rare','Epic'].indexOf(row.Rarity)
+  if(row.Slot!=='Claw'||tier<0||row.baron!=null)continue
+  const ID='forged-'+row.ID,Rarity=['Rare','Epic','Legendary'][tier]
+  const upgraded={...row,ID,Rarity,baseID:row.ID,Attack:row.Attack+2+tier,forgeCost:5*(tier+1)}
+  Object.defineProperty(defs,ID,{value:upgraded})
+  Object.defineProperty(newCatalog,ID,{value:[row.Name,[3,4],Rarity,statLabel(upgraded)]})
+ }
  data.Sets.push(...pirateBonuses)
  book=data;definitions=defs;catalog=newCatalog;supplies=Object.keys(defs).filter(id=>defs[id].Effect)
 }
@@ -229,6 +239,7 @@ function itemStatLabel(id){
 }
 function rolled(id,itemSeed=seed){
  let r={...definitions[id]},hash=itemSeed
+ id=r.baseID||id
  for(let ch of id)hash=Math.imul(hash^ch.charCodeAt(0),16777619)
  function randomBonus(){hash=(Math.imul(hash,1664525)+1013904223)>>>0;return hash/4294967296}
  for(let m of book.Modifiers)if(m.Item===id&&randomBonus()*100<m.Chance)r[m.Stat]+=m.Min+Math.floor(randomBonus()*(m.Max-m.Min+1))
@@ -301,7 +312,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   if(r.Set)(counts['#'+r.Set]??=new Set()).add(b[i])
   const limb=tentacles.indexOf(i)
   if(limb>=0){
-   if(species!=null&&b[i]==='lunch_tray')shields[limb]=true
+   if(species!=null&&(r.baseID||b[i])==='lunch_tray')shields[limb]=true
    atk[limb]+=r.Attack
    if(r.ID==='loan_case')atk[limb]+=Math.min(20,Math.floor((cash||0)/10))
    if(r.Interval){
@@ -312,7 +323,7 @@ function stats(k,b,player=true,runBonus=journey?.stats,look=player&&journey?.spe
   }else inc('Attack',r.Attack)
   for(let key of ['HP','Speed','Defense','Dodge','Crit'])inc(key,r[key])
   if(r.Block>0)blocks.push({chance:r.Block,amount:r.Amount,slot:i})
-  for(let p of book.Passives)if(p.Item===b[i])abilities.push({...p,slot:i,ready:0})
+  for(let p of book.Passives)if(p.Item===(r.baseID||b[i]))abilities.push({...p,slot:i,ready:0})
  }
  if(mutations.includes('starter_fortified')&&b[1])inc('Defense',Math.floor(Math.max(0,rolled(b[1],rivalSeed).Defense||0)/2))
  if(mutations.includes('starter_bruiser'))inc('Attack',Math.floor(Math.max(1,f.HP+(bonus.HP||0))/20))
