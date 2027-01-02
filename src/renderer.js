@@ -23,7 +23,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
    angles[j]+=(q[j]-angles[j])*release.weight
   }
  }
- const turn=rotation(n.pitch?[angles[0]+n.pitch,angles[1],angles[2]]:angles),rot=shrink===1?turn:p=>mul(turn(p),shrink)
+ const turn=rotation(n.pitch||n.roll?[angles[0]+(n.pitch||0),angles[1],angles[2]+(n.roll||0)]:angles),rot=shrink===1?turn:p=>mul(turn(p),shrink)
  // During Living Fossil, root-level limbs follow the same pivot as the shell.
  const carry=move===8&&n.parent===0&&n!==nodes[1]&&nodes[1]?.name==='Carapace'
  const [o,X,Y,Z]=trans[carry?1:n.parent]||root
@@ -48,6 +48,7 @@ function render(nodes,w,h,data,depth,yaw,pitch,zoom,t,move,center=1.98,release=n
   }
   return q
  }
+ if(n.light)n.light.xy=point([0,0,0])
  if(n.piece==='golden_slipper'&&!shoeMotion?.matches){
   const phase=((t*.54+trans.length*.381)%1+1)%1
   if(phase<.23)(glints??=[]).push([...point([0,.29,.19]),sin(PI*phase/.23)])
